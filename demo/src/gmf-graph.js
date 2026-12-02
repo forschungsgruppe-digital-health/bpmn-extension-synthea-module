@@ -71,24 +71,28 @@ export function renderGraph(json) {
     for (const e of transitionsOf(state)) {
       if (!states[e.to]) continue;
       const label = e.label ? clip(e.label, 30) : '';
-      g.setEdge(name, e.to, { label, title: e.title ?? e.label, width: label.length * 6 + 8, height: label ? 16 : 0, labelpos: 'c' }, `e${n++}`);
+      g.setEdge(name, e.to, { label, title: e.title ?? e.label, width: label ? Math.ceil(label.length * 6.2 + 12) : 0, height: label ? 16 : 0, labelpos: 'c' }, `e${n++}`);
     }
   }
   dagre.layout(g);
 
   const { width, height } = g.graph();
   const parts = [];
+  // All lines first, then all edge labels on an opaque background, then the states: no line is drawn
+  // across a label of another edge (a label covers its own edge, where it belongs).
+  const labels = [];
   for (const id of g.edges()) {
     const e = g.edge(id);
     const d = e.points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
     parts.push(`<path d="${d}" fill="none" stroke="#90a4ae" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#arrow)"/>`);
     if (e.label) {
-      parts.push(
-        `<g><title>${esc(e.title ?? e.label)}</title><rect x="${e.x - e.width / 2}" y="${e.y - 8}" width="${e.width}" height="16" rx="3" fill="#fff" opacity="0.92"/>` +
+      labels.push(
+        `<g><title>${esc(e.title ?? e.label)}</title><rect x="${e.x - e.width / 2}" y="${e.y - 8}" width="${e.width}" height="16" rx="3" fill="#fff"/>` +
           `<text x="${e.x}" y="${e.y + 4}" text-anchor="middle" font-size="10.5" fill="#37474f">${esc(e.label)}</text></g>`
       );
     }
   }
+  parts.push(...labels);
   for (const id of g.nodes()) {
     const v = g.node(id);
     const c = colorOf(v.type);

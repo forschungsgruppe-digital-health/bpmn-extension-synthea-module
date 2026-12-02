@@ -994,11 +994,11 @@ biopsy of lung (procedure)</bpmn2:text>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0zyiii6_di" bpmnElement="Activity_0zyiii6">
-        <dc:Bounds x="1080" y="140" width="100" height="80" />
+        <dc:Bounds x="1060" y="140" width="140" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_075kjdy_di" bpmnElement="Activity_075kjdy">
-        <dc:Bounds x="1280" y="140" width="100" height="80" />
+        <dc:Bounds x="1260" y="125" width="140" height="110" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1n1dk9c_di" bpmnElement="Event_1n1dk9c">
@@ -1011,7 +1011,7 @@ biopsy of lung (procedure)</bpmn2:text>
         <dc:Bounds x="1785" y="155" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_15ih3fq_di" bpmnElement="Activity_15ih3fq">
-        <dc:Bounds x="1760" y="330" width="100" height="80" />
+        <dc:Bounds x="1740" y="315" width="140" height="110" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0910q2u_di" bpmnElement="Activity_0910q2u">
@@ -1019,7 +1019,7 @@ biopsy of lung (procedure)</bpmn2:text>
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_07bpac5_di" bpmnElement="Activity_07bpac5">
-        <dc:Bounds x="2190" y="140" width="100" height="80" />
+        <dc:Bounds x="2180" y="140" width="120" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_16ao22e_di" bpmnElement="Activity_16ao22e">
@@ -1050,11 +1050,11 @@ biopsy of lung (procedure)</bpmn2:text>
         <dc:Bounds x="4235" y="155" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0202dhb_di" bpmnElement="Activity_0202dhb">
-        <dc:Bounds x="4400" y="26" width="100" height="80" />
+        <dc:Bounds x="4380" y="21" width="140" height="90" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_16mbqlv_di" bpmnElement="Activity_16mbqlv">
-        <dc:Bounds x="4400" y="260" width="100" height="80" />
+        <dc:Bounds x="4380" y="255" width="140" height="90" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0635bzj_di" bpmnElement="Activity_0635bzj">
@@ -1102,7 +1102,7 @@ biopsy of lung (procedure)</bpmn2:text>
         <dc:Bounds x="6415" y="265" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1t5alaz_di" bpmnElement="Activity_1t5alaz">
-        <dc:Bounds x="6750" y="150" width="100" height="80" />
+        <dc:Bounds x="6740" y="130" width="120" height="120" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_1uozeaa_di" bpmnElement="Gateway_1uozeaa" isMarkerVisible="true">
@@ -1268,15 +1268,15 @@ biopsy of lung (procedure)</bpmn2:text>
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1xlft2l_di" bpmnElement="TextAnnotation_1xlft2l">
-        <dc:Bounds x="7950" y="341" width="210" height="57" />
+        <dc:Bounds x="7950" y="341" width="230" height="57" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_07e26io_di" bpmnElement="TextAnnotation_07e26io">
-        <dc:Bounds x="7960" y="480" width="190" height="57" />
+        <dc:Bounds x="7960" y="480" width="210" height="57" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_0vzkgk1_di" bpmnElement="TextAnnotation_0vzkgk1">
-        <dc:Bounds x="7975" y="680" width="210" height="57" />
+        <dc:Bounds x="7975" y="680" width="230" height="57" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1wdhayx_di" bpmnElement="TextAnnotation_1wdhayx">
@@ -1308,7 +1308,7 @@ biopsy of lung (procedure)</bpmn2:text>
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_09jpaas_di" bpmnElement="TextAnnotation_09jpaas">
-        <dc:Bounds x="8750" y="226" width="102.54965698787493" height="57" />
+        <dc:Bounds x="8750" y="210" width="103" height="57" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1eqwjjf_di" bpmnElement="TextAnnotation_1eqwjjf">
@@ -1337,17 +1337,17 @@ biopsy of lung (procedure)</bpmn2:text>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_00o4kfe_di" bpmnElement="Flow_00o4kfe">
         <di:waypoint x="855" y="180" />
-        <di:waypoint x="1080" y="180" />
+        <di:waypoint x="1060" y="180" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="923" y="140" width="90" height="40" />
+          <dc:Bounds x="913" y="140" width="90" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_03s8klv_di" bpmnElement="Flow_03s8klv">
-        <di:waypoint x="1180" y="180" />
-        <di:waypoint x="1280" y="180" />
+        <di:waypoint x="1200" y="180" />
+        <di:waypoint x="1260" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0yftkmm_di" bpmnElement="Flow_0yftkmm">
-        <di:waypoint x="1380" y="180" />
+        <di:waypoint x="1400" y="180" />
         <di:waypoint x="1532" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_084mcpx_di" bpmnElement="Flow_084mcpx">
@@ -1356,13 +1356,13 @@ biopsy of lung (procedure)</bpmn2:text>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_17yiro0_di" bpmnElement="Flow_17yiro0">
         <di:waypoint x="1810" y="205" />
-        <di:waypoint x="1810" y="330" />
+        <di:waypoint x="1810" y="315" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1814" y="265" width="23" height="14" />
+          <dc:Bounds x="1814" y="257" width="23" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_165jfdh_di" bpmnElement="Flow_165jfdh">
-        <di:waypoint x="1760" y="370" />
+        <di:waypoint x="1740" y="370" />
         <di:waypoint x="1550" y="370" />
         <di:waypoint x="1550" y="198" />
       </bpmndi:BPMNEdge>
@@ -1375,10 +1375,10 @@ biopsy of lung (procedure)</bpmn2:text>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_19enx2d_di" bpmnElement="Flow_19enx2d">
         <di:waypoint x="2120" y="180" />
-        <di:waypoint x="2190" y="180" />
+        <di:waypoint x="2180" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0179hmu_di" bpmnElement="Flow_0179hmu">
-        <di:waypoint x="2290" y="180" />
+        <di:waypoint x="2300" y="180" />
         <di:waypoint x="2550" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_01tcpcf_di" bpmnElement="Flow_01tcpcf">
@@ -1404,7 +1404,7 @@ biopsy of lung (procedure)</bpmn2:text>
       <bpmndi:BPMNEdge id="Flow_02tnxkc_di" bpmnElement="Flow_02tnxkc">
         <di:waypoint x="4260" y="155" />
         <di:waypoint x="4260" y="66" />
-        <di:waypoint x="4400" y="66" />
+        <di:waypoint x="4380" y="66" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="4264" y="110" width="23" height="14" />
         </bpmndi:BPMNLabel>
@@ -1412,17 +1412,17 @@ biopsy of lung (procedure)</bpmn2:text>
       <bpmndi:BPMNEdge id="Flow_14hmhmz_di" bpmnElement="Flow_14hmhmz">
         <di:waypoint x="4260" y="205" />
         <di:waypoint x="4260" y="300" />
-        <di:waypoint x="4400" y="300" />
+        <di:waypoint x="4380" y="300" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="4264" y="250" width="23" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0w7qcbe_di" bpmnElement="Flow_0w7qcbe">
-        <di:waypoint x="4500" y="300" />
+        <di:waypoint x="4520" y="300" />
         <di:waypoint x="4640" y="300" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1ka1k56_di" bpmnElement="Flow_1ka1k56">
-        <di:waypoint x="4500" y="66" />
+        <di:waypoint x="4520" y="66" />
         <di:waypoint x="4640" y="66" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1v6kn4g_di" bpmnElement="Flow_1v6kn4g">
@@ -1507,10 +1507,10 @@ biopsy of lung (procedure)</bpmn2:text>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0p5pfn9_di" bpmnElement="Flow_0p5pfn9">
         <di:waypoint x="6640" y="190" />
-        <di:waypoint x="6750" y="190" />
+        <di:waypoint x="6740" y="190" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_05c2s62_di" bpmnElement="Flow_05c2s62">
-        <di:waypoint x="6850" y="190" />
+        <di:waypoint x="6860" y="190" />
         <di:waypoint x="6960" y="190" />
         <di:waypoint x="6960" y="272" />
       </bpmndi:BPMNEdge>
@@ -1557,9 +1557,11 @@ biopsy of lung (procedure)</bpmn2:text>
       <bpmndi:BPMNEdge id="Flow_0lw2jfp_di" bpmnElement="Flow_0lw2jfp">
         <di:waypoint x="7670" y="175" />
         <di:waypoint x="7670" y="130" />
+        <di:waypoint x="7790" y="130" />
+        <di:waypoint x="7790" y="190" />
         <di:waypoint x="7840" y="190" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="7743" y="136" width="73" height="27" />
+          <dc:Bounds x="7697" y="100" width="73" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_02a5pgf_di" bpmnElement="Flow_02a5pgf">
@@ -1576,7 +1578,7 @@ biopsy of lung (procedure)</bpmn2:text>
         <di:waypoint x="7773" y="440" />
         <di:waypoint x="7840" y="440" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="7718" y="354" width="73" height="27" />
+          <dc:Bounds x="7697" y="350" width="73" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0yraog6_di" bpmnElement="Flow_0yraog6">
@@ -1686,16 +1688,16 @@ biopsy of lung (procedure)</bpmn2:text>
         <dc:Bounds x="9100" y="288" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_StemCells_di" bpmnElement="Activity_StemCells">
-        <dc:Bounds x="9200" y="170" width="100" height="80" />
+        <dc:Bounds x="9190" y="165" width="120" height="90" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_EndEncounterIV_di" bpmnElement="TextAnnotation_EndEncounterIV">
-        <dc:Bounds x="9215" y="350" width="102" height="57" />
+        <dc:Bounds x="9215" y="335" width="102" height="72" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_StemGateway_1_di" bpmnElement="Flow_StemGateway_1">
         <di:waypoint x="9125" y="288" />
         <di:waypoint x="9125" y="210" />
-        <di:waypoint x="9200" y="210" />
+        <di:waypoint x="9190" y="210" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="9132" y="246" width="16" height="14" />
         </bpmndi:BPMNLabel>
@@ -1708,13 +1710,13 @@ biopsy of lung (procedure)</bpmn2:text>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_StemCells_to_Cycle_di" bpmnElement="Flow_StemCells_to_Cycle">
-        <di:waypoint x="9300" y="210" />
+        <di:waypoint x="9310" y="210" />
         <di:waypoint x="9430" y="210" />
         <di:waypoint x="9430" y="273" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_EndEncounterIV_di" bpmnElement="Association_EndEncounterIV">
         <di:waypoint x="9265" y="313" />
-        <di:waypoint x="9266" y="350" />
+        <di:waypoint x="9266" y="335" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_092d7h1_di" bpmnElement="Flow_092d7h1">
         <di:waypoint x="4840" y="180" />
@@ -1832,8 +1834,8 @@ biopsy of lung (procedure)</bpmn2:text>
         <di:waypoint x="7957" y="268" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_15fx210_di" bpmnElement="Association_15fx210">
-        <di:waypoint x="7939" y="406" />
-        <di:waypoint x="7952" y="398" />
+        <di:waypoint x="7939" y="408" />
+        <di:waypoint x="7956" y="398" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_0hvfh9y_di" bpmnElement="Association_0hvfh9y">
         <di:waypoint x="7940" y="526" />
@@ -1841,7 +1843,7 @@ biopsy of lung (procedure)</bpmn2:text>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_02rtudz_di" bpmnElement="Association_02rtudz">
         <di:waypoint x="7940" y="661" />
-        <di:waypoint x="8080" y="669" />
+        <di:waypoint x="8090" y="669" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_1r60qal_di" bpmnElement="Association_1r60qal">
         <di:waypoint x="7940" y="829" />
@@ -1868,12 +1870,12 @@ biopsy of lung (procedure)</bpmn2:text>
         <di:waypoint x="2996" y="158" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_12kljmh_di" bpmnElement="Association_12kljmh">
-        <di:waypoint x="2420" y="180" />
+        <di:waypoint x="2425" y="180" />
         <di:waypoint x="2433" y="166" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_0uknex9_di" bpmnElement="Association_0uknex9">
-        <di:waypoint x="8712.5" y="313" />
-        <di:waypoint x="8752" y="283" />
+        <di:waypoint x="8713" y="313" />
+        <di:waypoint x="8762" y="267" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_1j7l9vz_di" bpmnElement="Association_1j7l9vz">
         <di:waypoint x="3638" y="140" />

@@ -665,13 +665,13 @@ Injectable Solution</bpmn2:text>
       <bpmndi:BPMNShape id="Gateway_0th8m7n_di" bpmnElement="Gateway_0th8m7n" isMarkerVisible="true">
         <dc:Bounds x="2915" y="1185" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2993" y="1200" width="54" height="27" />
+          <dc:Bounds x="2882" y="1242" width="54" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0viis4b_di" bpmnElement="Event_0viis4b">
         <dc:Bounds x="3172" y="1062" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3157" y="1105" width="66" height="14" />
+          <dc:Bounds x="3157" y="1043" width="66" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1i88uwn_di" bpmnElement="Activity_1i88uwn">
@@ -779,7 +779,7 @@ Injectable Solution</bpmn2:text>
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1myikdj_di" bpmnElement="TextAnnotation_1myikdj">
-        <dc:Bounds x="3780" y="1099" width="120" height="57" />
+        <dc:Bounds x="3780" y="1099" width="130" height="57" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1w77s88_di" bpmnElement="TextAnnotation_1w77s88">
@@ -978,7 +978,7 @@ Injectable Solution</bpmn2:text>
         <di:waypoint x="4240" y="1210" />
         <di:waypoint x="4240" y="1460" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="4237" y="1314" width="23" height="14" />
+          <dc:Bounds x="4246" y="1314" width="23" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1ly2iqa_di" bpmnElement="Flow_1ly2iqa">

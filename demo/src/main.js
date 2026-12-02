@@ -105,11 +105,30 @@ function waitForLayout(canvas, maxFrames = 30) {
   });
 }
 
+// The opening view of a diagram: the whole diagram if it fits at a readable size, otherwise its
+// beginning (the start event is on the left) at the smallest readable zoom. A margin keeps the
+// palette on the left from covering the first elements.
+const MIN_OPENING_ZOOM = 0.6;
+const OPENING_MARGIN = 30;
+
 async function fitViewport() {
   const canvas = modeler.get('canvas');
   await waitForLayout(canvas);
   try {
     canvas.zoom('fit-viewport');
+    const { inner, outer } = canvas.viewbox();
+    if (!(outer.width > 0 && outer.height > 0 && inner.width > 0 && inner.height > 0)) return;
+    const container = canvas.getContainer().getBoundingClientRect();
+    const palette = canvas.getContainer().querySelector('.djs-palette')?.getBoundingClientRect();
+    const left = (palette && palette.width ? palette.right - container.left : 0) + OPENING_MARGIN;
+    const fit = Math.min((outer.width - left - OPENING_MARGIN) / inner.width, (outer.height - 2 * OPENING_MARGIN) / inner.height, 1);
+    const scale = Math.max(fit, MIN_OPENING_ZOOM);
+    canvas.viewbox({
+      x: inner.x - left / scale,
+      y: inner.y - OPENING_MARGIN / scale,
+      width: outer.width / scale,
+      height: outer.height / scale
+    });
   } catch (zoomErr) {
     console.error('failed to fit viewport (diagram is still imported and usable)', zoomErr);
   }

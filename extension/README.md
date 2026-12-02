@@ -14,7 +14,9 @@ into Synthea modules. The parts:
 - `src/` — the bpmn-js module (`index.js`, the `additionalModules` entry): the Synthea group of the
   properties panel (`SyntheaPropertiesProvider.js`, with `descriptions.js` and `fieldValidation.js`),
   the palette and replace menu filters, the `Initial` default of start events, the rule that
-  forbids boundary events, and the lint and converter messages in the panel (`SyntheaDiagnostics.js`). Try it with the [`demo/`](../demo/) modeler (`npm run demo`).
+  forbids boundary events, the lint and converter messages in the panel (`SyntheaDiagnostics.js`), and
+  line breaks after underscores in the drawn names, so `Brief_Examination` is not cut mid-word
+  (`SyntheaLabelBreaks.js`, display only). Try it with the [`demo/`](../demo/) modeler (`npm run demo`).
 - `src/converter/` — the converter from BPMN to Synthea modules (`convert.mjs`, exported as
   `bpmn-js-synthea-extension/converter`) and its command line `bpmn2gmf` (`cli.mjs`). See
   [`docs/converter-overview.md`](../docs/converter-overview.md).

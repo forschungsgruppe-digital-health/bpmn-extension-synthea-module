@@ -1,8 +1,9 @@
 /**
  * Entry point of the extension: the bpmn-js module that wires the parts together (the
  * properties panel provider, the replace menu filter, the palette and context pad filter, the
- * `Initial` default of start events, the modeling rule that forbids boundary events and the lint and
- * converter messages in the panel, SyntheaDiagnostics). The moddle descriptor is a separate entry point (`bpmn-js-synthea-extension/model`).
+ * `Initial` default of start events, the modeling rule that forbids boundary events, the lint and
+ * converter messages in the panel (SyntheaDiagnostics) and line breaks after underscores in the
+ * drawn names (SyntheaLabelBreaks)). The moddle descriptor is a separate entry point (`bpmn-js-synthea-extension/model`).
  */
 import SyntheaPropertiesProvider from './SyntheaPropertiesProvider.js';
 import SyntheaReplaceMenuFilter from './SyntheaReplaceMenuFilter.js';
@@ -10,6 +11,7 @@ import SyntheaNoBoundaryRules from './SyntheaNoBoundaryRules.js';
 import SyntheaPaletteFilter from './SyntheaPaletteFilter.js';
 import SyntheaStartEventDefaults from './SyntheaStartEventDefaults.js';
 import SyntheaDiagnostics from './SyntheaDiagnostics.js';
+import SyntheaLabelBreaks from './SyntheaLabelBreaks.js';
 
 /**
  * The bpmn-js editor module for the synthea extension, injected via
@@ -22,20 +24,21 @@ import SyntheaDiagnostics from './SyntheaDiagnostics.js';
  * SetAttributeConfig, AssignToAttributeConfig, and ReferencedByAttributeConfig
  * (the assign/reference pair for linking a *End/Death state back to the
  * *Onset/Order/Start state it concerns), plus the clinical-state groups: Code,
- * Symptom, Observation, Value, Medication, Care plan activity, Imaging series and
+ * Symptom, Observation, Value, Medication, Care Plan Activity, Imaging Series and
  * the read-only list of report observations.
  */
 export default {
   __init__: [
     'syntheaPropertiesProvider', 'syntheaReplaceMenuFilter', 'syntheaNoBoundaryRules',
-    'syntheaPaletteFilter', 'syntheaStartEventDefaults', 'syntheaDiagnostics'
+    'syntheaPaletteFilter', 'syntheaStartEventDefaults', 'syntheaDiagnostics', 'syntheaLabelBreaks'
   ],
   syntheaPropertiesProvider: ['type', SyntheaPropertiesProvider],
   syntheaReplaceMenuFilter: ['type', SyntheaReplaceMenuFilter],
   syntheaNoBoundaryRules: ['type', SyntheaNoBoundaryRules],
   syntheaPaletteFilter: ['type', SyntheaPaletteFilter],
   syntheaStartEventDefaults: ['type', SyntheaStartEventDefaults],
-  syntheaDiagnostics: ['type', SyntheaDiagnostics]
+  syntheaDiagnostics: ['type', SyntheaDiagnostics],
+  syntheaLabelBreaks: ['type', SyntheaLabelBreaks]
 };
 
 /**
