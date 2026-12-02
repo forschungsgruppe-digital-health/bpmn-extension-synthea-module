@@ -1,5 +1,5 @@
 ---
-title: Draw a patient pathway. Get a Synthea module.
+title: Draw a Patient Pathway. Get a Synthea Module.
 description: An extension for bpmn.io that turns BPMN patient pathways into Synthea modules for synthetic patient populations.
 ---
 
@@ -12,21 +12,21 @@ simulate synthetic patient populations that follow your pathway.
 <LinkButton href={`${import.meta.env.BASE_URL}start/basics/`} icon="right-arrow">Start with the basics</LinkButton>{' '}
 <LinkButton href={`${import.meta.env.BASE_URL}modeler/`} variant="secondary">Open the modeler</LinkButton>
 
-## Read in this order
+## Read in This Order
 
 No prior knowledge of BPMN or Synthea is needed. The sidebar follows the same order, and every page ends with a link to the next one.
 
 <ol>
   <li><strong><a href={`${import.meta.env.BASE_URL}start/basics/`}>Basics</a></strong>: what BPMN and Synthea are, in five minutes.</li>
   <li><strong><a href={`${import.meta.env.BASE_URL}start/quickstart/`}>Quickstart</a></strong>: convert an example and draw a tiny pathway of your own, in the browser.</li>
-  <li><strong><a href={`${import.meta.env.BASE_URL}modeling/modeling-guide/`}>Modeling guide</a></strong>: how to draw each kind of step. Use it as a manual from here on.</li>
-  <li><strong><a href={`${import.meta.env.BASE_URL}convert/converter-overview/`}>Check and convert</a></strong>: what the checks and the converter do, and what their messages mean.</li>
-  <li><strong><a href={`${import.meta.env.BASE_URL}background/synthea/`}>Background</a></strong> and <strong><a href={`${import.meta.env.BASE_URL}developers/concepts/`}>For developers</a></strong>: Synthea in depth, and how a BPMN extension works if you want to build your own.</li>
+  <li><strong><a href={`${import.meta.env.BASE_URL}modeling/modeling-guide/`}>Modeling Guide</a></strong>: how to draw each kind of step. Use it as a manual from here on.</li>
+  <li><strong><a href={`${import.meta.env.BASE_URL}convert/converter-overview/`}>Check and Convert</a></strong>: what the checks and the converter do, and what their messages mean.</li>
+  <li><strong><a href={`${import.meta.env.BASE_URL}background/synthea/`}>Background</a></strong> and <strong><a href={`${import.meta.env.BASE_URL}developers/concepts/`}>For Developers</a></strong>: Synthea in depth, and how a BPMN extension works if you want to build your own.</li>
 </ol>
 
 Stuck on a word? The [glossary](/start/glossary/) explains them all.
 
-## What it is
+## What It Is
 
 Synthea describes a disease course as a JSON state machine. That is precise, but hard for clinicians
 to read and review. Here the diagram stays the source: you model the pathway in BPMN, attach the
@@ -55,7 +55,7 @@ It becomes this Synthea state:
 }
 ```
 
-## How it works
+## How It Works
 
 Four steps, each with a tool that checks the result.
 
@@ -66,29 +66,29 @@ Four steps, each with a tool that checks the result.
    ([converter overview](/convert/converter-overview/)).
 4. **Simulate.** Run the modules in Synthea to generate synthetic patients.
 
-## What you can use it for
+## What You Can Use It For
 
 <CardGrid>
-  <Card title="Synthetic cohorts along a pathway" icon="seti:json">
+  <Card title="Synthetic Cohorts Along a Pathway" icon="seti:json">
     Generate patient populations that follow a modeled clinical pathway, such as lung cancer, for tests
     and demos without real patient data.
   </Card>
-  <Card title="Reviewable pathway models" icon="open-book">
+  <Card title="Reviewable Pathway Models" icon="open-book">
     Let clinicians read and discuss the pathway as a diagram, while the JSON is produced from it
     instead of written by hand.
   </Card>
-  <Card title="Automatic model checks" icon="approve-check">
+  <Card title="Automatic Model Checks" icon="approve-check">
     Find missing fields, broken branches and unsupported constructs before Synthea runs, with an
     explanation for each message.
   </Card>
-  <Card title="Building your own extension?" icon="puzzle">
+  <Card title="Building Your Own Extension?" icon="puzzle">
     Start from the [extension template](https://forschungsgruppe-digital-health.github.io/bpmn-extension-template/):
     model descriptor, lint plugin, editor module and checks. How this extension uses them is in
-    [Concepts for developers](/developers/concepts/).
+    [Concepts for Developers](/developers/concepts/).
   </Card>
 </CardGrid>
 
-## Is it a good fit?
+## Is It a Good Fit?
 
 | You want to… | Fit |
 |---|---|
@@ -103,18 +103,18 @@ This is research software under active development. Check the
 [issues](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues) before
 you depend on it.
 
-## Try it with real examples
+## Try It with Real Examples
 
 In the modeler you open your own files, and they never leave your browser. To try it without a file of your own, use its **Examples** menu: it opens the real lung cancer pathway, one main module and four submodules. **Convert to Synthea** then shows the module each one becomes. The same files are here to download:
 
-- [Lung cancer (main pathway)](/examples/synthea-lung-cancer.bpmn), which calls the four submodules
+- [Lung Cancer (Main Pathway)](/examples/synthea-lung-cancer.bpmn), which calls the four submodules
 - [Probabilities](/examples/lung-cancer-probabilities-submodule.bpmn)
-- [Treatment cycle](/examples/lung-cancer-treatment-submodule.bpmn)
-- [Symptom check](/examples/symptom-check-submodule.bpmn)
+- [Treatment Cycle](/examples/lung-cancer-treatment-submodule.bpmn)
+- [Symptom Check](/examples/symptom-check-submodule.bpmn)
 - [Anemia](/examples/anemia-submodule.bpmn)
-- [Converter result](/modules/): the JSON modules and the report built from these pathways at the latest merge
+- [Converter Result](/modules/): the JSON modules and the report built from these pathways at the latest merge
 
-## Part of a family of extensions
+## Part of a Family of Extensions
 
 Other bpmn.io extensions from the Forschungsgruppe Digital Health:
 

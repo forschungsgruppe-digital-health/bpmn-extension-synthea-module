@@ -1,4 +1,4 @@
-# ADR-0002: Model Encounter/EncounterEnd as flow nodes, not TextAnnotation
+# ADR-0002: Model Encounter/EncounterEnd as Flow Nodes, Not TextAnnotation
 
 - **Status:** superseded by [ADR-0003](0003-encounter-context-implicit-scoping.md)
 - **Date:** 2026-09-14
@@ -61,7 +61,7 @@ We model `Encounter`/`EncounterEnd` as ordinary flow nodes (`Task` / `EndEvent`
   Synthea equivalent to model as a flow node's own state type, so the same
   argument doesn't directly transfer.
 
-## Alternatives considered
+## Alternatives Considered
 
 - **Keep `Encounter` as `TextAnnotation`, give `WellnessConfig` an explicit
   cross-reference attribute** (e.g. `encounterState`) — rejected: the

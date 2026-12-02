@@ -1,4 +1,4 @@
-# Modeling playground (demo)
+# Modeling Playground (Demo)
 
 An interactive [bpmn-js](https://bpmn.io) modeler for the Synthea extension — open a
 diagram, select an element, edit its `synthea:` properties groups (e.g. `State type`,
@@ -9,7 +9,7 @@ This is a **private, non-published** workspace (it is not in the npm package's
 deterministic checks in the repo root (`npm run validate`, `npm run xsd:ext`)
 remain the source of truth for pass/fail.
 
-## What it wires up
+## What It Wires Up
 
 It instantiates a bpmn-js `Modeler` with the **real** repo artifacts — no copies:
 
@@ -26,7 +26,7 @@ So whatever you change in `extension/` is reflected here on the next reload.
 
 `npm run demo:build` builds the modeler as a static app. The GitHub Pages workflow builds it the same way, as one part of the whole site (`tools/build-site.mjs`, see below).
 
-## Problems while you draw, and when you convert
+## Problems While You Draw, and When You Convert
 
 The lint runs live, so a mistake shows while you model it. The conversion runs only when you ask for
 it. The two are shown apart:
@@ -60,7 +60,7 @@ The two slots are the whole mental model: **`moddleExtensions` is the data layer
 > `../extension/src/SyntheaPropertiesProvider.js`; [`../docs/extension-matrix.md`](../docs/extension-matrix.md)
 > lists it per state type.
 
-## Run it
+## Run It
 
 From the repo root (deps are installed once via the workspace):
 
@@ -71,7 +71,7 @@ npm run demo       # vite dev server → http://localhost:5173/modeler/
 
 Or from here: `npm run dev` / `npm run build` / `npm run preview`.
 
-## Where it can run
+## Where It Can Run
 
 - **Locally** — `npm run demo`.
 - **Dev container / GitHub Codespaces** — `.devcontainer/` installs everything

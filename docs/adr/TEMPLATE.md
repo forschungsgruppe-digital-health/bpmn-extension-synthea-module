@@ -1,4 +1,4 @@
-# ADR-NNNN: short decision title
+# ADR-NNNN: Short Decision Title
 
 - **Status:** proposed | accepted | superseded by ADR-XXXX
 - **Date:** YYYY-MM-DD
@@ -19,7 +19,7 @@ that a reader can tell whether a later change conforms to or violates it.
 What becomes easier and what becomes harder as a result — positive, negative, and
 neutral. Note any follow-up work, risks, or things to revisit.
 
-## Alternatives considered
+## Alternatives Considered
 
 - **Option A** — why it was not chosen.
 - **Option B** — why it was not chosen.

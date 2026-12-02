@@ -4,7 +4,7 @@ Thanks for contributing. This project enforces conformance automatically, so
 most rules are checked for you — keep the pipeline green and follow the commit
 convention.
 
-## Development setup
+## Development Setup
 
 ```bash
 npm install        # Node 22+; sets up the workspaces (lint plugin + demo)
@@ -36,14 +36,14 @@ engine run (`synthea:smoke`) run on their own. The commands you will use most:
 For every lint rule you add, add a positive fixture in `examples/valid/` **and**
 a deliberately broken one in `examples/invalid/`.
 
-## Pull requests
+## Pull Requests
 
 - Branch from `dev`; keep PRs focused.
 - `npm run validate` must pass locally before opening the PR.
 - CI (`.github/workflows/validate.yml`) re-runs every check on the PR.
 - Record non-obvious architectural decisions as an ADR under `docs/adr/`.
 
-## Commit messages — Conventional Commits
+## Commit Messages — Conventional Commits
 
 Releases and version bumps are automated by
 [Release Please](https://github.com/googleapis/release-please), which reads
@@ -78,7 +78,7 @@ chore: release 1.0.0
 Release-As: 1.0.0
 ```
 
-## How a release happens
+## How a Release Happens
 
 1. You merge Conventional Commits into `dev`.
 2. Release Please opens (and keeps updating) a **release PR** that bumps the
@@ -94,7 +94,7 @@ generated `CHANGELOG.md`. Consumers install it from git or as a file dependency
 Never hand-edit the version in `package.json` or the manifest — let Release
 Please own it.
 
-### Release setup and known limits
+### Release Setup and Known Limits
 
 - **Branch:** Release Please runs on a push to `dev` (`.github/workflows/release-please.yml`)
   and opens the release PR against `dev`. `main` carries no release workflow.

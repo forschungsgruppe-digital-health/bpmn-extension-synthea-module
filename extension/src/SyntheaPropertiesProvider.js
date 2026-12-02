@@ -603,7 +603,7 @@ function DocumentationOnlyEntry(props) {
 function createDocumentationOnlyGroup(element) {
   return {
     id: 'synthea-documentation-only',
-    label: 'Documentation only',
+    label: 'Documentation Only',
     entries: [
       { id: 'synthea-documentation-only-switch', element, component: DocumentationOnlyEntry }
     ]
@@ -1366,7 +1366,7 @@ function createStateDetailGroups(element) {
   if (type === 'VitalSign') {
     groups.push({
       id: 'synthea-vital-sign',
-      label: 'Vital sign',
+      label: 'Vital Sign',
       entries: [{ id: 'synthea-vital-sign-name', element, component: VitalSignNameEntry, isEdited: isTextFieldEntryEdited }]
     });
   }
@@ -1517,7 +1517,7 @@ function ReportObservationsEntry(props) {
 function createReportObservationsGroup(element) {
   return {
     id: 'synthea-report-observations',
-    label: 'Report observations',
+    label: 'Report Observations',
     entries: [{ id: 'synthea-report-observations-list', element, component: ReportObservationsEntry }]
   };
 }
@@ -1547,7 +1547,7 @@ function createPrescriptionGroup(element) {
 function createCarePlanActivityGroup(element) {
   return {
     id: 'synthea-careplan-activity',
-    label: 'Care plan activity',
+    label: 'Care Plan Activity',
     entries: [
       { id: 'synthea-activity-code', element, component: ActivityCodeEntry, isEdited: isTextFieldEntryEdited },
       { id: 'synthea-activity-display', element, component: ActivityDisplayEntry, isEdited: isTextFieldEntryEdited }
@@ -1560,7 +1560,7 @@ function createImagingSeriesGroup(element) {
   const edited = isTextFieldEntryEdited;
   return {
     id: 'synthea-imaging-series',
-    label: 'Imaging series',
+    label: 'Imaging Series',
     entries: [
       { id: 'synthea-series-body-site-code', element, component: SeriesBodySiteCodeEntry, isEdited: edited },
       { id: 'synthea-series-body-site-display', element, component: SeriesBodySiteDisplayEntry, isEdited: edited },

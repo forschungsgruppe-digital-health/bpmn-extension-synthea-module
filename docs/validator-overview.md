@@ -1,10 +1,10 @@
-# What the validator does
+# What the Validator Does
 
 `npm run validate` runs every automated check of this repository in one go. The exit code is the decision; do not judge conformance by reading a diagram. CI (`.github/workflows/validate.yml`) runs the same checks.
 
 The checks follow the three levels of Kramer et al. 2025 ("Leveraging Generative AI to Enhance Synthea Module Development", arXiv:2507.21123): Level 1 is the structure and order of a module, Level 2 its clinical content against the source, Level 3 the simulated population. Everything described here is Level 1; the last section says what is not automated.
 
-## Two stages: the diagram, then the conversion
+## Two Stages: The Diagram, Then the Conversion
 
 `npm run validate` is two stages with a clear hand-over between them:
 
@@ -13,11 +13,11 @@ The checks follow the three levels of Kramer et al. 2025 ("Leveraging Generative
 
 The contract between the two is the first stage: a diagram that passes it converts without an error (`extension/test/lint-contract.test.mjs` tests this for the errors of the converter). The same first-stage checks run live in the modeler demo, so the author sees a problem while drawing; the conversion itself runs there only when the author presses **Convert to Synthea**.
 
-## The steps
+## The Steps
 
 `npm run validate` runs these in order. Steps 1 to 5 are stage one (the extension and the diagrams, and the generated type reference), steps 6 and 7 check the package and its source (conventions, JSDoc), steps 8 to 10 are stage two (the Synthea modules the converter generates).
 
-### Extension and diagrams
+### Extension and Diagrams
 
 | # | Check | Command and files | What it covers |
 |---|---|---|---|
@@ -31,7 +31,7 @@ The contract between the two is the first stage: a diagram that passes it conver
 
 "XSD passed" never means "extension valid": the XSD does not cover `<extensionElements>`. Checks 2 and 4 plus the lint do.
 
-### Generated Synthea modules
+### Generated Synthea Modules
 
 | # | Check | Command and files | What it covers |
 |---|---|---|---|
@@ -41,13 +41,13 @@ The contract between the two is the first stage: a diagram that passes it conver
 
 The converter checks its own output while it converts (`verify.mjs`, `verify-flow.mjs`, and `codes.mjs` for the code system of each state type). Steps 9 and 10 run those checks, and a module with an error is not written.
 
-### Not part of `validate`
+### Not Part of `validate`
 
 - `lint:invalid` is the opposite of step 1: the files in `examples/invalid/` must keep failing. CI runs it as a separate step.
 - `npm run synthea:smoke` (`tools/synthea-smoke.mjs`) starts the real Synthea engine (needs Java and `synthea-with-dependencies.jar`) and fails if Synthea cannot load a module or find a submodule.
 - `npm run check:attributes` (`tools/check-attribute-usage.mjs`) lists which attribute names occur in which files. Synthea attributes have no namespace: the same name in two modules is the same attribute.
 
-## Structure of a module: the JSON Schema
+## Structure of a Module: The JSON Schema
 
 `extension/src/converter/module.schema.json` is generated, never edited by hand (`npm run schema:gen` rewrites it). It is a second statement of the rules in `required-fields.mjs`, not an independent check; it exists so people who write or edit Synthea JSON without our converter can validate it (editors read a JSON Schema for completion and errors). `.vscode/settings.json` points VS Code at it for the modules in `extension/test/golden/`: opening one underlines a missing field and offers the state types while typing. This happens in the editor only; it changes no file and is no part of `validate`. For your own modules, add their path to `fileMatch`.
 
@@ -60,7 +60,7 @@ The converter checks its own output while it converts (`verify.mjs`, `verify-flo
 
 It was tried on the 536 modules shipped with Synthea 4.0.0: 535 are valid. The one that is not (`urinary_tract_infections`, state `Care Pathways`) is a `Simple` state without a transition, which is a defect in that module. The first run found 37 more, all caused by our own list being too strict, and `required-fields.mjs` was loosened for it: `distribution` (GMF v2) is a third choice next to `exact` and `range` on `Delay`, `Observation` and `Symptom`; `Observation` also allows `sampled_data` and `attachment`; an `Observation` with a `value_code` needs no `unit`. Nothing was made stricter. The schema does not demand that the `Initial` state has the type `Initial`, because `encounter/vitals` ships without it.
 
-## Order of states: the order checks
+## Order of States: The Order Checks
 
 `extension/src/converter/verify-flow.mjs` runs inside the converter (steps 9 and 10). The rules come from the States wiki and from the eight Level 1 checks of Kramer et al. Five of those checks existed before: path integrity (`STATE_UNREACHABLE`), transition completeness (`NO_TRANSITION`, `TERMINAL_HAS_TRANSITION`), existing sub-modules and targets (`SUBMODULE_NOT_FOUND`, `TRANSITION_TARGET_MISSING`), probabilities that sum to 1 (`DISTRIBUTION_SUM`, lint `probability-sum-valid`), and an EncounterEnd for every Encounter, which the converter derives from `encounterId`. A long Delay (a day or more after the last state of an encounter, a week or more inside it) ends the encounter there, so it does not keep one open for months, which Kramer et al. observed. The rules below are the rest. To see how many false alarms they give, they were run once over the 536 modules shipped in `synthea-with-dependencies.jar` (v4.0.0; 97 of them are not called by another module). This is a one-off measurement, not part of `validate`.
 
@@ -92,7 +92,7 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `golden.test.mjs` | the five `examples/lung-cancer/` files convert to exactly the modules in `golden/` |
 | `lung-cancer.test.mjs` | two facts about the converted pathway: the treatment cycle never returns, every call of the anemia module follows an `EncounterEnd` |
 
-## What is not automated
+## What Is Not Automated
 
 - **Level 2, clinical content against the source:** the author reviews the pathway by hand. Kramer et al. let an LLM score the module against a disease profile and put a requirement number on every state; we do neither.
 - **Level 3, the simulated population:** comparing rates with real ones, as Chen et al. 2019 ("The validity of synthetic clinical data", BMC Med Inform Decis Mak 19:44) did, needs a reference value from the pathway author. Without one, a run through `synthea:smoke` that reports states and branches no patient reaches would be possible; it is not built. The paper is from 2018 and measures Synthea of that time, so its findings are a reason for Level 3, not a statement about Synthea v4.

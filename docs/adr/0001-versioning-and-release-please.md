@@ -1,4 +1,4 @@
-# ADR-0001: One SemVer across all extension artifacts, namespace URI excluded
+# ADR-0001: One SemVer Across All Extension Artifacts, Namespace URI Excluded
 
 - **Status:** accepted
 - **Date:** 2026-06-27
@@ -49,7 +49,7 @@ the XSD, applied automatically by Release Please — and we leave the namespace
 - Cost: the descriptor carries a `version` field that moddle ignores, and the XSD
   carries a version comment. Both verified harmless (round-trip is clean).
 
-## Alternatives considered
+## Alternatives Considered
 
 - **An `xml` updater on a schema `version` attribute** — rejected: release-please
   attribute/namespace handling is less certain than the generic text updater, and

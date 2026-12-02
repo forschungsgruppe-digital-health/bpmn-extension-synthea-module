@@ -1,4 +1,4 @@
-# Concepts — what a BPMN extension is and how the pieces fit together
+# Concepts — What a BPMN Extension Is and How the Pieces Fit Together
 
 A primer for anyone new to the [bpmn.io](https://bpmn.io) stack. If you already
 know bpmn-js and bpmn-moddle, the root [`README.md`](../README.md) is enough —
@@ -6,7 +6,7 @@ start there. This page fills in the background the README assumes.
 
 ---
 
-## 1. Why extensions exist
+## 1. Why Extensions Exist
 
 [BPMN 2.0](https://www.omg.org/spec/BPMN/2.0.2/) is an OMG standard with a fixed
 vocabulary: tasks, events, gateways, sequence flows, lanes, and so on. That
@@ -43,7 +43,7 @@ Two rules make this safe:
 A "BPMN extension" in the bpmn.io sense is therefore the bundle of artifacts
 that **define, validate, and (optionally) edit** that namespaced data.
 
-### What the OMG spec says about this
+### What the OMG Spec Says About This
 
 The OMG BPMN 2.0 specification builds this escape hatch in deliberately (its
 *Extensibility* section, 8.2.3). Two consequences matter here.
@@ -83,7 +83,7 @@ In this repository that job is done by the **moddle round-trip** and the
 
 ---
 
-## 2. The bpmn.io toolchain — who does what
+## 2. The bpmn.io Toolchain — Who Does What
 
 The bpmn.io project is a family of small, composable libraries. You rarely touch
 all of them, but it helps to know the layers:
@@ -103,7 +103,7 @@ data — but only the read/write layer (the moddle descriptor) is mandatory.
 
 ---
 
-## 3. Two schemas, two scopes — XSD vs. the moddle descriptor
+## 3. Two Schemas, Two Scopes — XSD vs. the moddle Descriptor
 
 The single most common point of confusion is the relationship between the
 **BPMN20.xsd** and your **moddle descriptor**. They are both "schemas," but they
@@ -130,7 +130,7 @@ What about *semantic* constraints the moddle descriptor can't express — e.g.
 "must" is a rule. Those go in the **bpmnlint plugin**. That is the whole reason the plugin
 exists.
 
-### Optional: an extension XSD for XSD-native consumers
+### Optional: An Extension XSD for XSD-native Consumers
 
 You don't *need* an XSD for your extension (Section 1 explains why — `lax`). But
 you can generate one, and sometimes it's worth it:
@@ -157,7 +157,7 @@ semantic rules stay in the lint plugin.
 
 ---
 
-## 4. How it all fits together at runtime
+## 4. How It All Fits Together at Runtime
 
 When a `.bpmn` file is loaded, edited, and saved, the data flows like this — and
 each validation tool inspects a different stage:
@@ -176,7 +176,7 @@ each validation tool inspects a different stage:
 The deterministic tools — not any reading of the diagram — make the pass/fail
 call. See [`README.md`](../README.md) for the exact commands and the CI wiring.
 
-### Wiring it into a modeler — `moddleExtensions` vs `additionalModules`
+### Wiring It into a Modeler — `moddleExtensions` vs `additionalModules`
 
 A consumer plugs your extension into a bpmn-js `Modeler` (or `Viewer`) through
 two separate slots, and the distinction *is* the mental model:
@@ -226,7 +226,7 @@ The terms of the extension machinery. The words of the pathway side (state, tran
 
 ---
 
-## 6. Further reading
+## 6. Further Reading
 
 **Building a bpmn.io extension — the canonical examples:**
 

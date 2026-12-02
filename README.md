@@ -39,21 +39,21 @@ Veröffentlichung liegt bei den Autor:innen.
 
 </details>
 
-## Table of contents
+## Table of Contents
 
 - [Funding](#funding)
-- [What is in the repository](#what-is-in-the-repository)
-- [Quick start](#quick-start)
-- [What the XML looks like](#what-the-xml-looks-like)
+- [What Is in the Repository](#what-is-in-the-repository)
+- [Quick Start](#quick-start)
+- [What the XML Looks Like](#what-the-xml-looks-like)
 - [From BPMN to Synthea](#from-bpmn-to-synthea)
-- [What is supported and what is not](#what-is-supported-and-what-is-not)
-- [Where do I change what?](#where-do-i-change-what)
+- [What Is Supported and What Is Not](#what-is-supported-and-what-is-not)
+- [Where Do I Change What?](#where-do-i-change-what)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
 - [Citation](#citation)
 - [License](#license)
 
-## What is in the repository
+## What Is in the Repository
 
 | Part | Where | What it does |
 |---|---|---|
@@ -68,7 +68,7 @@ Veröffentlichung liegt bei den Autor:innen.
 | **Demo** | `demo/` | A bpmn-js modeler with the extension, for trying it by hand. Not published. |
 | **Documentation** | `docs/`, `docs-site/` | Modeling guide, mapping rules, converter concept, extension matrix, architecture decisions; `docs-site/` builds the GitHub Pages site from them. |
 
-## Quick start
+## Quick Start
 
 Requires Node.js 22 or newer.
 
@@ -92,7 +92,7 @@ change, a conversion and a tiny pathway of your own, in about ten minutes. On th
 [live preview](https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/) the same
 guides sit next to the modeler.
 
-## What the XML looks like
+## What the XML Looks Like
 
 Everything is stored as standard BPMN `extensionElements` in the namespace `synthea:`; tools that do not
 know the extension keep the model unchanged:
@@ -123,7 +123,7 @@ docker compose run --rm testdata                                  # the same in 
 `--fuse-gateways`), the stages of the converter, how to convert your own pathway and the options of the
 test data script.
 
-## What is supported and what is not
+## What Is Supported and What Is Not
 
 Exclusive gateways with probabilities or conditions on their flows, timers, call activities and
 sub-processes convert directly; structured parallel and inclusive blocks are rewritten into a sequence.
@@ -132,7 +132,7 @@ markers and the `Physiology` state are rejected with their own error code, and t
 do not offer them. [docs/extension-matrix.md](docs/extension-matrix.md) lists, per BPMN element, which
 `synthea:` type the panel offers and what the converter does with it.
 
-## Where do I change what?
+## Where Do I Change What?
 
 | I want to … | Change | Then run |
 |---|---|---|

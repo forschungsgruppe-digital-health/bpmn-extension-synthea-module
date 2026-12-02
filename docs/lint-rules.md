@@ -1,4 +1,4 @@
-# Lint rules
+# Lint Rules
 
 The `synthea:` extension is checked by 33 lint rules. They catch what the BPMN XSD cannot: the XSD does not cover `<extensionElements>`, so a state without its configuration, a probability sum over 1 or a half-filled code is valid XML and still a broken pathway. All checks that run in `npm run validate` are listed in [validator-overview.md](validator-overview.md); the mapping the rules protect is in [implicit-rules.md](implicit-rules.md).
 
@@ -45,7 +45,7 @@ The `synthea:` extension is checked by 33 lint rules. They catch what the BPMN X
 | SYN-36 | `converter-errors` | error | Converter | everything the converter (`extension/src/converter`) rejects, checked on the diagram before the conversion, with the converter's code in front of the message (`[REQUIRED_FIELD_MISSING]`): a state type it cannot determine, a field Synthea requires that is missing (strict, as in `convert:check`), elements GMF has no equivalent for (boundary events, loop markers), unstructured parallel or inclusive gateways, mixed probabilities and conditions, an encounter that cannot be formed, links and documentation-only elements that do not fit. Not checked: that called sub-modules exist (other files) |
 | SYN-37 | `converter-warnings` | warning | Converter | the converter's warnings, same messages and codes: ignored configuration, an encounter order Synthea may reject, an end state without its start. Left out: `INITIAL_WITHOUT_WAIT`, which needs to know whether another module calls this one |
 
-## Converter checks as lint
+## Converter Checks as Lint
 
 SYN-36 and SYN-37 run the converter's own checks (`checkDefinitions` in `extension/src/converter/convert.mjs`) on the diagram, so the lint cannot fall behind the converter: what the converter rejects, the lint reports first. Problems another rule already owns are left out (`STATE_NAME_DUPLICATE` is SYN-34, `TRANSITION_NO_FALLBACK` is SYN-35).
 

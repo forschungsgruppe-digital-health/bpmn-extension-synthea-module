@@ -1,4 +1,4 @@
-# ADR-0003: Encounter scope is derived from `EncounterContext`, not drawn explicitly
+# ADR-0003: Encounter Scope Is Derived from `EncounterContext`, Not Drawn Explicitly
 
 - **Status:** accepted
 - **Date:** 2026-09-15
@@ -81,7 +81,7 @@ and derive each encounter's scope from `synthea:EncounterContext` instead.
   cross-element/annotation lookups) still applies — it now applies to the
   `EncounterContext` identifier grouping instead of `StateTypeConfig`.
 
-## Alternatives considered
+## Alternatives Considered
 
 - **Keep explicit `Encounter`/`EncounterEnd` flow nodes (ADR-0002 as-is)** —
   works, but forces every path to carry two extra bracket states per encounter

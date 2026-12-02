@@ -1,4 +1,4 @@
-# Which `synthea:` type belongs on which BPMN element
+# Which Synthea Type Belongs on Which BPMN Element
 
 A matrix of the `synthea:` types (all 28 of them, with their fields, are listed in
 [extension-api-types.md](extension-api-types.md)) against the BPMN elements they can sit on
@@ -21,7 +21,7 @@ depend on the chosen state type (last column). The panel shows all of them as co
 of one group "Synthea"; a mark in the matrix means that section appears. "Converter" means `extension/src/converter`
 (`resolve.mjs`, `emit.mjs`, `transitions.mjs`, `encounters.mjs`, `ir.mjs`).
 
-## 1. The matrix
+## 1. The Matrix
 
 | `synthea:` type | Start event | End event | Task | Interm. event | Call activity | Sub-process | Gateway | Sequence flow | Text annot. | Panel shows it only for state type |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -73,7 +73,7 @@ there is only `Terminal` and `Death`, so their groups never appear (a value that
 
 The replace menu also leaves out the loop and multi-instance toggles: the converter reports a marker on an element as `LOOP_MARKER_UNSUPPORTED` instead of dropping the repetition silently. Draw the loop with a gateway whose flow leads back.
 
-## 2. What each type does
+## 2. What Each Type Does
 
 | `synthea:` type | What it does |
 |---|---|
@@ -84,7 +84,7 @@ The replace menu also leaves out the loop and multi-instance toggles: the conver
 | `GuardConfig` | Holds the condition (`allow`) of a `Guard` state, which waits until the condition is true. It sits on an exclusive gateway. |
 | `DelayConfig` | Sets how long a `Delay` state waits: one value or a range, with a unit. It sits on a timer event. |
 | `SubmoduleConfig` | Names the Synthea submodule that a `CallSubmodule` state calls. It sits on a call activity, or on an empty sub-process. |
-| `DocumentationOnly` | Marks a task, exclusive gateway or intermediate event that stays in the diagram but gets no Synthea state. The converter removes it and joins its incoming flows to its one outgoing flow (note `DOCUMENTATION_ONLY`); the order of the branches at the gateway before it is kept. It excludes every other `synthea:` group on the element, needs one outgoing flow, and a condition or probability may sit on the flow before or after it, not both. The panel shows it as the section "Documentation only" (a switch) on tasks, exclusive gateways and intermediate events; once it is on, the other Synthea sections of the element are hidden. |
+| `DocumentationOnly` | Marks a task, exclusive gateway or intermediate event that stays in the diagram but gets no Synthea state. The converter removes it and joins its incoming flows to its one outgoing flow (note `DOCUMENTATION_ONLY`); the order of the branches at the gateway before it is kept. It excludes every other `synthea:` group on the element, needs one outgoing flow, and a condition or probability may sit on the flow before or after it, not both. The panel shows it as the section "Documentation Only" (a switch) on tasks, exclusive gateways and intermediate events; once it is on, the other Synthea sections of the element are hidden. |
 | `EncounterContext` | Marks the states of one visit with a shared `encounterId`; the converter creates the `Encounter` and `EncounterEnd` states from the group. It also holds the visit's class, code, reason and whether it is a wellness visit. It also holds the optional `telemedicinePossibility` (`none`, `possible`, `always`): Synthea may turn the visit into a virtual one (`none`: never; `possible`: only in later years, in a run 6 of 44 visits from 2020 on and none before; `always`: always). `dischargeCode` and `dischargeDisplay` (NUBC, the system is fixed; both or none) become the `discharge_disposition` of the `EncounterEnd`. |
 | `EncounterReference` | Names the future encounter at which a `ConditionOnset` or `AllergyOnset` is diagnosed (`target_encounter`). It is valid only on those two states. |
 | `CounterConfig` | Describes a `Counter` state: which attribute it counts and whether it increments or decrements, by an optional amount. |
@@ -106,7 +106,7 @@ The replace menu also leaves out the loop and multi-instance toggles: the conver
 | `ImagingStudySeries` | Describes one series of an `ImagingStudy` (body site, modality, kind of image, number of instances); a study needs at least one. |
 | `ReportObservation` | Lists one contained value of a `DiagnosticReport` or `MultiObservation` (a single value of a lab panel or a blood pressure panel), as a range, a coded value or a vital sign. Synthea embeds these in the state itself. |
 
-## 3. Elements the converter does not accept
+## 3. Elements the Converter Does Not Accept
 
 | BPMN element | Converter | Panel |
 |---|---|---|
@@ -147,13 +147,13 @@ What else the modeler leaves out, because the converter cannot tell it apart or 
 
 **Checks in the fields.** A wrong entry is marked in red under the field as it is typed (`extension/src/fieldValidation.js`): a text that is no number in a number field (it is then not stored), a probability outside 0 to 1, a refill below 0, a dosage of 0 or less, a code that does not have the shape of its code system (SNOMED CT, LOINC, RxNorm, CVX, a DICOM modality, a SOP class) an attribute name that is not lower_snake_case, and a code that lacks its system, code or display text. A text that is no number is an error (red) and is not stored; the other messages are warnings (orange, with a panel that supports it: `@bpmn-io/properties-panel` 3.42 or later; older ones show them in red) and the value stays. Changing the code system checks the code again. The shapes are read from `patterns` in `extension/model/synthea.values.json`, the same source as the lint rules `code-format-plausible` and `attribute-name-lower-snake-case`, so panel and lint agree. A field the converter needs for the state type is marked while it is empty (`Required for the state type …`, a warning): the code (system, code, display text) of `ConditionOnset`, `AllergyOnset`, `MedicationOrder`, `CarePlanStart`, `Procedure`, `Vaccine`, `Observation`, `MultiObservation`, `DiagnosticReport`, `Device` and `ImagingStudy`; shape and value of a `Delay` (a timer event is `Delay` without a choice); the attribute of `SetAttribute` and `Counter`, and the action of `Counter`; the module of `CallSubmodule`; the condition type of a `Guard`; the category of `Observation` and `MultiObservation`; symptom name, value shape and value of `Symptom`; vital sign, value shape, value and unit of `VitalSign`; type and category of `AllergyOnset`. What the panel does not mark, the converter and the lint report on the element in the canvas: a choice between fields (an end state names its entity by a code or by an attribute), the lists (series, supplies, report observations), and the encounter, whose requirements depend on the other states of the same visit. The list lives next to `REQUIRED_FIELDS` in `extension/src/converter/required-fields.mjs`; when one changes, change the other.
 
-## 4. What the matrix shows
+## 4. What the Matrix Shows
 
 - **Start event and gateway:** the panel offers the State Type there as well, because the converter reads it (without it a start event is `Initial` and a gateway `Simple` or `Guard`).
 - **Which state types a node kind may carry is fixed in the converter:** start `Initial`, end `Terminal`/`Death`, gateway `Simple`/`Guard`, call activity `CallSubmodule`, sub-process `CallSubmodule`, timer event `Delay`. Task and other events take any other state type (`resolve.mjs`, `ALLOWED_BY_KIND` and `infer`).
 - **Detail types are not offered on an end event:** the State Type list there is only `Terminal` and `Death`, and the converter allows no other type on an end event.
 
-## 5. Sources and how this was derived
+## 5. Sources and How This Was Derived
 
 - Panel column: `getGroups` and `createStateDetailGroups` in `extension/src/SyntheaPropertiesProvider.js`, plus `appliesTo` and the `*_STATE_TYPES` lists.
 - Converter column: where `emit.mjs`, `resolve.mjs`, `transitions.mjs`, `ir.mjs` and `encounters.mjs` read each type, and which node kinds `ir.mjs` accepts.

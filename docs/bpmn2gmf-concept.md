@@ -8,7 +8,7 @@ This document fixes the architecture, the build order, and — most importantly 
 
 ---
 
-## 1. What the converter has to handle (measured on the real files)
+## 1. What the Converter Has to Handle (Measured on the Real Files)
 
 Inventory of the five `examples/lung-cancer/*.bpmn` files:
 
@@ -86,7 +86,7 @@ Added later: `convert.mjs` (the pipeline as a function, also used by the lint), 
 
 CLI: `node extension/src/converter/cli.mjs examples/lung-cancer/ --out-dir out/modules` (a directory so that submodule references can be resolved across files; a single file is allowed when it calls no submodule). npm script `bpmn2gmf`, plus the tests added to `validate` (the script was `test:bpmn2gmf`; since 2026-11-25 it is `npm test`).
 
-### 3.1 Intermediate representation
+### 3.1 Intermediate Representation
 
 ```
 Node  { id, bpmnType, label, stateType, config{…}, codes[], encounter{id,wellness,class,reason}|null,
@@ -98,14 +98,14 @@ The IR is the only thing the emitters see. Everything BPMN-specific (event defin
 
 ---
 
-## 4. Stage details
+## 4. Stage Details
 
-### 4.1 State type resolution
+### 4.1 State Type Resolution
 1. `synthea:stateTypeConfig` wins if present.
 2. Otherwise infer per [implicit-rules Table B](implicit-rules.md): start event → `Initial`, end event → `Terminal`, timer catch event → `Delay`, call activity → `CallSubmodule`, exclusive gateway + `guardConfig` → `Guard`, other exclusive gateway → `Simple`, task/sub-process/other event → only via the explicit `stateType` (sub-process: inferred as `CallSubmodule`, the only type it accepts).
 3. Still ambiguous (e.g. a task with no `stateType`) → **error** with element id and label. No guessing.
 
-### 4.2 State names
+### 4.2 State Names
 The start event is always named `Initial` (Synthea requires exactly this name; found while implementing). Every other state: the BPMN `name` **verbatim**. Empty → `<stateType>_<id>`. A duplicate name within one module → append `_<id>`. No prefix stripping (labels like "Symptom: Cough" stay as they are): it is deterministic, needs no heuristics, and Synthea only requires uniqueness per module. The generated names will therefore differ from the hand-written upstream names; the comparison in §7 is keyed on state type and codes, not on names.
 
 ### 4.3 Codes
@@ -124,7 +124,7 @@ Each state type accepts only some systems (Procedure/ConditionOnset/CarePlanStar
 
 **Death** drawn as an end event has no outgoing flow; it continues to the module's `Terminal` state (one is added if there is none).
 
-### 4.4 Encounter synthesis (ADR-0003)
+### 4.4 Encounter Synthesis (ADR-0003)
 Implemented in `extension/src/converter/encounters.mjs`, between state resolution and emission. The Encounter/EncounterEnd states are spliced into the IR flow, so transitions (conditions, probabilities) stay on the original edges.
 
 **Which part of the flow belongs to an encounter** (its *region*), per `encounterId` group:
@@ -172,7 +172,7 @@ Names are emitted as written. The SYN-26 lint rule (lower_snake_case) already wa
 
 ---
 
-## 5. Where the extension does not carry enough data (the real gap)
+## 5. Where the Extension Does Not Carry Enough Data (the Real Gap)
 
 Comparing our BPMN files with the real `lung_cancer.json` and with the Synthea States wiki shows that several states have **required** GMF fields that no `synthea:` element can express today. The graph, transitions, conditions and codes are covered; the *values* of some states are not.
 
@@ -195,7 +195,7 @@ The converter does not silently produce invalid JSON: a state with a required fi
 
 ---
 
-## 6. Verification of the output (stage 6)
+## 6. Verification of the Output (Stage 6)
 
 Cheap structural checks that run on every conversion:
 
@@ -219,7 +219,7 @@ These are our own checks (a small required-fields table in `required-fields.mjs`
 
 ---
 
-## 8. Build order
+## 8. Build Order
 
 | Phase | Content | Done when |
 |---|---|---|
@@ -234,7 +234,7 @@ Phases 1–3 do not depend on the field decisions (missing fields only produce w
 
 ---
 
-## 9. Extension additions (Decision 1, phase 4; implemented)
+## 9. Extension Additions (Decision 1, Phase 4; Implemented)
 
 Minimal set that makes all five current pathways convertible. Everything optional in the wiki (`cause`, `probability`, `prescription`, Procedure `duration`, `remarks`, `value_code`, Observation `attribute`/`vital_sign` values, `VitalSign` state) is deliberately left out until a model needs it.
 
@@ -250,7 +250,7 @@ Each addition touches five places: `synthea.json`, `SyntheaPropertiesProvider.js
 
 ---
 
-## 10. Findings from the first run on the real files (phase 1)
+## 10. Findings from the First Run on the Real Files (Phase 1)
 
 `npm run bpmn2gmf -- examples/lung-cancer --check` on the first run — none of the five files converted; what was found and how it was resolved:
 
@@ -264,7 +264,7 @@ Each addition touches five places: `synthea.json`, `SyntheaPropertiesProvider.js
 
 ---
 
-## 11. Comparison with upstream (phase 5)
+## 11. Comparison with Upstream (Phase 5)
 
 > **Since 2026-11-25** the comparison scripts (`compare*.mjs`, `structure.mjs`) and the copies of the Synthea modules are no longer on `dev`; they are kept on the branch `upstream-comparison`. On `dev` the golden files in `extension/test/golden/` pin the converted modules instead. This section records what the comparison found.
 
@@ -306,7 +306,7 @@ The test now pins that **no clinical content exists only on our side**. What exi
 
 ---
 
-## 12. Engine test: the converted modules in a real Synthea (v4.0.0)
+## 12. Engine Test: The Converted Modules in a Real Synthea (v4.0.0)
 
 `npm run synthea:smoke -- <synthea-with-dependencies.jar>` converts the pathways, runs Synthea with only these modules enabled (`-d <dir> -m <main module>`) and fails if Synthea throws or cannot resolve a module; it also prints how many patients got a diagnosis the modules can set. With `--force-diagnosis`, every probability that is read from an attribute named `probability_of_…` is set to 1 (0 for names containing `_no_`) in the written copy of the modules, so that every patient takes the disease and treatment path and the engine really runs it; the script fails if no patient then reaches a diagnosis. With `--trace-submodules`, a marker state (a `ConditionOnset` with an own code) is put at the start of every submodule and after every `CallSubmodule`, and the script counts the patients whose record contains each marker: this shows that Synthea really enters each submodule and comes back from it. In the run with 30 patients and `--force-diagnosis` all four submodules were entered (the anemia submodule by 25 patients, the others by all 31 with a diagnosis) and left again, except the treatment submodule: it has no Terminal state; a patient stays in the treatment cycle until the death that the main module scheduled before the call (the four stage-dependent `Death` states) happens, so the state after the call is never reached. That matches the structure of the upstream module, where the cycle also ends only with death. The run with 30 patients completed without an exception (33 patients with a diagnosis, 22 of them died during the run). Needs Java and the jar from the Synthea releases; not part of `npm run validate`. Used with 400 patients aged 45–65 and the same seed for our modules and for the built-in upstream `lung_cancer` module.
 

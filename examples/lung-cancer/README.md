@@ -1,4 +1,4 @@
-# Lung cancer pathway (real content)
+# Lung Cancer Pathway (Real Content)
 
 The five `.bpmn` files in this folder are the real Synthea lung-cancer patient
 pathway — not test fixtures. They are modeled after the Synthea modules
@@ -16,7 +16,7 @@ module; the other four are its submodules, called via `bpmn:callActivity`
 
 The **Examples** menu of the modeler (`npm run demo`, or the published site) opens them from here, one at a time or all five together.
 
-## Converting to Synthea and running it
+## Converting to Synthea and Running It
 
 `extension/src/converter` turns these files into Synthea GMF JSON (concept and decisions:
 [`docs/bpmn2gmf-concept.md`](../../docs/bpmn2gmf-concept.md)):
@@ -56,14 +56,14 @@ and the result of the runs (equal stay length, medication category, care plan
 activities, symptom behavior; what is left over) are in section 12 of the
 concept.
 
-## Clinical codes
+## Clinical Codes
 
 - The 44 clinical codes (SNOMED CT, LOINC, RxNorm) sit on the element's `synthea:stateTypeConfig` as `codeSystem`, `code` and `codeDisplay`. The converter writes them into `codes`; the properties panel has a "Code" section for the state types that carry one.
 - Every state-bearing element has an explicit `synthea:stateTypeConfig` (or an inferable element kind).
 - The Encounter codes are part of `synthea:encounterContext`.
 - `npm run convert:check` runs with `--strict` and passes; the golden files in `extension/test/golden/` include the codes.
 
-## BPMN conformance class (SYN-1)
+## BPMN Conformance Class (SYN-1)
 
 Checked against the modeling conventions in
 [`mihub-lung-cancer-pathway`'s `CONVENTIONS.md`](https://github.com/forschungsgruppe-digital-health/mihub-lung-cancer-pathway/blob/main/CONVENTIONS.md)

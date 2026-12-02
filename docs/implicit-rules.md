@@ -6,7 +6,7 @@ Core problem: several Synthea states share the same BPMN element (e.g. a `Task` 
 
 ---
 
-## A. The `synthea:` extension
+## A. The `synthea:` Extension
 
 `synthea:` is the only extension this repository ships (details in `extension/model/synthea.json`). It supplies the execution semantics and the state type: delay values, guard condition, probabilities, encounter grouping, attribute links, and the explicit `StateTypeConfig` that says which Synthea state an element is. It answers "what is this state and how does it behave."
 
@@ -42,9 +42,9 @@ Core problem: several Synthea states share the same BPMN element (e.g. a `Task` 
 | `ConditionConfig` | `condition` (nested `Condition`) | Sequence flow | carries the structured condition for a `conditional_transition` branch; the native BPMN `conditionExpression` on the same flow stays as the human-readable label only |
 | `StateType` / `StateTypeConfig` | `stateType` (enum of all ~30 GMF state names), and the code of the state: `codeSystem` (URI), `code`, `codeDisplay` | any state-bearing flow node (Task / Event / Gateway / Sub-process) | the explicit tag for "which GMF state is this", and, on the same element, which clinical code it carries (`codes` in the JSON). The panel offers the code fields only for state types that carry one |
 
-**A note on `synthea:StateType`/`StateTypeConfig`:** this is the explicit, closed-vocabulary tag for "which GMF state is this". For start events, end events (as `Terminal`), gateways, timer events, call activities and sub-processes the converter can infer the type from the element kind; for a task and every other event it is **required** (`STATE_TYPE_REQUIRED` otherwise). The properties panel offers, per element, only the types the converter accepts there (start event `Initial`; end event `Terminal`/`Death`; exclusive gateway `Simple`/`Guard`; call activity and sub-process `CallSubmodule`; tasks and other events all types). Which `synthea:` type may sit on which element is in [`extension-matrix.md`](extension-matrix.md).
+**A note on `synthea:StateType`/`StateTypeConfig`:** this is the explicit, closed-vocabulary tag for "which GMF state is this". For start events, end events (as `Terminal`), gateways, timer events, call activities and sub-processes the converter can infer the type from the element kind; for a task and every other event it is **required** (`STATE_TYPE_REQUIRED` otherwise). The properties panel offers, per element, only the types the converter accepts there (start event `Initial`; end event `Terminal`/`Death`; exclusive gateway `Simple`/`Guard`; call activity and sub-process `CallSubmodule`; tasks and other events all types). Which `synthea:` type may sit on which element is in the [extension matrix](extension-matrix.md).
 
-### Clinical codes
+### Clinical Codes
 
 The clinical code of a state (`codes` in the GMF JSON: SNOMED CT, LOINC, RxNorm) sits on the element's `synthea:StateTypeConfig` as `codeSystem` (the system URI, e.g. `http://snomed.info/sct`), `code` and `codeDisplay`. One code per state; the converter turns the URI into Synthea's name (`SNOMED-CT`, `LOINC`, `RxNorm`) and keeps only the systems the state type accepts. The Encounter code is separate: it lives in `synthea:EncounterContext` and belongs to the generated Encounter state.
 
@@ -79,7 +79,7 @@ Which code system a state accepts (what the converter keeps, `codes.mjs`):
 | Text annotation | *(none)* | not converted — the converter ignores annotations; the properties panel offers no `synthea:` groups on them | nothing. Put the state on the task or event itself |
 | *(not a BPMN element — synthesized)* | `Encounter`, `EncounterEnd` | *n/a — these are not drawn at all.* Every clinical state belonging to the encounter carries `synthea:EncounterContext` with a shared `encounterId` (see Section A and [ADR-0003](adr/0003-encounter-context-implicit-scoping.md)) | `extension/src/converter` takes the first-to-last span of each `encounterId` group (in sequence-flow order) and synthesizes the `Encounter`/`EncounterEnd` JSON states around it; `wellness` comes from the group's (consistent) `EncounterContext.wellness` value |
 
-### B.1 Text annotations (no longer used for states)
+### B.1 Text Annotations (No Longer Used for States)
 
 Earlier concepts let a `TextAnnotation` stand for states without a FHIR resource (`MedicationEnd`, `CarePlanStart`/`CarePlanEnd`, `Device`/`DeviceEnd`, `SupplyList`, `VitalSign`, `Symptom`, `SetAttribute`, `Counter`) and recognised them through a resource type. That is gone: every such state is a `Task` (or event) with an explicit `synthea:StateTypeConfig`, and a text annotation is only a comment. The start/end pairing of `MedicationOrder`/`MedicationEnd`, `CarePlanStart`/`CarePlanEnd` and `Device`/`DeviceEnd` works through `AssignToAttributeConfig`/`ReferencedByAttributeConfig` (Section E).
 

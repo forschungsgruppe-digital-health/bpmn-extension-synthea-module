@@ -1,4 +1,4 @@
-# What the converter does
+# What the Converter Does
 
 An overview of `extension/src/converter/`. The full design, the build order and the decisions are in [bpmn2gmf-concept.md](bpmn2gmf-concept.md); the mapping rules are in [implicit-rules.md](implicit-rules.md); what a modeler has to draw is in [modeling-guide.md](modeling-guide.md).
 
@@ -39,13 +39,13 @@ The input is one or more `.bpmn` files or a folder. Every process in a file, and
 
 Problems are collected by `diagnostics.mjs` on three levels: **errors** stop a module from being written, **warnings** and **notes** are only reported. Every message has a code, the module and the element: its id, or the name of the state it became (the checks of stage 12 work on the JSON).
 
-## Golden files
+## Golden Files
 
 The five files in `examples/lung-cancer/` are converted together and strictly, and each module must equal its file in `extension/test/golden/` (`golden.test.mjs`, part of `validate`). A change that alters a module fails there; if it is intended, `UPDATE_GOLDEN=1 npm test` rewrites the files and the diff shows what changed.
 
 The comparison with Synthea's own lung cancer modules (by content and state by state) is kept on the branch `upstream-comparison`; it is not part of `dev`.
 
-## Your own pathway
+## Your Own Pathway
 
 Put the `.bpmn` files of one pathway into a folder of their own; the files in it may call each other. Then:
 
@@ -57,7 +57,7 @@ An error names the element and says what to do, and a module with an error is no
 
 A module that nobody calls is written to `<name>.json`, the modules it calls to the folder `<name>/` next to it, because Synthea runs every file directly in its modules directory for every patient and treats only files in a subfolder as submodules (stage 12 above).
 
-## Run the modules in Synthea
+## Run the Modules in Synthea
 
 To generate synthetic FHIR patients from a pathway folder, run the script. It needs Java and Node; it downloads the pinned Synthea v4.0.0 jar (about 200 MB) once into `~/.cache/bpmn-extension-synthea` (or `SYNTHEA_CACHE_DIR`) and checks its SHA-256:
 
@@ -80,7 +80,7 @@ npm run synthea:smoke -- <path to the jar> --force-diagnosis --trace-submodules 
 
 Neither is part of `validate`.
 
-## Try it without a checkout
+## Try It Without a Checkout
 
 - **Convert to Synthea** in the modeler (`npm run demo`, `docker compose up`, or the published site)
   runs this converter in the browser on the open diagram: graph of the states and transitions, JSON, and
@@ -89,7 +89,7 @@ Neither is part of `validate`.
   **Problems** and under the field to change. It is the same code as the command line;
   `extension/test/browser-parity.test.mjs` bundles the converter for the browser and checks that it
   gives the same modules and messages, which also fails on any Node-only import in the core.
-- **Converter result** (`modules/` on the published site, `npm run convert:site` locally) lists the
+- **Converter Result** (`modules/` on the published site, `npm run convert:site` locally) lists the
   JSON modules and the report that `tools/build-converter-site.mjs` made from `examples/lung-cancer/`,
   with `build.json` (the commit it was built from). `tools/build-site.mjs` runs it while it builds the
   site and checks the site with `tools/check-pages-build.mjs`; the site is deployed after every green

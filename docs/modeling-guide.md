@@ -1,9 +1,9 @@
-# Modeling Guide — building a pathway with `synthea:`
+# Modeling Guide — Building a Pathway with the Extension
 
 A practical, task-oriented guide for actually modeling a BPMN patient pathway
 with this extension — not a conceptual introduction (see
-[`synthea.md`](synthea.md) for that) and not the exhaustive technical mapping
-reference (see [`implicit-rules.md`](implicit-rules.md) for that). This page
+[Synthea in Depth](synthea.md) for that) and not the exhaustive technical mapping
+reference (see [Conversion Rules](implicit-rules.md) for that). This page
 answers "I want to model X — which element, which `synthea:` group, which
 fields?" Read top to bottom once, then use it as a lookup.
 
@@ -60,7 +60,7 @@ cancer files) and `npx bpmnlint "<your files>"` (your real pathway content).
 
 ---
 
-## 1. Before you start: does your BPMN even qualify?
+## 1. Before You Start: Does Your BPMN Even Qualify?
 
 If you're modeling a pathway from scratch, skip this section — start at §2.
 But if you're starting from an **existing clinical BPMN diagram** not
@@ -145,7 +145,7 @@ before opening the properties panel for the first time.
 
 ---
 
-## 2. Start and end
+## 2. Start and End
 
 - **Start event** → `Initial`. Nothing to configure — unambiguous. The generated
   state is always named `Initial` whatever the event's label says (Synthea
@@ -165,7 +165,7 @@ before opening the properties panel for the first time.
   boundary event on a call activity — GMF has no boundary events and the
   converter rejects them.
 
-### When does the module start?
+### When Does the Module Start?
 
 Synthea runs every module for every patient **from birth**: the start event is
 reached on the day the patient is born. Whatever comes right after it happens
@@ -190,7 +190,7 @@ that starts at birth on purpose.
 
 ---
 
-## 3. Making the patient wait — `DelayConfig`
+## 3. Making the Patient Wait — `DelayConfig`
 
 **Element:** Intermediate event with a **Timer** event definition (click the
 event, click the wrench (**Change element**) and choose **Timer intermediate
@@ -240,7 +240,7 @@ split at once, e.g. the decision a loop leads back to (§2, "A risk over the
 whole life"): several flows in, the branches with their probabilities or
 conditions out.
 
-### 4a. By fixed or dynamic probability — `ProbabilityConfig`
+### 4a. By Fixed or Dynamic Probability — `ProbabilityConfig`
 
 **Element:** a sequence flow leaving a gateway (any gateway type — the
 probability lives on the flow, not the gateway itself).
@@ -280,7 +280,7 @@ make it the remainder by design. Found by running the
 converted lung cancer module in Synthea: it had 13 instead of 1 diagnosis in
 400 patients until the two flows were swapped.
 
-### 4b. By a structured condition — `Condition` / `ConditionConfig`
+### 4b. By a Structured Condition — `Condition` / `ConditionConfig`
 
 **Element:** a sequence flow, wrapped in `synthea:ConditionConfig`.
 
@@ -332,7 +332,7 @@ many of the sub-conditions must/may hold). This only goes one level deep and
 up to 3 sub-conditions in the panel — the schema itself has no such limit,
 but deeper/wider nesting needs hand-edited XML.
 
-### 4c. By waiting until a condition becomes true — `GuardConfig`
+### 4c. By Waiting Until a Condition Becomes True — `GuardConfig`
 
 **Element:** an exclusive gateway (the panel and the converter accept `GuardConfig` only there).
 
@@ -366,7 +366,7 @@ converter adds nothing and reports the note `TRANSITION_NO_FALLBACK`.
 
 ---
 
-## 5. Changing the simulated patient
+## 5. Changing the Simulated Patient
 
 **`SetAttributeConfig`** (Task, `stateType="SetAttribute"`) → group "Set
 Attribute": `attribute` plus the choice **"Value as"**, which decides which fields follow (the fields of the other choices are cleared when the choice changes):
@@ -398,7 +398,7 @@ Neither produces a FHIR record — they're pure simulation bookkeeping.
 
 ---
 
-## 6. Modeling a clinical event
+## 6. Modeling a Clinical Event
 
 **Element:** usually a `Task` (also valid: Intermediate Event for
 `ConditionOnset`/`ConditionEnd`/`AllergyOnset`/`AllergyEnd` — both element
@@ -444,17 +444,17 @@ files uses an allergy.
 
 ---
 
-### Fields Synthea requires on some clinical states
+### Fields Synthea Requires on Some Clinical States
 
 | State type | Panel group | What goes in |
 |---|---|---|
 | `Observation` | "Observation" + "Value" | **category** (HL7: `vital-signs`, `laboratory`, …) and **value** — `EXACT`, or a `RANGE` (lowest/highest) the simulation draws from — with **unit** (e.g. `{score}`, `mg/dL`) and optional **decimals** |
 | `MultiObservation` | "Observation" + report observations (XML) | **category**, the panel's LOINC code (group "Code") and at least one contained value as `synthea:reportObservation` — see below |
-| `ImagingStudy` | "Imaging series" | one series: body site (SNOMED code + text), modality (DICOM code, e.g. `CT`, + text), the kind of image (title, DICOM SOP class code + text), optional min/max number of instances. More series can be added in the XML (`synthea:imagingStudySeries`, repeatable) |
+| `ImagingStudy` | "Imaging Series" | one series: body site (SNOMED code + text), modality (DICOM code, e.g. `CT`, + text), the kind of image (title, DICOM SOP class code + text), optional min/max number of instances. More series can be added in the XML (`synthea:imagingStudySeries`, repeatable) |
 
 The code of the state itself is the "Code" group (see above).
 
-#### Lab panels — `DiagnosticReport` with contained observations
+#### Lab Panels — `DiagnosticReport` with Contained Observations
 
 A lab **panel** that bundles many single values (blood count, metabolic panel,
 urinalysis) is Synthea's `DiagnosticReport`: one state for the report, with
@@ -495,7 +495,7 @@ observations", read-only); add, change or remove `synthea:reportObservation`
 elements in the XML. (The state type of the `DiagnosticReport` itself is set in
 the panel as usual.)
 
-#### Several values measured together — `MultiObservation`
+#### Several Values Measured Together — `MultiObservation`
 
 A **blood pressure** is two values taken at once (systolic and diastolic).
 Synthea records that as a `MultiObservation`: one state with the panel's LOINC
@@ -522,7 +522,7 @@ parts. Like every observation it needs a visit (§9).
 
 ---
 
-## 7. `VitalSign` / `Symptom` / `SetAttribute` / `Counter` produce no FHIR record
+## 7. `VitalSign` / `Symptom` / `SetAttribute` / `Counter` Produce No FHIR Record
 
 These four produce no FHIR record. Set `stateType` explicitly on the real
 element (Task, usually) — a `TextAnnotation` cannot carry it: the converter
@@ -539,7 +539,7 @@ states with the same name therefore overwrite each other instead of adding up. T
 nine of them have the symptom name `Cough`. To get the same behavior, set the name in the panel
 and leave the label as you want to read it.
 
-### Optional fields that still change the result
+### Optional Fields That Still Change the Result
 
 Three fields are optional in Synthea, but the real lung cancer module sets them and they
 change what the simulation does or writes:
@@ -552,7 +552,7 @@ change what the simulation does or writes:
 - **`MedicationOrder` administered** (group "Medication", checkbox): the medication is
   given in the encounter, as chemotherapy is. Without it Synthea writes the order as a
   prescription for home ("community"); with it, as inpatient with a Medication resource.
-- **`CarePlanStart` activity** (group "Care plan activity"): SNOMED code and display text
+- **`CarePlanStart` activity** (group "Care Plan Activity"): SNOMED code and display text
   of an activity of the plan. The panel shows one; add more as repeated
   `synthea:carePlanActivity` elements in the XML. Only the care plan resource changes,
   not the simulation.
@@ -560,7 +560,7 @@ change what the simulation does or writes:
 
 ---
 
-## 8. Linking a later state back to an earlier one — Assign / Referenced by Attribute
+## 8. Linking a Later State Back to an Earlier One — Assign / Referenced by Attribute
 
 **Problem this solves:** "which medication is this actually discontinuing?"
 — with several similar prescriptions in the same path, relying on plain
@@ -592,7 +592,7 @@ plain diagram order, which is fine when there's genuinely only one candidate.
 
 ---
 
-## 9. Grouping several steps into one visit — `EncounterContext`
+## 9. Grouping Several Steps into One Visit — `EncounterContext`
 
 **Problem this solves:** several states (a measurement, a procedure, a
 diagnosis) all happening "during the same doctor visit," without drawing
@@ -686,7 +686,7 @@ tag it, or move it behind a tagged state.
 
 ---
 
-## 10. Deferring a diagnosis to a future visit — `EncounterReference`
+## 10. Deferring a Diagnosis to a Future Visit — `EncounterReference`
 
 **Element:** a `ConditionOnset` or `AllergyOnset` state only (enforced by
 lint rule `encounter-reference-requires-condition-or-allergy-context`).
@@ -725,7 +725,7 @@ need to refer to the diagnosis (the hospice reason and the cause of death do).
 
 ---
 
-## 11. Reusable submodules — `SubmoduleConfig`
+## 11. Reusable Submodules — `SubmoduleConfig`
 
 **Element:** a Call Activity, with `calledElement` set to the target
 process's ID (this is what makes it render/import correctly as a call — set
@@ -753,7 +753,7 @@ an endless recursion; found by running the converted modules in Synthea.)
 
 ---
 
-## 12. Before you consider it done
+## 12. Before You Consider It Done
 
 In the browser:
 
@@ -777,4 +777,4 @@ With a checkout, in addition:
 
 For the full technical mapping (every BPMN element → every candidate Synthea
 state, disambiguation signals, transition-type rules, and the complete list
-of open points/known limitations), see [`implicit-rules.md`](implicit-rules.md).
+of open points/known limitations), see [Conversion Rules](implicit-rules.md).

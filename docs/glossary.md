@@ -8,11 +8,11 @@ Short explanations of the words used in this documentation, in alphabetical orde
 
 **bpmn.io / bpmn-js.** The open-source tools for viewing and editing BPMN diagrams in the browser. The modeler of this project is built with bpmn-js.
 
-**bpmnlint.** A tool that checks BPMN diagrams against rules. This project adds its own rules for the Synthea data, see [Lint rules](lint-rules.md).
+**bpmnlint.** A tool that checks BPMN diagrams against rules. This project adds its own rules for the Synthea data, see [Lint Rules](lint-rules.md).
 
 **Call activity.** A BPMN box that hands over to another diagram. It becomes a `CallSubmodule` state.
 
-**Converter.** The tool that turns BPMN diagrams with `synthea:` data into Synthea modules. See [Converter overview](converter-overview.md).
+**Converter.** The tool that turns BPMN diagrams with `synthea:` data into Synthea modules. See [Converter Overview](converter-overview.md).
 
 **Encounter.** A visit of the patient to the health system in Synthea. Several steps can belong to one visit, see the [modeling guide](modeling-guide.md).
 
@@ -40,7 +40,7 @@ Short explanations of the words used in this documentation, in alphabetical orde
 
 **Submodule.** A module that another module calls, so that parts of a pathway can be reused.
 
-**Synthea.** The open-source simulator that generates synthetic patients from modules. See [Synthea in depth](synthea.md).
+**Synthea.** The open-source simulator that generates synthetic patients from modules. See [Synthea in Depth](synthea.md).
 
 **Transition.** The connection from one state to the next. A transition can be fixed, or chosen by a probability or a condition.
 

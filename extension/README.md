@@ -1,4 +1,4 @@
-# The `synthea:` extension
+# The `synthea:` Extension
 
 The BPMN extension for Synthea modules (prefix `synthea`) and the converter that turns the diagrams
 into Synthea modules. The parts:

@@ -1,11 +1,11 @@
-# Synthea in depth
+# Synthea in Depth
 
-> **Purpose.** An introduction to Synthea and its Generic Module Framework (GMF) for readers who know BPMN but not necessarily Synthea: how Synthea works (§1–§3), where BPMN and GMF meet and where they diverge (§4), and what follows for modeling a pathway (§5). What the converter of this repository does with each BPMN element is in [Conversion rules](implicit-rules.md) and the [extension matrix](extension-matrix.md). A shorter start is [Basics](basics.md).
+> **Purpose.** An introduction to Synthea and its Generic Module Framework (GMF) for readers who know BPMN but not necessarily Synthea: how Synthea works (§1–§3), where BPMN and GMF meet and where they diverge (§4), and what follows for modeling a pathway (§5). What the converter of this repository does with each BPMN element is in [Conversion Rules](implicit-rules.md) and the [extension matrix](extension-matrix.md). A shorter start is [Basics](basics.md).
 
 ---
 
 <a id="sec-1"></a>
-## 1. What is Synthea?
+## 1. What Is Synthea?
 
 Synthea [[4]](#ref-4) ("Synthea™ Patient Generator") is an open-source synthetic patient population simulator developed at MITRE. It simulates the whole life of a fictional patient (birth, aging, diseases, treatments and death) and writes the result out as realistic, but completely fake, electronic health records (FHIR, CSV, C-CDA and others). Because no real person is involved, the data carries no privacy risk and can be shared, published and used to develop and test software freely (Walonoski et al., 2018 [[1]](#ref-1)).
 
@@ -23,7 +23,7 @@ Modules are authored visually in the Synthea Module Builder [[10]](#ref-10), wit
 ---
 
 <a id="sec-2"></a>
-## 2. Core concepts: how Synthea works
+## 2. Core Concepts: How Synthea Works
 
 <a id="sec-2-1"></a>
 ### 2.1 The Generic Module Framework (GMF)
@@ -52,7 +52,7 @@ Every module requires exactly one `Initial` state (the entry point) and typicall
 Modules can read and write attributes, arbitrary key/value data attached to the patient such as a tumor stage or a flag that a biomarker test was positive, which lets later states, or even other modules, branch on information established earlier in the simulation. Synthea processes many modules per patient concurrently, all reading and writing the same shared patient attributes.
 
 <a id="sec-2-2"></a>
-### 2.2 States: control states vs. clinical states
+### 2.2 States: Control States vs. Clinical States
 
 GMF states fall into two categories (Synthea GMF: States wiki [[6]](#ref-6)).
 
@@ -107,7 +107,7 @@ A related but distinct mechanism is the `Guard` state ([§2.2](#sec-2-2)), which
 A structural point that matters when translating from a process diagram: GMF execution is single-token and sequential. A module has no native fork or join. There is no construct that starts two branches concurrently and later synchronizes them. This has direct consequences for mapping BPMN's parallel and inclusive gateways ([§4](#sec-4)).
 
 <a id="sec-2-4"></a>
-### 2.4 Logic conditions
+### 2.4 Logic Conditions
 
 Both `conditional_transition`/`complex_transition` and `Guard.allow` are built from a shared library of logical condition types (Synthea GMF: Logic wiki [[8]](#ref-8)), including boolean combinators (`And`, `Or`, `Not`), demographic tests (`Gender`, `Age`, `Race`, `Socioeconomic Status`), clinical-state tests (`Active Condition`, `Active Medication`, `Active CarePlan`, `Observation`, `Vital Sign`, `Symptom`), attribute tests and simulation-time tests (`Date`, `PriorState`, `True`/`False`). This is effectively Synthea's rule engine: the same building blocks are used both to gate progression (`Guard`) and to branch (conditional/complex transitions).
 
@@ -119,14 +119,14 @@ Both `conditional_transition`/`complex_transition` and `Guard.allow` are built f
 For logic that recurs across many modules, for example administering a chemotherapy cycle or conducting a tumor board discussion, Synthea supports submodules [[9]](#ref-9): ordinary GMF modules invoked via a `CallSubmodule` state instead of run as top-level modules. Execution happens synchronously, in the same time step; once the submodule reaches its `Terminal` state, control returns to the caller. This is Synthea's primary reuse mechanism and the GMF concept with the closest BPMN analog ([§4](#sec-4)).
 
 <a id="sec-2-6"></a>
-### 2.6 A note on what Synthea does not automate
+### 2.6 A Note on What Synthea Does Not Automate
 
 **Synthea does not derive transition probabilities from clinical guidelines, literature, or population statistics automatically.** Every `distributed_transition`, `complex_transition` and `lookup_table_transition` probability is a number that a module author has manually researched and entered. Synthea's own shipped modules document this in their `remarks` fields with citations. Building a Synthea module for a new pathway is therefore itself a modeling and evidence-gathering exercise.
 
 ---
 
 <a id="sec-3"></a>
-## 3. Tooling and output formats
+## 3. Tooling and Output Formats
 
 **Authoring and pipeline tools:**
 
@@ -156,9 +156,9 @@ For logic that recurs across many modules, for example administering a chemother
 Both the Generic Module Framework and BPMN 2.0 (the notation used throughout this repository) describe a process as a graph of nodes connected by flows, with branching, looping and sub-process reuse. That surface-level similarity is real: process graphs of this kind map cleanly onto formal execution models, and BPMN itself has documented formal semantics and known mappings to executable models such as Petri nets (Dijkman, Dumas & Ouyang, 2008 [[3]](#ref-3)). Translating a BPMN pathway into a Synthea state machine is fundamentally a structural transformation. The two languages were built for different jobs, though, and the differences matter more than the similarities once logic actually has to move between them.
 
 <a id="sec-4-1"></a>
-### 4.1 Concept mapping
+### 4.1 Concept Mapping
 
-**Fit** legend: ✅ direct, ⚠️ works with a caveat, ❌ no native equivalent (must be worked around). The table explains why a concept fits or not; what the converter actually does with each element is in [Conversion rules](implicit-rules.md).
+**Fit** legend: ✅ direct, ⚠️ works with a caveat, ❌ no native equivalent (must be worked around). The table explains why a concept fits or not; what the converter actually does with each element is in [Conversion Rules](implicit-rules.md).
 
 | BPMN concept | Closest GMF construct | Fit | What a modeler must know |
 |---|---|---|---|
@@ -176,7 +176,7 @@ Both the Generic Module Framework and BPMN 2.0 (the notation used throughout thi
 | `Physiology` state (ODE-based physiological models) | *(none)* | ❌ | Internal simulation mechanics with no real-world process counterpart |
 
 <a id="sec-4-2"></a>
-### 4.2 Where the paradigms diverge
+### 4.2 Where the Paradigms Diverge
 
 **Purpose:** GMF exists to generate plausible synthetic longitudinal records for a population of virtual patients, by simulation. BPMN exists to document and, optionally, orchestrate real-world work. A GMF module answers "what happens to a representative population of patients over years, given known epidemiology?" A BPMN diagram in this repository answers "what should happen to this patient and who does what, when, in the real care system?" These are different questions, even though they concern the same clinical territory.
 
@@ -197,7 +197,7 @@ Both the Generic Module Framework and BPMN 2.0 (the notation used throughout thi
 ---
 
 <a id="sec-5"></a>
-## 5. What follows for modeling a pathway
+## 5. What Follows for Modeling a Pathway
 
 These follow from the concept mapping and the differences in [§4](#sec-4).
 
@@ -218,7 +218,7 @@ These follow from the concept mapping and the differences in [§4](#sec-4).
 8. **A literal 1:1 translation of a guideline gives an unrealistically uniform cohort.** Per the validation caveat in [§1](#sec-1), Synthea reproduces demographics and service probability well, but not realistic outcome variation on its own. Translating a guideline-ideal pathway directly into GMF yields a population in which everyone follows the guideline perfectly. Heterogeneity (non-adherence, comorbidity, recurrence, loss to follow-up), calibrated against registry data, has to be added on purpose.
 
 <a id="sec-6"></a>
-## 6. The MiHUB lung cancer pathway
+## 6. The MiHUB Lung Cancer Pathway
 
 This page started as background for the MiHUB lung cancer pathway. The work on that pathway (its modeling conventions, the findings against its models, the plan for generating a data set and the sources for its probabilities and timings) lives in the [`mihub-lung-cancer-pathway`](https://github.com/forschungsgruppe-digital-health/mihub-lung-cancer-pathway/tree/research/synthea-dataset-generation/docs) repository, not in this one.
 
@@ -226,13 +226,13 @@ This page started as background for the MiHUB lung cancer pathway. The work on t
 
 ## References
 
-### Literature references
+### Literature References
 
 <a id="ref-1"></a>1. Walonoski J, Kramer M, Nichols J, Quina A, Moesel C, Hall D, Duffett C, Dube K, Gallagher T, McLachlan S. **Synthea: An approach, method, and software mechanism for generating synthetic patients and the synthetic electronic health care record.** *Journal of the American Medical Informatics Association* 2018;25(3):230-238. doi: 10.1093/jamia/ocx079. <br>
 <a id="ref-2"></a>2. Chen J, Chun D, Patel M, Chiang E, James J. **The validity of synthetic clinical data: a validation study of a leading synthetic data generator (Synthea) using clinical quality measures.** *BMC Medical Informatics and Decision Making* 2019;19(1):44. doi: 10.1186/s12911-019-0793-0. <br>
 <a id="ref-3"></a>3. Dijkman RM, Dumas M, Ouyang C. **Semantics and analysis of business process models in BPMN.** *Information and Software Technology* 2008;50(12):1281-1294. doi: 10.1016/j.infsof.2008.02.006.
 
-### Synthea references
+### Synthea References
 
 <a id="ref-4"></a>4. Synthea, GitHub repository. https://github.com/synthetichealth/synthea <br>
 <a id="ref-5"></a>5. Generic Module Framework (overview). https://github.com/synthetichealth/synthea/wiki/Generic-Module-Framework <br>

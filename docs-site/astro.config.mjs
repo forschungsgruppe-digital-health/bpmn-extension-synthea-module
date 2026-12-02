@@ -56,51 +56,51 @@ export default defineConfig({
       customCss: ['./src/styles/custom.css'],
       // The order is the learning path: Starlight's previous/next links follow it.
       sidebar: [
-        { label: 'Overview', items: [{ label: 'What it is and who it is for', link: '/' }] },
+        { label: 'Overview', items: [{ label: 'What It Is and Who It Is For', link: '/' }] },
         {
-          label: '1. Get started',
+          label: '1. Get Started',
           items: [
             { label: 'Basics: BPMN and Synthea', link: '/start/basics/' },
-            { label: 'Quickstart: your first module', link: '/start/quickstart/' },
+            { label: 'Quickstart: Your First Module', link: '/start/quickstart/' },
             { label: 'Glossary', link: '/start/glossary/' }
           ]
         },
         {
-          label: '2. Model a pathway',
+          label: '2. Model a Pathway',
           items: [
-            { label: 'Modeling guide', link: '/modeling/modeling-guide/' },
-            { label: 'Which type on which element', link: '/modeling/extension-matrix/' }
+            { label: 'Modeling Guide', link: '/modeling/modeling-guide/' },
+            { label: 'Which Type on Which Element', link: '/modeling/extension-matrix/' }
           ]
         },
         {
-          label: '3. Check and convert',
+          label: '3. Check and Convert',
           items: [
-            { label: 'Lint rules', link: '/convert/lint-rules/' },
-            { label: 'Converter overview', link: '/convert/converter-overview/' },
-            { label: 'Validator overview', link: '/convert/validator-overview/' },
-            { label: 'Conversion rules', link: '/convert/implicit-rules/' }
+            { label: 'Lint Rules', link: '/convert/lint-rules/' },
+            { label: 'Converter Overview', link: '/convert/converter-overview/' },
+            { label: 'Validator Overview', link: '/convert/validator-overview/' },
+            { label: 'Conversion Rules', link: '/convert/implicit-rules/' }
           ]
         },
         {
           label: '4. Background',
-          items: [{ label: 'Synthea in depth', link: '/background/synthea/' }]
+          items: [{ label: 'Synthea in Depth', link: '/background/synthea/' }]
         },
         {
-          label: '5. For developers',
+          label: '5. For Developers',
           items: [
-            { label: 'Concepts: how a BPMN extension works', link: '/developers/concepts/' },
+            { label: 'Concepts: How a BPMN Extension Works', link: '/developers/concepts/' },
             { label: 'Extension API', link: '/developers/extension-api/' },
-            { label: 'Type reference', link: '/developers/extension-api-types/' }
+            { label: 'Type Reference', link: '/developers/extension-api-types/' }
           ]
         },
         {
-          label: 'Project & help',
+          label: 'Project & Help',
           collapsed: true,
           items: [
             { label: 'Contributing', link: '/project/contributing/' },
-            { label: 'Report a problem or ask a question', link: `${REPO}/issues` },
-            { label: 'Releases and changelog', link: `${REPO}/releases` },
-            { label: 'Design decisions (ADRs)', link: `${REPO}/tree/dev/docs/adr` }
+            { label: 'Report a Problem or Ask a Question', link: `${REPO}/issues` },
+            { label: 'Releases and Changelog', link: `${REPO}/releases` },
+            { label: 'Design Decisions (ADRs)', link: `${REPO}/tree/dev/docs/adr` }
           ]
         }
       ]
