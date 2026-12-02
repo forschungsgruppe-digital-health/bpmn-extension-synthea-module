@@ -18,7 +18,7 @@ Click the task **Diagnosis: Anemia**. On the right, the **properties panel** sho
 
 ![The Synthea group in the properties panel](images/quickstart-2-panel.png)
 
-Further sections appear depending on the state type: for a box that sets an attribute, **Set Attribute** holds the attribute name and its value. Click a few other elements and watch the groups change.
+Further sections appear depending on the state type: for a box that sets an attribute, **Set Attribute** holds the attribute name and its value. Click a few other elements and watch the groups change. When nothing is selected, the panel shows the process; its section **Display** has the switch **Show text annotations**, which hides the notes next to the boxes (only on the screen; the file keeps them).
 
 ## 3. Change Something and Convert
 

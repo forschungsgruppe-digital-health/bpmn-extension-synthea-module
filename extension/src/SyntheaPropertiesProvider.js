@@ -10,7 +10,8 @@ import {
   TextAreaEntry,
   isTextFieldEntryEdited,
   CheckboxEntry,
-  SelectEntry
+  SelectEntry,
+  ToggleSwitchEntry
 } from '@bpmn-io/properties-panel';
 import * as panelApi from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
@@ -257,6 +258,11 @@ export default function SyntheaMiniPropertiesProvider(propertiesPanel, injector)
       const documentable = canBeDocumentationOnly(element);
       const documentationOnly = documentable && !!getExtension(element, DOCUMENTATION_ONLY_TYPE);
 
+      // The process (nothing selected): settings of the view of the whole diagram.
+      if ((is(element, 'bpmn:Process') || is(element, 'bpmn:Collaboration')) && injector.get('syntheaAnnotationVisibility', false)) {
+        groups.push(createDisplayGroup(element));
+      }
+
       if (documentationOnly) {
         groups.push(createDocumentationOnlyGroup(element));
       } else {
@@ -397,6 +403,37 @@ function createSyntheaGroup(sections, element) {
       isEdited: isSectionEdited
     }))]
   };
+}
+
+// The view of the whole diagram, shown when nothing is selected.
+function createDisplayGroup(element) {
+  return {
+    id: 'synthea-display',
+    label: 'Display',
+    entries: [{ id: 'synthea-display-annotations', element, component: ShowAnnotationsEntry }]
+  };
+}
+
+// Shows or hides the text annotations on the canvas (SyntheaAnnotationVisibility.js); the file keeps them.
+// The switch reads the service when the panel draws it. Hiding changes no model data, so the panel
+// is asked to draw again (propertiesPanel.providersChanged); otherwise the switch would keep its old look.
+function ShowAnnotationsEntry(props) {
+  const { element, id } = props;
+  const translate = useService('translate');
+  const eventBus = useService('eventBus');
+  const visibility = useService('syntheaAnnotationVisibility');
+  return ToggleSwitchEntry({
+    element,
+    id,
+    label: translate('Show text annotations'),
+    description: translate('Hides the text annotations and their dotted lines on the canvas. Only the view changes: the file keeps them, and the converter ignores them anyway.'),
+    inline: true,
+    getValue: () => visibility.isVisible(),
+    setValue: (value) => {
+      visibility.setVisible(value);
+      eventBus.fire('propertiesPanel.providersChanged');
+    }
+  });
 }
 
 const SEVERITY_CLASS = { error: 'bio-properties-panel-error', warning: 'bio-properties-panel-warning', info: 'bio-properties-panel-info' };

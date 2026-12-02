@@ -3,7 +3,8 @@
  * properties panel provider, the replace menu filter, the palette and context pad filter, the
  * `Initial` default of start events, the modeling rule that forbids boundary events, the lint and
  * converter messages in the panel (SyntheaDiagnostics) and line breaks after underscores in the
- * drawn names (SyntheaLabelBreaks)). The moddle descriptor is a separate entry point (`bpmn-js-synthea-extension/model`).
+ * drawn names (SyntheaLabelBreaks) and the switch that hides the text annotations
+ * (SyntheaAnnotationVisibility)). The moddle descriptor is a separate entry point (`bpmn-js-synthea-extension/model`).
  */
 import SyntheaPropertiesProvider from './SyntheaPropertiesProvider.js';
 import SyntheaReplaceMenuFilter from './SyntheaReplaceMenuFilter.js';
@@ -12,6 +13,7 @@ import SyntheaPaletteFilter from './SyntheaPaletteFilter.js';
 import SyntheaStartEventDefaults from './SyntheaStartEventDefaults.js';
 import SyntheaDiagnostics from './SyntheaDiagnostics.js';
 import SyntheaLabelBreaks from './SyntheaLabelBreaks.js';
+import SyntheaAnnotationVisibility from './SyntheaAnnotationVisibility.js';
 
 /**
  * The bpmn-js editor module for the synthea extension, injected via
@@ -30,7 +32,8 @@ import SyntheaLabelBreaks from './SyntheaLabelBreaks.js';
 export default {
   __init__: [
     'syntheaPropertiesProvider', 'syntheaReplaceMenuFilter', 'syntheaNoBoundaryRules',
-    'syntheaPaletteFilter', 'syntheaStartEventDefaults', 'syntheaDiagnostics', 'syntheaLabelBreaks'
+    'syntheaPaletteFilter', 'syntheaStartEventDefaults', 'syntheaDiagnostics', 'syntheaLabelBreaks',
+    'syntheaAnnotationVisibility'
   ],
   syntheaPropertiesProvider: ['type', SyntheaPropertiesProvider],
   syntheaReplaceMenuFilter: ['type', SyntheaReplaceMenuFilter],
@@ -38,7 +41,8 @@ export default {
   syntheaPaletteFilter: ['type', SyntheaPaletteFilter],
   syntheaStartEventDefaults: ['type', SyntheaStartEventDefaults],
   syntheaDiagnostics: ['type', SyntheaDiagnostics],
-  syntheaLabelBreaks: ['type', SyntheaLabelBreaks]
+  syntheaLabelBreaks: ['type', SyntheaLabelBreaks],
+  syntheaAnnotationVisibility: ['type', SyntheaAnnotationVisibility]
 };
 
 /**

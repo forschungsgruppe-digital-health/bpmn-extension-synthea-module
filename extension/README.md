@@ -16,7 +16,8 @@ into Synthea modules. The parts:
   the palette and replace menu filters, the `Initial` default of start events, the rule that
   forbids boundary events, the lint and converter messages in the panel (`SyntheaDiagnostics.js`), and
   line breaks after underscores in the drawn names, so `Brief_Examination` is not cut mid-word
-  (`SyntheaLabelBreaks.js`, display only). Try it with the [`demo/`](../demo/) modeler (`npm run demo`).
+  (`SyntheaLabelBreaks.js`, display only), and the switch "Show text annotations" in the panel of
+  the process, which hides the annotations on the canvas (`SyntheaAnnotationVisibility.js`, display only). Try it with the [`demo/`](../demo/) modeler (`npm run demo`).
 - `src/converter/` — the converter from BPMN to Synthea modules (`convert.mjs`, exported as
   `bpmn-js-synthea-extension/converter`) and its command line `bpmn2gmf` (`cli.mjs`). See
   [`docs/converter-overview.md`](../docs/converter-overview.md).
