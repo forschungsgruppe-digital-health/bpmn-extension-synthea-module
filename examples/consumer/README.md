@@ -13,3 +13,4 @@ npm run convert    # runs the converter (bin: bpmn2gmf) on diagram.bpmn
 `src/main.js` shows what a project has to do: add the module (next to the
 properties panel modules, which the extension needs) to
 `additionalModules` and register the moddle extension under the `synthea` prefix.
+The lint (`bpmn-js-bpmnlint` with `bpmn-js-synthea-extension/lint`) is optional.

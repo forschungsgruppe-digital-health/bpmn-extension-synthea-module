@@ -24,6 +24,7 @@ into Synthea modules. The parts:
 - `test/` — the tests (`npm test`): converter, lint rules, properties panel, and the golden files of
   the lung cancer pathway in [`../examples/lung-cancer/`](../examples/lung-cancer/README.md).
 
-The package ships `model/`, `src/` (with the converter) and this README; the lint plugin and the
+The package ships `model/`, `src/` (with the converter) the bundled lint rules (`lint/lint-config.js`, written by
+`npm run lint:pack`) and this README; the lint plugin's sources and the
 tests stay in the repository. See the root [`README.md`](../README.md) for the whole workflow and
 [`docs/extension-api.md`](../docs/extension-api.md) for using the extension in your own project.

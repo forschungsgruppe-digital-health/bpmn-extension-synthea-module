@@ -19,7 +19,7 @@ _Lists what could cause trouble and what is knowingly left unfinished._
 | Missing transition types | `lookup_table_transition` and `type_of_care_transition` cannot be modeled ([Conversion Rules](../implicit-rules.md)). |
 | Nested conditions in the panel | at most three sub-conditions, one level deep; the XML has no such limit. The lint does not check nested sub-conditions completely. |
 | Order checks | they only warn, because the graph cannot tell that two branches exclude each other. Attribute and event order are covered in part. |
-| Lint plugin not in the package | a consumer gets the editor, the descriptor and the converter, but not the lint rules. |
+| Bundled lint configuration | the package ships the rules as one generated file for the browser; after a change to a rule or the converter it has to be rebuilt (`npm run lint:pack`, checked by a test). It is not a `bpmnlint` plugin for a consumer's own `.bpmnlintrc`. |
 | Upstream comparison | the comparison with Synthea's own modules lives on the branch `upstream-comparison` and no longer runs on `dev`. |
 | Deployment chain | the deploy runs from `main` after `validate` on `dev` and can start late ([chapter 7](07_deployment_view.md)). |
 | Release PR checks | they wait for a manual approval ([CONTRIBUTING.md](../../CONTRIBUTING.md)). |

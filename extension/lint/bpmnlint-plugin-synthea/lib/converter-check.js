@@ -2,7 +2,7 @@
 // into a Synthea module and what it cannot; asking it from the lint means the diagram is checked
 // against the same rules before anyone converts it, with no second copy of them to keep in sync.
 //
-// The lint plugin is not part of the published package (the converter is, in extension/src/converter).
+// The package ships this plugin only as the bundle extension/lint/lint-config.js, converter included.
 // If the converter cannot be loaded, the two rules that use this bridge fail loudly instead of silently
 // checking nothing; leave them out of the configuration there (`plugin:synthea/all` includes them).
 

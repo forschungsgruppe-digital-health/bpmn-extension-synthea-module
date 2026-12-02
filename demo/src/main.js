@@ -16,8 +16,8 @@ import lintModule from 'bpmn-js-bpmnlint';
 import { initConverterPanel } from './converter-panel.js';
 import { initConverterResult } from './converter-result.js';
 import { NEW_DIAGRAM_XML } from './new-diagram.js';
-// Generated from .bpmnlintrc and the lint plugin by tools/pack-lint-config.mjs (npm run dev / build).
-import bpmnlintConfig from './generated/lint-config.js';
+// The file the package ships as /lint: generated from .bpmnlintrc and the lint plugin by tools/pack-lint-config.mjs (npm run dev / build).
+import bpmnlintConfig from '../../extension/lint/lint-config.js';
 import syntheaModule from '../../extension/src/index.js';
 import syntheaModdle from '../../extension/model/synthea.json';
 

@@ -3,7 +3,6 @@ node_modules/
 *.log
 dist/
 .DS_Store
-demo/src/generated/
 site/
 
 # docs-site: pages generated from docs/ by scripts/sync-docs.mjs

@@ -12,6 +12,7 @@
   "dependencies": {
     "@bpmn-io/properties-panel": "^3.24.1",
     "bpmn-js": "^18.0.0",
+    "bpmn-js-bpmnlint": "^0.25.0",
     "bpmn-js-properties-panel": "^5.30.0",
     "bpmn-js-synthea-extension": "file:../.."
   },

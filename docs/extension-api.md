@@ -11,13 +11,14 @@ The package is `bpmn-js-synthea-extension`. Its entry points (the `exports` in `
 | `bpmn-js-synthea-extension` | The bpmn-js editor module (properties panel groups, replace menu and palette filter, `Initial` default for start events, modeling rules, the lint and converter messages in the panel, line breaks after underscores in the drawn names, a switch that hides the text annotations). Goes into `additionalModules`. |
 | `bpmn-js-synthea-extension/model` | The moddle descriptor (`extension/model/synthea.json`). Goes into `moddleExtensions` under the key `synthea`. |
 | `bpmn-js-synthea-extension/xsd` | The XML schema for the structure of the extension data (`extension/model/synthea.xsd`). |
+| `bpmn-js-synthea-extension/lint` | The lint rules as a ready configuration for `bpmn-js-bpmnlint`, including the converter's own checks. |
 | `bpmn-js-synthea-extension/converter` | The converter as a function (`extension/src/converter/convert.mjs`). The command line is the binary `bpmn2gmf`. |
 
 The package is not on npm yet. Use it as a file dependency (`"bpmn-js-synthea-extension": "file:../.."`, see [examples/consumer](../examples/consumer/)) or install a tarball made with `npm pack`. CI checks both (`npm run test:consumer`).
 
 ## Register It in bpmn-js
 
-The module extends the properties panel, so register the panel modules next to it. The moddle extension has to be registered under the prefix `synthea`; the XML in your diagrams uses that prefix. The module has no options.
+The module extends the properties panel, so register the panel modules next to it. The moddle extension has to be registered under the prefix `synthea`; the XML in your diagrams uses that prefix. The module has no options. The lint is optional: leave out the three lines for `bpmn-js-bpmnlint` and the lint configuration if you do not want it.
 
 This is the whole file `src/main.js` of the consumer example, which CI builds:
 
@@ -26,12 +27,17 @@ import 'bpmn-js/dist/assets/diagram-js.css';
 import 'bpmn-js/dist/assets/bpmn-js.css';
 import 'bpmn-js/dist/assets/bpmn-font/css/bpmn.css';
 import '@bpmn-io/properties-panel/dist/assets/properties-panel.css';
+import 'bpmn-js-bpmnlint/dist/assets/css/bpmn-js-bpmnlint.css';
 
 import BpmnModeler from 'bpmn-js/lib/Modeler';
 import {
   BpmnPropertiesPanelModule,
   BpmnPropertiesProviderModule
 } from 'bpmn-js-properties-panel';
+import lintModule from 'bpmn-js-bpmnlint';
+
+// Optional: the lint rules, live. Needs the package bpmn-js-bpmnlint.
+import lintConfig from 'bpmn-js-synthea-extension/lint';
 
 // Both entries resolve through the "exports" of bpmn-js-synthea-extension.
 import syntheaModule from 'bpmn-js-synthea-extension';
@@ -40,14 +46,15 @@ import syntheaModdle from 'bpmn-js-synthea-extension/model';
 const modeler = new BpmnModeler({
   container: '#canvas',
   propertiesPanel: { parent: '#properties' },
-  additionalModules: [BpmnPropertiesPanelModule, BpmnPropertiesProviderModule, syntheaModule],
+  additionalModules: [BpmnPropertiesPanelModule, BpmnPropertiesProviderModule, syntheaModule, lintModule],
+  linting: { bpmnlint: lintConfig, active: true },
   moddleExtensions: { synthea: syntheaModdle }
 });
 
 modeler.createDiagram();
 ```
 
-**Peer dependencies** (`package.json`): `bpmn-js` 17 or newer and `diagram-js` 14 or newer are required. `@bpmn-io/properties-panel` 3 or newer and `bpmn-js-properties-panel` 5 or newer are optional: without them the module cannot add its groups, but the moddle extension alone is enough to read and write the data.
+**Peer dependencies** (`package.json`): `bpmn-js` 17 or newer and `diagram-js` 14 or newer are required. `@bpmn-io/properties-panel` 3 or newer and `bpmn-js-properties-panel` 5 or newer are optional: without them the module cannot add its groups, but the moddle extension alone is enough to read and write the data. `bpmn-js-bpmnlint` (0.25 or newer) is optional as well and only needed for the lint.
 
 ## Read the Data Without the Editor
 
@@ -72,7 +79,7 @@ for (const element of rootElement.rootElements[0].flowElements) {
 
 The module shows in the panel what the lint and the converter found on the selected element: all of it in a list **Problems** at the top of the group "Synthea" (red for an error, orange for a warning), and the message again under the field to change, where it clearly belongs to one field (a missing code under **Code**, a duplicate name under **Name**). It uses the panel's own mechanism for this (`propertiesPanel.setDiagnostics`), so the panel also marks the group. This needs a version of `@bpmn-io/properties-panel` that has that event (tested with 3.56 and 3.60).
 
-- **Lint:** taken over by itself when the host registers `bpmn-js-bpmnlint` (its event `linting.completed`). The lint plugin is not part of the package; without it the panel still checks the values in the fields.
+- **Lint:** taken over by itself when the host registers `bpmn-js-bpmnlint` (its event `linting.completed`). The package ships the rules as `bpmn-js-synthea-extension/lint` (see above); without `bpmn-js-bpmnlint` the panel still checks the values in the fields.
 - **Converter:** the host hands over the messages of a conversion. They are dropped at the next change of the diagram:
 
 ```js

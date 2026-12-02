@@ -19,6 +19,7 @@
     "./model": "./extension/model/synthea.json",
     "./xsd": "./extension/model/synthea.xsd",
     "./converter": "./extension/src/converter/convert.mjs",
+    "./lint": "./extension/lint/lint-config.js",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -34,6 +35,7 @@
   "files": [
     "extension/src",
     "extension/model",
+    "extension/lint/lint-config.js",
     "extension/README.md"
   ],
   "scripts": {
@@ -63,19 +65,24 @@
     "validate": "npm run validate:diagram && npm run conventions && npm run jsdoc:check && npm run validate:convert",
     "demo": "npm --prefix demo run dev",
     "check:pages": "node tools/build-site.mjs /bpmn-extension-synthea-module/ site",
-    "demo:build": "npm --prefix demo run build"
+    "demo:build": "npm --prefix demo run build",
+    "lint:pack": "node tools/pack-lint-config.mjs"
   },
   "peerDependencies": {
     "bpmn-js": ">=17",
     "diagram-js": ">=14",
     "@bpmn-io/properties-panel": ">=3",
-    "bpmn-js-properties-panel": ">=5"
+    "bpmn-js-properties-panel": ">=5",
+    "bpmn-js-bpmnlint": ">=0.25"
   },
   "peerDependenciesMeta": {
     "@bpmn-io/properties-panel": {
       "optional": true
     },
     "bpmn-js-properties-panel": {
+      "optional": true
+    },
+    "bpmn-js-bpmnlint": {
       "optional": true
     }
   },

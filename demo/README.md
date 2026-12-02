@@ -35,7 +35,7 @@ it. The two are shown apart:
   element and the count at the bottom of the canvas. This includes the converter's own checks, run
   before the conversion (rule `converter-errors`), and the checks of the values in the fields (time
   units, operators, ranges, code shapes). The rules are bundled for the browser from `.bpmnlintrc`
-  by `tools/pack-lint-config.mjs`, which `npm run dev` and `build` run first; after changing a rule,
+  into `extension/lint/lint-config.js` by `tools/pack-lint-config.mjs`, which `npm run dev` and `build` run first; after changing a rule,
   restart the dev server.
 - **Converter** (`src/converter-result.js`): runs when you press **Convert to Synthea** (or the
   converter status in the toolbar). A problem gets a dashed outline and a **C** badge on the element
