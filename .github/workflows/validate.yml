@@ -63,7 +63,7 @@ jobs:
       - name: Wait for the modeler on port 5173
         run: |
           for i in $(seq 1 60); do
-            if curl -fsS http://localhost:5173/modeler/ | grep -q "Modeler — synthea"; then
+            if curl -fsS http://localhost:5173/modeler/ | grep -q "Modeler | BPMN Extension for Synthea"; then
               echo "modeler is up"
               exit 0
             fi
