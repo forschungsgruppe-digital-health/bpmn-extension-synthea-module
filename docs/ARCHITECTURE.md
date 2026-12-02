@@ -22,13 +22,13 @@ listed for it cover the topic.
 
 | # | Chapter | File, or where the topic is covered today |
 |---|---|---|
-| 1 | Introduction and Goals | not written yet; see the [README](../README.md) and [Basics](basics.md) |
+| 1 | Introduction and Goals | [arc42/01_introduction_and_goals.md](arc42/01_introduction_and_goals.md) |
 | 2 | Architecture Constraints | not written yet; see [AGENTS.md](../AGENTS.md) (always, ask first, never) and [CONTRIBUTING.md](../CONTRIBUTING.md) |
-| 3 | Context and Scope | not written yet; see [Synthea in Depth](synthea.md), section 4 |
+| 3 | Context and Scope | [arc42/03_context_and_scope.md](arc42/03_context_and_scope.md) |
 | 4 | Solution Strategy | not written yet; see the [converter concept](bpmn2gmf-concept.md) |
 | 5 | Building Block View | [arc42/05_building_block_view.md](arc42/05_building_block_view.md) |
-| 6 | Runtime View | not written yet; see the pipeline in [What the Converter Does](converter-overview.md) and the two stages in [What the Validator Does](validator-overview.md) |
-| 7 | Deployment View | not written yet; see "How a Release Happens" in [CONTRIBUTING.md](../CONTRIBUTING.md) and the Pages workflows (`.github/workflows/pages.yml` on `dev` and on `main`) |
+| 6 | Runtime View | [arc42/06_runtime_view.md](arc42/06_runtime_view.md) |
+| 7 | Deployment View | [arc42/07_deployment_view.md](arc42/07_deployment_view.md) |
 | 8 | Crosscutting Concepts | not written yet; see [Conversion Rules](implicit-rules.md) and [Concepts](concepts.md) |
 | 9 | Architecture Decisions | the ADRs in [`docs/adr/`](adr/) |
 | 10 | Quality Requirements | not written yet; see [What the Validator Does](validator-overview.md) |

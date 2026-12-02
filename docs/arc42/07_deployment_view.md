@@ -1,0 +1,97 @@
+# 7. Deployment View
+
+_Shows where the parts run, how a change gets from a commit to the live site, and how a release
+is made._
+
+## From a Commit to the Live Site
+
+```mermaid
+flowchart TB
+    DEV["<b>Developer</b><br/>local · dev container · Docker"]
+
+    BR["<b>Branch dev</b><br/>the working branch"]
+
+    VAL["<b>validate</b><br/>tests · lint · XSD<br/>consumer · Docker"]
+    PB["<b>pages-build</b><br/>builds and checks<br/>the whole site"]
+    RP["<b>release-please</b><br/>keeps the release PR<br/>up to date"]
+
+    DP["<b>deploy-pages</b><br/>workflow on main<br/>builds the dev commit"]
+    REL["<b>Tag and Release</b><br/>v‹version› on GitHub"]
+
+    PAGES["<b>GitHub Pages</b><br/>/ · /modeler/ · /modules/"]
+
+    DEV -- push --> BR
+    BR --> VAL
+    BR --> PB
+    BR --> RP
+    VAL -- green push run --> DP
+    RP -- release PR merged --> REL
+    DP -- deploys --> PAGES
+
+    classDef dev fill:#f1f5f9,stroke:#64748b,color:#1e293b
+    classDef ci fill:#dbeafe,stroke:#1d4ed8,color:#0b1f44
+    classDef out fill:#dcfce7,stroke:#15803d,color:#0f2f1a
+    class DEV,BR dev
+    class VAL,PB,RP,DP ci
+    class PAGES,REL out
+```
+
+Grey: where the work happens. Blue: GitHub Actions workflows. Green: what is published.
+
+All work goes to `dev`; `main` holds only the deploy workflow. Every push to `dev` starts three
+workflows:
+
+| Workflow | File (branch) | What it does |
+|---|---|---|
+| `validate` | `.github/workflows/validate.yml` (dev) | Job `validate`: `npm run validate` and the negative lint test (`examples/invalid/` must fail). Job `consumer`: packs the package and installs it into `examples/consumer/`. Job `docker`: `docker compose up`, waits for the modeler on port 5173, runs the converter in the container. Also runs on every pull request. |
+| `pages-build` | `.github/workflows/pages.yml` (dev) | Builds the site with `tools/build-site.mjs` and checks it (paths, pages, links, conversion). Does not deploy. Also runs on every pull request. |
+| `release-please` | `.github/workflows/release-please.yml` (dev) | Opens or updates the release PR (see below). |
+| `deploy-pages` | `.github/workflows/pages.yml` (main) | Starts after every **green** `validate` run of a **push** to `dev`, checks out exactly that `dev` commit, builds the site and deploys it. Can also be started by hand ("Run workflow"); it then takes the tip of `dev`. |
+
+**Why the deploy lives on `main`:** the `github-pages` environment allows deployments only from
+`main`. A workflow that is started by `workflow_run` always runs from the default branch, so it may
+deploy, while it builds the `dev` commit. The live site therefore always shows `dev`.
+
+**Known limit:** GitHub starts `deploy-pages` by itself, and it does not retry when that start does
+not happen (seen once, after a merge into `dev`). The site then stays on the previous build until
+the next green push or a manual run. Allowing `dev` in the environment (*Settings → Environments →
+github-pages → Deployment branches*, admin only) would let `pages-build` deploy directly and remove
+the chain.
+
+## What Is Delivered
+
+| Artifact | Where | How it is made |
+|---|---|---|
+| Documentation site | GitHub Pages, root `/` | `docs-site/` (Starlight) with the guides copied from `docs/` |
+| Modeler | GitHub Pages, `/modeler/` | `demo/` built by Vite, with the extension, the bundled lint configuration and the converter |
+| Converter result | GitHub Pages, `/modules/` | `tools/build-converter-site.mjs` converts `examples/lung-cancer/` and shows each module as graph and JSON |
+| Package | git tag / tarball | Not on npm (`"private": true`). Consumers install it from git or as a file dependency; `npm run test:consumer` proves that this works. |
+| Release | GitHub Releases | Tag `v‹version›` and the generated `CHANGELOG.md` |
+
+## Release
+
+1. Commits on `dev` follow Conventional Commits (`feat:`, `fix:`, `docs:` …).
+2. `release-please` keeps one release PR open against `dev`. It raises the version in
+   `package.json`, `.release-please-manifest.json`, the lint plugin, `synthea.json` and
+   `synthea.xsd`, and writes `CHANGELOG.md`. The namespace URI (`…/synthea/1.0`) does not change.
+3. The PR is opened by `github-actions[bot]`, so its checks wait for "Approve and run workflows".
+4. Merging the PR into `dev` makes `release-please` create the tag and the GitHub Release. Nothing
+   is published to npm.
+
+Details and the rules for commit messages are in [CONTRIBUTING.md](../../CONTRIBUTING.md), the
+decision in [ADR-0001](../adr/0001-versioning-and-release-please.md).
+
+## Execution Environments
+
+| Environment | Runs | Needs |
+|---|---|---|
+| Local | `npm run validate`, `npm run demo` (modeler on port 5173), `npm run site`, the converter CLI | Node 22; `xmllint` for the XSD checks |
+| Dev container / Codespaces | the same; the modeler starts by itself on port 5173 | `.devcontainer/devcontainer.json` (Node 22 image, installs `xmllint`) |
+| Docker | `docker compose up`: the modeler with hot reload; `docker compose run --rm testdata`: a FHIR test data set into `./out` | `Dockerfile` (Node 22, `xmllint`, Java 17), `compose.yaml` |
+| GitHub Actions | the workflows above | `ubuntu-latest`, Node 22 |
+| GitHub Pages | the static site | nothing at run time: the modeler and the converter run in the browser |
+| Synthea | `npm run synthea:smoke`, `tools/generate-testdata.sh`: runs the converted modules in the real engine | Java 17 and the Synthea jar (v4.0.0, downloaded once and cached) |
+
+---
+
+[← Architecture index](../ARCHITECTURE.md)
