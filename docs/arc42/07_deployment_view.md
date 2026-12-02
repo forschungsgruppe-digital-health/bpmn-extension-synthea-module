@@ -52,11 +52,11 @@ workflows:
 `main`. A workflow that is started by `workflow_run` always runs from the default branch, so it may
 deploy, while it builds the `dev` commit. The live site therefore always shows `dev`.
 
-**Known limit:** GitHub starts `deploy-pages` by itself, and it does not retry when that start does
-not happen (seen once, after a merge into `dev`). The site then stays on the previous build until
-the next green push or a manual run. Allowing `dev` in the environment (*Settings → Environments →
-github-pages → Deployment branches*, admin only) would let `pages-build` deploy directly and remove
-the chain.
+**Known limit:** GitHub starts `deploy-pages` by itself, and that start can come several minutes
+after the green `validate` run (once about ten minutes, after a merge into `dev`). Until then the
+site shows the previous build. If no deploy shows up at all, "Run workflow" on `deploy-pages`
+starts it by hand. Allowing `dev` in the environment (*Settings → Environments → github-pages →
+Deployment branches*, admin only) would let `pages-build` deploy directly and remove the chain.
 
 ## What Is Delivered
 
