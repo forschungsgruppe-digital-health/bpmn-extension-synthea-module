@@ -17,20 +17,19 @@ diagram and writes Synthea Generic Module Framework (GMF) JSON.
 
 ## Chapters
 
-The chapters are written one at a time. Until a chapter has its own file, the existing documents
-listed for it cover the topic.
+Chapters 9 and 12 point to existing documents instead of having a file of their own.
 
 | # | Chapter | File, or where the topic is covered today |
 |---|---|---|
 | 1 | Introduction and Goals | [arc42/01_introduction_and_goals.md](arc42/01_introduction_and_goals.md) |
-| 2 | Architecture Constraints | not written yet; see [AGENTS.md](../AGENTS.md) (always, ask first, never) and [CONTRIBUTING.md](../CONTRIBUTING.md) |
+| 2 | Architecture Constraints | [arc42/02_architecture_constraints.md](arc42/02_architecture_constraints.md) |
 | 3 | Context and Scope | [arc42/03_context_and_scope.md](arc42/03_context_and_scope.md) |
-| 4 | Solution Strategy | not written yet; see the [converter concept](bpmn2gmf-concept.md) |
+| 4 | Solution Strategy | [arc42/04_solution_strategy.md](arc42/04_solution_strategy.md) |
 | 5 | Building Block View | [arc42/05_building_block_view.md](arc42/05_building_block_view.md) |
 | 6 | Runtime View | [arc42/06_runtime_view.md](arc42/06_runtime_view.md) |
 | 7 | Deployment View | [arc42/07_deployment_view.md](arc42/07_deployment_view.md) |
-| 8 | Crosscutting Concepts | not written yet; see [Conversion Rules](implicit-rules.md) and [Concepts](concepts.md) |
+| 8 | Crosscutting Concepts | [arc42/08_crosscutting_concepts.md](arc42/08_crosscutting_concepts.md) |
 | 9 | Architecture Decisions | the ADRs in [`docs/adr/`](adr/) |
-| 10 | Quality Requirements | not written yet; see [What the Validator Does](validator-overview.md) |
-| 11 | Risks and Technical Debt | not written yet; see the open [issues](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues) |
+| 10 | Quality Requirements | [arc42/10_quality_requirements.md](arc42/10_quality_requirements.md) |
+| 11 | Risks and Technical Debt | [arc42/11_risks_and_technical_debt.md](arc42/11_risks_and_technical_debt.md) |
 | 12 | Glossary | [Glossary](glossary.md) |

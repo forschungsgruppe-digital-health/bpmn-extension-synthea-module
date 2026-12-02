@@ -1,0 +1,33 @@
+# 11. Risks and Technical Debt
+
+_Lists what could cause trouble and what is knowingly left unfinished._
+
+## Risks
+
+| Risk | Effect | What helps today |
+|---|---|---|
+| Clinical content is only reviewed by hand | a pathway can convert cleanly and still be wrong | review by the author; no automated check |
+| The simulated population is not compared with real data | rates in test data may be implausible | none; the data is for testing only |
+| A new Synthea version changes states or behavior | modules fail or behave differently | the version is fixed at v4.0.0; `synthea:smoke` and `coverage.test.mjs` have to be repeated for a new one |
+| The engine run is not part of CI | a module that passes all checks could fail in Synthea | run `synthea:smoke` by hand after converter changes |
+| Handover to a new maintainer | knowledge gets lost | documentation, ADRs and tests; the newcomer test is open ([issue 17](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/17)) |
+
+## Technical Debt and Known Limits
+
+| Item | Detail |
+|---|---|
+| Missing transition types | `lookup_table_transition` and `type_of_care_transition` cannot be modeled ([Conversion Rules](../implicit-rules.md)). |
+| Nested conditions in the panel | at most three sub-conditions, one level deep; the XML has no such limit. The lint does not check nested sub-conditions completely. |
+| Order checks | they only warn, because the graph cannot tell that two branches exclude each other. Attribute and event order are covered in part. |
+| Lint plugin not in the package | a consumer gets the editor, the descriptor and the converter, but not the lint rules. |
+| Upstream comparison | the comparison with Synthea's own modules lives on the branch `upstream-comparison` and no longer runs on `dev`. |
+| Deployment chain | the deploy runs from `main` after `validate` on `dev` and can start late ([chapter 7](07_deployment_view.md)). |
+| Release PR checks | they wait for a manual approval ([CONTRIBUTING.md](../../CONTRIBUTING.md)). |
+| Palliative care | the palliative sub-pathway is not part of the lung cancer example yet. |
+
+Open work is tracked in the
+[issues](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues).
+
+---
+
+[← Architecture index](../ARCHITECTURE.md)
