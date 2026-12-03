@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.1](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/compare/v0.2.0...v0.2.1) (2026-12-02)
+
+
+### Features
+
+* ship the lint rules with the package as /lint ([0c9c50a](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/0c9c50ad5d0cb4a5531dda432e7b87280ed0ce34))
+
+
+### Documentation
+
+* arc42 chapters 1, 3, 6 and 7 ([e744fbe](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/e744fbe3b4beca3d3307d0dbde4d4db3e561d174))
+* arc42 chapters 2, 4, 8, 10 and 11 ([422406d](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/422406dd2325ba9a8708028f25b0edfcc7753570))
+* **arc42:** the deploy after validate can start late, it did not fail ([62048b8](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/62048b8bf4ea97d764a4c2400b2ff35af9a3d31b))
+* encounter classes and upstream comparison up to date ([0acb9d4](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/0acb9d42ce5b23f3cad1425ffa3a497c9a347a96))
+
 ## [0.2.0](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/compare/v0.1.0...v0.2.0) (2026-12-02)
 
 
