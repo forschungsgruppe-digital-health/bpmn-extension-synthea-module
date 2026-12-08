@@ -129,6 +129,7 @@ A business rule task with `<synthea:decisionConfig decisionRef="…"/>` takes it
 |---|---|
 | input expression `gender`, entry `"F"` or `"M"` | `Gender` condition |
 | input expression `age`, entry `< 40`, `>= 65`, `[40..50)` | `Age` condition in years |
+| input expression `LOINC 20570-8`, entry `<= 28`; the input label is the display text of the code | `Observation` condition on the latest value |
 | any other input expression (an attribute name) | `Attribute` condition |
 | entry `true`, `5`, `"text"` | `==` |
 | entry `null`, `not(null)` | `is nil`, `is not nil` |

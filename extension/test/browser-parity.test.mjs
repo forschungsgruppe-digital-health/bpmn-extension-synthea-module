@@ -17,7 +17,7 @@ import { convert as nodeConvert } from '../src/converter/convert.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const dir = join(root, 'examples/lung-cancer');
-const files = readdirSync(dir).filter((f) => f.endsWith('.bpmn')).sort().map((f) => join('examples/lung-cancer', f));
+const files = readdirSync(dir).filter((f) => /\.(bpmn|dmn)$/.test(f)).sort().map((f) => join('examples/lung-cancer', f));
 const inputs = () => files.map((path) => ({ path, xml: readFileSync(join(root, path), 'utf8') }));
 
 let tmp;
@@ -45,7 +45,7 @@ test('the converter bundles for the browser (no Node-only imports)', () => {
 
 test('browser and Node give the same modules and messages', async () => {
   const [a, b] = [await nodeConvert(inputs()), await browserConvert(inputs())];
-  assert.ok(a.modules.length >= 5);
+  assert.ok(a.modules.length >= 4);
   assert.deepEqual(b.modules, a.modules);
   assert.deepEqual(b.diagnostics.items, a.diagnostics.items);
 });

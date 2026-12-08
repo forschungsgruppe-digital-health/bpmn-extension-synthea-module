@@ -30,7 +30,7 @@ try {
 
   // The converter must be in the installed package and runnable through its bin.
   const sample = join(root, 'examples/lung-cancer/anemia-submodule.bpmn');
-  run('npx', ['bpmn2gmf', sample, '--out-dir', 'modules'], app);
+  run('npx', ['bpmn2gmf', sample, join(root, 'examples/lung-cancer/severe-anemia-probability.dmn'), join(root, 'examples/lung-cancer/transfusion-needed.dmn'), '--out-dir', 'modules'], app);
   if (!readdirSync(join(app, 'modules')).some((f) => f.endsWith('.json'))) {
     throw new Error('converter wrote no module');
   }

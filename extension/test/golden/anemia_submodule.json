@@ -15,65 +15,7 @@
         }
       ],
       "assign_to_attribute": "anemia",
-      "direct_transition": "Anemia_Encounter"
-    },
-    "Patient gender? (anemia diagnosis)": {
-      "type": "Simple",
-      "conditional_transition": [
-        {
-          "condition": {
-            "condition_type": "Gender",
-            "gender": "F"
-          },
-          "transition": "Patient pregnant?"
-        },
-        {
-          "transition": "Severe anemia? (male)"
-        }
-      ]
-    },
-    "Patient pregnant?": {
-      "type": "Simple",
-      "conditional_transition": [
-        {
-          "condition": {
-            "condition_type": "Attribute",
-            "attribute": "pregnant",
-            "operator": "==",
-            "value": true
-          },
-          "transition": "Severe anemia? (pregnant)"
-        },
-        {
-          "transition": "Severe anemia? (female, not pregnant)"
-        }
-      ]
-    },
-    "Severe anemia? (pregnant)": {
-      "type": "Simple",
-      "distributed_transition": [
-        {
-          "transition": "Diagnostic Area: CBC_Panel_F_Severe",
-          "distribution": 0.28
-        },
-        {
-          "transition": "Diagnostic Area: CBC_Panel_F_Routine",
-          "distribution": 0.72
-        }
-      ]
-    },
-    "Severe anemia? (female, not pregnant)": {
-      "type": "Simple",
-      "distributed_transition": [
-        {
-          "transition": "Diagnostic Area: CBC_Panel_F_Severe",
-          "distribution": 0.07
-        },
-        {
-          "transition": "Diagnostic Area: CBC_Panel_F_Routine",
-          "distribution": 0.93
-        }
-      ]
+      "direct_transition": "Severe Anemia Probability"
     },
     "Diagnostic Area: CBC_Panel_F_Severe": {
       "type": "DiagnosticReport",
@@ -837,15 +779,19 @@
         "high": 20,
         "unit": "minutes"
       },
-      "direct_transition": "Hematocrit critical?"
+      "direct_transition": "Transfusion Decision"
     },
-    "Hematocrit critical?": {
+    "Transfusion Decision": {
       "type": "Simple",
       "conditional_transition": [
         {
           "condition": {
             "condition_type": "And",
             "conditions": [
+              {
+                "condition_type": "Gender",
+                "gender": "F"
+              },
               {
                 "condition_type": "Observation",
                 "codes": [
@@ -857,14 +803,10 @@
                 ],
                 "operator": "<=",
                 "value": 28
-              },
-              {
-                "condition_type": "Gender",
-                "gender": "F"
               }
             ]
           },
-          "transition": "Delay: 1 hour"
+          "transition": "Rule 1: transfusion_needed = true"
         },
         {
           "condition": {
@@ -887,6 +829,23 @@
                 "value": 27
               }
             ]
+          },
+          "transition": "Rule 2: transfusion_needed = true"
+        },
+        {
+          "transition": "Rule 3: transfusion_needed = false"
+        }
+      ]
+    },
+    "Transfusion needed?": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "transfusion_needed",
+            "operator": "==",
+            "value": true
           },
           "transition": "Delay: 1 hour"
         },
@@ -1084,19 +1043,6 @@
       ],
       "direct_transition": "Administer_Medications"
     },
-    "Severe anemia? (male)": {
-      "type": "Simple",
-      "distributed_transition": [
-        {
-          "transition": "Diagnostic Area: CBC_Panel_M_Severe",
-          "distribution": 0.07
-        },
-        {
-          "transition": "Diagnostic Area: CBC_Panel_M_Routine",
-          "distribution": 0.93
-        }
-      ]
-    },
     "Terminal": {
       "type": "Terminal"
     },
@@ -1116,17 +1062,127 @@
       },
       "direct_transition": "Procedure: Brief_Examination"
     },
-    "Anemia_Encounter": {
-      "type": "Encounter",
-      "encounter_class": "ambulatory",
-      "codes": [
+    "Severe Anemia Probability": {
+      "type": "Simple",
+      "conditional_transition": [
         {
-          "system": "SNOMED-CT",
-          "code": "185347001",
-          "display": "Encounter for problem (procedure)"
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Gender",
+                "gender": "F"
+              },
+              {
+                "condition_type": "Attribute",
+                "attribute": "pregnant",
+                "operator": "==",
+                "value": true
+              }
+            ]
+          },
+          "transition": "Rule 1: severe_anemia_probability = 0.28"
+        },
+        {
+          "condition": {
+            "condition_type": "Gender",
+            "gender": "F"
+          },
+          "transition": "Rule 2: severe_anemia_probability = 0.07"
+        },
+        {
+          "condition": {
+            "condition_type": "Gender",
+            "gender": "M"
+          },
+          "transition": "Rule 3: severe_anemia_probability = 0.07"
+        },
+        {
+          "transition": "Anemia_Encounter"
         }
-      ],
-      "direct_transition": "Patient gender? (anemia diagnosis)"
+      ]
+    },
+    "Severe anemia?": {
+      "type": "Simple",
+      "distributed_transition": [
+        {
+          "transition": "Patient gender? (severe)",
+          "distribution": {
+            "attribute": "severe_anemia_probability",
+            "default": 0.07
+          }
+        },
+        {
+          "transition": "Patient gender? (routine)",
+          "distribution": 0.93
+        }
+      ]
+    },
+    "Patient gender? (severe)": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Gender",
+            "gender": "F"
+          },
+          "transition": "Diagnostic Area: CBC_Panel_F_Severe"
+        },
+        {
+          "transition": "Diagnostic Area: CBC_Panel_M_Severe"
+        }
+      ]
+    },
+    "Patient gender? (routine)": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Gender",
+            "gender": "F"
+          },
+          "transition": "Diagnostic Area: CBC_Panel_F_Routine"
+        },
+        {
+          "transition": "Diagnostic Area: CBC_Panel_M_Routine"
+        }
+      ]
+    },
+    "Rule 1: transfusion_needed = true": {
+      "type": "SetAttribute",
+      "attribute": "transfusion_needed",
+      "value": true,
+      "direct_transition": "Transfusion needed?"
+    },
+    "Rule 2: transfusion_needed = true": {
+      "type": "SetAttribute",
+      "attribute": "transfusion_needed",
+      "value": true,
+      "direct_transition": "Transfusion needed?"
+    },
+    "Rule 3: transfusion_needed = false": {
+      "type": "SetAttribute",
+      "attribute": "transfusion_needed",
+      "value": false,
+      "direct_transition": "Transfusion needed?"
+    },
+    "Rule 1: severe_anemia_probability = 0.28": {
+      "type": "SetAttribute",
+      "attribute": "severe_anemia_probability",
+      "value": 0.28,
+      "direct_transition": "Anemia_Encounter"
+    },
+    "Rule 2: severe_anemia_probability = 0.07": {
+      "type": "SetAttribute",
+      "attribute": "severe_anemia_probability",
+      "value": 0.07,
+      "direct_transition": "Anemia_Encounter"
+    },
+    "Rule 3: severe_anemia_probability = 0.07": {
+      "type": "SetAttribute",
+      "attribute": "severe_anemia_probability",
+      "value": 0.07,
+      "direct_transition": "Anemia_Encounter"
     },
     "Anemia_Encounter_End": {
       "type": "EncounterEnd",
@@ -1147,6 +1203,18 @@
     "Anemia_Encounter_End_2": {
       "type": "EncounterEnd",
       "direct_transition": "Terminal"
+    },
+    "Anemia_Encounter": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185347001",
+          "display": "Encounter for problem (procedure)"
+        }
+      ],
+      "direct_transition": "Severe anemia?"
     }
   }
 }

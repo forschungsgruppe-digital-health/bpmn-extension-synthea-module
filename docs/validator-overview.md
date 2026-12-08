@@ -89,7 +89,7 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `complete.test.mjs` | for every offered state type a fully filled example converts strictly and every state has all required fields |
 | `schema.test.mjs` | the schema is not stale, accepts the converted `examples/lung-cancer/` modules, rejects eleven broken modules, and agrees with `missingFields()` for every state type |
 | `verify-flow.test.mjs` | the order checks of `verify-flow.mjs` on plain module JSON: one module that passes and one that is reported per rule |
-| `golden.test.mjs` | the five `examples/lung-cancer/` files convert to exactly the modules in `golden/` |
+| `golden.test.mjs` | the `examples/lung-cancer/` files convert to exactly the modules in `golden/` |
 | `lung-cancer.test.mjs` | two facts about the converted pathway: the treatment cycle never returns, every call of the anemia module follows an `EncounterEnd` |
 
 ## What Is Not Automated

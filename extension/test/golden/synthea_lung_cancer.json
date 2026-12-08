@@ -15,9 +15,71 @@
       "direct_transition": "Lung Cancer Probabilities"
     },
     "Lung Cancer Probabilities": {
-      "type": "CallSubmodule",
-      "submodule": "synthea_lung_cancer/lung_cancer_probabilities_submodule",
-      "direct_transition": "Simple_Gateway_0qihhud"
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Gender",
+                "gender": "F"
+              },
+              {
+                "condition_type": "Attribute",
+                "attribute": "smoker",
+                "operator": "==",
+                "value": true
+              }
+            ]
+          },
+          "transition": "Rule 1: probability_of_lung_cancer = 0.185"
+        },
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Gender",
+                "gender": "F"
+              },
+              {
+                "condition_type": "Attribute",
+                "attribute": "quit smoking age",
+                "operator": "is not nil"
+              }
+            ]
+          },
+          "transition": "Rule 2: probability_of_lung_cancer = 0.026"
+        },
+        {
+          "condition": {
+            "condition_type": "Gender",
+            "gender": "F"
+          },
+          "transition": "Rule 3: probability_of_lung_cancer = 0.004"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "smoker",
+            "operator": "==",
+            "value": true
+          },
+          "transition": "Rule 4: probability_of_lung_cancer = 0.244"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "quit smoking age",
+            "operator": "is not nil"
+          },
+          "transition": "Rule 5: probability_of_lung_cancer = 0.055"
+        },
+        {
+          "transition": "Rule 6: probability_of_lung_cancer = 0.002"
+        }
+      ]
     },
     "Simple_Gateway_0qihhud": {
       "type": "Simple",
@@ -686,6 +748,42 @@
       "attribute": "bone_marrow",
       "value": true,
       "direct_transition": "Diagnosis_Encounter_IV_End"
+    },
+    "Rule 1: probability_of_lung_cancer = 0.185": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.185,
+      "direct_transition": "Simple_Gateway_0qihhud"
+    },
+    "Rule 2: probability_of_lung_cancer = 0.026": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.026,
+      "direct_transition": "Simple_Gateway_0qihhud"
+    },
+    "Rule 3: probability_of_lung_cancer = 0.004": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.004,
+      "direct_transition": "Simple_Gateway_0qihhud"
+    },
+    "Rule 4: probability_of_lung_cancer = 0.244": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.244,
+      "direct_transition": "Simple_Gateway_0qihhud"
+    },
+    "Rule 5: probability_of_lung_cancer = 0.055": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.055,
+      "direct_transition": "Simple_Gateway_0qihhud"
+    },
+    "Rule 6: probability_of_lung_cancer = 0.002": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.002,
+      "direct_transition": "Simple_Gateway_0qihhud"
     },
     "Diagnosis_Encounter_I": {
       "type": "Encounter",

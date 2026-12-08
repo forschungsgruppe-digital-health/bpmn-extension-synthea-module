@@ -10,7 +10,7 @@ This document fixes the architecture, the build order, and — most importantly 
 
 ## 1. What the Converter Has to Handle (Measured on the Real Files)
 
-Inventory of the five `examples/lung-cancer/*.bpmn` files:
+Inventory of the five `examples/lung-cancer/*.bpmn` files at the time of writing (the probabilities submodule has since become a DMN table, [ADR-0004](adr/0004-dmn-decision-tables.md)):
 
 | Construct | Count | Consequence |
 |---|---|---|

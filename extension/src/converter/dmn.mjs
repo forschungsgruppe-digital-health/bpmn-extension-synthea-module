@@ -41,7 +41,7 @@ const literal = (text) => {
 
 // One input entry (a FEEL unary test) -> synthea:Condition-like objects, all of which must hold.
 // Returns null when the test is not supported.
-function testsFor(input, text) {
+function testsFor(input, text, label) {
   if (text === '' || text === '-') return [];
   const comparison = text.match(new RegExp(`^(<=|>=|<|>)\\s*(${NUMBER})$`));
   const range = text.match(new RegExp(`^([\\[\\(])\\s*(${NUMBER})\\s*\\.\\.\\s*(${NUMBER})\\s*([\\]\\)])$`));
@@ -52,6 +52,12 @@ function testsFor(input, text) {
   if (input === 'gender') {
     const gender = literal(text);
     return ['F', 'M'].includes(gender) ? [{ conditionType: 'Gender', gender }] : null;
+  }
+  // a lab value or vital sign, named by its LOINC code; the input label is the display text
+  const loinc = input?.match(/^LOINC (\d+-\d)$/);
+  if (loinc) {
+    const observation = { conditionType: 'Observation', codeSystem: 'http://loinc.org', code: loinc[1], codeDisplay: label };
+    return bounds && label ? bounds.map(([operator, value]) => ({ ...observation, operator, value })) : null;
   }
   if (input === 'age') {
     return bounds ? bounds.map(([operator, quantity]) => ({ conditionType: 'Age', operator, quantity, unit: 'years' })) : null;
@@ -79,7 +85,7 @@ function rulesOf(decision, report) {
     const tests = [];
     for (const [i, entry] of (rule.inputEntry ?? []).entries()) {
       const text = entry.text?.trim() ?? '';
-      const found = testsFor(inputs[i], text);
+      const found = testsFor(inputs[i], text, table.input[i].label);
       if (!found) return report('DMN_UNSUPPORTED', `Rule ${r + 1}: the test "${text}" on "${inputs[i]}" is not supported.`);
       tests.push(...found);
     }

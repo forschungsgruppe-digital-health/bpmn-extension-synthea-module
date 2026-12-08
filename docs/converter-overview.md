@@ -43,7 +43,7 @@ Business rule tasks with a DMN decision are expanded right after the intermediat
 
 ## Golden Files
 
-The five files in `examples/lung-cancer/` are converted together and strictly, and each module must equal its file in `extension/test/golden/` (`golden.test.mjs`, part of `validate`). A change that alters a module fails there; if it is intended, `UPDATE_GOLDEN=1 npm test` rewrites the files and the diff shows what changed.
+The files in `examples/lung-cancer/` are converted together and strictly, and each module must equal its file in `extension/test/golden/` (`golden.test.mjs`, part of `validate`). A change that alters a module fails there; if it is intended, `UPDATE_GOLDEN=1 npm test` rewrites the files and the diff shows what changed.
 
 The comparison with Synthea's own lung cancer modules (by content and state by state) is kept on the branch `upstream-comparison`; it is not part of `dev`.
 

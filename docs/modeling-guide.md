@@ -417,7 +417,7 @@ elsewhere in this guide, not clinical events.)
 `environment`). Reactions are `synthea:allergyReaction` elements with a SNOMED CT
 code and the probability of each severity (`severityNone`, `severityMild`,
 `severityModerate`, `severitySevere`). Synthea uses these as weights, so list
-`severityNone` for the share without the reaction. None of the five lung cancer
+`severityNone` for the share without the reaction. None of the lung cancer
 files uses an allergy.
 
 **Add, where applicable:**
@@ -485,7 +485,7 @@ The ranges are a clinical and simulation decision: e.g. in the anemia module
 the "severe" blood count draws a hematocrit of 20–30 %, the "routine" one 30–35 %,
 and the later hematocrit check (`Observation` condition on LOINC `20570-8`)
 relies on exactly that difference. Take them from the Synthea module you are
-reproducing (that is how the five lung-cancer files were filled — the upstream
+reproducing (that is how the lung-cancer files were filled — the upstream
 `lung_cancer.json` / `anemia_sub.json`) or from clinical reference ranges
 agreed with a clinician. A report without contained observations is incomplete:
 the converter reports it, and `--strict` refuses to write the module.

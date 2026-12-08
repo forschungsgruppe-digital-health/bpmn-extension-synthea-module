@@ -451,8 +451,7 @@ $('#file-input').addEventListener('change', (e) => addFiles(fromFileList(e.targe
 $('#folder-input').addEventListener('change', (e) => addFiles(fromFileList(e.target.files)));
 // Examples menu.
 const EXAMPLE_LABELS = {
-  'synthea-lung-cancer.bpmn': 'Main pathway (calls the four submodules)',
-  'lung-cancer-probabilities-submodule.bpmn': 'Probabilities (submodule)',
+  'synthea-lung-cancer.bpmn': 'Main pathway (calls the three submodules)',
   'lung-cancer-treatment-submodule.bpmn': 'Treatment cycle (submodule)',
   'symptom-check-submodule.bpmn': 'Symptom check (submodule)',
   'anemia-submodule.bpmn': 'Anemia (submodule)'
@@ -481,8 +480,8 @@ if (exampleItems.length) {
   examplesMenu.appendChild(sep);
   const decisionExamples = exampleItems.filter((i) => i.path.endsWith('.dmn'));
   for (const item of exampleItems.filter((i) => !i.path.endsWith('.dmn'))) {
-    // the probabilities module needs its decision table
-    const items = item.path.includes('probabilities') ? [item, ...decisionExamples] : [item];
+    // the main pathway needs its decision table
+    const items = item.path.includes('synthea-lung-cancer') ? [item, ...decisionExamples] : [item];
     addMenuItem(EXAMPLE_LABELS[baseName(item.path)] ?? baseName(item.path), baseName(item.path), () => addFiles(items));
   }
 } else {

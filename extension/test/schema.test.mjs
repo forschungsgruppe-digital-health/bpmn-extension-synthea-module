@@ -31,7 +31,7 @@ test('the schema accepts the modules of examples/lung-cancer/ as the converter w
   const files = readdirSync(dir).filter((f) => /\.(bpmn|dmn)$/.test(f)).map((f) => ({ path: join(dir, f), xml: readFileSync(join(dir, f), 'utf8') }));
   const { modules, diagnostics } = await convert(files, { strict: true });
   assert.equal(diagnostics.errorCount, 0);
-  assert.ok(modules.length >= 5);
+  assert.ok(modules.length >= 4);
   for (const m of modules) assert.ok(ok(m.json), `${m.fileBase}: ${JSON.stringify(validate.errors?.slice(0, 2))}`);
 });
 

@@ -14,7 +14,12 @@ tasks. Such logic is easier to read and review as a table. Synthea does not exec
 
 A business rule task refers to a decision by id (`synthea:decisionConfig decisionRef`). The converter
 reads the `.dmn` file with `dmn-moddle` and translates each rule into a branch of a
-`conditional_transition` to a `SetAttribute` state. The table is the only place the logic is kept.
+`conditional_transition` to a `SetAttribute` state. The table is the only place the logic is kept. The
+former submodule `lung-cancer-probabilities-submodule.bpmn` is removed; the main pathway holds the
+business rule task itself.
+
+The anemia submodule uses two further tables: the share of severe anemia and whether a transfusion is
+needed. For the latter an input can also be an observation, named by its LOINC code.
 
 Supported are one output, hit policy `FIRST` or `UNIQUE`, and simple tests
 ([Conversion Rules](../implicit-rules.md#decision-tables-dmn)). Everything else is an error.

@@ -7,10 +7,10 @@ import { parseBpmn } from '../src/converter/parse.mjs';
 import { wrap, start, end, flow } from './helpers.mjs';
 
 const read = (path) => ({ path, xml: readFileSync(path, 'utf8') });
-const PATHWAY = [
-  read('examples/lung-cancer/lung-cancer-probabilities-submodule.bpmn'),
-  read('examples/lung-cancer/lung-cancer-probability.dmn')
-];
+const DECISION = read('examples/lung-cancer/lung-cancer-probability.dmn');
+const SUBMODULES = ['anemia-submodule', 'lung-cancer-treatment-submodule', 'symptom-check-submodule'];
+const PATHWAY = [...['synthea-lung-cancer', ...SUBMODULES].map((f) => read(`examples/lung-cancer/${f}.bpmn`)), DECISION, read('examples/lung-cancer/severe-anemia-probability.dmn'), read('examples/lung-cancer/transfusion-needed.dmn')];
+const TASK = 'Lung Cancer Probabilities';
 
 const holds = (c, p) => {
   if (!c) return true;
@@ -21,19 +21,15 @@ const holds = (c, p) => {
   return p[c.attribute] === c.value;
 };
 
-// Follows the module the way Synthea does and returns the probability it sets.
-const probability = (states, patient) => {
-  let name = 'Initial';
-  let value;
-  while (states[name].type !== 'Terminal') {
-    const state = states[name];
-    if (state.type === 'SetAttribute') value = state.value;
-    name = state.direct_transition ?? state.conditional_transition.find((b) => holds(b.condition, patient)).transition;
-  }
-  return value;
+// Takes the branch of the decision the way Synthea does and returns the probability it sets.
+const probability = (states, patient, task = TASK) => {
+  const rule = states[task].conditional_transition.find((b) => holds(b.condition, patient));
+  return states[rule.transition].value;
 };
 
-test('the decision table sets the same probabilities as the gateways it replaced', async () => {
+const main = (modules) => modules.find((m) => m.fileBase === 'synthea_lung_cancer');
+
+test('the decision table sets the same probabilities as the submodule it replaced', async () => {
   const { modules, diagnostics } = await convert(PATHWAY, { strict: true });
   assert.equal(diagnostics.errorCount, 0, diagnostics.format().join('\n'));
   const expected = { F: [0.185, 0.026, 0.004], M: [0.244, 0.055, 0.002] };
@@ -42,15 +38,36 @@ test('the decision table sets the same probabilities as the gateways it replaced
       for (const quit of [30, undefined]) {
         const want = expected[gender][smoker === true ? 0 : quit !== undefined ? 1 : 2];
         const patient = { gender, smoker, 'quit smoking age': quit };
-        assert.equal(probability(modules[0].json.states, patient), want, JSON.stringify(patient));
+        assert.equal(probability(main(modules).json.states, patient), want, JSON.stringify(patient));
       }
     }
   }
 });
 
+test('the severe anemia table keeps the shares of the gateways it replaced', async () => {
+  const { modules } = await convert(PATHWAY, { strict: true });
+  const { states } = modules.find((m) => m.fileBase === 'anemia_submodule').json;
+  for (const [patient, want] of [[{ gender: 'F', pregnant: true }, 0.28], [{ gender: 'F', pregnant: false }, 0.07], [{ gender: 'F' }, 0.07], [{ gender: 'M' }, 0.07]]) {
+    assert.equal(probability(states, patient, 'Severe Anemia Probability'), want, JSON.stringify(patient));
+  }
+});
+
+test('the transfusion table keeps the hematocrit limits of the gateway it replaced', async () => {
+  const { modules } = await convert(PATHWAY, { strict: true });
+  const { states } = modules.find((m) => m.fileBase === 'anemia_submodule').json;
+  const [female, male, otherwise] = states['Transfusion Decision'].conditional_transition;
+  for (const [rule, gender, limit] of [[female, 'F', 28], [male, 'M', 27]]) {
+    const [g, o] = rule.condition.conditions;
+    assert.deepEqual([g.gender, o.condition_type, o.codes[0].system, o.codes[0].code, o.operator, o.value], [gender, 'Observation', 'LOINC', '20570-8', '<=', limit]);
+    assert.equal(states[rule.transition].value, true);
+  }
+  assert.equal(otherwise.condition, undefined);
+  assert.equal(states[otherwise.transition].value, false);
+});
+
 test('a missing .dmn file is an error for the conversion but not for the lint', async () => {
-  const { diagnostics } = await convert([PATHWAY[0]]);
-  assert.deepEqual(diagnostics.items.filter((i) => i.level === 'error').map((i) => i.code), ['DMN_DECISION_NOT_FOUND']);
+  const { diagnostics } = await convert(PATHWAY.filter((f) => f.path.endsWith('.bpmn')));
+  assert.deepEqual(diagnostics.items.filter((i) => i.level === 'error').map((i) => i.code), ['DMN_DECISION_NOT_FOUND', 'DMN_DECISION_NOT_FOUND', 'DMN_DECISION_NOT_FOUND']);
   const { definitions } = await parseBpmn(PATHWAY[0].xml);
   assert.deepEqual(checkDefinitions(definitions).filter((i) => i.level === 'error'), []);
 });

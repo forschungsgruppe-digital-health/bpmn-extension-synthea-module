@@ -19,30 +19,6 @@
       <bpmn2:incoming>Flow_0yr1p8q</bpmn2:incoming>
       <bpmn2:outgoing>Flow_0m9llqd</bpmn2:outgoing>
     </bpmn2:task>
-    <bpmn2:exclusiveGateway id="Gateway_0e7nsaw" name="Patient gender? (anemia diagnosis)" default="Flow_1ovey1t">
-      <bpmn2:incoming>Flow_0m9llqd</bpmn2:incoming>
-      <bpmn2:outgoing>Flow_1iirpbd</bpmn2:outgoing>
-      <bpmn2:outgoing>Flow_1ovey1t</bpmn2:outgoing>
-    </bpmn2:exclusiveGateway>
-    <bpmn2:exclusiveGateway id="Gateway_097d5tt" name="Patient pregnant?" default="Flow_0r3lwdr">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de" />
-        <cp:reference bibItemRef="BibliographyItem_35a4g50" />
-      </bpmn2:extensionElements>
-      <bpmn2:incoming>Flow_1iirpbd</bpmn2:incoming>
-      <bpmn2:outgoing>Flow_13yzahb</bpmn2:outgoing>
-      <bpmn2:outgoing>Flow_0r3lwdr</bpmn2:outgoing>
-    </bpmn2:exclusiveGateway>
-    <bpmn2:exclusiveGateway id="Gateway_11e1kl7" name="Severe anemia? (pregnant)" default="Flow_0k3wt2u">
-      <bpmn2:incoming>Flow_13yzahb</bpmn2:incoming>
-      <bpmn2:outgoing>Flow_14lbqcy</bpmn2:outgoing>
-      <bpmn2:outgoing>Flow_0k3wt2u</bpmn2:outgoing>
-    </bpmn2:exclusiveGateway>
-    <bpmn2:exclusiveGateway id="Gateway_0t9k9ce" name="Severe anemia? (female, not pregnant)" default="Flow_0wjuj6o">
-      <bpmn2:incoming>Flow_0r3lwdr</bpmn2:incoming>
-      <bpmn2:outgoing>Flow_0wjuj6o</bpmn2:outgoing>
-      <bpmn2:outgoing>Flow_00jy2p5</bpmn2:outgoing>
-    </bpmn2:exclusiveGateway>
     <bpmn2:task id="Activity_0v2ypfd" name="Diagnostic Area: CBC_Panel_F_Severe">
       <bpmn2:extensionElements>
         <i18n:translation lang="de">Diagnostic Area: CBC_Panel_F_Severe</i18n:translation>
@@ -60,8 +36,7 @@
         <synthea:reportObservation code="32623-1" codeDisplay="Platelet [Entitic mean volume] in Blood by Automated count" category="laboratory" unit="fL" valueShape="RANGE" value="9.4" valueHigh="12.3" />
         <synthea:encounterContext requiresEncounterContext="true" encounterId="Anemia_Encounter" wellness="false" encounterClass="ambulatory" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
       </bpmn2:extensionElements>
-      <bpmn2:incoming>Flow_14lbqcy</bpmn2:incoming>
-      <bpmn2:incoming>Flow_0wjuj6o</bpmn2:incoming>
+      <bpmn2:incoming>Flow_severe_f</bpmn2:incoming>
       <bpmn2:outgoing>Flow_1mfa232</bpmn2:outgoing>
     </bpmn2:task>
     <bpmn2:task id="Activity_15f8jor" name="Diagnostic Area: CBC_Panel_F_Routine">
@@ -81,8 +56,7 @@
         <synthea:reportObservation code="32623-1" codeDisplay="Platelet [Entitic mean volume] in Blood by Automated count" category="laboratory" unit="fL" valueShape="RANGE" value="9.4" valueHigh="12.3" />
         <synthea:encounterContext requiresEncounterContext="true" encounterId="Anemia_Encounter" wellness="false" encounterClass="ambulatory" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
       </bpmn2:extensionElements>
-      <bpmn2:incoming>Flow_00jy2p5</bpmn2:incoming>
-      <bpmn2:incoming>Flow_0k3wt2u</bpmn2:incoming>
+      <bpmn2:incoming>Flow_routine_f</bpmn2:incoming>
       <bpmn2:outgoing>Flow_0ningp2</bpmn2:outgoing>
     </bpmn2:task>
     <bpmn2:task id="Activity_1lxvqqm" name="Diagnostic Area: CBC_Panel_M_Severe">
@@ -102,7 +76,7 @@
         <synthea:reportObservation code="32623-1" codeDisplay="Platelet [Entitic mean volume] in Blood by Automated count" category="laboratory" unit="fL" valueShape="RANGE" value="9.4" valueHigh="12.3" />
         <synthea:encounterContext requiresEncounterContext="true" encounterId="Anemia_Encounter" wellness="false" encounterClass="ambulatory" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
       </bpmn2:extensionElements>
-      <bpmn2:incoming>Flow_1ney2yb</bpmn2:incoming>
+      <bpmn2:incoming>Flow_severe_m</bpmn2:incoming>
       <bpmn2:outgoing>Flow_0ism7fl</bpmn2:outgoing>
     </bpmn2:task>
     <bpmn2:task id="Activity_0pre54w" name="Diagnostic Area: CBC_Panel_M_Routine">
@@ -122,7 +96,7 @@
         <synthea:reportObservation code="32623-1" codeDisplay="Platelet [Entitic mean volume] in Blood by Automated count" category="laboratory" unit="fL" valueShape="RANGE" value="9.4" valueHigh="12.3" />
         <synthea:encounterContext requiresEncounterContext="true" encounterId="Anemia_Encounter" wellness="false" encounterClass="ambulatory" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
       </bpmn2:extensionElements>
-      <bpmn2:incoming>Flow_0d66jrp</bpmn2:incoming>
+      <bpmn2:incoming>Flow_routine_m</bpmn2:incoming>
       <bpmn2:outgoing>Flow_0jv67ia</bpmn2:outgoing>
     </bpmn2:task>
     <bpmn2:task id="Activity_1p29dw2" name="Procedure: Peripheral_Blood_Smear">
@@ -166,10 +140,18 @@
       <bpmn2:incoming>Flow_0m0kss6</bpmn2:incoming>
       <bpmn2:outgoing>Flow_00pq6jn</bpmn2:outgoing>
     </bpmn2:task>
-    <bpmn2:exclusiveGateway id="Gateway_0th8m7n" name="Hematocrit critical?" default="Flow_0ehe4px">
+    <bpmn2:businessRuleTask id="Activity_Transfusion" name="Transfusion Decision">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Transfusion Decision</i18n:translation>
+        <synthea:decisionConfig decisionRef="Decision_TransfusionNeeded" />
+      </bpmn2:extensionElements>
       <bpmn2:incoming>Flow_00pq6jn</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_decided</bpmn2:outgoing>
+    </bpmn2:businessRuleTask>
+    <bpmn2:sequenceFlow id="Flow_decided" sourceRef="Activity_Transfusion" targetRef="Gateway_0th8m7n" />
+    <bpmn2:exclusiveGateway id="Gateway_0th8m7n" name="Transfusion needed?" default="Flow_0ehe4px">
+      <bpmn2:incoming>Flow_decided</bpmn2:incoming>
       <bpmn2:outgoing>Flow_1mpyj00</bpmn2:outgoing>
-      <bpmn2:outgoing>Flow_hct_male</bpmn2:outgoing>
       <bpmn2:outgoing>Flow_0ehe4px</bpmn2:outgoing>
     </bpmn2:exclusiveGateway>
     <bpmn2:intermediateCatchEvent id="Event_0viis4b" name="Delay: 1 hour">
@@ -179,7 +161,6 @@
         <synthea:delayConfig delayShape="EXACT" delayValue="1" delayUnit="hours" />
       </bpmn2:extensionElements>
       <bpmn2:incoming>Flow_1mpyj00</bpmn2:incoming>
-      <bpmn2:incoming>Flow_hct_male</bpmn2:incoming>
       <bpmn2:outgoing>Flow_0598yo2</bpmn2:outgoing>
       <bpmn2:timerEventDefinition id="TimerEventDefinition_0ykc08o" />
     </bpmn2:intermediateCatchEvent>
@@ -268,11 +249,6 @@
       <bpmn2:incoming>Flow_1co6iv8</bpmn2:incoming>
       <bpmn2:outgoing>Flow_1dsdxrh</bpmn2:outgoing>
     </bpmn2:task>
-    <bpmn2:exclusiveGateway id="Gateway_0hid3gc" name="Severe anemia? (male)" default="Flow_0d66jrp">
-      <bpmn2:incoming>Flow_1ovey1t</bpmn2:incoming>
-      <bpmn2:outgoing>Flow_0d66jrp</bpmn2:outgoing>
-      <bpmn2:outgoing>Flow_1ney2yb</bpmn2:outgoing>
-    </bpmn2:exclusiveGateway>
     <bpmn2:endEvent id="Event_0nd7btx" name="Terminal">
       <bpmn2:extensionElements>
         <i18n:translation lang="de">Terminal</i18n:translation>
@@ -293,45 +269,6 @@
       <bpmn2:outgoing>Flow_0m0kss6</bpmn2:outgoing>
     </bpmn2:task>
     <bpmn2:sequenceFlow id="Flow_0yr1p8q" sourceRef="Event_1clw6bv" targetRef="Activity_088ilt7" />
-    <bpmn2:sequenceFlow id="Flow_0m9llqd" sourceRef="Activity_088ilt7" targetRef="Gateway_0e7nsaw" />
-    <bpmn2:sequenceFlow id="Flow_1iirpbd" name="Gender = F" sourceRef="Gateway_0e7nsaw" targetRef="Gateway_097d5tt">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">Gender = F</i18n:translation>
-        <synthea:conditionConfig>
-          <synthea:condition conditionType="Gender" gender="F" />
-        </synthea:conditionConfig>
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
-    <bpmn2:sequenceFlow id="Flow_1ovey1t" name="Gender = M" sourceRef="Gateway_0e7nsaw" targetRef="Gateway_0hid3gc">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">Gender = M</i18n:translation>
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
-    <bpmn2:sequenceFlow id="Flow_13yzahb" name="pregnant == True" sourceRef="Gateway_097d5tt" targetRef="Gateway_11e1kl7">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">pregnant == True</i18n:translation>
-        <synthea:conditionConfig>
-          <synthea:condition conditionType="Attribute" attribute="pregnant" operator="==" value="true" />
-        </synthea:conditionConfig>
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
-    <bpmn2:sequenceFlow id="Flow_0r3lwdr" name="else" sourceRef="Gateway_097d5tt" targetRef="Gateway_0t9k9ce">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">else</i18n:translation>
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
-    <bpmn2:sequenceFlow id="Flow_1ney2yb" name="7%" sourceRef="Gateway_0hid3gc" targetRef="Activity_1lxvqqm">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">7%</i18n:translation>
-        <synthea:probabilityConfig probability="0.07" />
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
-    <bpmn2:sequenceFlow id="Flow_0d66jrp" name="93%" sourceRef="Gateway_0hid3gc" targetRef="Activity_0pre54w">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">93%</i18n:translation>
-        <synthea:probabilityConfig probability="0.93" />
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="Flow_1mfa232" sourceRef="Activity_0v2ypfd" targetRef="Activity_1p29dw2" />
     <bpmn2:sequenceFlow id="Flow_0ningp2" sourceRef="Activity_15f8jor" targetRef="Activity_1p29dw2" />
     <bpmn2:sequenceFlow id="Flow_0jv67ia" sourceRef="Activity_0pre54w" targetRef="Activity_1p29dw2" />
@@ -339,32 +276,18 @@
     <bpmn2:sequenceFlow id="Flow_0lu5fq8" sourceRef="Activity_1p29dw2" targetRef="Activity_1tigvib" />
     <bpmn2:sequenceFlow id="Flow_19k5r5d" sourceRef="Activity_1tigvib" targetRef="Activity_16v2nz4" />
     <bpmn2:sequenceFlow id="Flow_0x52yk3" sourceRef="Activity_16v2nz4" targetRef="Activity_18nhi1m" />
-    <bpmn2:sequenceFlow id="Flow_00pq6jn" sourceRef="Activity_10pb6z3" targetRef="Gateway_0th8m7n" />
-    <bpmn2:sequenceFlow id="Flow_1mpyj00" name="Hematocrit ≤ 28 AND Female" sourceRef="Gateway_0th8m7n" targetRef="Event_0viis4b">
+    <bpmn2:sequenceFlow id="Flow_00pq6jn" sourceRef="Activity_10pb6z3" targetRef="Activity_Transfusion" />
+    <bpmn2:sequenceFlow id="Flow_1mpyj00" name="Yes" sourceRef="Gateway_0th8m7n" targetRef="Event_0viis4b">
       <bpmn2:extensionElements>
-        <i18n:translation lang="de">Hematocrit ≤ 28 AND Female</i18n:translation>
+        <i18n:translation lang="de">Yes</i18n:translation>
         <synthea:conditionConfig>
-          <synthea:condition conditionType="And">
-            <synthea:conditions conditionType="Observation" codeSystem="http://loinc.org" code="20570-8" codeDisplay="Hematocrit [Volume Fraction] of Blood by calculation" operator="&lt;=" value="28" />
-            <synthea:conditions conditionType="Gender" gender="F" />
-          </synthea:condition>
+          <synthea:condition conditionType="Attribute" attribute="transfusion_needed" operator="==" value="true" />
         </synthea:conditionConfig>
       </bpmn2:extensionElements>
     </bpmn2:sequenceFlow>
-    <bpmn2:sequenceFlow id="Flow_hct_male" name="Hematocrit ≤ 27 AND Male" sourceRef="Gateway_0th8m7n" targetRef="Event_0viis4b">
+    <bpmn2:sequenceFlow id="Flow_0ehe4px" name="No" sourceRef="Gateway_0th8m7n" targetRef="Activity_1i88uwn">
       <bpmn2:extensionElements>
-        <i18n:translation lang="de">Hematocrit ≤ 27 AND Male</i18n:translation>
-        <synthea:conditionConfig>
-          <synthea:condition conditionType="And">
-            <synthea:conditions conditionType="Gender" gender="M" />
-            <synthea:conditions conditionType="Observation" codeSystem="http://loinc.org" code="20570-8" codeDisplay="Hematocrit [Volume Fraction] of Blood by calculation" operator="&lt;=" value="27" />
-          </synthea:condition>
-        </synthea:conditionConfig>
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
-    <bpmn2:sequenceFlow id="Flow_0ehe4px" name="else" sourceRef="Gateway_0th8m7n" targetRef="Activity_1i88uwn">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">else</i18n:translation>
+        <i18n:translation lang="de">No</i18n:translation>
       </bpmn2:extensionElements>
     </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="Flow_02kkd88" sourceRef="Activity_03w5xy1" targetRef="Event_1ockgq0" />
@@ -415,36 +338,84 @@
       </bpmn2:extensionElements>
     </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="Flow_1s5liut" sourceRef="Activity_0pblc11" targetRef="Activity_1i88uwn" />
-    <bpmn2:sequenceFlow id="Flow_14lbqcy" name="28%" sourceRef="Gateway_11e1kl7" targetRef="Activity_0v2ypfd">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">28%</i18n:translation>
-        <synthea:probabilityConfig probability="0.28" />
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
-    <bpmn2:sequenceFlow id="Flow_0wjuj6o" name="7%" sourceRef="Gateway_0t9k9ce" targetRef="Activity_0v2ypfd">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">7%</i18n:translation>
-        <synthea:probabilityConfig probability="0.07" />
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
-    <bpmn2:sequenceFlow id="Flow_00jy2p5" name="93%" sourceRef="Gateway_0t9k9ce" targetRef="Activity_15f8jor">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">93%</i18n:translation>
-        <synthea:probabilityConfig probability="0.93" />
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
-    <bpmn2:sequenceFlow id="Flow_0k3wt2u" name="72%" sourceRef="Gateway_11e1kl7" targetRef="Activity_15f8jor">
-      <bpmn2:extensionElements>
-        <i18n:translation lang="de">72%</i18n:translation>
-        <synthea:probabilityConfig probability="0.72" />
-      </bpmn2:extensionElements>
-    </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="Flow_0m0kss6" sourceRef="Activity_18nhi1m" targetRef="Activity_10pb6z3" />
     <bpmn2:sequenceFlow id="Flow_1lt1gyl" sourceRef="Activity_1m99prq" targetRef="Event_0nd7btx" />
     <bpmn2:sequenceFlow id="Flow_0wbm6ks" name="80%" sourceRef="Gateway_08lhdlv" targetRef="Event_0nd7btx">
       <bpmn2:extensionElements>
         <i18n:translation lang="de">80%</i18n:translation>
         <synthea:probabilityConfig probability="0.8" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:businessRuleTask id="Activity_SevereProb" name="Severe Anemia Probability">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Severe Anemia Probability</i18n:translation>
+        <synthea:decisionConfig decisionRef="Decision_SevereAnemiaProbability" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0m9llqd</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_prob</bpmn2:outgoing>
+    </bpmn2:businessRuleTask>
+    <bpmn2:exclusiveGateway id="Gateway_Severe" name="Severe anemia?" default="Flow_routine">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Severe anemia?</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_prob</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_severe</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_routine</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:exclusiveGateway id="Gateway_SevereGender" name="Patient gender? (severe)" default="Flow_severe_m">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Patient gender? (severe)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_severe</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_severe_f</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_severe_m</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:exclusiveGateway id="Gateway_RoutineGender" name="Patient gender? (routine)" default="Flow_routine_m">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Patient gender? (routine)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_routine</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_routine_f</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_routine_m</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:sequenceFlow id="Flow_0m9llqd" sourceRef="Activity_088ilt7" targetRef="Activity_SevereProb" />
+    <bpmn2:sequenceFlow id="Flow_prob" sourceRef="Activity_SevereProb" targetRef="Gateway_Severe" />
+    <bpmn2:sequenceFlow id="Flow_severe" name="Severe" sourceRef="Gateway_Severe" targetRef="Gateway_SevereGender">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Severe</i18n:translation>
+        <synthea:probabilityConfig probabilityAttribute="severe_anemia_probability" probabilityDefault="0.07" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_routine" name="Routine" sourceRef="Gateway_Severe" targetRef="Gateway_RoutineGender">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Routine</i18n:translation>
+        <synthea:probabilityConfig probability="0.93" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_severe_f" name="Gender = F" sourceRef="Gateway_SevereGender" targetRef="Activity_0v2ypfd">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Gender = F</i18n:translation>
+        <synthea:conditionConfig>
+          <synthea:condition conditionType="Gender" gender="F" />
+        </synthea:conditionConfig>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_severe_m" name="Gender = M" sourceRef="Gateway_SevereGender" targetRef="Activity_1lxvqqm">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Gender = M</i18n:translation>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_routine_f" name="Gender = F" sourceRef="Gateway_RoutineGender" targetRef="Activity_15f8jor">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Gender = F</i18n:translation>
+        <synthea:conditionConfig>
+          <synthea:condition conditionType="Gender" gender="F" />
+        </synthea:conditionConfig>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_routine_m" name="Gender = M" sourceRef="Gateway_RoutineGender" targetRef="Activity_0pre54w">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Gender = M</i18n:translation>
       </bpmn2:extensionElements>
     </bpmn2:sequenceFlow>
     <bpmn2:textAnnotation id="TextAnnotation_1yquhu1">
@@ -606,40 +577,16 @@ Injectable Solution</bpmn2:text>
         <dc:Bounds x="420" y="1170" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0e7nsaw_di" bpmnElement="Gateway_0e7nsaw" isMarkerVisible="true">
-        <dc:Bounds x="835" y="1185" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="901" y="1200" width="78" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_097d5tt_di" bpmnElement="Gateway_097d5tt" isMarkerVisible="true">
-        <dc:Bounds x="1295" y="1015" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1357" y="1042" width="87" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_11e1kl7_di" bpmnElement="Gateway_11e1kl7" isMarkerVisible="true">
-        <dc:Bounds x="1495" y="925" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1480" y="895" width="81" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0t9k9ce_di" bpmnElement="Gateway_0t9k9ce" isMarkerVisible="true">
-        <dc:Bounds x="1495" y="1095" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1480" y="1152" width="81" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0v2ypfd_di" bpmnElement="Activity_0v2ypfd">
         <dc:Bounds x="1690" y="910" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_15f8jor_di" bpmnElement="Activity_15f8jor">
-        <dc:Bounds x="1690" y="1080" width="100" height="80" />
+        <dc:Bounds x="1690" y="1259" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1lxvqqm_di" bpmnElement="Activity_1lxvqqm">
-        <dc:Bounds x="1690" y="1259" width="100" height="80" />
+        <dc:Bounds x="1690" y="1080" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0pre54w_di" bpmnElement="Activity_0pre54w">
@@ -663,9 +610,9 @@ Injectable Solution</bpmn2:text>
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_0th8m7n_di" bpmnElement="Gateway_0th8m7n" isMarkerVisible="true">
-        <dc:Bounds x="2915" y="1185" width="50" height="50" />
+        <dc:Bounds x="3000" y="1185" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2882" y="1242" width="54" height="27" />
+          <dc:Bounds x="2930" y="1242" width="54" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0viis4b_di" bpmnElement="Event_0viis4b">
@@ -721,12 +668,6 @@ Injectable Solution</bpmn2:text>
       <bpmndi:BPMNShape id="Activity_1igh2cb_di" bpmnElement="Activity_1igh2cb">
         <dc:Bounds x="4770" y="1110" width="100" height="80" />
         <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0hid3gc_di" bpmnElement="Gateway_0hid3gc" isMarkerVisible="true">
-        <dc:Bounds x="1295" y="1355" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1360" y="1370" width="81" height="14" />
-        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0nd7btx_di" bpmnElement="Event_0nd7btx">
         <dc:Bounds x="4222" y="1462" width="36" height="36" />
@@ -818,77 +759,29 @@ Injectable Solution</bpmn2:text>
         <di:waypoint x="168" y="1210" />
         <di:waypoint x="420" y="1210" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0m9llqd_di" bpmnElement="Flow_0m9llqd">
-        <di:waypoint x="520" y="1210" />
-        <di:waypoint x="835" y="1210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1iirpbd_di" bpmnElement="Flow_1iirpbd">
-        <di:waypoint x="860" y="1185" />
-        <di:waypoint x="860" y="1040" />
-        <di:waypoint x="1295" y="1040" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1032" y="1014" width="56" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1ovey1t_di" bpmnElement="Flow_1ovey1t">
-        <di:waypoint x="860" y="1235" />
-        <di:waypoint x="860" y="1380" />
-        <di:waypoint x="1295" y="1380" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1050" y="1403" width="59" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_13yzahb_di" bpmnElement="Flow_13yzahb">
-        <di:waypoint x="1320" y="1015" />
-        <di:waypoint x="1320" y="950" />
-        <di:waypoint x="1495" y="950" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1347" y="952" width="85" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0r3lwdr_di" bpmnElement="Flow_0r3lwdr">
-        <di:waypoint x="1320" y="1065" />
-        <di:waypoint x="1320" y="1120" />
-        <di:waypoint x="1495" y="1120" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1325" y="1101" width="21" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1ney2yb_di" bpmnElement="Flow_1ney2yb">
-        <di:waypoint x="1320" y="1355" />
-        <di:waypoint x="1320" y="1299" />
-        <di:waypoint x="1690" y="1299" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1327" y="1324" width="16" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0d66jrp_di" bpmnElement="Flow_0d66jrp">
-        <di:waypoint x="1320" y="1405" />
-        <di:waypoint x="1320" y="1460" />
-        <di:waypoint x="1690" y="1460" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1324" y="1430" width="23" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1mfa232_di" bpmnElement="Flow_1mfa232">
         <di:waypoint x="1790" y="950" />
-        <di:waypoint x="2090" y="950" />
-        <di:waypoint x="2090" y="1170" />
+        <di:waypoint x="1920" y="950" />
+        <di:waypoint x="1920" y="1210" />
+        <di:waypoint x="2040" y="1210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0ningp2_di" bpmnElement="Flow_0ningp2">
-        <di:waypoint x="1790" y="1120" />
-        <di:waypoint x="2090" y="1120" />
-        <di:waypoint x="2090" y="1170" />
+        <di:waypoint x="1790" y="1299" />
+        <di:waypoint x="1920" y="1299" />
+        <di:waypoint x="1920" y="1210" />
+        <di:waypoint x="2040" y="1210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0jv67ia_di" bpmnElement="Flow_0jv67ia">
         <di:waypoint x="1790" y="1460" />
-        <di:waypoint x="2090" y="1460" />
-        <di:waypoint x="2090" y="1250" />
+        <di:waypoint x="1920" y="1460" />
+        <di:waypoint x="1920" y="1210" />
+        <di:waypoint x="2040" y="1210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0ism7fl_di" bpmnElement="Flow_0ism7fl">
-        <di:waypoint x="1790" y="1299" />
-        <di:waypoint x="2090" y="1299" />
-        <di:waypoint x="2090" y="1250" />
+        <di:waypoint x="1790" y="1120" />
+        <di:waypoint x="1920" y="1120" />
+        <di:waypoint x="1920" y="1210" />
+        <di:waypoint x="2040" y="1210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0lu5fq8_di" bpmnElement="Flow_0lu5fq8">
         <di:waypoint x="2140" y="1210" />
@@ -904,30 +797,22 @@ Injectable Solution</bpmn2:text>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_00pq6jn_di" bpmnElement="Flow_00pq6jn">
         <di:waypoint x="2820" y="1210" />
-        <di:waypoint x="2915" y="1210" />
+        <di:waypoint x="2850" y="1210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1mpyj00_di" bpmnElement="Flow_1mpyj00">
-        <di:waypoint x="2940" y="1185" />
-        <di:waypoint x="2940" y="1080" />
+        <di:waypoint x="3025" y="1185" />
+        <di:waypoint x="3025" y="1080" />
         <di:waypoint x="3172" y="1080" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2996" y="1089" width="87" height="53" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_hct_male_di" bpmnElement="Flow_hct_male">
-        <di:waypoint x="2965" y="1210" />
-        <di:waypoint x="3190" y="1210" />
-        <di:waypoint x="3190" y="1098" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="3000" y="1216" width="87" height="40" />
+          <dc:Bounds x="3035" y="1090" width="20" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0ehe4px_di" bpmnElement="Flow_0ehe4px">
-        <di:waypoint x="2940" y="1235" />
-        <di:waypoint x="2940" y="1330" />
+        <di:waypoint x="3025" y="1235" />
+        <di:waypoint x="3025" y="1330" />
         <di:waypoint x="3140" y="1330" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2945" y="1280" width="21" height="14" />
+          <dc:Bounds x="3035" y="1280" width="20" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_02kkd88_di" bpmnElement="Flow_02kkd88">
@@ -1009,38 +894,6 @@ Injectable Solution</bpmn2:text>
         <di:waypoint x="5130" y="1680" />
         <di:waypoint x="3190" y="1680" />
         <di:waypoint x="3190" y="1370" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_14lbqcy_di" bpmnElement="Flow_14lbqcy">
-        <di:waypoint x="1545" y="950" />
-        <di:waypoint x="1690" y="950" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1606" y="932" width="23" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_00jy2p5_di" bpmnElement="Flow_00jy2p5">
-        <di:waypoint x="1545" y="1120" />
-        <di:waypoint x="1690" y="1120" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1606" y="1102" width="23" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0wjuj6o_di" bpmnElement="Flow_0wjuj6o">
-        <di:waypoint x="1520" y="1095" />
-        <di:waypoint x="1520" y="1040" />
-        <di:waypoint x="1740" y="1040" />
-        <di:waypoint x="1740" y="990" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1529" y="1051" width="16" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0k3wt2u_di" bpmnElement="Flow_0k3wt2u">
-        <di:waypoint x="1520" y="975" />
-        <di:waypoint x="1520" y="1040" />
-        <di:waypoint x="1740" y="1040" />
-        <di:waypoint x="1740" y="1080" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1528" y="1003" width="23" height="14" />
-        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0m0kss6_di" bpmnElement="Flow_0m0kss6">
         <di:waypoint x="2660" y="1210" />
@@ -1134,6 +987,63 @@ Injectable Solution</bpmn2:text>
       <bpmndi:BPMNEdge id="Association_1o9bjiu_di" bpmnElement="Association_1o9bjiu">
         <di:waypoint x="4166" y="1080" />
         <di:waypoint x="4270" y="1026" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Activity_SevereProb_di" bpmnElement="Activity_SevereProb">
+        <dc:Bounds x="810" y="1170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Severe_di" bpmnElement="Gateway_Severe" isMarkerVisible="true">
+        <dc:Bounds x="1095" y="1185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_SevereGender_di" bpmnElement="Gateway_SevereGender" isMarkerVisible="true">
+        <dc:Bounds x="1395" y="1010" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RoutineGender_di" bpmnElement="Gateway_RoutineGender" isMarkerVisible="true">
+        <dc:Bounds x="1395" y="1330" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0m9llqd_di" bpmnElement="Flow_0m9llqd">
+        <di:waypoint x="520" y="1210" />
+        <di:waypoint x="810" y="1210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_prob_di" bpmnElement="Flow_prob">
+        <di:waypoint x="910" y="1210" />
+        <di:waypoint x="1095" y="1210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_severe_di" bpmnElement="Flow_severe">
+        <di:waypoint x="1120" y="1185" />
+        <di:waypoint x="1120" y="1035" />
+        <di:waypoint x="1395" y="1035" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_routine_di" bpmnElement="Flow_routine">
+        <di:waypoint x="1120" y="1235" />
+        <di:waypoint x="1120" y="1355" />
+        <di:waypoint x="1395" y="1355" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_severe_f_di" bpmnElement="Flow_severe_f">
+        <di:waypoint x="1420" y="1010" />
+        <di:waypoint x="1420" y="950" />
+        <di:waypoint x="1690" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_severe_m_di" bpmnElement="Flow_severe_m">
+        <di:waypoint x="1420" y="1060" />
+        <di:waypoint x="1420" y="1120" />
+        <di:waypoint x="1690" y="1120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_routine_f_di" bpmnElement="Flow_routine_f">
+        <di:waypoint x="1420" y="1330" />
+        <di:waypoint x="1420" y="1299" />
+        <di:waypoint x="1690" y="1299" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_routine_m_di" bpmnElement="Flow_routine_m">
+        <di:waypoint x="1420" y="1380" />
+        <di:waypoint x="1420" y="1460" />
+        <di:waypoint x="1690" y="1460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Activity_Transfusion_di" bpmnElement="Activity_Transfusion">
+        <dc:Bounds x="2850" y="1170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_decided_di" bpmnElement="Flow_decided">
+        <di:waypoint x="2950" y="1210" />
+        <di:waypoint x="3000" y="1210" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

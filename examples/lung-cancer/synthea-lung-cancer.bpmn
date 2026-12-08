@@ -26,16 +26,15 @@
       </bpmn2:timerEventDefinition>
     </bpmn2:intermediateCatchEvent>
     <bpmn2:sequenceFlow id="Flow_0qd5uyu" sourceRef="Event_0ugbe77" targetRef="Event_0pks5ou" />
-    <bpmn2:callActivity id="Activity_1vm601n" name="Lung Cancer Probabilities" calledElement="Process_LungCancerProbabilities" cp:selectionBehavior="all" cp:definitionCanonical="https://modeler.helict.eu/modeler/6a58fef799ae3e21509fa6dd">
+    <bpmn2:businessRuleTask id="Activity_1vm601n" name="Lung Cancer Probabilities">
       <bpmn2:extensionElements>
         <i18n:translation lang="de">Lung Cancer Probabilities</i18n:translation>
         <cp:reference bibItemRef="BibliographyItem_1o2vo9v" />
-        <synthea:stateTypeConfig stateType="CallSubmodule" />
-        <synthea:submoduleConfig submodule="lung_cancer_probabilities_submodule" />
+        <synthea:decisionConfig decisionRef="Decision_LungCancerProbability" />
       </bpmn2:extensionElements>
       <bpmn2:incoming>Flow_0s3bbsw</bpmn2:incoming>
       <bpmn2:outgoing>Flow_04ovtgp</bpmn2:outgoing>
-    </bpmn2:callActivity>
+    </bpmn2:businessRuleTask>
     <bpmn2:sequenceFlow id="Flow_0s3bbsw" sourceRef="Event_0pks5ou" targetRef="Activity_1vm601n" />
     <bpmn2:exclusiveGateway id="Gateway_0qihhud" default="Flow_04qqbk6">
       <bpmn2:incoming>Flow_04ovtgp</bpmn2:incoming>
