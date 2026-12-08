@@ -24,7 +24,7 @@ test('extension/lint/lint-config.js is current (npm run lint:pack)', async () =>
 });
 
 test('the shipped configuration reports a problem of an invalid diagram', async () => {
-  const xml = readFileSync(join(root, 'examples/lung-cancer/anemia-submodule.bpmn'), 'utf8');
+  const xml = readFileSync(join(root, 'examples/lung-cancer/bpmn/anemia-submodule.bpmn'), 'utf8');
   assert.deepEqual(Object.keys(await lint(xml)).filter((rule) => /converter-errors/.test(rule)), []);
 
   const broken = xml.replace(/ code="271737000"/, '');

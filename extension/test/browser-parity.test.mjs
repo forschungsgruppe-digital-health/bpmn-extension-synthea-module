@@ -17,7 +17,7 @@ import { convert as nodeConvert } from '../src/converter/convert.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const dir = join(root, 'examples/lung-cancer');
-const files = readdirSync(dir).filter((f) => /\.(bpmn|dmn)$/.test(f)).sort().map((f) => join('examples/lung-cancer', f));
+const files = readdirSync(dir, { recursive: true }).filter((f) => /\.(bpmn|dmn)$/.test(f)).sort().map((f) => join('examples/lung-cancer', f));
 const inputs = () => files.map((path) => ({ path, xml: readFileSync(join(root, path), 'utf8') }));
 
 let tmp;

@@ -10,7 +10,7 @@
 //   /examples/ the lung cancer .bpmn files, to download and open in the modeler
 // then runs tools/check-pages-build.mjs on it. Defaults: base "/", out dir "site".
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(import.meta.dirname, '..');
@@ -40,7 +40,7 @@ cpSync(join(root, 'demo', 'dist'), out, { recursive: true });
 
 // The example files the Quickstart links to; the modeler itself ships none, people open their own.
 mkdirSync(join(out, 'examples'), { recursive: true });
-for (const f of readdirSync(join(root, 'examples/lung-cancer')).filter((f) => /\.(bpmn|dmn)$/.test(f))) cpSync(join(root, 'examples/lung-cancer', f), join(out, 'examples', f));
+for (const f of readdirSync(join(root, 'examples/lung-cancer'), { recursive: true }).filter((f) => /\.(bpmn|dmn)$/.test(f))) cpSync(join(root, 'examples/lung-cancer', f), join(out, 'examples', basename(f)));
 
 run('node', ['tools/build-converter-site.mjs', 'examples/lung-cancer', '--out-dir', join(out, 'modules')]);
 run('node', ['tools/check-pages-build.mjs', out, base]);

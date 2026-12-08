@@ -141,7 +141,7 @@ do not offer them. [docs/extension-matrix.md](docs/extension-matrix.md) lists, p
 | add a lint rule | a file in `extension/lint/bpmnlint-plugin-synthea/rules/`, an entry in its `index.js` (in `rules` **and** `configs.all.rules`), a fixture in `examples/valid/` and `examples/invalid/` | `npm run lint:valid`, `npm run lint:invalid` |
 | write the field into the JSON | `extension/src/converter/emit.mjs` (per state type), `required-fields.mjs`, a test in `extension/test/convert.test.mjs` | `npm test`, `npm run convert:check` |
 | change how a BPMN element maps to a state | `docs/implicit-rules.md`, `extension/src/converter/resolve.mjs`, `transitions.mjs` | `npm test` |
-| offer another example in the demo | the `.bpmn` file in `examples/lung-cancer/` (the **Examples** menu lists every file there), its menu name in `EXAMPLE_LABELS` in `demo/src/main.js` | `npm run demo` |
+| offer another example in the demo | the `.bpmn` file in `examples/lung-cancer/bpmn/` (the **Examples** menu lists every file there), its menu name in `EXAMPLE_LABELS` in `demo/src/main.js` | `npm run demo` |
 
 `npm run validate` runs the whole gate in two stages: `validate:diagram` (is the BPMN a valid input: lint,
 round trip, both XSDs, generated files up to date) and `validate:convert` (module schema, `npm test` with the

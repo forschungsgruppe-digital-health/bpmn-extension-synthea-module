@@ -12,7 +12,7 @@ const DIR = 'examples/lung-cancer';
 const golden = (fileBase) => new URL(`./golden/${fileBase}.json`, import.meta.url);
 
 test('the lung-cancer pathway converts to the golden files', async () => {
-  const files = readdirSync(DIR).filter((f) => /\.(bpmn|dmn)$/.test(f)).sort();
+  const files = readdirSync(DIR, { recursive: true }).filter((f) => /\.(bpmn|dmn)$/.test(f)).sort();
   assert.equal(files.length, 7);
   const { modules, diagnostics } = await convert(
     files.map((f) => ({ path: join(DIR, f), xml: readFileSync(join(DIR, f), 'utf8') })),

@@ -7,9 +7,9 @@ import { parseBpmn } from '../src/converter/parse.mjs';
 import { wrap, start, end, flow } from './helpers.mjs';
 
 const read = (path) => ({ path, xml: readFileSync(path, 'utf8') });
-const DECISION = read('examples/lung-cancer/lung-cancer-probability.dmn');
+const DECISION = read('examples/lung-cancer/dmn/lung-cancer-probability.dmn');
 const SUBMODULES = ['anemia-submodule', 'lung-cancer-treatment-submodule', 'symptom-check-submodule'];
-const PATHWAY = [...['synthea-lung-cancer', ...SUBMODULES].map((f) => read(`examples/lung-cancer/${f}.bpmn`)), DECISION, read('examples/lung-cancer/severe-anemia-probability.dmn'), read('examples/lung-cancer/transfusion-needed.dmn')];
+const PATHWAY = [...['synthea-lung-cancer', ...SUBMODULES].map((f) => read(`examples/lung-cancer/bpmn/${f}.bpmn`)), DECISION, read('examples/lung-cancer/dmn/severe-anemia-probability.dmn'), read('examples/lung-cancer/dmn/transfusion-needed.dmn')];
 const TASK = 'Lung Cancer Probabilities';
 
 const holds = (c, p) => {

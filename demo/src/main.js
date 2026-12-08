@@ -49,7 +49,7 @@ const modeler = new BpmnModeler({
 const $ = (sel) => document.querySelector(sel);
 // Examples: the real lung cancer pathway of this repository, loaded only when asked for (one chunk
 // per file, so nothing is downloaded up front). Everything else in the modeler is the user's own.
-const exampleLoaders = import.meta.glob('../../examples/lung-cancer/*.{bpmn,dmn}', { query: '?raw', import: 'default' });
+const exampleLoaders = import.meta.glob('../../examples/lung-cancer/{bpmn,dmn}/*.{bpmn,dmn}', { query: '?raw', import: 'default' });
 const SESSION_KEY = 'synthea-modeler-session-v1';
 const files = []; // open entries, in the order they were opened
 // DMN files with the decisions of business rule tasks: not shown on the canvas, only converted.
@@ -150,6 +150,13 @@ const dirName = (path) => (path.includes('/') ? path.slice(0, path.lastIndexOf('
 function renderFileList() {
   const list = $('#file-list');
   list.innerHTML = '';
+  const heading = (text) => {
+    const li = document.createElement('li');
+    li.className = 'group';
+    li.textContent = text;
+    list.appendChild(li);
+  };
+  if (files.length && decisionFiles.length) heading('BPMN');
   for (const entry of files) {
     const li = document.createElement('li');
     li.className = entry === current ? 'active' : '';
@@ -178,6 +185,7 @@ function renderFileList() {
     li.append(open, close);
     list.appendChild(li);
   }
+  if (decisionFiles.length) heading('DMN');
   for (const entry of decisionFiles) {
     const li = document.createElement('li');
     const open = document.createElement('button');
@@ -189,7 +197,7 @@ function renderFileList() {
     name.textContent = baseName(entry.file);
     const kind = document.createElement('span');
     kind.className = 'file-dir';
-    kind.textContent = 'decision table';
+    kind.textContent = dirName(entry.file) || 'decision table';
     open.append(name, kind);
     open.addEventListener('click', () => showDecision(entry, (err) => toast(`${entry.file} could not be shown: ${err.message}`, 'error')));
     const close = document.createElement('button');
@@ -457,7 +465,7 @@ const EXAMPLE_LABELS = {
   'anemia-submodule.bpmn': 'Anemia (submodule)'
 };
 const exampleItems = Object.entries(exampleLoaders)
-  .map(([path, read]) => ({ path: `lung-cancer/${baseName(path)}`, read }))
+  .map(([path, read]) => ({ path: `lung-cancer/${path.split('/').slice(-2).join('/')}`, read }))
   .sort((a, b) => (a.path.includes('synthea-lung-cancer') ? -1 : b.path.includes('synthea-lung-cancer') ? 1 : a.path.localeCompare(b.path)));
 const examplesMenu = $('#examples-menu');
 function closeExamples() {
@@ -480,8 +488,8 @@ if (exampleItems.length) {
   examplesMenu.appendChild(sep);
   const decisionExamples = exampleItems.filter((i) => i.path.endsWith('.dmn'));
   for (const item of exampleItems.filter((i) => !i.path.endsWith('.dmn'))) {
-    // the main pathway needs its decision table
-    const items = item.path.includes('synthea-lung-cancer') ? [item, ...decisionExamples] : [item];
+    // the diagrams with business rule tasks need the decision tables
+    const items = /synthea-lung-cancer|anemia-submodule/.test(item.path) ? [item, ...decisionExamples] : [item];
     addMenuItem(EXAMPLE_LABELS[baseName(item.path)] ?? baseName(item.path), baseName(item.path), () => addFiles(items));
   }
 } else {

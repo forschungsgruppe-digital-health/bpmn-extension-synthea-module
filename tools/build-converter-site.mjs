@@ -44,7 +44,7 @@ const build = {
   date: new Date().toISOString()
 };
 
-const files = readdirSync(dir)
+const files = readdirSync(dir, { recursive: true })
   .filter((f) => /\.(bpmn|dmn)$/.test(f))
   .sort()
   .map((f) => join(dir, f));

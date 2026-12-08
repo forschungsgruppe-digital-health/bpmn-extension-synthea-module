@@ -28,7 +28,7 @@ test('the stored schema is the one the generator writes (no drift)', () => {
 
 test('the schema accepts the modules of examples/lung-cancer/ as the converter writes them', async () => {
   const dir = here('../../examples/lung-cancer');
-  const files = readdirSync(dir).filter((f) => /\.(bpmn|dmn)$/.test(f)).map((f) => ({ path: join(dir, f), xml: readFileSync(join(dir, f), 'utf8') }));
+  const files = readdirSync(dir, { recursive: true }).filter((f) => /\.(bpmn|dmn)$/.test(f)).map((f) => ({ path: join(dir, f), xml: readFileSync(join(dir, f), 'utf8') }));
   const { modules, diagnostics } = await convert(files, { strict: true });
   assert.equal(diagnostics.errorCount, 0);
   assert.ok(modules.length >= 4);

@@ -495,11 +495,11 @@ test('ImagingStudy uses the first code as procedure_code', async () => {
 
 test('all real pathway files convert completely, even with --strict', async () => {
   const files = [
-    'examples/lung-cancer/synthea-lung-cancer.bpmn',
-    'examples/lung-cancer/anemia-submodule.bpmn',
-    'examples/lung-cancer/lung-cancer-treatment-submodule.bpmn',
-    'examples/lung-cancer/symptom-check-submodule.bpmn',
-     'examples/lung-cancer/lung-cancer-probability.dmn', 'examples/lung-cancer/severe-anemia-probability.dmn', 'examples/lung-cancer/transfusion-needed.dmn'
+    'examples/lung-cancer/bpmn/synthea-lung-cancer.bpmn',
+    'examples/lung-cancer/bpmn/anemia-submodule.bpmn',
+    'examples/lung-cancer/bpmn/lung-cancer-treatment-submodule.bpmn',
+    'examples/lung-cancer/bpmn/symptom-check-submodule.bpmn',
+     'examples/lung-cancer/dmn/lung-cancer-probability.dmn', 'examples/lung-cancer/dmn/severe-anemia-probability.dmn', 'examples/lung-cancer/dmn/transfusion-needed.dmn'
   ];
   const { modules, diagnostics } = await convert(files.map((path) => ({ path, xml: readFileSync(path, 'utf8') })), { strict: true });
   assert.equal(diagnostics.errorCount, 0, diagnostics.format().join('\n'));
@@ -997,9 +997,9 @@ test('--fuse-gateways: a gateway with several predecessors, one a PriorState ref
 
 test('--fuse-gateways keeps every non-gateway state and what each one leads to', async () => {
   const files = [
-    'examples/lung-cancer/synthea-lung-cancer.bpmn', 'examples/lung-cancer/anemia-submodule.bpmn', 'examples/lung-cancer/lung-cancer-treatment-submodule.bpmn',
-    'examples/lung-cancer/symptom-check-submodule.bpmn',
-     'examples/lung-cancer/lung-cancer-probability.dmn', 'examples/lung-cancer/severe-anemia-probability.dmn', 'examples/lung-cancer/transfusion-needed.dmn'
+    'examples/lung-cancer/bpmn/synthea-lung-cancer.bpmn', 'examples/lung-cancer/bpmn/anemia-submodule.bpmn', 'examples/lung-cancer/bpmn/lung-cancer-treatment-submodule.bpmn',
+    'examples/lung-cancer/bpmn/symptom-check-submodule.bpmn',
+     'examples/lung-cancer/dmn/lung-cancer-probability.dmn', 'examples/lung-cancer/dmn/severe-anemia-probability.dmn', 'examples/lung-cancer/dmn/transfusion-needed.dmn'
   ];
   const inputs = files.map((path) => ({ path, xml: readFileSync(path, 'utf8') }));
   const a = await convert(inputs, { strict: true });
@@ -1666,7 +1666,7 @@ test('Physiology is rejected with its own code, not as "not implemented"', async
 });
 
 test('fileBaseFor: .bpmn and .xml files get the same module name, folders are dropped', () => {
-  assert.equal(fileBaseFor('examples/lung-cancer/anemia-submodule.bpmn'), 'anemia_submodule');
+  assert.equal(fileBaseFor('examples/lung-cancer/bpmn/anemia-submodule.bpmn'), 'anemia_submodule');
   assert.equal(fileBaseFor('examples/lung-cancer/anemia-submodule.xml'), 'anemia_submodule');
   assert.equal(fileBaseFor('Anemia-Submodule.XML'), 'Anemia_Submodule');
 });

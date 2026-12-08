@@ -8,7 +8,7 @@ import { convert } from '../src/converter/convert.mjs';
 
 const lungCancerModules = async () => {
   const files = ['synthea-lung-cancer', 'anemia-submodule', 'lung-cancer-treatment-submodule', 'symptom-check-submodule'];
-  const { modules } = await convert([...files.map((f) => `examples/lung-cancer/${f}.bpmn`), 'examples/lung-cancer/lung-cancer-probability.dmn'].map((path) => ({ path, xml: readFileSync(path, 'utf8') })), { strict: true });
+  const { modules } = await convert([...files.map((f) => `examples/lung-cancer/bpmn/${f}.bpmn`), 'examples/lung-cancer/dmn/lung-cancer-probability.dmn'].map((path) => ({ path, xml: readFileSync(path, 'utf8') })), { strict: true });
   return Object.fromEntries(modules.map((m) => [m.fileBase, m.json.states]));
 };
 

@@ -36,7 +36,7 @@ if (!inputs.length) {
 
 const files = inputs.flatMap((p) =>
   statSync(p).isDirectory()
-    ? readdirSync(p).filter((f) => /\.(bpmn|dmn)$/.test(f)).sort().map((f) => join(p, f))
+    ? readdirSync(p, { recursive: true }).filter((f) => /\.(bpmn|dmn)$/.test(f)).sort().map((f) => join(p, f))
     : [p]
 );
 

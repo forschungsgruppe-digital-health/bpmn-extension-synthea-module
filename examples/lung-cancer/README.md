@@ -15,6 +15,8 @@ module; the other three `.bpmn` files are its submodules, called via `bpmn:callA
 
 The **Examples** menu of the modeler (`npm run demo`, or the published site) opens them from here, one at a time or all together.
 
+The diagrams are in `bpmn/`, the decision tables in `dmn/`. Pass this folder to the converter; it reads both subfolders.
+
 ## Converting to Synthea and Running It
 
 `extension/src/converter` turns these files into Synthea GMF JSON (concept and decisions:

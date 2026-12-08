@@ -403,3 +403,5 @@ body:not(.has-files) #properties { display: none; }
 #dmn-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 #dmn-dialog header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
 #dmn-canvas { padding: 14px 14px 48px; overflow: auto; background: #fff; color: #17181c; }
+#file-list li.group { color: var(--text-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; padding: 10px 8px 4px; }
+#file-list li.group:hover { background: none; }
