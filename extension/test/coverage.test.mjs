@@ -1,21 +1,16 @@
 // Which Synthea state types, fields and transitions the converter covers, and which it only offers
 // or does not write. The lists below are the concrete
-// state and transition classes of Synthea v4.0.0 (org.mitre.synthea.engine.State$* and Transition$*,
-// checked in synthea-with-dependencies.jar); the counts say how many of its 536 shipped modules use
-// the type, so a gap can be weighed.
+// state and transition classes of the Synthea version in tools/synthea-version.json (read from its jar
+// by tools/check-synthea-version.mjs); the counts say how many of its 536 shipped modules use
+// the type (v4.0.0), so a gap can be weighed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { descriptor } from '../src/converter/parse.mjs';
 import { run, start, end, task, flow, stateType } from './helpers.mjs';
 
-const SYNTHEA_STATES = [
-  'Initial', 'Terminal', 'Simple', 'Guard', 'Delay', 'SetAttribute', 'Counter', 'CallSubmodule', 'Death',
-  'Encounter', 'EncounterEnd', 'ConditionOnset', 'ConditionEnd', 'AllergyOnset', 'AllergyEnd',
-  'MedicationOrder', 'MedicationEnd', 'CarePlanStart', 'CarePlanEnd', 'Procedure', 'VitalSign', 'Observation',
-  'MultiObservation', 'DiagnosticReport', 'ImagingStudy', 'Device', 'DeviceEnd', 'SupplyList', 'Symptom',
-  'Physiology', 'Vaccine'
-];
+const { engine } = JSON.parse(readFileSync(new URL('../../tools/synthea-version.json', import.meta.url), 'utf8'));
+const SYNTHEA_STATES = Object.keys(engine.states);
 
 // Encounter and EncounterEnd are not drawn: they are made from the encounterId groups (ADR-0003).
 const SYNTHESIZED = ['Encounter', 'EncounterEnd'];
@@ -100,6 +95,8 @@ test('the keys the engine ignores are left out of the output', () => {
 });
 
 test('the transitions that are not covered are documented', () => {
+  const snake = (name) => name.replace(/(?<=[a-z])(?=[A-Z])/g, '_').toLowerCase();
+  assert.deepEqual(Object.keys(SYNTHEA_TRANSITIONS).sort(), Object.keys(engine.transitions).map(snake).sort());
   for (const [name, note] of Object.entries(SYNTHEA_TRANSITIONS)) assert.ok(note, name);
   assert.deepEqual(Object.keys(SYNTHEA_TRANSITIONS).filter((n) => SYNTHEA_TRANSITIONS[n].startsWith('not covered')), ['lookup_table_transition', 'type_of_care_transition']);
 });

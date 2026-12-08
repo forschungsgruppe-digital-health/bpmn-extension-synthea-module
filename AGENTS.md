@@ -23,6 +23,7 @@ Codex and Copilot through `.agents/skills` (both symlinks to `skills/`). See `sk
 
 - `bpmn-conformance`: when checking or changing a `.bpmn` file or the extension. Gate: `npm run validate`, `npm run lint:invalid`.
 - `moddle-extension-review`: when changing `extension/model/synthea.json`. Gate: `npm run roundtrip`.
+- `synthea-update`: when moving to a new Synthea release. Gate: `npm run synthea:check -- <jar>`, `npm run validate`, `npm run synthea:smoke`.
 
 ## Always do
 - Run `npm run validate` before proposing a commit or PR.

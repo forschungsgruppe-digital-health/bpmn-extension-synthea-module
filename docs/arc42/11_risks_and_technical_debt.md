@@ -8,7 +8,7 @@ _Lists what could cause trouble and what is knowingly left unfinished._
 |---|---|---|
 | Clinical content is only reviewed by hand | a pathway can convert cleanly and still be wrong | review by the author; no automated check |
 | The simulated population is not compared with real data | rates in test data may be implausible | none; the data is for testing only |
-| A new Synthea version changes states or behavior | modules fail or behave differently | the version is fixed at v4.0.0; `synthea:smoke` and `coverage.test.mjs` have to be repeated for a new one |
+| A new Synthea version changes states or behavior | modules fail or behave differently | the version is fixed in `tools/synthea-version.json`; [Updating Synthea](../updating-synthea.md) describes the comparison and the checks |
 | The engine run is not part of CI | a module that passes all checks could fail in Synthea | run `synthea:smoke` by hand after converter changes |
 | Handover to a new maintainer | knowledge gets lost | documentation, ADRs and tests; the newcomer test is open ([issue 17](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/17)) |
 

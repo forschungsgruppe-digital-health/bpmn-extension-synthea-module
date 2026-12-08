@@ -528,9 +528,9 @@ function onsetEmitter(allowsTarget) {
   };
 }
 
-// The state types that read each configuration; on any other state it is ignored (and said so).
 const ASSIGNING = ['ConditionOnset', 'AllergyOnset', 'MedicationOrder', 'CarePlanStart', 'Device'];
-const CONFIG_READ_BY = {
+/** The state types that read each configuration; on any other state it is ignored (and said so). */
+export const CONFIG_READ_BY = {
   'synthea:GuardConfig': ['Guard'],
   'synthea:DelayConfig': ['Delay'],
   'synthea:SubmoduleConfig': ['CallSubmodule'],

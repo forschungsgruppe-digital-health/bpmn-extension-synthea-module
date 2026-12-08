@@ -78,7 +78,8 @@ export default defineConfig({
             { label: 'Lint Rules', link: '/convert/lint-rules/' },
             { label: 'Converter Overview', link: '/convert/converter-overview/' },
             { label: 'Validator Overview', link: '/convert/validator-overview/' },
-            { label: 'Conversion Rules', link: '/convert/implicit-rules/' }
+            { label: 'Conversion Rules', link: '/convert/implicit-rules/' },
+            { label: 'Updating Synthea', link: '/convert/updating-synthea/' }
           ]
         },
         {

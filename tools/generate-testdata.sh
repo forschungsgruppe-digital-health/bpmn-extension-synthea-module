@@ -4,8 +4,8 @@
 #   tools/generate-testdata.sh <output dir> [--dir examples/lung-cancer] [--population 1000]
 #                                [--seed 7] [--age 45-65] [--force-diagnosis]
 #
-# What it does: checks for Java, downloads the pinned Synthea jar (v4.0.0, the version the
-# converter was tested with) into a cache folder if it is missing, runs tools/synthea-smoke.mjs
+# What it does: checks for Java, downloads the pinned Synthea jar (tools/synthea-version.json, the
+# version the converter was tested with) into a cache folder if it is missing, runs tools/synthea-smoke.mjs
 # (convert, then Synthea) and prints a short summary. The FHIR bundles end up in <output dir>/out/fhir,
 # the converted modules in <output dir>/modules.
 #
@@ -17,9 +17,6 @@
 # --trace-submodules is not offered here: its marker states change the random draws.
 set -euo pipefail
 
-JAR_VERSION="v4.0.0"
-JAR_URL="https://github.com/synthetichealth/synthea/releases/download/${JAR_VERSION}/synthea-with-dependencies.jar"
-JAR_SHA256="ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1"
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -45,6 +42,12 @@ if ! command -v node >/dev/null 2>&1; then
   echo "error: Node.js not found (Node 22). Install it, or use the Docker image." >&2
   exit 1
 fi
+
+# Version, URL and hash of the pinned jar: tools/synthea-version.json.
+pinned() { node -p "const v = require(process.argv[1]); v[process.argv[2]].replace('{version}', v.version)" "$root/tools/synthea-version.json" "$1"; }
+JAR_VERSION="$(pinned version)"
+JAR_URL="$(pinned jarUrl)"
+JAR_SHA256="$(pinned sha256)"
 
 sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 

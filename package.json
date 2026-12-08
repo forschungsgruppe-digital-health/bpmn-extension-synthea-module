@@ -58,6 +58,8 @@
     "convert:site": "node tools/build-converter-site.mjs examples/lung-cancer --out-dir demo/dist/modules",
     "convert:check": "node extension/src/converter/cli.mjs examples/lung-cancer --check --strict",
     "synthea:smoke": "node tools/synthea-smoke.mjs",
+    "synthea:check": "node tools/check-synthea-version.mjs",
+    "synthea:doc": "node tools/gen-synthea-doc.mjs",
     "schema:gen": "node tools/gen-module-schema.mjs",
     "schema:gen:check": "node tools/gen-module-schema.mjs --check",
     "validate:diagram": "npm run lint:valid && npm run roundtrip && npm run xsd && npm run xsd:gen:check && npm run xsd:ext && npm run api:gen:check",

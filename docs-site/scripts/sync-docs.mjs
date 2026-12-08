@@ -27,6 +27,7 @@ const PAGES = {
   'converter-overview.md': 'convert',
   'validator-overview.md': 'convert',
   'implicit-rules.md': 'convert',
+  'updating-synthea.md': 'convert',
   // 4. Background
   'synthea.md': 'background',
   // 5. For developers

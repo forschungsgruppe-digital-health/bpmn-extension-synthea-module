@@ -9,6 +9,7 @@ sister repositories `bpmn-extension-medical-terminology` and `bpmn-js-clinical-s
 |---|---|---|
 | [`bpmn-conformance`](bpmn-conformance/SKILL.md) | checking or changing a `.bpmn` file or the extension | `npm run validate`, `npm run lint:invalid` |
 | [`moddle-extension-review`](moddle-extension-review/SKILL.md) | changing `extension/model/synthea.json` | `npm run roundtrip` |
+| [`synthea-update`](synthea-update/SKILL.md) | moving to a new Synthea release | `npm run synthea:check`, `npm run validate`, `npm run synthea:smoke` |
 
 ## How the tools find them
 
