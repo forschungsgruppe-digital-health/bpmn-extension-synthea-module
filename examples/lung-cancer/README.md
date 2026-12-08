@@ -87,3 +87,7 @@ which requires the BPMN conformance sub-class to be declared (SYN-1, *Muss*).
   authored for clinical/domain review and as the source that
   `extension/src/converter` translates into Synthea GMF JSON — not to
   be run by a BPMN engine directly.
+
+## Decision Table
+
+The probabilities module takes its logic from `lung-cancer-probability.dmn` (hit policy `FIRST`, six rules) through a business rule task. Convert the `.dmn` file together with the `.bpmn` files, which happens by itself when the folder is passed. The table can be edited in a DMN editor such as Camunda Modeler; the demo shows it read-only (click the file in the list) and converts it.

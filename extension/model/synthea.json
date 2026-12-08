@@ -263,6 +263,19 @@
       ]
     },
     {
+      "name": "DecisionConfig",
+      "superClass": [
+        "Element"
+      ],
+      "properties": [
+        {
+          "name": "decisionRef",
+          "type": "String",
+          "isAttr": true
+        }
+      ]
+    },
+    {
       "name": "DocumentationOnly",
       "superClass": [
         "Element"

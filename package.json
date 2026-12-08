@@ -71,11 +71,11 @@
     "lint:pack": "node tools/pack-lint-config.mjs"
   },
   "peerDependencies": {
-    "bpmn-js": ">=17",
-    "diagram-js": ">=14",
     "@bpmn-io/properties-panel": ">=3",
+    "bpmn-js": ">=17",
+    "bpmn-js-bpmnlint": ">=0.25",
     "bpmn-js-properties-panel": ">=5",
-    "bpmn-js-bpmnlint": ">=0.25"
+    "diagram-js": ">=14"
   },
   "peerDependenciesMeta": {
     "@bpmn-io/properties-panel": {
@@ -90,11 +90,12 @@
   },
   "devDependencies": {
     "ajv": "^8.20.0",
-    "esbuild": "^0.25.12",
+    "bpmn-js-properties-panel": "^5.30.0",
     "bpmnlint": "^11.0.0",
-    "bpmn-js-properties-panel": "^5.30.0"
+    "esbuild": "^0.25.12"
   },
   "dependencies": {
-    "bpmn-moddle": "^9.0.1"
+    "bpmn-moddle": "^9.0.1",
+    "dmn-moddle": "^12.3.0"
   }
 }

@@ -4,8 +4,9 @@
  *
  * - the complex and event-based gateway, transactions, ad-hoc and event sub-processes, the boundary
  *   events, and the loop / multi-instance markers (LOOP_MARKER_UNSUPPORTED) are rejected;
- * - the typed tasks (user, service, send, receive, manual, business rule, script) are all the same
- *   state to the converter (`kindOf`: any `bpmn:Task`), so only the plain task stays;
+ * - the typed tasks (user, service, send, receive, manual, script) are all the same state to the
+ *   converter (`kindOf`: any `bpmn:Task`), so only the plain task stays; the business rule task
+ *   stays too, it takes its logic from a DMN decision (dmn.mjs);
  * - a start or end event with an event definition (message, timer, conditional, signal, error,
  *   escalation, compensation, terminate) is still just the start or end of the module; the
  *   definition changes nothing, so only the plain one stays;
@@ -30,7 +31,7 @@ export const UNSUPPORTED_ENTRIES = [
     'non-interrupting-message', 'non-interrupting-timer', 'non-interrupting-escalation',
     'non-interrupting-conditional', 'non-interrupting-signal'
   ].map((kind) => `replace-with-${kind}-boundary`),
-  ...['user', 'service', 'send', 'receive', 'manual', 'rule', 'script'].map((kind) => `replace-with-${kind}-task`),
+  ...['user', 'service', 'send', 'receive', 'manual', 'script'].map((kind) => `replace-with-${kind}-task`),
   'replace-with-message-start',
   'replace-with-timer-start',
   'replace-with-conditional-start',

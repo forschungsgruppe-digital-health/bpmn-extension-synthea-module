@@ -240,6 +240,11 @@
     <xsd:attribute name="submodule" type="xsd:string"/>
   </xsd:complexType>
 
+  <xsd:element name="decisionConfig" type="synthea:tDecisionConfig"/>
+  <xsd:complexType name="tDecisionConfig">
+    <xsd:attribute name="decisionRef" type="xsd:string"/>
+  </xsd:complexType>
+
   <xsd:element name="documentationOnly" type="synthea:tDocumentationOnly"/>
   <xsd:complexType name="tDocumentationOnly"/>
 

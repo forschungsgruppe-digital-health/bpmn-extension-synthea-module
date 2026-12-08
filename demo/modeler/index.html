@@ -49,7 +49,7 @@
       </div>
     </div>
 
-    <input id="file-input" type="file" accept=".bpmn,.xml" multiple hidden />
+    <input id="file-input" type="file" accept=".bpmn,.xml,.dmn" multiple hidden />
     <input id="folder-input" type="file" webkitdirectory hidden />
 
     <main class="content">
@@ -109,6 +109,16 @@
       </header>
       <div id="cp-body"></div>
     </section>
+
+    <dialog id="dmn-dialog" aria-label="Decision table">
+      <header>
+        <strong id="dmn-name"></strong>
+        <span class="hint">read-only</span>
+        <span class="spacer"></span>
+        <button id="dmn-close" type="button">Close</button>
+      </header>
+      <div id="dmn-canvas"></div>
+    </dialog>
 
     <div id="toast" role="status" aria-live="polite" hidden></div>
     <script type="module" src="/src/main.js"></script>

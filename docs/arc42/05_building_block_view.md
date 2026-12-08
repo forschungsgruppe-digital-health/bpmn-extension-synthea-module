@@ -51,7 +51,7 @@ GitHub Pages serves.
 ```text
 extension/
 ├── model/
-│   ├── synthea.json                     moddle descriptor (28 types, prefix synthea)
+│   ├── synthea.json                     moddle descriptor (29 types, prefix synthea)
 │   ├── synthea.values.json              fixed value lists from the Synthea wiki (units, operators, …)
 │   └── synthea.xsd                      generated from both by npm run xsd:gen
 ├── src/
@@ -84,7 +84,7 @@ The package entry points (`exports` in `package.json`):
 
 ### `synthea:` Moddle Building Block
 
-`extension/model/synthea.json` declares 28 types in the namespace
+`extension/model/synthea.json` declares 29 types in the namespace
 `https://forschungsgruppe-digital-health.github.io/schema/synthea/1.0`. All of them are `Element`
 types that sit in `bpmn:extensionElements`; the XML uses lower-case tag names
 (`StateTypeConfig` is written `<synthea:stateTypeConfig>`). The main groups:
@@ -125,7 +125,7 @@ graph TB
     subgraph READ["Read and Prepare"]
         direction LR
         P["parse.mjs<br/>XML to moddle tree"] --> IR["ir.mjs<br/>intermediate form"]
-        IR --> DOC["documentation.mjs<br/>links.mjs<br/>gateways.mjs"]
+        IR --> DOC["documentation.mjs<br/>links.mjs<br/>gateways.mjs<br/>dmn.mjs"]
         DOC --> R["resolve.mjs<br/>state type and name"]
         R --> EN["encounters.mjs<br/>Encounter / EncounterEnd"]
     end

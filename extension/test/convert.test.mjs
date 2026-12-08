@@ -499,7 +499,7 @@ test('all five real pathway files convert completely, even with --strict', async
     'examples/lung-cancer/anemia-submodule.bpmn',
     'examples/lung-cancer/lung-cancer-treatment-submodule.bpmn',
     'examples/lung-cancer/symptom-check-submodule.bpmn',
-    'examples/lung-cancer/lung-cancer-probabilities-submodule.bpmn'
+    'examples/lung-cancer/lung-cancer-probabilities-submodule.bpmn', 'examples/lung-cancer/lung-cancer-probability.dmn'
   ];
   const { modules, diagnostics } = await convert(files.map((path) => ({ path, xml: readFileSync(path, 'utf8') })), { strict: true });
   assert.equal(diagnostics.errorCount, 0, diagnostics.format().join('\n'));
@@ -998,7 +998,7 @@ test('--fuse-gateways: a gateway with several predecessors, one a PriorState ref
 test('--fuse-gateways keeps every non-gateway state and what each one leads to', async () => {
   const files = [
     'examples/lung-cancer/synthea-lung-cancer.bpmn', 'examples/lung-cancer/anemia-submodule.bpmn', 'examples/lung-cancer/lung-cancer-treatment-submodule.bpmn',
-    'examples/lung-cancer/symptom-check-submodule.bpmn', 'examples/lung-cancer/lung-cancer-probabilities-submodule.bpmn'
+    'examples/lung-cancer/symptom-check-submodule.bpmn', 'examples/lung-cancer/lung-cancer-probabilities-submodule.bpmn', 'examples/lung-cancer/lung-cancer-probability.dmn'
   ];
   const inputs = files.map((path) => ({ path, xml: readFileSync(path, 'utf8') }));
   const a = await convert(inputs, { strict: true });

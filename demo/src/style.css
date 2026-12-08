@@ -397,3 +397,9 @@ body:not(.has-files) #properties { display: none; }
   #welcome { padding: 20px 12px; }
   .welcome-card h1 { font-size: 22px; }
 }
+
+/* ---- Decision table (DMN), read-only. dmn-js is styled for a light background only. ---- */
+#dmn-dialog { width: min(1100px, 94vw); max-height: 90vh; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); }
+#dmn-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+#dmn-dialog header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+#dmn-canvas { padding: 14px 14px 48px; overflow: auto; background: #fff; color: #17181c; }

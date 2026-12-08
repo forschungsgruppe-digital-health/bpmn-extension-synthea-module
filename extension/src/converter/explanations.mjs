@@ -12,6 +12,11 @@
  * @type {Record<string, {what: string, why: string, fix?: string}>}
  */
 export const EXPLANATIONS = {
+  DMN_RULE_UNREACHABLE: {
+    what: 'A rule of a decision table without any condition stands before other rules.',
+    why: 'With "first match wins" the later rules are never used.',
+    fix: 'Move the rule without conditions to the end of the table, or remove the later rules.'
+  },
   STATE_NAME_DUPLICATE: {
     what: 'Two BPMN elements have the same name. Synthea needs a unique name for every state, so the converter renamed the later ones by appending the element id.',
     why: 'The module works, but its state names no longer match the diagram, and identical names often hide a copy-and-paste mistake.',

@@ -39,6 +39,8 @@ The input is one or more `.bpmn` files or a folder. Every process in a file, and
 
 Problems are collected by `diagnostics.mjs` on three levels: **errors** stop a module from being written, **warnings** and **notes** are only reported. Every message has a code, the module and the element: its id, or the name of the state it became (the checks of stage 12 work on the JSON).
 
+Business rule tasks with a DMN decision are expanded right after the intermediate form (`dmn.mjs`, [Conversion Rules](implicit-rules.md#decision-tables-dmn)).
+
 ## Golden Files
 
 The five files in `examples/lung-cancer/` are converted together and strictly, and each module must equal its file in `extension/test/golden/` (`golden.test.mjs`, part of `validate`). A change that alters a module fails there; if it is intended, `UPDATE_GOLDEN=1 npm test` rewrites the files and the diff shows what changed.

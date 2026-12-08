@@ -4,7 +4,8 @@
  *   --fuse-gateways  merge the Simple states that only exist for gateways (closer to hand-written modules)
  *   --strict  required fields the extension cannot express yet are errors (module is not written)
  *
- * Converts every given .bpmn file (directories are scanned non-recursively) to
+ * Converts every given .bpmn file (directories are scanned non-recursively; .dmn files hold the decisions
+ * of business rule tasks) to
  * a Synthea GMF module. Modules that no other module calls are written to the
  * output directory, the ones they call into a subdirectory named after the caller
  * (Synthea only treats files in a subdirectory as submodules). Modules with errors are not written. Exit code 1 if
@@ -35,7 +36,7 @@ if (!inputs.length) {
 
 const files = inputs.flatMap((p) =>
   statSync(p).isDirectory()
-    ? readdirSync(p).filter((f) => f.endsWith('.bpmn')).sort().map((f) => join(p, f))
+    ? readdirSync(p).filter((f) => /\.(bpmn|dmn)$/.test(f)).sort().map((f) => join(p, f))
     : [p]
 );
 

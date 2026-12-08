@@ -57,7 +57,7 @@ Veröffentlichung liegt bei den Autor:innen.
 
 | Part | Where | What it does |
 |---|---|---|
-| **Moddle descriptor** | `extension/model/synthea.json` | The 28 `synthea:` types (and 13 enums): state type, clinical code, probability, condition, delay, guard, encounter, attribute links, … The XSD in `extension/model/synthea.xsd` is generated from it. |
+| **Moddle descriptor** | `extension/model/synthea.json` | The 29 `synthea:` types (and 13 enums): state type, clinical code, probability, condition, delay, guard, encounter, attribute links, … The XSD in `extension/model/synthea.xsd` is generated from it. |
 | **Properties panel** | `extension/src/` | One group "Synthea" in the bpmn-js properties panel, one collapsible section per type, showing only what fits the chosen State Type and what the converter accepts. |
 | **Lint plugin** | `extension/lint/bpmnlint-plugin-synthea/` | 33 [bpmnlint](https://github.com/bpmn-io/bpmnlint) rules that catch mistakes while modeling: probability sums over 1, inconsistent encounter groups, missing fields. See [docs/lint-rules.md](docs/lint-rules.md). |
 | **Converter** | `extension/src/converter/` | Turns the BPMN files into Synthea GMF JSON and checks the result. |
@@ -169,7 +169,7 @@ is **expected to fail**: the diagrams in `examples/invalid/` prove that the rule
 | [docs/updating-synthea.md](docs/updating-synthea.md) | Moving to a new Synthea version: what to compare, what to change |
 | [docs/synthea.md](docs/synthea.md) | Background: Synthea in depth, its Generic Module Framework and where it meets BPMN |
 | [docs/concepts.md](docs/concepts.md) | Background: what a BPMN extension is and how the pieces fit |
-| [docs/adr/](docs/adr/) | Architecture decisions (versioning, encounter scope) |
+| [docs/adr/](docs/adr/) | Architecture decisions (versioning, encounter scope, DMN tables) |
 | [examples/lung-cancer/README.md](examples/lung-cancer/README.md) | The example pathway and how it converts |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) | Contributing, and the rules for AI coding agents |
 

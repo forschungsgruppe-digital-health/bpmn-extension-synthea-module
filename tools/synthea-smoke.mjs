@@ -34,7 +34,7 @@ const work = opt('keep', null) ?? mkdtempSync(join(tmpdir(), 'bpmn2gmf-synthea-'
 mkdirSync(work, { recursive: true });
 
 // 1. convert (strict: an incomplete module would only fail later and less clearly)
-const files = readdirSync(dir).filter((f) => f.endsWith('.bpmn')).sort().map((f) => join(dir, f));
+const files = readdirSync(dir).filter((f) => /\.(bpmn|dmn)$/.test(f)).sort().map((f) => join(dir, f));
 const { modules, diagnostics } = await convert(files.map((path) => ({ path, xml: readFileSync(path, 'utf8') })), { strict: true });
 if (diagnostics.errorCount) {
   console.error(diagnostics.format().filter((l) => l.startsWith('ERROR')).join('\n'));

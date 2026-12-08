@@ -22,6 +22,7 @@ export const DESCRIPTIONS = {
   'Encounter context': 'Tick this on every state that happens during the same visit. Without it, the other encounter fields do nothing.',
   'Encounter ID (groups states into one encounter)': 'Any text. Use the same one on every state of one visit, and a different one for another visit.',
   'Wellness encounter': 'A routine check-up. Synthea then waits for the next scheduled check-up, which can be years away. Leave it off for an emergency or a diagnosis visit.',
+  'Decision id': 'The id of a decision in a .dmn file that is converted together with this diagram. The rules of its table set the attribute named by the output.',
   'Submodule reference': 'The name of the BPMN file of the called module, with "-" written as "_" and without ".bpmn" (lung-cancer-treatment-submodule.bpmn becomes lung_cancer_treatment_submodule). The converter checks that the file exists.',
   'Condition type': 'What the branch tests. The fields below change with the type.',
   'Negate (Not)': 'Turns the condition around: what was true becomes false.',

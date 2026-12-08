@@ -16,6 +16,7 @@ import lintModule from 'bpmn-js-bpmnlint';
 import { initConverterPanel } from './converter-panel.js';
 import { initConverterResult } from './converter-result.js';
 import { NEW_DIAGRAM_XML } from './new-diagram.js';
+import { showDecision } from './dmn-viewer.js';
 // The file the package ships as /lint: generated from .bpmnlintrc and the lint plugin by tools/pack-lint-config.mjs (npm run dev / build).
 import bpmnlintConfig from '../../extension/lint/lint-config.js';
 import syntheaModule from '../../extension/src/index.js';
@@ -48,9 +49,11 @@ const modeler = new BpmnModeler({
 const $ = (sel) => document.querySelector(sel);
 // Examples: the real lung cancer pathway of this repository, loaded only when asked for (one chunk
 // per file, so nothing is downloaded up front). Everything else in the modeler is the user's own.
-const exampleLoaders = import.meta.glob('../../examples/lung-cancer/*.bpmn', { query: '?raw', import: 'default' });
+const exampleLoaders = import.meta.glob('../../examples/lung-cancer/*.{bpmn,dmn}', { query: '?raw', import: 'default' });
 const SESSION_KEY = 'synthea-modeler-session-v1';
 const files = []; // open entries, in the order they were opened
+// DMN files with the decisions of business rule tasks: not shown on the canvas, only converted.
+const decisionFiles = []; // { file, xml }
 let current = null; // the entry shown on the canvas
 let opening = Promise.resolve(); // switches and loads run one after another
 // One failing step must not block every later one.
@@ -175,6 +178,34 @@ function renderFileList() {
     li.append(open, close);
     list.appendChild(li);
   }
+  for (const entry of decisionFiles) {
+    const li = document.createElement('li');
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'file';
+    open.title = `${entry.file}: show the decision table (read-only)`;
+    const name = document.createElement('span');
+    name.className = 'file-name';
+    name.textContent = baseName(entry.file);
+    const kind = document.createElement('span');
+    kind.className = 'file-dir';
+    kind.textContent = 'decision table';
+    open.append(name, kind);
+    open.addEventListener('click', () => showDecision(entry, (err) => toast(`${entry.file} could not be shown: ${err.message}`, 'error')));
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'close';
+    close.title = 'Close this file';
+    close.setAttribute('aria-label', `Close ${entry.file}`);
+    close.textContent = '×';
+    close.addEventListener('click', () => {
+      decisionFiles.splice(decisionFiles.indexOf(entry), 1);
+      renderChrome();
+      persistSoon();
+    });
+    li.append(open, close);
+    list.appendChild(li);
+  }
 }
 
 function renderChrome() {
@@ -199,7 +230,7 @@ function persistSoon() {
     try {
       await syncCurrent();
       if (!files.length) localStorage.removeItem(SESSION_KEY);
-      else localStorage.setItem(SESSION_KEY, JSON.stringify({ current: current?.file, files: files.map(({ file, xml, dirty }) => ({ file, xml, dirty })) }));
+      else localStorage.setItem(SESSION_KEY, JSON.stringify({ current: current?.file, files: files.map(({ file, xml, dirty }) => ({ file, xml, dirty })), decisionFiles }));
     } catch { /* not persisted */ }
   }, 800);
 }
@@ -254,6 +285,7 @@ function closeAll() {
   if (files.some((f) => f.dirty) && !confirm('Some files have unsaved changes. Close all files anyway?')) return;
   enqueue(async () => {
     files.length = 0;
+    decisionFiles.length = 0;
     current = null;
     await modeler.clear?.();
     try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
@@ -270,7 +302,20 @@ const isXmlWellFormed = (xml) => {
 function addFiles(items) {
   enqueue(async () => {
     const bpmn = items.filter((i) => /\.(bpmn|xml)$/i.test(i.path));
-    const skipped = items.length - bpmn.length;
+    const dmn = items.filter((i) => /\.dmn$/i.test(i.path));
+    const skipped = items.length - bpmn.length - dmn.length;
+    for (const item of dmn) {
+      const entry = { file: item.path, xml: await item.read() };
+      const at = decisionFiles.findIndex((f) => f.file === item.path);
+      if (at < 0) decisionFiles.push(entry);
+      else decisionFiles[at] = entry;
+    }
+    if (dmn.length && !bpmn.length) {
+      renderChrome();
+      persistSoon();
+      toast(`Added ${dmn.length} DMN file${dmn.length === 1 ? '' : 's'}.`);
+      return;
+    }
     if (!bpmn.length) {
       toast(items.length ? 'No .bpmn or .xml files found there.' : 'Nothing to open.', 'error');
       return;
@@ -431,11 +476,14 @@ function addMenuItem(label, hint, onClick) {
   examplesMenu.appendChild(item);
 }
 if (exampleItems.length) {
-  addMenuItem('Lung cancer pathway: all five files', 'The main pathway with its submodules; opens like a folder.', () => addFiles(exampleItems));
+  addMenuItem('Lung cancer pathway: all files', 'The main pathway with its submodules; opens like a folder.', () => addFiles(exampleItems));
   const sep = document.createElement('hr');
   examplesMenu.appendChild(sep);
-  for (const item of exampleItems) {
-    addMenuItem(EXAMPLE_LABELS[baseName(item.path)] ?? baseName(item.path), baseName(item.path), () => addFiles([item]));
+  const decisionExamples = exampleItems.filter((i) => i.path.endsWith('.dmn'));
+  for (const item of exampleItems.filter((i) => !i.path.endsWith('.dmn'))) {
+    // the probabilities module needs its decision table
+    const items = item.path.includes('probabilities') ? [item, ...decisionExamples] : [item];
+    addMenuItem(EXAMPLE_LABELS[baseName(item.path)] ?? baseName(item.path), baseName(item.path), () => addFiles(items));
   }
 } else {
   $('#examples').hidden = true;
@@ -520,7 +568,7 @@ const converterResult = initConverterResult({
 const converterPanel = initConverterPanel({
   getXml: async () => (await modeler.saveXML({ format: true })).xml,
   getCurrent: () => current,
-  getFiles: () => files,
+  getFiles: () => [...files, ...decisionFiles],
   onResult: converterResult.report,
   onError: converterResult.failed
 });
@@ -530,6 +578,7 @@ try {
   const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
   if (saved?.files?.length) {
     for (const f of saved.files) files.push({ file: f.file, xml: f.xml, dirty: !!f.dirty });
+    decisionFiles.push(...(saved.decisionFiles ?? []));
     enqueue(async () => {
       const start = files.find((f) => f.file === saved.current) || files[0];
       await showEntry(start);

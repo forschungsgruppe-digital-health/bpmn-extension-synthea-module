@@ -1,6 +1,6 @@
 # Which Synthea Type Belongs on Which BPMN Element
 
-A matrix of the `synthea:` types (all 28 of them, with their fields, are listed in
+A matrix of the `synthea:` types (all 29 of them, with their fields, are listed in
 [extension-api-types.md](extension-api-types.md)) against the BPMN elements they can sit on
 (`Condition` shares a row with `ConditionConfig`, which holds it). It answers two questions: **where does the properties panel
 offer a type**, and **where does the converter (`extension/src/converter`) actually read it**.
@@ -31,6 +31,7 @@ of one group "Synthea"; a mark in the matrix means that section appears. "Conver
 | `GuardConfig` (`allow` is a `Condition`) | — | — | — | — | — | — | P K ¹ | — | — | — |
 | `DelayConfig` | — | — | — | P K ² | — | — | — | — | — | — |
 | `SubmoduleConfig` | — | — | — | — | P K | P K ⁴ | — | — | — | `CallSubmodule` |
+| `DecisionConfig` | — | — | P K ⁶ | — | — | — | — | — | — | — |
 | `EncounterContext` | — | P K | P K | P K | P K | P K | — | — | — | — |
 | `EncounterReference` | — | — | P K | P K | — | — | — | — | — | `ConditionOnset`, `AllergyOnset` |
 | `CounterConfig` | — | — | P K | — | — | — | — | — | — | `Counter` |
@@ -72,6 +73,7 @@ The detail types (`Symptom` … `ReportObservation`) are not offered on an end e
 there is only `Terminal` and `Death`, so their groups never appear (a value that is already set stays visible).
 
 The replace menu also leaves out the loop and multi-instance toggles: the converter reports a marker on an element as `LOOP_MARKER_UNSUPPORTED` instead of dropping the repetition silently. Draw the loop with a gateway whose flow leads back.
+6. Only on a **business rule task**. With a `decisionRef` the converter takes the logic from the DMN decision table, and the panel hides the other sections ([Conversion Rules](implicit-rules.md#decision-tables-dmn)).
 
 ## 2. What Each Type Does
 
@@ -138,7 +140,7 @@ What else the modeler leaves out, because the converter cannot tell it apart or 
 
 | Left out | Why |
 |---|---|
-| Typed tasks (user, service, send, receive, manual, business rule, script) in the replace menu | each is just a task to the converter (`kindOf`); only the plain task is offered. One in an imported diagram keeps working |
+| Typed tasks (user, service, send, receive, manual, script) in the replace menu | each is just a task to the converter (`kindOf`); only the plain task and the business rule task (for a DMN decision) are offered. One in an imported diagram keeps working |
 | Start and end events with an event definition (message, timer, conditional, signal, error, escalation, compensation, terminate) | the definition changes nothing: a start event is `Initial`, an end event `Terminal` or `Death`. Only the plain ones are offered |
 | Message, signal, conditional, escalation, compensation intermediate events | they carry no state type (`STATE_TYPE_REQUIRED`). The plain, the timer (`Delay`) and the link event are offered |
 | Conditional flow (BPMN condition expression) | the converter does not read it; a condition on a flow is the `synthea:` condition of the panel |

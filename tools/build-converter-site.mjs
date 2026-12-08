@@ -45,7 +45,7 @@ const build = {
 };
 
 const files = readdirSync(dir)
-  .filter((f) => f.endsWith('.bpmn'))
+  .filter((f) => /\.(bpmn|dmn)$/.test(f))
   .sort()
   .map((f) => join(dir, f));
 if (!files.length) {

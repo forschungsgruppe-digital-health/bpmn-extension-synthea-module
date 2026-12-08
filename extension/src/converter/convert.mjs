@@ -13,6 +13,7 @@ import { verifyFlow } from './verify-flow.mjs';
 import { missingFields } from './required-fields.mjs';
 import { fuseGateways, fuseComplexTransitions } from './fuse.mjs';
 import { assignPaths } from './layout.mjs';
+import { readDecisions, expandDecisions } from './dmn.mjs';
 
 /**
  * The module name of a file: its name without extension (`.bpmn` or `.xml`) and with `-` written
@@ -29,6 +30,7 @@ export const fileBaseFor = (path) =>
  * file (cli.mjs and write.mjs do), so it runs in the browser too.
  *
  * @param {{path: string, xml: string}[]} inputs the BPMN files of one pathway (a main module and its submodules)
+ *   and the DMN files (`.dmn`) with the decisions their business rule tasks refer to
  * @param {{strict?: boolean, fuse?: boolean}} [options] `strict`: a required field the model lacks is an error;
  *   `fuse`: merge the helper states that exist only because of a gateway
  * @returns {Promise<{modules: {fileBase: string, path: string, ok: boolean, json: {name: string, states: object}}[], diagnostics: import('./diagnostics.mjs').Diagnostics}>}
@@ -37,8 +39,10 @@ export const fileBaseFor = (path) =>
 export async function convert(inputs, { strict = false, fuse = false } = {}) {
   const diag = new Diagnostics();
   const modules = [];
+  const isDmn = ({ path }) => /\.dmn$/i.test(path);
+  const decisions = await readDecisions(inputs.filter(isDmn), diag);
 
-  for (const { path, xml } of inputs) {
+  for (const { path, xml } of inputs.filter((i) => !isDmn(i))) {
     const fileBase = fileBaseFor(path);
     let parsed;
     try {
@@ -49,7 +53,7 @@ export async function convert(inputs, { strict = false, fuse = false } = {}) {
     }
     for (const w of parsed.warnings) diag.error('PARSE_WARNING', w, { module: fileBase });
 
-    convertDefinitions(parsed.definitions, fileBase, diag, modules, { strict, fuse });
+    convertDefinitions(parsed.definitions, fileBase, diag, modules, { strict, fuse, decisions });
   }
 
   checkEncountersAcrossSubprocesses(modules, diag);
@@ -74,10 +78,12 @@ export async function convert(inputs, { strict = false, fuse = false } = {}) {
  * @param {string} fileBase the module name of the file (see `fileBaseFor`)
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  * @param {object[]} modules receives the finished modules (one per process in the file)
- * @param {{strict?: boolean, fuse?: boolean}} [options] as for `convert`
+ * @param {{strict?: boolean, fuse?: boolean, decisions?: Map<string, object>}} [options] as for `convert`;
+ *   without `decisions` (the lint sees one diagram only) business rule tasks are not expanded
  */
-export function convertDefinitions(definitions, fileBase, diag, modules, { strict = false, fuse = false } = {}) {
+export function convertDefinitions(definitions, fileBase, diag, modules, { strict = false, fuse = false, decisions } = {}) {
   for (const module of buildModules(definitions, fileBase, diag)) {
+    expandDecisions(module, decisions, diag);
     resolveStates(module, diag);
     synthesizeEncounters(module, diag);
     const states = {};

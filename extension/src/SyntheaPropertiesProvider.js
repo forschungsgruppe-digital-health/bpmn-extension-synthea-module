@@ -29,6 +29,7 @@ const STATE_TYPE = 'synthea:StateTypeConfig';
 const DELAY_TYPE = 'synthea:DelayConfig';
 const GUARD_TYPE = 'synthea:GuardConfig';
 const SUBMODULE_TYPE = 'synthea:SubmoduleConfig';
+const DECISION_TYPE = 'synthea:DecisionConfig';
 const DOCUMENTATION_ONLY_TYPE = 'synthea:DocumentationOnly';
 const ENCOUNTER_CONTEXT_TYPE = 'synthea:EncounterContext';
 const ENCOUNTER_REFERENCE_TYPE = 'synthea:EncounterReference';
@@ -279,7 +280,12 @@ export default function SyntheaMiniPropertiesProvider(propertiesPanel, injector)
           groups.push(...createStateDetailGroups(element));
         }
 
-        if (is(element, 'bpmn:Task')) {
+        // A business rule task takes its logic from a DMN decision; with one, nothing else applies.
+        if (is(element, 'bpmn:BusinessRuleTask')) {
+          groups.push(createDecisionGroup(element));
+        }
+
+        if (is(element, 'bpmn:Task') && !getExtension(element, DECISION_TYPE)) {
           groups.push(...createStateTypeGroups(element));
           groups.push(createEncounterContextGroup(element));
           if (appliesTo(element, COUNTER_STATE_TYPES, COUNTER_TYPE)) {
@@ -647,6 +653,16 @@ function createDocumentationOnlyGroup(element) {
   };
 }
 
+function createDecisionGroup(element) {
+  return {
+    id: 'synthea-decision',
+    label: 'Decision (DMN)',
+    entries: [
+      { id: 'synthea-decision-ref', element, component: DecisionRefEntry, isEdited: isTextFieldEntryEdited }
+    ]
+  };
+}
+
 function createSubmoduleGroup(element) {
   return {
     id: 'synthea-submodule',
@@ -940,6 +956,8 @@ function StateTypeEntry(props) {
 }
 
 // --- Probability entries --------------------------------------------------
+
+const DecisionRefEntry = makeTextEntry(DECISION_TYPE, 'decisionRef', 'Decision id');
 
 const ProbabilityKindEntry = makeKindSelectEntry(PROBABILITY_TYPE, 'probabilityKind', 'Probability as', [
   { value: 'FIXED', label: 'Fixed number' },

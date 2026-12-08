@@ -3,26 +3,53 @@
   "states": {
     "Initial": {
       "type": "Initial",
-      "direct_transition": "Patient gender?"
+      "direct_transition": "Probability of Lung Cancer"
     },
-    "Patient gender?": {
+    "Probability of Lung Cancer": {
       "type": "Simple",
       "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Gender",
+                "gender": "F"
+              },
+              {
+                "condition_type": "Attribute",
+                "attribute": "smoker",
+                "operator": "==",
+                "value": true
+              }
+            ]
+          },
+          "transition": "Rule 1: probability_of_lung_cancer = 0.185"
+        },
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Gender",
+                "gender": "F"
+              },
+              {
+                "condition_type": "Attribute",
+                "attribute": "quit smoking age",
+                "operator": "is not nil"
+              }
+            ]
+          },
+          "transition": "Rule 2: probability_of_lung_cancer = 0.026"
+        },
         {
           "condition": {
             "condition_type": "Gender",
             "gender": "F"
           },
-          "transition": "Type of smoker/ nonsmoker (female)"
+          "transition": "Rule 3: probability_of_lung_cancer = 0.004"
         },
-        {
-          "transition": "Type of smoker/ nonsmoker (male)"
-        }
-      ]
-    },
-    "Type of smoker/ nonsmoker (female)": {
-      "type": "Simple",
-      "conditional_transition": [
         {
           "condition": {
             "condition_type": "Attribute",
@@ -30,7 +57,7 @@
             "operator": "==",
             "value": true
           },
-          "transition": "Female_Smoker: probability_of_lung_cancer = 0.185"
+          "transition": "Rule 4: probability_of_lung_cancer = 0.244"
         },
         {
           "condition": {
@@ -38,83 +65,50 @@
             "attribute": "quit smoking age",
             "operator": "is not nil"
           },
-          "transition": "Female_Quit: probability_of_lung_cancer = 0.026"
+          "transition": "Rule 5: probability_of_lung_cancer = 0.055"
         },
         {
-          "transition": "Female_Nonsmoker: probability_of_lung_cancer = 0.004"
+          "transition": "Rule 6: probability_of_lung_cancer = 0.002"
         }
       ]
-    },
-    "Type of smoker/ nonsmoker (male)": {
-      "type": "Simple",
-      "conditional_transition": [
-        {
-          "condition": {
-            "condition_type": "Attribute",
-            "attribute": "smoker",
-            "operator": "==",
-            "value": true
-          },
-          "transition": "Male_Smoker: probability_of_lung_cancer = 0.244"
-        },
-        {
-          "condition": {
-            "condition_type": "Attribute",
-            "attribute": "quit smoking age",
-            "operator": "is not nil"
-          },
-          "transition": "Male_Quit: probability_of_lung_cancer = 0.055"
-        },
-        {
-          "transition": "Male_Nonsmoker: probability_of_lung_cancer = 0.002"
-        }
-      ]
-    },
-    "Female_Smoker: probability_of_lung_cancer = 0.185": {
-      "type": "SetAttribute",
-      "attribute": "probability_of_lung_cancer",
-      "value": 0.185,
-      "direct_transition": "Simple_Gateway_0d3ebq6"
-    },
-    "Female_Quit: probability_of_lung_cancer = 0.026": {
-      "type": "SetAttribute",
-      "attribute": "probability_of_lung_cancer",
-      "value": 0.026,
-      "direct_transition": "Simple_Gateway_0d3ebq6"
-    },
-    "Female_Nonsmoker: probability_of_lung_cancer = 0.004": {
-      "type": "SetAttribute",
-      "attribute": "probability_of_lung_cancer",
-      "value": 0.004,
-      "direct_transition": "Simple_Gateway_0d3ebq6"
-    },
-    "Male_Smoker: probability_of_lung_cancer = 0.244": {
-      "type": "SetAttribute",
-      "attribute": "probability_of_lung_cancer",
-      "value": 0.244,
-      "direct_transition": "Simple_Gateway_0aqx170"
-    },
-    "Male_Quit: probability_of_lung_cancer = 0.055": {
-      "type": "SetAttribute",
-      "attribute": "probability_of_lung_cancer",
-      "value": 0.055,
-      "direct_transition": "Simple_Gateway_0aqx170"
-    },
-    "Male_Nonsmoker: probability_of_lung_cancer = 0.002": {
-      "type": "SetAttribute",
-      "attribute": "probability_of_lung_cancer",
-      "value": 0.002,
-      "direct_transition": "Simple_Gateway_0aqx170"
     },
     "Terminal": {
       "type": "Terminal"
     },
-    "Simple_Gateway_0d3ebq6": {
-      "type": "Simple",
+    "Rule 1: probability_of_lung_cancer = 0.185": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.185,
       "direct_transition": "Terminal"
     },
-    "Simple_Gateway_0aqx170": {
-      "type": "Simple",
+    "Rule 2: probability_of_lung_cancer = 0.026": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.026,
+      "direct_transition": "Terminal"
+    },
+    "Rule 3: probability_of_lung_cancer = 0.004": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.004,
+      "direct_transition": "Terminal"
+    },
+    "Rule 4: probability_of_lung_cancer = 0.244": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.244,
+      "direct_transition": "Terminal"
+    },
+    "Rule 5: probability_of_lung_cancer = 0.055": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.055,
+      "direct_transition": "Terminal"
+    },
+    "Rule 6: probability_of_lung_cancer = 0.002": {
+      "type": "SetAttribute",
+      "attribute": "probability_of_lung_cancer",
+      "value": 0.002,
       "direct_transition": "Terminal"
     }
   }

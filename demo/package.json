@@ -16,7 +16,8 @@
     "@dagrejs/dagre": "^1.1.4",
     "bpmn-js": "^18.0.0",
     "bpmn-js-bpmnlint": "^0.25.0",
-    "bpmn-js-properties-panel": "^5.30.0"
+    "bpmn-js-properties-panel": "^5.30.0",
+    "dmn-js": "^18.1.0"
   },
   "devDependencies": {
     "vite": "^6.0.0"
