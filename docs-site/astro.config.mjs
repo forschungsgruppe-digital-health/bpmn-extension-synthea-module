@@ -79,7 +79,8 @@ export default defineConfig({
             { label: 'Converter Overview', link: '/convert/converter-overview/' },
             { label: 'Validator Overview', link: '/convert/validator-overview/' },
             { label: 'Conversion Rules', link: '/convert/implicit-rules/' },
-            { label: 'Updating Synthea', link: '/convert/updating-synthea/' }
+            { label: 'Updating Synthea', link: '/convert/updating-synthea/' },
+            { label: 'Status and Handover', link: '/convert/status/' }
           ]
         },
         {
