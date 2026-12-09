@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.2](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/compare/v0.2.1...v0.2.2) (2026-12-09)
+
+
+### Features
+
+* DMN decision tables for business rule tasks ([31f2ef7](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/31f2ef7cced7dee50a137fd7eea79472b1809cc8))
+* more DMN tables, loaded by the main and anemia pathways ([bd592d2](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/bd592d2f4d31c7471e0e393d13133900db1949a2))
+
+
+### Documentation
+
+* add status and handover page ([fa0de99](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/fa0de99ed2f159a28727bb093a37e22563b370cb))
+* name the three decision tables of the example ([8a5b5d2](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/8a5b5d225c0d1b25b00af531ff1d62230be256b0))
+
 ## [0.2.1](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/compare/v0.2.0...v0.2.1) (2026-12-02)
 
 
