@@ -1,6 +1,6 @@
 # Status and Handover
 
-**Date:** 2026-12-08 · **Version:** 0.2.1 · **Commit checked:** `8a5b5d2` on `dev` · **Synthea:** v4.0.0
+**Date:** 2026-12-09 · **Version:** 0.2.2 · **Commit checked:** `302a7b8` on `dev` · **Synthea:** v4.0.0
 
 What works, where the limits are and what is open. The details are in the linked pages.
 

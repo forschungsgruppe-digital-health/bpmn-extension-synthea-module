@@ -87,8 +87,8 @@ Release-As: 1.0.0
 3. When you merge that release PR, Release Please tags the commit and creates a
    GitHub Release.
 
-Before merging a release PR, check `docs/status.md` (date, version, checked commit, open points)
-and update it. It belongs to the open issue "Project Status and Handover".
+After merging a release PR, run the checks again and update `docs/status.md` (date, version,
+checked commit, open points) in a `docs:` commit. It belongs to the open issue "Project Status and Handover".
 
 The package is **not published to npm** (`"private": true` in `package.json`; the
 release workflow has no publish step). A release is a tag and a GitHub Release with the
