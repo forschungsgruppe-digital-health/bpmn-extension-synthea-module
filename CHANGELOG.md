@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/compare/v0.2.2...v0.2.3) (2026-12-09)
+
+
+### Documentation
+
+* update status to 0.2.2 ([4c7dc4e](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/4c7dc4e1ade46429c383898efa8aa0f7a22f3999))
+
 ## [0.2.2](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/compare/v0.2.1...v0.2.2) (2026-12-09)
 
 
