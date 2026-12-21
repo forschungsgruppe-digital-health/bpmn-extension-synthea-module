@@ -1,5 +1,8 @@
 {
   "name": "Symptom Check",
+  "remarks": [
+    "Converted from BPMN by bpmn-js-synthea-extension; built against Synthea v4.0.0."
+  ],
   "states": {
     "Symptom: Cough": {
       "type": "Symptom",

@@ -46,3 +46,8 @@ test(`no page names a Synthea version other than ${version}`, () => {
   }
   assert.deepEqual(wrong, []);
 });
+
+test('the converter writes the pinned Synthea version into every module', () => {
+  const target = JSON.parse(readFileSync('extension/src/converter/synthea-target.json', 'utf8'));
+  assert.equal(target.version, version, 'extension/src/converter/synthea-target.json must name the version of tools/synthea-version.json');
+});

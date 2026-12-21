@@ -99,6 +99,10 @@ Neither is part of `validate`.
   site and checks the site with `tools/check-pages-build.mjs`; the site is deployed after every green
   `validate` run on `dev`.
 
+## The Version in the Output
+
+Every module the converter writes carries a `remarks` entry that names the Synthea version it was built against ("... built against Synthea v4.0.0."). A file that is passed on therefore says which Synthea it was made for. The version comes from `extension/src/converter/synthea-target.json`; [Updating Synthea](updating-synthea.md) lists where to change it.
+
 ## Related
 
 - [validator-overview.md](validator-overview.md): the checks that `npm run validate` runs, including `npm test` with the golden files and `convert:check`.

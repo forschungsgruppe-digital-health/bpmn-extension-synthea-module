@@ -7,6 +7,8 @@ import {
   enc, procedure, order, delay, walk
 } from './helpers.mjs';
 
+const { version: syntheaVersion } = JSON.parse(readFileSync(new URL('../../tools/synthea-version.json', import.meta.url), 'utf8'));
+
 test('linear flow: Initial -> SetAttribute -> Terminal', async () => {
   const { module, diagnostics } = await run(
     start() + task('A', 'Set smoker', setAttr('smoker', 'true')) + end() +
@@ -15,6 +17,7 @@ test('linear flow: Initial -> SetAttribute -> Terminal', async () => {
   assert.equal(diagnostics.errorCount, 0);
   assert.deepEqual(module.json, {
     name: 'Test Module',
+    remarks: [`Converted from BPMN by bpmn-js-synthea-extension; built against Synthea ${syntheaVersion}.`],
     states: {
       Initial: { type: 'Initial', direct_transition: 'Set smoker' },
       'Set smoker': { type: 'SetAttribute', attribute: 'smoker', value: true, direct_transition: 'Terminal' },
