@@ -64,6 +64,8 @@ cancer files) and `npx bpmnlint "<your files>"` (your real pathway content).
 
 ## 1. Before You Start: Does Your BPMN Even Qualify?
 
+What the converter refuses or changes is listed in [Limitations](limitations.md).
+
 If you're modeling a pathway from scratch, skip this section — start at §2.
 But if you're starting from an **existing clinical BPMN diagram** not
 designed with Synthea in mind (e.g. a clinical-governance, documentation, or

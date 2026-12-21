@@ -54,4 +54,4 @@ This is the smallest working module. More steps (conditions, branches, visits) f
 
 ## Next
 
-[Modeling Guide](modeling-guide.md): every kind of step, one section each.
+[Modeling Guide](modeling-guide.md): every kind of step, one section each. What the tool cannot do: [Limitations](limitations.md).

@@ -27,7 +27,7 @@ const pinned = version.replace(/^v/, '');
 const PAGES = [
   'README.md', 'examples/lung-cancer/README.md', 'docs-site/src/content/docs/index.mdx',
   ...['basics', 'quickstart', 'glossary', 'modeling-guide', 'implicit-rules', 'converter-overview', 'validator-overview',
-    'extension-matrix', 'lint-rules', 'extension-api', 'extension-api-types', 'concepts', 'synthea', 'status', 'updating-synthea']
+    'extension-matrix', 'lint-rules', 'extension-api', 'extension-api-types', 'limitations', 'concepts', 'synthea', 'status', 'updating-synthea']
     .map((n) => `docs/${n}.md`)
 ];
 

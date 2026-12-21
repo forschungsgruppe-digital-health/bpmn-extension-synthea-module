@@ -14,6 +14,8 @@ _Lists what could cause trouble and what is knowingly left unfinished._
 
 ## Technical Debt and Known Limits
 
+What the tool cannot do for a user is in [Limitations](../limitations.md); this table is the technical debt behind it.
+
 | Item | Detail |
 |---|---|
 | Missing transition types | `lookup_table_transition` and `type_of_care_transition` cannot be modeled ([Conversion Rules](../implicit-rules.md)). |

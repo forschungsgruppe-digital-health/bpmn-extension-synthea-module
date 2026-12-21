@@ -32,6 +32,7 @@ const PAGES = {
   // 4. Background
   'synthea.md': 'background',
   // 5. For developers
+  'limitations.md': 'developers',
   'concepts.md': 'developers',
   'extension-api.md': 'developers',
   'extension-api-types.md': 'developers',

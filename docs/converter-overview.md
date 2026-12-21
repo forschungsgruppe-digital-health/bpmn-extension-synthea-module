@@ -106,5 +106,4 @@ Neither is part of `validate`.
 
 ## Limits
 
-- Only the lung cancer module was compared with Synthea's original, and that comparison now lives on the branch `upstream-comparison`; other Synthea modules were not compared.
-- Engine runs (`npm run synthea:smoke`) are samples with fixed seeds and are not part of `validate`.
+What the converter refuses, changes or does not check is in [Limitations](limitations.md).

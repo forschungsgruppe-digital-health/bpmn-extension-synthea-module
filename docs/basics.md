@@ -43,4 +43,5 @@ Synthea modules are JSON files. This project lets you draw them instead of writi
 
 1. [Quickstart](quickstart.md): open the modeler, convert an example and draw a tiny pathway of your own.
 2. [Modeling Guide](modeling-guide.md): the full manual, for each kind of step.
-3. [Glossary](glossary.md): look up any word you are unsure about.
+3. [Limitations](limitations.md): what cannot be modeled, what the converter changes and what nothing checks.
+4. [Glossary](glossary.md): look up any word you are unsure about.

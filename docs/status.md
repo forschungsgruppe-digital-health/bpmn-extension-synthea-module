@@ -26,31 +26,7 @@ tables) to Synthea JSON, test data by script or Docker, and the documentation in
 
 ## Limitations
 
-**Modeling and conversion**
-
-- One direction only: BPMN to Synthea. Synthea modules cannot be imported.
-- Not every BPMN element and Synthea construct is supported; see [Conversion Rules](implicit-rules.md).
-- DMN: one output per table, hit policy `FIRST` or `UNIQUE`, simple tests only, no chains of decisions.
-  Overlapping `UNIQUE` rules are not detected, the lint does not read `.dmn` files, and the modeler shows
-  tables read-only ([Decision Tables](implicit-rules.md#decision-tables-dmn),
-  [ADR-0004](adr/0004-dmn-decision-tables.md)).
-
-**What the checks do not tell**
-
-- Clinical content is not checked automatically. The transfusion limits of the example (hematocrit 28%
-  female, 27% male) have not been clinically reviewed.
-- The simulated population is not compared with real data. It is test data only.
-- A new Synthea version can change behavior without changing a class or field; only an engine run finds
-  that ([Updating Synthea](updating-synthea.md)).
-
-**Operation**
-
-- The engine run is not part of CI.
-- The package is not on npm; use it as a file dependency ([Extension API](extension-api.md)).
-- A Docker container made before a dependency change needs
-  `docker compose up --build --renew-anon-volumes`.
-
-More risks and known limits: [arc42 chapter 11](arc42/11_risks_and_technical_debt.md).
+What cannot be modeled, what the converter changes and what no check covers: [Limitations](limitations.md). Risks and technical debt: [arc42 chapter 11](arc42/11_risks_and_technical_debt.md).
 
 ## Open Points
 

@@ -90,6 +90,7 @@ export default defineConfig({
         {
           label: '5. For Developers',
           items: [
+            { label: 'Limitations', link: '/developers/limitations/' },
             { label: 'Concepts: How a BPMN Extension Works', link: '/developers/concepts/' },
             { label: 'Extension API', link: '/developers/extension-api/' },
             { label: 'Type Reference', link: '/developers/extension-api-types/' }

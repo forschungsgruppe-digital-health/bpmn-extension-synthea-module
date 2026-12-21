@@ -127,12 +127,9 @@ test data script.
 
 ## What Is Supported and What Is Not
 
-Exclusive gateways with probabilities or conditions on their flows, timers, call activities and
-sub-processes convert directly; structured parallel and inclusive blocks are rewritten into a sequence.
-Boundary events, complex and event-based gateways, event and ad-hoc sub-processes, transactions, loop
-markers and the `Physiology` state are rejected with their own error code, and the menus of the modeler
-do not offer them. [docs/extension-matrix.md](docs/extension-matrix.md) lists, per BPMN element, which
-`synthea:` type the panel offers and what the converter does with it.
+Exclusive gateways with probabilities or conditions on their flows, timers, call activities, sub-processes and DMN decision tables convert directly; structured parallel and inclusive blocks are rewritten into a sequence. Boundary events, complex and event-based gateways, event and ad-hoc sub-processes, transactions, loop markers and the `Physiology` state are rejected with their own error code.
+
+**Read [docs/limitations.md](docs/limitations.md) before you rely on a result:** it lists what the converter refuses, what it changes, what no check covers and what you cannot model. [docs/extension-matrix.md](docs/extension-matrix.md) lists, per BPMN element, which `synthea:` type the panel offers and what the converter does with it.
 
 ## Where Do I Change What?
 
@@ -168,7 +165,8 @@ is **expected to fail**: the diagrams in `examples/invalid/` prove that the rule
 | [docs/extension-api.md](docs/extension-api.md) | The extension API: register it in bpmn-js, read the data in Node, what the XSD checks |
 | [docs/extension-api-types.md](docs/extension-api-types.md) | The `synthea:` types, attributes and enumerations (generated from the moddle descriptor) |
 | [docs/extension-matrix.md](docs/extension-matrix.md) | Which `synthea:` type sits on which BPMN element (panel and converter) |
-| [docs/status.md](docs/status.md) | What works, limitations and open points |
+| [docs/limitations.md](docs/limitations.md) | What the tool cannot do, changes or does not check |
+| [docs/status.md](docs/status.md) | What works, the checked commit and open points |
 | [docs/updating-synthea.md](docs/updating-synthea.md) | Moving to a new Synthea version: what to compare, what to change |
 | [docs/synthea.md](docs/synthea.md) | Background: Synthea in depth, its Generic Module Framework and where it meets BPMN |
 | [docs/concepts.md](docs/concepts.md) | Background: what a BPMN extension is and how the pieces fit |
