@@ -10,7 +10,7 @@ const VALID_STATE_TYPES = ['ConditionOnset', 'AllergyOnset', 'MedicationOrder', 
  * Per the Synthea wiki, "assign_to_attribute" is not its own state type —
  * it's an optional field documented on exactly these five clinical states
  * (solving the start/end pairing-by-order ambiguity noted in
- * implicit-rules.md's open points: a later End state can reference the
+ * implicit-rules.md, section E: a later End state can reference the
  * attribute instead of relying on path order). synthea:AssignToAttributeConfig
  * can technically be attached to any element per the descriptor, so a value
  * on a state with a different stateType is very likely a modeling mistake —

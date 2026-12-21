@@ -1,10 +1,10 @@
 # `extension/src/converter` — Concept
 
-- **Status:** all phases implemented; decisions made (see [§8](#8-build-order))
+- **Status:** implemented; the decisions are listed under [Decisions](#decisions)
 - **Goal:** turn the BPMN pathway models (`synthea:`; the clinical codes are attributes of its state type) into Synthea Generic Module Framework (GMF) `.json` modules that the Synthea engine can load.
 - **Reads:** [implicit-rules.md](implicit-rules.md) (the mapping rules, tables B/B.1/C), [ADR-0003](adr/0003-encounter-context-implicit-scoping.md) (encounter synthesis), [modeling-guide.md](modeling-guide.md) (what modelers are told to draw).
 
-This document fixes the architecture, the build order, and — most importantly — the points where the extension currently does **not** carry enough information to produce a valid GMF module. Those needed a decision before the tool could be called complete; they are made and recorded under [Decisions](#decisions).
+This document fixes the architecture and — most importantly — the points where the extension currently does **not** carry enough information to produce a valid GMF module. Those needed a decision before the tool could be called complete; they are made and recorded under [Decisions](#decisions).
 
 ---
 
@@ -213,28 +213,13 @@ These are our own checks (a small required-fields table in `required-fields.mjs`
 ## 7. Testing
 
 - **Unit tests** (`node:test`) per stage with tiny hand-written BPMN/IR fixtures: each transition type, condition recursion + `negate`, remainder probability, implicit Terminal, encounter synthesis (single group, two groups in one path, multiple entries/exits, re-entry error).
-- **Golden files** for the real models, built up in the order of §8, stored under `extension/test/golden/`.
+- **Golden files** for the real models, stored under `extension/test/golden/`.
 - **Structural comparison against upstream:** a script that compares our generated module to the real `lung_cancer*.json` by *multiset of (state type, codes)* and by transition-shape counts — not by names or exact text, since our BPMN deliberately differs (names, gateway states, the explicit simplifications). `npm run compare:upstream` reports the content, `npm run compare:structure` (§11; both now only on the branch `upstream-comparison`) walks both modules together and fails on any difference that is not an accepted one.
-- **Smoke test:** `npm run synthea:smoke` loads the generated JSON in a local Synthea build (needs Java); it is not part of `validate` (§12).
+- **Smoke test:** `npm run synthea:smoke` loads the generated JSON in a local Synthea build (needs Java); it is not part of `validate` (§10).
 
 ---
 
-## 8. Build Order
-
-| Phase | Content | Done when |
-|---|---|---|
-| 0 | Spike (done): moddle loads all five files without warnings | — |
-| 1 | CLI, parse, IR, state-type/name resolution, `Initial`/`Terminal`/`Simple`/`Delay`/`SetAttribute`/`Counter`/`CallSubmodule`, all three transition types, conditions + `Not`, verify | **Implemented** (22 unit tests, `npm test`). The planned golden file for `lung-cancer-probabilities-submodule.bpmn` is blocked by the *model*: its 3 gateways have no `synthea:conditionConfig` (see §10) |
-| 2 | Codes, clinical states (`ConditionOnset/End`, `Procedure`, `MedicationOrder/End`, `CarePlanStart`, `Device*`, …), assign/referenced attributes | **Implemented** (41 tests). Four of the five real files convert without errors; `anemia_submodule` has the same 18 states (type + codes) as upstream `anemia_sub.json`. Remaining output gaps are reported as `REQUIRED_FIELD_MISSING` warnings and a `remarks` entry in the state; `--strict` turns them into errors |
-| 3 | Encounter synthesis + `targetEncounter` | **Implemented** (51 tests). Anemia and the treatment submodule get their Encounter/EncounterEnd states; the main module still waits for the boundary-timer remodeling |
-| 4 | Decisions 1/4 implemented: extension additions + emitters for the new fields | **Implemented** (61 tests). Encounter code, `SymptomConfig`, `ObservationConfig`, `ValueConfig`, `ImagingStudySeries` and `ReportObservation` (the contained values of a `DiagnosticReport`) are in schema, panel, converter, lint (SYN-28, SYN-29) and guide; the main pathway's boundary timer is replaced by `Death` states with time spans. **All five real files convert and pass `--strict` with no warning**; the nine lab reports (92 contained observations) are identical to upstream |
-| 5 | `--fuse-gateways`, upstream comparison script, CI step in `validate` | **Implemented** (70 tests): `--fuse-gateways`, fewer `Encounter` copies, `npm run compare:upstream` with the three upstream modules kept in `tools/bpmn2gmf/test/upstream/` (now on the branch `upstream-comparison`) (Apache-2.0, see NOTICE.md), and `npm run validate` / the CI workflow now also run `xsd:gen:check`, `xsd:ext`, the converter tests and `convert:check` (all five real files, `--strict`). Loading the generated JSON in a real Synthea and the structure comparison came later (§11, §12) |
-
-Phases 1–3 do not depend on the field decisions (missing fields only produce warnings), so they ran ahead of phase 4.
-
----
-
-## 9. Extension Additions (Decision 1, Phase 4; Implemented)
+## 8. Extension Additions (Decision 1)
 
 Minimal set that makes all five current pathways convertible. Everything optional in the wiki (`cause`, `probability`, `prescription`, Procedure `duration`, `remarks`, `value_code`, Observation `attribute`/`vital_sign` values, `VitalSign` state) is deliberately left out until a model needs it.
 
@@ -250,21 +235,7 @@ Each addition touches five places: `synthea.json`, `SyntheaPropertiesProvider.js
 
 ---
 
-## 10. Findings from the First Run on the Real Files (Phase 1)
-
-`npm run bpmn2gmf -- examples/lung-cancer --check` on the first run — none of the five files converted; what was found and how it was resolved:
-
-| Finding | Where | Needed |
-|---|---|---|
-| 12 gateways whose branches had no `synthea:conditionConfig`/`probabilityConfig` (`TRANSITION_AMBIGUOUS`) | `anemia-submodule` (9), `lung-cancer-probabilities-submodule` (3) | **all 12 fixed** (conditions or probabilities added, taken from the upstream modules). `lung-cancer-probabilities-submodule` now converts and has a golden test; its attribute values and conditions match upstream `lung_cancer_probabilities.json` (only difference: the male branch is the default flow instead of an explicit `Gender == M`). The last one, `Hematocrit critical?`, needed decision 8 (next row). Lint rule SYN-27 (`gateway-branches-require-condition-or-probability`) now warns about such gateways; none is left in the real files |
-| `Hematocrit critical?` needed an `Observation` condition matched by **LOINC `codes`** (20570-8), not by attribute | `anemia-submodule` | **fixed** (decision 8 implemented): `synthea:Condition` has `codeSystem`/`code`/`codeDisplay`; the gateway is modeled as two branches to the same delay (F: `And[Hct ≤ 28, Female]`, M: `And[Male, Hct ≤ 27]`), and converts to the same conditions as upstream `anemia_sub.json` |
-| After phase 4: **no warnings left.** The nine lab reports got their contained observations from upstream (`ReportObservation`); the three `Record_*` panels were retyped from `Observation` to `DiagnosticReport` like upstream | `anemia-submodule`, `lung-cancer-treatment-submodule` | done |
-| boundary timer `Survival Time elapsed` (`BOUNDARY_EVENT_UNSUPPORTED`) | `synthea-lung-cancer` | **fixed** (decision 4): the four `Stage I–IV (Survival Time …)` delays are now `Death` states with a `ValueConfig` time span (same ranges and units as upstream `Stage I`–`Stage IV`), the boundary event and the old `Death` end event are gone, and the treatment call continues to a `Terminal` state. The four `Set lung_cancer_survival_time` states are left in place (nothing reads that attribute any more) |
-| `Float` in `synthea.json` was not a moddle built-in type (moddle knows `Real`), so numeric attributes (`quantity`, `probability`, `probabilityDefault`, `amount`) loaded as strings | `extension/model/synthea.json` | **fixed**: `Float` → `Real`; `synthea.xsd` regenerated (it was also stale, `xsd:gen:check` had been failing) |
-
----
-
-## 11. Comparison with Upstream (Phase 5)
+## 9. Comparison with Upstream
 
 > **Since 2026-11-25** the comparison scripts (`compare*.mjs`, `structure.mjs`) and the copies of the Synthea modules are no longer on `dev`; they are kept on the branch `upstream-comparison`. On `dev` the golden files in `extension/test/golden/` pin the converted modules instead. This section records what the comparison found.
 
@@ -302,11 +273,11 @@ The test now pins that **no clinical content exists only on our side**. What exi
 
 `target_encounter` has to point at an encounter *in the same module*, which moved `Procedure: MRI Brain` with its encounter `Diagnosis_Encounter_IV` from the start of the treatment submodule to the main pathway (right before the call), as upstream orders it. The treatment submodule's care plan start now belongs to `SCLC_Treatment_Encounter` (before, it ran inside the MRI visit).
 
-**Engine test:** see §12 — the generated modules load and run in Synthea v4.0.0, and the behavior matches upstream's module (same seed) including the single emergency visit.
+**Engine test:** see §10 — the generated modules load and run in Synthea v4.0.0, and the behavior matches upstream's module (same seed) including the single emergency visit.
 
 ---
 
-## 12. Engine Test: The Converted Modules in a Real Synthea (v4.0.0)
+## 10. Engine Test: The Converted Modules in a Real Synthea (v4.0.0)
 
 `npm run synthea:smoke -- <synthea-with-dependencies.jar>` converts the pathways, runs Synthea with only these modules enabled (`-d <dir> -m <main module>`) and fails if Synthea throws or cannot resolve a module; it also prints how many patients got a diagnosis the modules can set. With `--force-diagnosis`, every probability that is read from an attribute named `probability_of_…` is set to 1 (0 for names containing `_no_`) in the written copy of the modules, so that every patient takes the disease and treatment path and the engine really runs it; the script fails if no patient then reaches a diagnosis. With `--trace-submodules`, a marker state (a `ConditionOnset` with an own code) is put at the start of every submodule and after every `CallSubmodule`, and the script counts the patients whose record contains each marker: this shows that Synthea really enters each submodule and comes back from it. In the run with 30 patients and `--force-diagnosis` all four submodules were entered (the anemia submodule by 25 patients, the others by all 31 with a diagnosis) and left again, except the treatment submodule: it has no Terminal state; a patient stays in the treatment cycle until the death that the main module scheduled before the call (the four stage-dependent `Death` states) happens, so the state after the call is never reached. That matches the structure of the upstream module, where the cycle also ends only with death. The run with 30 patients completed without an exception (33 patients with a diagnosis, 22 of them died during the run). Needs Java and the jar from the Synthea releases; not part of `npm run validate`. Used with 400 patients aged 45–65 and the same seed for our modules and for the built-in upstream `lung_cancer` module.
 
@@ -346,11 +317,11 @@ The care plan's `activities` also appeared only in upstream's output. All three 
 
 | # | Topic | Status |
 |---|---|---|
-| 1 | Fields the extension cannot express | **Decided and implemented (phase 4):** field list in §9 is confirmed (required fields verified against the wiki's `(optional)` markers); phases 1–3 run with "unmodeled" notes until phase 4 |
+| 1 | Fields the extension cannot express | **Decided and implemented:** field list in §8 is confirmed (required fields verified against the wiki's `(optional)` markers) |
 | 2 | State names | **Decided:** BPMN `name` verbatim, `<stateType>_<id>` fallback, id suffix for duplicates |
 | 3 | `targetEncounter` | **Decided:** value = target group's `encounterId`, resolved by the tool; error if the group yields more than one `Encounter` copy |
 | 4 | Boundary timer `Survival Time elapsed` | **Decided:** the converter rejects boundary events with a clear error; the main pathway is remodeled with `Death` + range before the treatment cycle (needs `ValueConfig` on `Death`, §9) |
 | 5 | Encounter `codes` | **Decided and implemented**: attributes on `EncounterContext`, consistent within an `encounterId` group; a default per `encounterClass` only as a fallback with a warning |
 | 6 | `value` typing | **Decided:** numeric → number, `true`/`false` → boolean, else string; `is nil` emits no value |
-| 7 | Strictness | **Decided:** warnings locally, `--strict` in CI/`validate` after phase 4 |
+| 7 | Strictness | **Decided:** warnings locally, `--strict` in CI/`validate` |
 | 8 | `codes`-based matching in `Observation`/`Active *` conditions | **Decided and implemented**: `codeSystem`, `code`, `codeDisplay` on `synthea:Condition` (all three required when a code is used, alternative to `referencedAttribute`); panel fields, converter (`codes: [{system, code, display}]`), tests and guide are done |

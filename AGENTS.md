@@ -29,6 +29,8 @@ Codex and Copilot through `.agents/skills` (both symlinks to `skills/`). See `sk
 - Run `npm run validate` before proposing a commit or PR.
 - Keep custom data in its own namespace; never reuse the `bpmn:` prefix for extension data.
 - Treat `tools/` output as the decision. Do not declare conformance from your own reading of a diagram.
+- Write documentation as the current state: no struck-through text, no "was wrong, now fixed", no build phases. History belongs to Git, the changelog and the ADRs.
+- Name the Synthea version (`tools/synthea-version.json`) on every page a newcomer starts from; `extension/test/synthea-version.test.mjs` checks it. Limits of the tool go to one page, not into each topic page.
 
 ## Ask first
 - Adding a runtime dependency (extensions should rely on `peerDependencies`).

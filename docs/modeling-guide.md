@@ -1,5 +1,7 @@
 # Modeling Guide — Building a Pathway with the Extension
 
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](updating-synthea.md).
+
 A practical, task-oriented guide for actually modeling a BPMN patient pathway
 with this extension — not a conceptual introduction (see
 [Synthea in Depth](synthea.md) for that) and not the exhaustive technical mapping
@@ -777,4 +779,4 @@ With a checkout, in addition:
 
 For the full technical mapping (every BPMN element → every candidate Synthea
 state, disambiguation signals, transition-type rules, and the complete list
-of open points/known limitations), see [Conversion Rules](implicit-rules.md).
+of gaps and edge cases), see [Conversion Rules](implicit-rules.md).
