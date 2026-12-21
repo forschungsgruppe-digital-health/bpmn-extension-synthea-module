@@ -22,6 +22,9 @@ import bpmnlintConfig from '../../extension/lint/lint-config.js';
 import syntheaModule from '../../extension/src/index.js';
 import syntheaModdle from '../../extension/model/synthea.json';
 
+// The version of Synthea this build targets (injected by vite.config.js from tools/synthea-version.json).
+for (const el of document.querySelectorAll('.synthea-version')) el.textContent = __SYNTHEA_VERSION__;
+
 const modeler = new BpmnModeler({
   container: '#canvas',
   propertiesPanel: { parent: '#properties' },

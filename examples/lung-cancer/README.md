@@ -1,5 +1,7 @@
 # Lung Cancer Pathway (Real Content)
 
+> **Synthea version:** built against Synthea v4.0.0; see [Updating Synthea](../../docs/updating-synthea.md).
+
 The `.bpmn` and `.dmn` files in this folder are the real Synthea lung-cancer patient
 pathway — not test fixtures. They are modeled after the Synthea modules
 (Apache-2.0, Copyright The MITRE Corporation and the Synthea contributors; license and notices in

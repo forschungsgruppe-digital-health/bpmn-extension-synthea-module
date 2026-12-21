@@ -6,6 +6,8 @@
 > The moddle schema, the properties panel and the converter may change without notice.
 > Use it with **synthetic data only**; it is not meant to process real patient data.
 
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](docs/updating-synthea.md).
+
 **Live preview:** <https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/>
 (the modeler with the extension and the converter result for the lung cancer pathway).
 

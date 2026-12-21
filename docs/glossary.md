@@ -1,5 +1,7 @@
 # Glossary
 
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](updating-synthea.md).
+
 Short explanations of the words used in this documentation, in alphabetical order.
 
 **Attribute.** A named value on a simulated patient, for example `smoker` or `lung_cancer_stage`. States read and write attributes, and different Synthea modules use them to react to each other.

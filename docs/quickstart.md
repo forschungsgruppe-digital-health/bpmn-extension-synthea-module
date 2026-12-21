@@ -1,5 +1,7 @@
 # Quickstart: Your First Module
 
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](updating-synthea.md).
+
 About ten minutes. You need a browser and nothing else: the modeler on this site runs everything locally in the page.
 
 ## 1. Open an Example

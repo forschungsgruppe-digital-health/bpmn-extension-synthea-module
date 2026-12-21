@@ -1,5 +1,7 @@
 # What the Validator Does
 
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](updating-synthea.md).
+
 `npm run validate` runs every automated check of this repository in one go. The exit code is the decision; do not judge conformance by reading a diagram. CI (`.github/workflows/validate.yml`) runs the same checks.
 
 The checks follow the three levels of Kramer et al. 2025 ("Leveraging Generative AI to Enhance Synthea Module Development", arXiv:2507.21123): Level 1 is the structure and order of a module, Level 2 its clinical content against the source, Level 3 the simulated population. Everything described here is Level 1; the last section says what is not automated.

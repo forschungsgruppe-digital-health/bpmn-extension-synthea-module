@@ -1,5 +1,7 @@
 # Which Synthea Type Belongs on Which BPMN Element
 
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](updating-synthea.md).
+
 A matrix of the `synthea:` types (all 29 of them, with their fields, are listed in
 [extension-api-types.md](extension-api-types.md)) against the BPMN elements they can sit on
 (`Condition` shares a row with `ConditionConfig`, which holds it). It answers two questions: **where does the properties panel

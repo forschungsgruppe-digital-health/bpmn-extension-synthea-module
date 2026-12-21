@@ -1,5 +1,7 @@
 # Concepts — What a BPMN Extension Is and How the Pieces Fit Together
 
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](updating-synthea.md).
+
 A primer for anyone new to the [bpmn.io](https://bpmn.io) stack. If you already
 know bpmn-js and bpmn-moddle, the root [`README.md`](../README.md) is enough —
 start there. This page fills in the background the README assumes.

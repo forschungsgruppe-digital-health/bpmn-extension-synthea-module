@@ -1,5 +1,9 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+
+// The Synthea version the extension is built against, shown in the page (tools/synthea-version.json).
+const syntheaVersion = JSON.parse(readFileSync(resolve(import.meta.dirname, '../tools/synthea-version.json'), 'utf8')).version;
 
 // One page: the modeler playground (modeler/index.html). The overview and the guides are the
 // Starlight site in ../docs-site; tools/build-site.mjs puts both together.
@@ -28,6 +32,7 @@ const redirectToModeler = () => {
 
 export default defineConfig({
   base,
+  define: { __SYNTHEA_VERSION__: JSON.stringify(syntheaVersion) },
   plugins: [redirectToModeler()],
   build: {
     rollupOptions: {

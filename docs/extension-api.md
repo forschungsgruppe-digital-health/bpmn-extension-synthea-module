@@ -1,5 +1,7 @@
 # The Extension API
 
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](updating-synthea.md).
+
 How to use the `synthea:` extension in your own project: register it in bpmn-js, read the data it writes into the BPMN XML, and what the XSD does and does not check. The list of all types and attributes is generated and has its own page: [the `synthea:` types (reference)](extension-api-types.md).
 
 ## What the Package Provides

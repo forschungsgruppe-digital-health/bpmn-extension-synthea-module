@@ -1,5 +1,7 @@
 # Basics: BPMN and Synthea in Five Minutes
 
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](updating-synthea.md).
+
 You do not need to know BPMN or Synthea to start. This page gives you just enough of both to follow the rest of the documentation. Words in **bold** are explained again in the [glossary](glossary.md).
 
 ## The Idea

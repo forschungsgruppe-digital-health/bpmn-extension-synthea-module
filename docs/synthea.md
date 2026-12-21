@@ -2,6 +2,8 @@
 
 > **Purpose.** An introduction to Synthea and its Generic Module Framework (GMF) for readers who know BPMN but not necessarily Synthea: how Synthea works (§1–§3), where BPMN and GMF meet and where they diverge (§4), and what follows for modeling a pathway (§5). What the converter of this repository does with each BPMN element is in [Conversion Rules](implicit-rules.md) and the [extension matrix](extension-matrix.md). A shorter start is [Basics](basics.md).
 
+> **Synthea version:** built against Synthea v4.0.0. The Synthea wiki pages cited here are not versioned and describe the current development state; check them against v4.0.0 before relying on a detail. See [Updating Synthea](updating-synthea.md).
+
 ---
 
 <a id="sec-1"></a>

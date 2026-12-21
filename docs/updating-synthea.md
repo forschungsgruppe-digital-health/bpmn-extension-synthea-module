@@ -1,6 +1,6 @@
 # Updating Synthea
 
-The Synthea version this repository is built against is set in [`tools/synthea-version.json`](../tools/synthea-version.json), together with the SHA-256 of the jar and the engine's states, transitions and conditions with their fields. The test data script and the coverage test read that file.
+This repository is built against Synthea v4.0.0. The version is set in [`tools/synthea-version.json`](../tools/synthea-version.json), together with the SHA-256 of the jar and the engine's states, transitions and conditions with their fields. The test data script and the coverage test read that file.
 
 ## Steps
 

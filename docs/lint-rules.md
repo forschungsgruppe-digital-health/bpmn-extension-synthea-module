@@ -1,5 +1,7 @@
 # Lint Rules
 
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](updating-synthea.md).
+
 The `synthea:` extension is checked by 33 lint rules. They catch what the BPMN XSD cannot: the XSD does not cover `<extensionElements>`, so a state without its configuration, a probability sum over 1 or a half-filled code is valid XML and still a broken pathway. All checks that run in `npm run validate` are listed in [validator-overview.md](validator-overview.md); the mapping the rules protect is in [implicit-rules.md](implicit-rules.md).
 
 - **Where:** `extension/lint/bpmnlint-plugin-synthea/rules/`, one file per rule. The comment at the top of each file is the long explanation.
