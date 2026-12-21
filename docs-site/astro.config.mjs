@@ -79,8 +79,7 @@ export default defineConfig({
             { label: 'Converter Overview', link: '/convert/converter-overview/' },
             { label: 'Validator Overview', link: '/convert/validator-overview/' },
             { label: 'Conversion Rules', link: '/convert/implicit-rules/' },
-            { label: 'Updating Synthea', link: '/convert/updating-synthea/' },
-            { label: 'Status and Handover', link: '/convert/status/' }
+            { label: 'Updating Synthea', link: '/convert/updating-synthea/' }
           ]
         },
         {
@@ -90,6 +89,7 @@ export default defineConfig({
         {
           label: '5. For Developers',
           items: [
+            { label: 'Start Here for Developers', link: '/developers/developer-guide/' },
             { label: 'Limitations', link: '/developers/limitations/' },
             { label: 'Concepts: How a BPMN Extension Works', link: '/developers/concepts/' },
             { label: 'Extension API', link: '/developers/extension-api/' },
@@ -101,6 +101,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: 'Contributing', link: '/project/contributing/' },
+            { label: 'Status and Handover', link: '/project/status/' },
             { label: 'Report a Problem or Ask a Question', link: `${REPO}/issues` },
             { label: 'Releases and Changelog', link: `${REPO}/releases` },
             { label: 'Design Decisions (ADRs)', link: `${REPO}/tree/dev/docs/adr` }

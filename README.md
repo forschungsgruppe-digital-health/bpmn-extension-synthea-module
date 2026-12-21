@@ -8,6 +8,15 @@
 
 > **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](docs/updating-synthea.md).
 
+## Start Here
+
+| I want to … | Go to |
+|---|---|
+| try it in the browser | the [live preview](https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/) or [Quick Start](#quick-start) |
+| model my first pathway | [docs/quickstart.md](docs/quickstart.md), then [docs/modeling-guide.md](docs/modeling-guide.md) |
+| know what does not work | [docs/limitations.md](docs/limitations.md) |
+| change the code | [docs/developer-guide.md](docs/developer-guide.md) |
+
 **Live preview:** <https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/>
 (the modeler with the extension and the converter result for the lung cancer pathway).
 
@@ -43,13 +52,14 @@ Veröffentlichung liegt bei den Autor:innen.
 
 ## Table of Contents
 
+- [Start Here](#start-here)
 - [Funding](#funding)
 - [What Is in the Repository](#what-is-in-the-repository)
 - [Quick Start](#quick-start)
 - [What the XML Looks Like](#what-the-xml-looks-like)
 - [From BPMN to Synthea](#from-bpmn-to-synthea)
 - [What Is Supported and What Is Not](#what-is-supported-and-what-is-not)
-- [Where Do I Change What?](#where-do-i-change-what)
+- [For Developers](#for-developers)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
 - [Citation](#citation)
@@ -131,22 +141,9 @@ Exclusive gateways with probabilities or conditions on their flows, timers, call
 
 **Read [docs/limitations.md](docs/limitations.md) before you rely on a result:** it lists what the converter refuses, what it changes, what no check covers and what you cannot model. [docs/extension-matrix.md](docs/extension-matrix.md) lists, per BPMN element, which `synthea:` type the panel offers and what the converter does with it.
 
-## Where Do I Change What?
+## For Developers
 
-| I want to … | Change | Then run |
-|---|---|---|
-| add a field or a type | `extension/model/synthea.json` | `npm run xsd:gen`, `npm run roundtrip` |
-| show it in the panel | `extension/src/SyntheaPropertiesProvider.js` (`getGroups`, a `create…Group` function, an entry from `makeTextEntry` / `makeSelectEntry` / `makeCheckboxEntry`) | `npm run demo` |
-| add a lint rule | a file in `extension/lint/bpmnlint-plugin-synthea/rules/`, an entry in its `index.js` (in `rules` **and** `configs.all.rules`), a fixture in `examples/valid/` and `examples/invalid/` | `npm run lint:valid`, `npm run lint:invalid` |
-| write the field into the JSON | `extension/src/converter/emit.mjs` (per state type), `required-fields.mjs`, a test in `extension/test/convert.test.mjs` | `npm test`, `npm run convert:check` |
-| change how a BPMN element maps to a state | `docs/implicit-rules.md`, `extension/src/converter/resolve.mjs`, `transitions.mjs` | `npm test` |
-| offer another example in the demo | the `.bpmn` file in `examples/lung-cancer/bpmn/` (the **Examples** menu lists every file there), its menu name in `EXAMPLE_LABELS` in `demo/src/main.js` | `npm run demo` |
-
-`npm run validate` runs the whole gate in two stages: `validate:diagram` (is the BPMN a valid input: lint,
-round trip, both XSDs, generated files up to date) and `validate:convert` (module schema, `npm test` with the
-golden files of the lung cancer pathway, strict conversion), with the package conventions and the JSDoc check
-in between. [docs/validator-overview.md](docs/validator-overview.md) lists every step. `npm run lint:invalid`
-is **expected to fail**: the diagrams in `examples/invalid/` prove that the rules fire.
+[docs/developer-guide.md](docs/developer-guide.md) is the place to start: setup, which file to change for which goal, what `npm run validate` covers and where the design is explained. `npm run lint:invalid` is **expected to fail**; the diagrams in `examples/invalid/` prove that the rules fire.
 
 ## Documentation
 
@@ -166,6 +163,7 @@ is **expected to fail**: the diagrams in `examples/invalid/` prove that the rule
 | [docs/extension-api-types.md](docs/extension-api-types.md) | The `synthea:` types, attributes and enumerations (generated from the moddle descriptor) |
 | [docs/extension-matrix.md](docs/extension-matrix.md) | Which `synthea:` type sits on which BPMN element (panel and converter) |
 | [docs/limitations.md](docs/limitations.md) | What the tool cannot do, changes or does not check |
+| [docs/developer-guide.md](docs/developer-guide.md) | Start here for developers: setup, where to change what, the checks |
 | [docs/status.md](docs/status.md) | What works, the checked commit and open points |
 | [docs/updating-synthea.md](docs/updating-synthea.md) | Moving to a new Synthea version: what to compare, what to change |
 | [docs/synthea.md](docs/synthea.md) | Background: Synthea in depth, its Generic Module Framework and where it meets BPMN |

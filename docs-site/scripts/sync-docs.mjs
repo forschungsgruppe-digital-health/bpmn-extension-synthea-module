@@ -28,15 +28,16 @@ const PAGES = {
   'validator-overview.md': 'convert',
   'implicit-rules.md': 'convert',
   'updating-synthea.md': 'convert',
-  'status.md': 'convert',
   // 4. Background
   'synthea.md': 'background',
   // 5. For developers
+  'developer-guide.md': 'developers',
   'limitations.md': 'developers',
   'concepts.md': 'developers',
   'extension-api.md': 'developers',
   'extension-api-types.md': 'developers',
   // Project & help. '../' marks a file at the repository root instead of docs/.
+  'status.md': 'project',
   '../CONTRIBUTING.md': 'project'
 };
 const slug = (src) => posix.basename(src, '.md').toLowerCase();
