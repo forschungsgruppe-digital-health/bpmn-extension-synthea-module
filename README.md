@@ -1,12 +1,24 @@
 # BPMN Extension Synthea Module
 
+[![CI](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/actions/workflows/validate.yml/badge.svg?branch=dev)](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/actions/workflows/validate.yml)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+
 **Model a patient pathway in BPMN and turn it into a runnable [Synthea](https://github.com/synthetichealth/synthea) module.**
+
+BPMN has no probabilities, no Synthea state types and no encounter groups. This repository adds
+them as a [bpmn.io](https://bpmn.io) extension in the namespace `synthea:`, without changing the BPMN
+standard, and ships a converter that writes the result as Synthea Generic Module Framework (GMF)
+JSON. A pathway stays readable for people; the extension carries what the machine needs.
 
 > **Status: under development — research prototype.**
 > The moddle schema, the properties panel and the converter may change without notice.
 > Use it with **synthetic data only**; it is not meant to process real patient data.
 
 > **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](docs/updating-synthea.md).
+
+> **Live preview:** <https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/>
+> (the modeler with the extension and the converter result for the lung cancer pathway).
 
 ## Start Here
 
@@ -16,14 +28,6 @@
 | model my first pathway | [docs/quickstart.md](docs/quickstart.md), then [docs/modeling-guide.md](docs/modeling-guide.md) |
 | know what does not work | [docs/limitations.md](docs/limitations.md) |
 | change the code | [docs/developer-guide.md](docs/developer-guide.md) |
-
-**Live preview:** <https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/>
-(the modeler with the extension and the converter result for the lung cancer pathway).
-
-BPMN has no probabilities, no Synthea state types and no encounter groups. This repository adds
-them as a [bpmn.io](https://bpmn.io) extension in the namespace `synthea:`, without changing the BPMN
-standard, and ships a converter that writes the result as Synthea Generic Module Framework (GMF)
-JSON. A pathway stays readable for people; the extension carries what the machine needs.
 
 ## Funding
 
