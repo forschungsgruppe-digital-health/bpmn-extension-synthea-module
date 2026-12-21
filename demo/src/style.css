@@ -289,6 +289,7 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
 }
 .cp-head .spacer { flex: 1; }
 .cp-head .hint { color: var(--text-muted); }
+.cp-head strong, .cp-head .cp-version { white-space: nowrap; }
 .welcome-card .hint { color: var(--text-muted); font-size: 0.9em; }
 #cp-tabs button { padding: 3px 10px; }
 #cp-tabs button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
@@ -321,6 +322,8 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
 /* ---- Result of the last conversion: status in the toolbar and problems on the elements ---- */
 .toolbar .live-status { background: #757575; border-color: #757575; color: #fff; min-width: 110px; white-space: nowrap; }
 .toolbar .live-status[hidden] { display: none; }
+/* Buttons keep their width; the file name (it has an ellipsis) gives way when the bar is narrow. */
+.toolbar button { flex-shrink: 0; }
 .toolbar .live-status.ok { background: var(--ok); border-color: var(--ok); }
 .toolbar .live-status.has-warnings { background: #ef6c00; border-color: #ef6c00; }
 .toolbar .live-status.has-errors { background: #c62828; border-color: #c62828; }
