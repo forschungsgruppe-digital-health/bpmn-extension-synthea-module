@@ -60,9 +60,12 @@ if (pages.includes('modeler/index.html')) {
 const modulesIndex = join(dist, 'modules', 'index.html');
 if (!existsSync(modulesIndex)) fail('modules/index.html is missing');
 else {
+  if (!refs(read('modules/index.html')).includes('../modeler/')) fail('modules/index.html has no relative link to ../modeler/');
   for (const r of refs(read('modules/index.html'))) {
-    if (r.startsWith('http') || r.startsWith('../')) continue;
-    if (r.startsWith('/')) fail(`modules/index.html: absolute link "${r}" breaks under ${base}`);
+    if (r.startsWith('http')) continue;
+    if (r.startsWith('../')) {
+      if (!exists(join('modules', r))) fail(`modules/index.html: relative link "${r}" does not exist in ${dist}`);
+    } else if (r.startsWith('/')) fail(`modules/index.html: absolute link "${r}" breaks under ${base}`);
     else if (!existsSync(join(dist, 'modules', r))) fail(`modules/index.html: linked file "${r}" is missing`);
   }
   const jsons = (dir) =>
