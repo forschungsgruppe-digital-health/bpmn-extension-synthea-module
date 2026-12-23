@@ -7,8 +7,21 @@ on:
 permissions:
   contents: read
 
+# One run at a time, so two quick pushes to dev do not work on the release PR or a tag at once. A
+# run in progress is never cancelled. A newer push may replace a waiting run; it then does its work,
+# and a pending release still gets its tag on the merge commit of its own release PR.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
 jobs:
+  # All checks of validate.yml on the pushed commit. That workflow also runs by itself for this push,
+  # but a job cannot wait for another workflow. If a check fails, this run tags and releases nothing.
+  verify:
+    uses: ./.github/workflows/validate.yml
+
   release-please:
+    needs: verify
     runs-on: ubuntu-latest
     # These replace the workflow-level permissions, for this job only.
     permissions:

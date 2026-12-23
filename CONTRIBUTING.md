@@ -40,7 +40,8 @@ a deliberately broken one in `examples/invalid/`.
 
 - Branch from `dev`; keep PRs focused.
 - `npm run validate` must pass locally before opening the PR.
-- CI (`.github/workflows/validate.yml`) re-runs every check on the PR.
+- CI (`.github/workflows/validate.yml`) re-runs every check on the PR. Its last job, `validate`,
+  passes only if every other job passed; it is the check to require in a branch rule.
 - Record non-obvious architectural decisions as an ADR under `docs/adr/`.
 
 ## Dependencies and Actions
@@ -59,6 +60,13 @@ gh api repos/actions/checkout/commits/v7.0.1 --jq .sha
 
 Workflows get read-only rights (`permissions: contents: read`); a job that needs more declares it
 itself. A checkout sets `persist-credentials: false` unless a later step pushes with git.
+
+### Node.js Versions
+
+`.nvmrc` holds the Node.js major the repository runs on (22): the workflows read it, and the dev
+container image and the `Dockerfile` name the same one. `validate.yml` runs the checks on that
+version and on 24. `npm test` (`tools/test/node-versions.test.mjs`) fails when these places differ,
+so change them together.
 
 ## Commit Messages — Conventional Commits
 
@@ -103,6 +111,13 @@ Release-As: 1.0.0
    `CHANGELOG.md`.
 3. When you merge that release PR, Release Please tags the commit and creates a
    GitHub Release.
+
+Release Please runs only after all checks of `validate.yml` have passed on the pushed commit (job
+`verify` in `release-please.yml`). If a check fails, that run tags nothing. After a transient failure,
+such as a network error, re-run the failed jobs. Otherwise fix the cause on `dev`, but note that a
+release that is still pending always gets its tag on the merge commit of its release PR: the next run
+that passes sets it there, without the fix, which then comes with the following release. So merge a
+release PR only after its own checks have passed.
 
 After merging a release PR, run the checks again and update `docs/status.md` (date, version,
 checked commit, open points) in a `docs:` commit. It belongs to the open issue "Project Status and Handover".
