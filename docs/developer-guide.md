@@ -10,7 +10,7 @@ Read [Limitations](limitations.md) before you start. It tells you what the conve
 
 ## 2. Set Up
 
-You need Node.js 22 or newer. Java is only needed to run the converted modules in Synthea.
+You need Node.js 22 or newer; building the site (`npm run site`, `npm run check:pages`) needs 22.23.4 or newer, and on an older release npm stops with `EBADENGINE`. Java is only needed to run the converted modules in Synthea.
 
 ```bash
 git clone -b dev https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git

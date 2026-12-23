@@ -18,6 +18,7 @@ These constructs have no counterpart in Synthea's Generic Module Framework (GMF)
 | State type `Physiology` | `PHYSIOLOGY_UNSUPPORTED` | write that module by hand |
 | An encounter that spans a sub-process and the diagram around it | `ENCOUNTER_ACROSS_SUBPROCESS` | a different `encounterId` inside, or the whole encounter on one side |
 | DMN: more than one output, a hit policy other than `FIRST` or `UNIQUE`, FEEL beyond simple tests, chains of decisions | `DMN_UNSUPPORTED` | see [Decision Tables](implicit-rules.md#decision-tables-dmn) |
+| A boolean or number the XML parser would read as another value, for example `probability="0,3"` (read as 0) or `negate="1"` (read as false) | `VALUE_MISREAD` | a number with a decimal point, `true` or `false` |
 
 Which element gets which error and what the panel offers: [Extension Matrix](extension-matrix.md).
 
@@ -41,6 +42,7 @@ Because of the first two rows, the diagram shows less than the module does. Put 
 
 ## 3. Nothing Checks It
 
+- **Misread values in the lint and the modeler.** The lint reads the diagram after the XML parser has converted it, so it cannot see a value that was misread. The command line converter, the round trip and the extension XSD report it. The modeler does not report it for the diagram you are editing.
 - **Clinical content.** A pathway can convert cleanly and be clinically wrong. The transfusion limits of the lung cancer example (hematocrit 28% female, 27% male) have not been reviewed by a clinician, nor have its decision tables.
 - **Realism of the population.** The simulated patients are not compared with real data. Treat the output as test data. Synthea itself reproduces demographics and service use better than outcomes after a diagnosis (see [Synthea in Depth](synthea.md)).
 - **Behavior of a new Synthea version.** `npm run synthea:check` finds new or removed classes and fields. It does not find changed behavior with unchanged classes; only an engine run does ([Updating Synthea](updating-synthea.md)).
@@ -61,6 +63,7 @@ Because of the first two rows, the diagram shows less than the module does. Put 
 
 ## 5. Working on the Code
 
+- **Node.js for the site.** `npm run site` and `npm run check:pages` need Node.js 22.23.4 or newer; on an older 22 release npm stops with `EBADENGINE`. The other commands are not affected by this.
 - **Not on npm.** Use the package as a file dependency ([Extension API](extension-api.md)).
 - **Bundled lint rules.** The package ships the rules as one generated file for the browser. After a change to a rule, the converter or the descriptor, run `npm run lint:pack` and commit the result; a test fails when it is stale.
 - **Generated files.** The XSD, the type reference, the module schema and part of [Updating Synthea](updating-synthea.md) are generated; `validate` fails when they are stale.

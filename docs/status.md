@@ -1,6 +1,6 @@
 # Status and Handover
 
-**Date:** 2026-12-21 · **Version:** 0.2.2 · **Commit checked:** `058755d` on `dev` · **Built against:** Synthea v4.0.0
+**Date:** 2026-12-23 · **Version:** 0.2.2 · **Commit checked:** `d1258d2` on `dev` · **Built against:** Synthea v4.0.0
 
 What works, where the limits are and what is open. The details are in the linked pages.
 
@@ -10,7 +10,7 @@ All commands were run on the date above.
 
 | Statement | Evidence |
 |---|---|
-| Lint, round-trip, XSD, tests and the strict conversion of the example pass | `npm run validate`: 316 of 316 tests |
+| Lint, round-trip, XSD, tests and the strict conversion of the example pass | `npm run validate`: 653 of 653 tests |
 | The lint reports the faulty fixtures | `npm run lint:invalid` fails as intended: 40 errors, 35 warnings |
 | The extension can be installed in another project | `npm run test:consumer` |
 | The documentation site with modeler and converter result builds and has no dead links | `npm run check:pages` |

@@ -10,7 +10,7 @@ privately as described in [`SECURITY.md`](SECURITY.md), not in an issue or pull 
 ## Development Setup
 
 ```bash
-npm ci             # Node 22+; sets up the workspaces (lint plugin + demo)
+npm ci             # Node 22+ (the site build needs 22.23.4+); sets up the workspaces (lint plugin + demo)
 npm run validate   # every automated check, see docs/validator-overview.md
 npm run demo       # optional: interactive modeler playground at http://localhost:5173/modeler/
 ```

@@ -86,7 +86,7 @@ Veröffentlichung liegt bei den Autor:innen.
 
 ## Quick Start
 
-Requires Node.js 22 or newer.
+Requires Node.js 22 or newer. Building the site (`npm run site`, `npm run check:pages`) needs 22.23.4 or newer.
 
 ```bash
 git clone -b dev https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git
