@@ -287,7 +287,8 @@ const BOOLEAN_SET = "the set {'true', 'false'}.";
  */
 export function onlyChoiceViolations(output) {
   const violations = output.split('\n').filter((line) => line && !line.endsWith(' fails to validate')).map((line) => {
-    const [, at, message = ''] = /^.*:(\d+): element [^:]+: Schemas validity error : (.*)$/.exec(line) ?? [];
+    // libxml2 2.9 names the element before the message as well, 2.15 does not.
+    const [, at, message = ''] = /^.*:(\d+): (?:element [^:]+: )?Schemas validity error : (.*)$/.exec(line) ?? [];
     return {
       at: `${at} ${/attribute '([^']+)'/.exec(message)?.[1]}`,
       choice: message.includes("[facet 'enumeration']") && !message.endsWith(BOOLEAN_SET),

@@ -253,13 +253,21 @@ describe('validateXsdExt', { skip: noXmllint }, () => {
       }
     });
 
-    test('the second line some versions of libxml2 print for the same attribute changes nothing', () => {
-      const line = (at, message) => `a.bpmn:${at}: element delayConfig: Schemas validity error : Element '{urn:x}delayConfig', ${message}`;
-      const choice = line(7, "attribute 'delayUnit': [facet 'enumeration'] The value 'x' is not an element of the set {'days'}.");
-      const repeat = (at) => line(at, "attribute 'delayUnit': 'x' is not a valid value of the atomic type '{urn:x}sTimeUnits'.");
-      assert.equal(onlyChoiceViolations(`${choice}\n${repeat(7)}\na.bpmn fails to validate`), true);
-      assert.equal(onlyChoiceViolations(`${choice}\n${repeat(8)}\na.bpmn fails to validate`), false);
-      assert.equal(onlyChoiceViolations(`${choice}\na.bpmn:9: parser error : Premature end of data`), false);
+    test('is recognized in the messages of every version of libxml2', () => {
+      // 2.9 puts "element delayConfig: " before the message, 2.15 does not. Some
+      // versions print a second line for the same attribute.
+      for (const element of ['element delayConfig: ', '']) {
+        const line = (at, message) => `a.bpmn:${at}: ${element}Schemas validity error : Element '{urn:x}delayConfig', ${message}`;
+        const choice = line(7, "attribute 'delayUnit': [facet 'enumeration'] The value 'x' is not an element of the set {'days'}.");
+        const repeat = (at) => line(at, "attribute 'delayUnit': 'x' is not a valid value of the atomic type '{urn:x}sTimeUnits'.");
+        const other = line(7, "attribute 'delayValu': The attribute 'delayValu' is not allowed.");
+        const accepted = (...lines) => onlyChoiceViolations([...lines, 'a.bpmn fails to validate'].join('\n'));
+        assert.equal(accepted(choice), true, element);
+        assert.equal(accepted(choice, repeat(7)), true, element);
+        assert.equal(accepted(choice, repeat(8)), false, element);
+        assert.equal(accepted(choice, other), false, element);
+        assert.equal(accepted(choice, 'a.bpmn:9: parser error : Premature end of data'), false, element);
+      }
       assert.equal(onlyChoiceViolations('a.bpmn:9: parser error : Premature end of data'), false);
     });
   });
