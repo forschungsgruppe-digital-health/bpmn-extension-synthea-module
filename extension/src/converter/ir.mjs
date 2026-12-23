@@ -96,14 +96,16 @@ function linkOf(el) {
  * reported.
  *
  * @param {object} process a `bpmn:Process`, or a `bpmn:SubProcess` that becomes a module of its own
- * @param {string} fileBase the module name
+ * @param {string} fileBase the module name; also the `name` in the JSON when the process has none
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  * @returns {object} the IR module: `fileBase`, `name`, `processId`, `nodes` (a Map), `edges` and `children`
  */
 export function buildModule(process, fileBase, diag) {
   const module = {
     fileBase,
-    name: process.name || process.id,
+    // Not the process id as the fallback: modelers call it `Process_1` in every new diagram, and Synthea
+    // keeps a patient's history by module name, so two modules with one name would share it.
+    name: process.name || fileBase,
     processId: process.id,
     nodes: new Map(),
     edges: [],
@@ -217,7 +219,6 @@ function expand(module, diag, used) {
     while (used.has(base)) base += '_';
     used.add(base);
     const child = buildModule(element, base, diag);
-    child.name = element.name || element.id;
     child.parent = module.fileBase;
     node.generatedSubmodule = base;
     diag.note(
