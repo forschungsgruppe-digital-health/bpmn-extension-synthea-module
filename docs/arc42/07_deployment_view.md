@@ -43,7 +43,7 @@ workflows:
 
 | Workflow | File (branch) | What it does |
 |---|---|---|
-| `validate` | `.github/workflows/validate.yml` (dev) | Job `gate`: `npm run validate` and the negative lint test (`examples/invalid/` must fail), on Node 22 and 24. Job `consumer`: packs the package and installs it into `examples/consumer/`. Job `docker`: `docker compose up`, waits for the modeler on port 5173, runs the converter in the container. Job `validate`: passes only if all of them passed. Also runs on every pull request. |
+| `validate` | `.github/workflows/validate.yml` (dev) | Job `gate`: `npm run validate`, the negative lint test (`examples/invalid/` must fail) and `npm audit`, on Node 22 and 24. Job `consumer`: packs the package and installs it into `examples/consumer/`. Job `docker`: `docker compose up`, waits for the modeler on port 5173, runs the converter in the container. Job `validate`: passes only if all of them passed. Also runs on every pull request. |
 | `pages-build` | `.github/workflows/pages.yml` (dev) | Builds the site with `tools/build-site.mjs` and checks it (paths, pages, links, conversion). Does not deploy. Also runs on every pull request. |
 | `release-please` | `.github/workflows/release-please.yml` (dev) | Job `verify`: all checks of `validate.yml` on the pushed commit. Then opens or updates the release PR, or tags a merged one (see below). |
 | `deploy-pages` | `.github/workflows/pages.yml` (main) | Starts after every **green** `validate` run of a **push** to `dev`, checks out exactly that `dev` commit, builds the site and deploys it. Can also be started by hand ("Run workflow"); it then takes the tip of `dev`. |

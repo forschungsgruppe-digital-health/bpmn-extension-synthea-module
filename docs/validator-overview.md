@@ -46,6 +46,7 @@ The converter checks its own output while it converts (`verify.mjs`, `verify-flo
 ### Not Part of `validate`
 
 - `lint:invalid` is the opposite of step 1: the files in `examples/invalid/` must keep failing. CI runs it as a separate step.
+- `npm audit --audit-level=high` runs in CI after the checks: known vulnerabilities in the dependencies of the root lockfile.
 - `npm run synthea:smoke` (`tools/synthea-smoke.mjs`) starts the real Synthea engine (needs Java and `synthea-with-dependencies.jar`) and fails if Synthea cannot load a module or find a submodule.
 - `npm run check:attributes` (`tools/check-attribute-usage.mjs`) lists which attribute names occur in which files. Synthea attributes have no namespace: the same name in two modules is the same attribute.
 

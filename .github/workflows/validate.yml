@@ -41,6 +41,7 @@ jobs:
           node-version: ${{ matrix.node }}
 
       - name: Install dependencies
+        id: install
         run: npm ci --no-audit --no-fund
 
       - name: Install xmllint
@@ -59,6 +60,13 @@ jobs:
           else
             echo "invalid examples correctly rejected"
           fi
+
+      # Known vulnerabilities, rated high or critical, in the versions of package-lock.json. Not part
+      # of "validate", because the result depends on the advisories of the day and not on the change.
+      # It also runs after a failed check, so that one run reports both.
+      - name: Audit dependencies (npm audit)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm audit --audit-level=high
 
   # Installability: pack the package, install it into examples/consumer, build, run the converter bin.
   consumer:

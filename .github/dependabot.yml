@@ -1,0 +1,67 @@
+# Dependabot version updates: a weekly round of pull requests against dev, for every lockfile and for
+# the actions in .github/workflows/ (CONTRIBUTING.md, Dependencies and Actions).
+#
+# GitHub reads this file from the default branch only. That is main, which otherwise holds the Pages
+# deploy: a change here takes effect once the copy of this file on main has it too.
+#
+# Dependabot *security* updates are a repository setting, not part of this file. They ignore
+# `target-branch` and open against main: set the base branch of such a pull request to dev.
+version: 2
+updates:
+  # The npm workspace: the root package.json, the lint plugin and the demo.
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    # Change a range only when a new version falls outside it. For a release inside the range the pull
+    # request updates package-lock.json alone.
+    versioning-strategy: increase-if-necessary
+    # `build:` starts no release, and most updates change nothing for a project that installs the
+    # package. One that raises the range of bpmn-moddle or dmn-moddle in the root package.json does;
+    # it reaches those projects with the next release.
+    commit-message:
+      prefix: build
+      prefix-development: build
+      include: scope
+    groups:
+      # These have to fit together, and the root and the demo should resolve one copy of each.
+      bpmn-io:
+        patterns:
+          - "bpmn-js"
+          - "bpmn-js-*"
+          - "@bpmn-io/*"
+          - "bpmn-moddle"
+          - "bpmnlint"
+          - "dmn-js"
+          - "dmn-moddle"
+
+  # The documentation site is no workspace and has a lockfile of its own.
+  - package-ecosystem: npm
+    directory: /docs-site
+    target-branch: dev
+    schedule:
+      interval: weekly
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: build
+      prefix-development: build
+      include: scope
+    groups:
+      docs-site:
+        patterns:
+          - "*"
+
+  # Every action is pinned to a commit with its release in a comment; Dependabot updates both.
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - "*"

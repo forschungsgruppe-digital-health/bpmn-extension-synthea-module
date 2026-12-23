@@ -52,6 +52,12 @@ a deliberately broken one in `examples/invalid/`.
 the dev container install the same way. Add or change a dependency with `npm install` and commit
 `package.json` and `package-lock.json` together. `docs-site/` has a lockfile of its own.
 
+Dependabot (`.github/dependabot.yml`) opens weekly pull requests against `dev` for both lockfiles and
+for the actions. GitHub reads that file from the default branch, so a change to it also goes to
+`main`. `validate.yml` runs `npm audit --audit-level=high` on the root lockfile after the checks. A new
+advisory can turn a pull request red that changed no dependency: run `npm audit` locally and update
+the package in a `build(deps): …` commit.
+
 ### Pinned Actions
 
 Every action in `.github/workflows/` is referenced by the full commit SHA of a release, with that
