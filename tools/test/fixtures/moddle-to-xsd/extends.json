@@ -1,0 +1,18 @@
+{
+  "name": "ExtendsFixture",
+  "uri": "http://example.com/schema/moddle-to-xsd-fixture/extends",
+  "prefix": "fx",
+  "xml": {
+    "tagAlias": "lowerCase"
+  },
+  "types": [
+    {
+      "name": "TaskExt",
+      "extends": ["bpmn:Task"],
+      "properties": [
+        { "name": "priority", "type": "Integer", "isAttr": true },
+        { "name": "urgent", "type": "Boolean", "isAttr": true, "default": false }
+      ]
+    }
+  ]
+}

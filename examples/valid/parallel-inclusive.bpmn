@@ -19,8 +19,8 @@
 
     <bpmn:task id="Task_Group" name="Set group">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="group" valueKind="VALUE" value="1" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="group" valueKind="VALUE" value="1" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_2</bpmn:incoming>
       <bpmn:outgoing>Flow_4</bpmn:outgoing>
@@ -28,8 +28,8 @@
 
     <bpmn:task id="Task_Risk" name="Set risk">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="risk" valueKind="VALUE" value="1" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="risk" valueKind="VALUE" value="1" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_3</bpmn:incoming>
       <bpmn:outgoing>Flow_5</bpmn:outgoing>
@@ -51,8 +51,8 @@
 
     <bpmn:task id="Task_Radio" name="Radiotherapy given">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="radiotherapy" valueKind="VALUE" value="true" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="radiotherapy" valueKind="VALUE" value="true" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_7</bpmn:incoming>
       <bpmn:outgoing>Flow_9</bpmn:outgoing>
@@ -60,8 +60,8 @@
 
     <bpmn:task id="Task_Chemo" name="Chemotherapy given">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="chemotherapy" valueKind="VALUE" value="true" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="chemotherapy" valueKind="VALUE" value="true" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_8</bpmn:incoming>
       <bpmn:outgoing>Flow_10</bpmn:outgoing>
@@ -85,12 +85,12 @@
     <bpmn:sequenceFlow id="Flow_6" sourceRef="Gateway_Join" targetRef="Gateway_Or" />
     <bpmn:sequenceFlow id="Flow_7" sourceRef="Gateway_Or" targetRef="Task_Radio">
       <bpmn:extensionElements>
-        <synthea:ProbabilityConfig probabilityKind="FIXED" probability="0.3" />
+        <synthea:probabilityConfig probabilityKind="FIXED" probability="0.3" />
       </bpmn:extensionElements>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_8" sourceRef="Gateway_Or" targetRef="Task_Chemo">
       <bpmn:extensionElements>
-        <synthea:ProbabilityConfig probabilityKind="FIXED" probability="0.5" />
+        <synthea:probabilityConfig probabilityKind="FIXED" probability="0.5" />
       </bpmn:extensionElements>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_Radio" targetRef="Gateway_OrJoin" />

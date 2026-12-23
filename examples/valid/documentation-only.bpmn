@@ -13,7 +13,7 @@
          and joins the flows around it. -->
     <bpmn:task id="Task_Coordination" name="Treatment coordination">
       <bpmn:extensionElements>
-        <synthea:DocumentationOnly />
+        <synthea:documentationOnly />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1</bpmn:incoming>
       <bpmn:outgoing>Flow_2</bpmn:outgoing>
@@ -21,8 +21,8 @@
 
     <bpmn:task id="Task_SetGroup" name="Set group">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="group" valueKind="VALUE" value="1" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="group" valueKind="VALUE" value="1" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_2</bpmn:incoming>
       <bpmn:outgoing>Flow_3</bpmn:outgoing>

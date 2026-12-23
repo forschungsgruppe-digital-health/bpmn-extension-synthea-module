@@ -45,7 +45,7 @@
     "roundtrip": "node tools/moddle-roundtrip.mjs",
     "xsd": "bash tools/validate-xsd.sh",
     "xsd:gen": "node tools/moddle-to-xsd.mjs",
-    "xsd:gen:check": "node tools/moddle-to-xsd.mjs --check",
+    "xsd:gen:check": "node tools/moddle-to-xsd.mjs --check --strict",
     "api:gen": "node tools/gen-extension-api.mjs",
     "api:gen:check": "node tools/gen-extension-api.mjs --check",
     "xsd:ext": "node tools/validate-xsd-ext.mjs",

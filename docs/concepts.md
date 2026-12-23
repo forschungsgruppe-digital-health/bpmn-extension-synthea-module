@@ -154,7 +154,9 @@ generated XSD together, using a small *driver schema* that imports both — the
 stock `BPMN20.xsd` is never modified. Because `extensionElements` is `lax`, the
 extension schema is consulted only when the validator actually holds it, so the
 runner includes a self-check that deliberately feeds a malformed element and
-fails if it sneaks through. Even then the XSD covers **structure only** — the
+fails if it sneaks through. A name in the extension's namespace that the schema does
+not declare is skipped for the same reason, so the runner looks for such names
+itself. Even then the XSD covers **structure only** — the
 semantic rules stay in the lint plugin.
 
 ---

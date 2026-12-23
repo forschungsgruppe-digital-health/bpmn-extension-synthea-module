@@ -11,8 +11,8 @@
 
     <bpmn:task id="Task_Before" name="Set group">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="group" valueKind="VALUE" value="1" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="group" valueKind="VALUE" value="1" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Main_1</bpmn:incoming>
       <bpmn:outgoing>Flow_Main_2</bpmn:outgoing>
@@ -30,8 +30,8 @@
 
       <bpmn:task id="Task_Inner" name="Set risk">
         <bpmn:extensionElements>
-          <synthea:StateTypeConfig stateType="SetAttribute" />
-          <synthea:SetAttributeConfig attribute="risk" valueKind="DISTRIBUTION" distribution="UNIFORM" distributionLow="0.1" distributionHigh="0.4" />
+          <synthea:stateTypeConfig stateType="SetAttribute" />
+          <synthea:setAttributeConfig attribute="risk" valueKind="DISTRIBUTION" distribution="UNIFORM" distributionLow="0.1" distributionHigh="0.4" />
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_Inner_1</bpmn:incoming>
         <bpmn:outgoing>Flow_Inner_2</bpmn:outgoing>

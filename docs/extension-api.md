@@ -135,7 +135,7 @@ All attributes are optional in the model. Which ones a state needs depends on it
 
 ## The XSD
 
-`extension/model/synthea.xsd` is **generated** from the moddle descriptor and the fixed value lists in `extension/model/synthea.values.json` by `npm run xsd:gen`. The descriptor is the only source: do not edit the XSD by hand. `npm run xsd:gen:check` fails when the XSD differs from what the descriptor would produce.
+`extension/model/synthea.xsd` is **generated** from the moddle descriptor and the fixed value lists in `extension/model/synthea.values.json` by `npm run xsd:gen`. The descriptor is the only source: do not edit the XSD by hand. `npm run xsd:gen:check` fails when the XSD differs from what the descriptor would produce. A nested condition is declared under `synthea:condition`, the tag the modeler writes, and under the name of its field (`synthea:allow`, `synthea:conditions`), which is read as well.
 
 | What | Who checks it |
 |---|---|
