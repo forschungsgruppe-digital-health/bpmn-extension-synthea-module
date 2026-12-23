@@ -2,7 +2,7 @@
  * Stage 1: BPMN XML text -> moddle tree. Reads a string, not a file, so the same code runs in Node and
  * in the browser (the demo converts the open diagram on the client).
  */
-import BpmnModdle from 'bpmn-moddle';
+import { BpmnModdle } from 'bpmn-moddle';
 // A JSON import instead of readFileSync, so this file also runs in the browser
 // (the demo converts the open diagram client-side).
 import descriptor from '../../model/synthea.json' with { type: 'json' };

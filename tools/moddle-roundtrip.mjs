@@ -9,7 +9,7 @@
 //
 // Requires Node >= 22 (uses fs.globSync) and a prior `npm ci`.
 import { readFileSync, globSync } from 'node:fs';
-import BpmnModdle from 'bpmn-moddle';
+import { BpmnModdle } from 'bpmn-moddle';
 
 const descriptor = JSON.parse(
   readFileSync(new URL('../extension/model/synthea.json', import.meta.url))

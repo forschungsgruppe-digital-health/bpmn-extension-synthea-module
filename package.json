@@ -98,7 +98,7 @@
     "esbuild": "^0.25.12"
   },
   "dependencies": {
-    "bpmn-moddle": "^9.0.1",
+    "bpmn-moddle": "^10.4.0",
     "dmn-moddle": "^12.3.0"
   }
 }

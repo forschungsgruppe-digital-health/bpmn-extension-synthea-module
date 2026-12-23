@@ -65,7 +65,7 @@ The moddle descriptor works with `bpmn-moddle` in Node, without bpmn-js:
 ```js
 // tested in extension/test/extension-api-doc.test.mjs
 import { readFileSync } from 'node:fs';
-import BpmnModdle from 'bpmn-moddle';
+import { BpmnModdle } from 'bpmn-moddle';
 import syntheaDescriptor from 'bpmn-js-synthea-extension/model' with { type: 'json' };
 
 const moddle = new BpmnModdle({ synthea: syntheaDescriptor });
