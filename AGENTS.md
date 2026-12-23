@@ -56,6 +56,7 @@ into a release PR; merging it tags a release. Nothing is published to npm. See `
 - XSD core: `npm run xsd`
 - Extension XSD (structure only; drift guard and validation run in `validate`): generate `npm run xsd:gen`, drift-guard `npm run xsd:gen:check`, validate `npm run xsd:ext`
 - Generated type reference: `npm run api:gen` (drift guard `npm run api:gen:check`, in `validate`); JSDoc: `npm run jsdoc:check` (in `validate`)
+- A diagram outside `examples/` (the commands above never read it): `node tools/lint.mjs <path>...`, `npm run roundtrip -- <path>...`, `npm run xsd -- <path>...`, `npm run xsd:ext -- <path>...`; a path is a file or a directory, and one that does not exist fails
 - What each step of `validate` covers: `docs/validator-overview.md`
 - Bundled lint rules for the package: after a change to a rule, the converter or the descriptor run `npm run lint:pack` and commit `extension/lint/lint-config.js` (a test in `npm test` fails when it is stale)
 - Conventions: `npm run conventions`

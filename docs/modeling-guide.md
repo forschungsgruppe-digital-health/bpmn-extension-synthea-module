@@ -58,7 +58,7 @@ npm run demo        # the same modeler, served locally
 
 There, before treating a change as done: `npm run validate` (lint, round trip,
 XSD, the tests with the golden files and the strict conversion of the lung
-cancer files) and `npx bpmnlint "<your files>"` (your real pathway content).
+cancer files) and `node tools/lint.mjs <your files>` (your real pathway content).
 
 ---
 
@@ -773,7 +773,7 @@ With a checkout, in addition:
 4. `npm run validate` — lint, round trip, XSD conformance, package
    conventions, the tests with the golden files and the strict conversion
    of the lung cancer files.
-5. `npx bpmnlint "<your files>"` and `npm run bpmn2gmf -- <your files> --strict`
+5. `node tools/lint.mjs <your files>` and `npm run bpmn2gmf -- <your files> --strict`
    — your actual content, not just the example fixtures.
 6. If you added a genuinely new pattern, consider whether it needs a
    fixture in `examples/valid/` (and, for anything a lint rule should catch,

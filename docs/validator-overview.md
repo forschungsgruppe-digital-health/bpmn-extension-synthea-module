@@ -23,13 +23,22 @@ The contract between the two is the first stage: a diagram that passes it conver
 
 | # | Check | Command and files | What it covers |
 |---|---|---|---|
-| 1 | Lint | `lint:valid`: `extension/lint/bpmnlint-plugin-synthea/` (`index.js`, `lib/utils.js`, `rules/*.js`), configured by `.bpmnlintrc`, reads the descriptor `extension/model/synthea.json` | the 33 semantic rules for the `synthea:` data in `examples/valid/` and `examples/lung-cancer/`: the extension's own, the checks of the values in the fields (units of time, operators, ranges, code shapes), and the converter's checks run before the conversion (SYN-36, SYN-37, see [lint-rules.md](lint-rules.md#converter-checks-as-lint)). The same rules run live in the modeler demo |
-| 2 | Round trip | `roundtrip`: `tools/moddle-roundtrip.mjs` | every example goes through `bpmn-moddle` and back; nothing may be lost and no warning may appear. This is the check that really covers `<extensionElements>` |
+| 1 | Lint | `lint:valid`: `tools/lint.mjs` with `extension/lint/bpmnlint-plugin-synthea/` (`index.js`, `lib/utils.js`, `rules/*.js`), configured by `.bpmnlintrc`, reads the descriptor `extension/model/synthea.json` | the 33 semantic rules for the `synthea:` data in `examples/valid/` and `examples/lung-cancer/`: the extension's own, the checks of the values in the fields (units of time, operators, ranges, code shapes), and the converter's checks run before the conversion (SYN-36, SYN-37, see [lint-rules.md](lint-rules.md#converter-checks-as-lint)). The same rules run live in the modeler demo |
+| 2 | Round trip | `roundtrip`: `tools/moddle-roundtrip.mjs` | every example goes through `bpmn-moddle` and back; no warning may appear, and the diagram read again must equal the first one. Also fails when `bpmn-moddle` reads a value as another one (`negate="1"` as false, `probability="0,3"` as 0), and when a diagram in `examples/valid/` or `examples/lung-cancer/` has no `synthea:` data. This is the check that really covers `<extensionElements>` |
 | 3 | XSD, core | `xsd`: `tools/validate-xsd.sh` | BPMN structure against the official BPMN 2.0 schema. Extension elements are not covered |
 | 4 | XSD, extension | `xsd:gen:check`: `tools/moddle-to-xsd.mjs --check --strict` (generates `extension/model/synthea.xsd`); `xsd:ext`: `tools/validate-xsd-ext.mjs` | a schema generated from the moddle descriptor and the value lists in `extension/model/synthea.values.json` (the single sources); `--check` fails if the stored schema has drifted or does not compile, `--strict` if the generator cannot express a part of the descriptor. The structure (a nested condition under the tag the modeler writes, `synthea:condition`, or under the name of the field), every element under the tag of its type (`synthea:delayConfig`), the enumerations of the model (state type, condition type, encounter class, ...) and the fixed value lists (time units, operators, gender, race), booleans and numbers that are read as written. In `examples/invalid/` a value outside those lists is accepted, because the lint has to find it; the output names it. The lint covers meaning and everything that depends on another field |
 | 5 | Type reference | `api:gen:check`: `tools/gen-extension-api.mjs --check` | `docs/extension-api-types.md` is generated from the moddle descriptor; fails if the page has drifted from it |
 | 6 | Conventions | `conventions`: `tools/check-package-conventions.mjs` | package names (`bpmn-js-*`, `bpmnlint-plugin-*`), `bpmn-js` only as a peer dependency |
 | 7 | JSDoc | `jsdoc:check`: `tools/check-jsdoc.mjs` | every file in `extension/src/` and `extension/src/converter/` (no tests) starts with a JSDoc block that says what it is for, and every exported symbol has one with a description (a function also an `@param` per parameter) |
+
+Steps 1 to 4 also run on a diagram of your own, from the repository root; a path that does not exist, or a directory without a diagram, is an error:
+
+```bash
+node tools/lint.mjs my-diagrams/            # files or directories
+npm run roundtrip -- my-diagrams/visit.bpmn
+npm run xsd -- my-diagrams/visit.bpmn
+npm run xsd:ext -- my-diagrams/visit.bpmn
+```
 
 "XSD passed" never means "extension valid": the XSD does not cover `<extensionElements>`. Checks 2 and 4 plus the lint do.
 
@@ -97,6 +106,8 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `tools/test/action-pins.test.mjs` | every GitHub Action is pinned to the commit of a release |
 | `tools/test/validate-workflow.test.mjs` | the CI job `validate` cannot be skipped and passes only if every other job passed |
 | `tools/test/moddle-to-xsd.test.mjs`, `moddle-to-xsd-cli.test.mjs`, `validate-xsd-ext.test.mjs` | the generated XSD accepts what bpmn-moddle writes and reads; the extension check rejects names the XSD does not declare |
+| `tools/test/moddle-roundtrip.test.mjs` | the round trip reports lost and changed values, and nothing that is only spelled differently |
+| `tools/test/target-paths.test.mjs`, `no-vacuous-pass.test.mjs` | the checks of the diagrams run on the files you name, and none passes without having read a diagram |
 | `tools/test/config.test.mjs`, `diagrams.test.mjs` | how the checks find the descriptor and the diagrams |
 | `tools/test/template-changes.test.mjs` | the commands that compare this repository with its template and take changes over (skipped where git is missing) |
 | `tools/test/node-versions.test.mjs` | `.nvmrc`, the workflows, the dev container and the `Dockerfile` name the same Node.js version |

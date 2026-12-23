@@ -24,7 +24,7 @@ engine run (`synthea:smoke`) run on their own. The commands you will use most:
 |---------|---------|
 | `npm run lint:valid` | `examples/valid/` and the real pathways in `examples/lung-cancer/` must pass lint |
 | `npm run lint:invalid` | `examples/invalid/` must fail lint (negative test) |
-| `npm run roundtrip` | extension data of the examples and of `examples/lung-cancer/` round-trips through `bpmn-moddle` |
+| `npm run roundtrip` | extension data of the examples and of `examples/lung-cancer/` round-trips through `bpmn-moddle`, nothing lost or read as another value |
 | `npm run xsd` | BPMN core of the examples and of `examples/lung-cancer/` validates against `BPMN20.xsd` |
 | `npm run validate:diagram` / `validate:convert` | the two stages of `validate`: is the diagram a valid input (lint, round trip, both XSDs, type reference), then does the conversion work (module schema, `npm test` with the golden files, strict conversion); `validate` runs the conventions and the JSDoc check between them |
 | `npm run xsd:gen` / `xsd:ext` | regenerate the extension XSD after a change to the descriptor; validate the examples and `examples/lung-cancer/` against BPMN core + that XSD (both checked in `validate`) |
@@ -35,6 +35,10 @@ engine run (`synthea:smoke`) run on their own. The commands you will use most:
 | `npm run convert:check` | the real pathways in `examples/lung-cancer/` convert strictly (`--strict`) |
 | `npm run synthea:smoke` | (optional, needs Java) run the converted modules in a Synthea jar; not part of `validate` |
 | `npm run demo` | (optional) interactive modeler playground — not a pass/fail gate |
+
+The lint, the round trip and both XSD checks also take files or directories, for a diagram outside
+`examples/`: `node tools/lint.mjs <path>...`, `npm run roundtrip -- <path>...`, `npm run xsd -- <path>...`,
+`npm run xsd:ext -- <path>...`.
 
 For every lint rule you add, add a positive fixture in `examples/valid/` **and**
 a deliberately broken one in `examples/invalid/`.

@@ -40,7 +40,7 @@
   ],
   "scripts": {
     "site": "node tools/build-site.mjs / site",
-    "lint:valid": "bpmnlint \"examples/valid/**/*.bpmn\" \"examples/lung-cancer/**/*.bpmn\"",
+    "lint:valid": "node tools/lint.mjs examples/valid examples/lung-cancer",
     "lint:invalid": "bpmnlint \"examples/invalid/**/*.bpmn\"",
     "roundtrip": "node tools/moddle-roundtrip.mjs",
     "xsd": "bash tools/validate-xsd.sh",
