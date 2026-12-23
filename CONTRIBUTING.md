@@ -26,11 +26,12 @@ engine run (`synthea:smoke`) run on their own. The commands you will use most:
 | `npm run lint:invalid` | `examples/invalid/` must fail lint (negative test) |
 | `npm run roundtrip` | extension data of the examples and of `examples/lung-cancer/` round-trips through `bpmn-moddle`, nothing lost or read as another value |
 | `npm run xsd` | BPMN core of the examples and of `examples/lung-cancer/` validates against `BPMN20.xsd` |
-| `npm run validate:diagram` / `validate:convert` | the two stages of `validate`: is the diagram a valid input (lint, round trip, both XSDs, type reference), then does the conversion work (module schema, `npm test` with the golden files, strict conversion); `validate` runs the conventions and the JSDoc check between them |
+| `npm run validate:diagram` / `validate:convert` | the two stages of `validate`: is the diagram a valid input (lint, round trip, both XSDs, type reference), then does the conversion work (module schema, `npm test` with the golden files, strict conversion); `validate` runs the conventions, the version check and the JSDoc check between them |
 | `npm run xsd:gen` / `xsd:ext` | regenerate the extension XSD after a change to the descriptor; validate the examples and `examples/lung-cancer/` against BPMN core + that XSD (both checked in `validate`) |
 | `npm run api:gen` | regenerate `docs/extension-api-types.md` after a change to the descriptor (checked in `validate`) |
 | `npm run jsdoc:check` | every source file and exported symbol in `extension/src/` has JSDoc |
 | `npm run conventions` | `package.json` follows the bpmn.io conventions (name, `type: module`, `bpmn-js` only as a peer dependency) |
+| `npm run versions` | every file that carries the release version agrees with `.release-please-manifest.json`; it only reads |
 | `npm test` | all tests: `extension/test/` (converter, lint rules, panel, golden files) and `tools/test/` (repository setup and tools; `npm run test:tools` runs only these) |
 | `npm run convert:check` | the real pathways in `examples/lung-cancer/` convert strictly (`--strict`) |
 | `npm run synthea:smoke` | (optional, needs Java) run the converted modules in a Synthea jar; not part of `validate` |
@@ -189,6 +190,8 @@ Please own it.
   or let an admin add a token secret (a fine-grained PAT or a GitHub App token with contents and
   pull-request write access) and pass it as `token:` to the action; runs then start by themselves.
 - **Versions kept in sync:** `package.json`, `package-lock.json`, the manifest and the
-  `extra-files` in `release-please-config.json` (lint plugin, descriptor, XSD). Generated files
-  must not repeat the version, or their drift check fails on the release PR.
+  `extra-files` in `release-please-config.json` (lint plugin and its entry in the lockfile,
+  descriptor, XSD). `npm run versions` compares them. A file that starts to carry the version goes
+  into `extra-files`. Generated files must not repeat the version, or their drift check fails on the
+  release PR.
 

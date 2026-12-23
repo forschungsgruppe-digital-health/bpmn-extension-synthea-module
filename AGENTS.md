@@ -49,7 +49,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/): `fix:` → pat
 into a release PR; merging it tags a release. Nothing is published to npm. See `CONTRIBUTING.md`.
 
 ## Commands
-- Full check: `npm run validate` (two stages: `npm run validate:diagram`, then `npm run validate:convert`; `conventions` and `jsdoc:check` run between them)
+- Full check: `npm run validate` (two stages: `npm run validate:diagram`, then `npm run validate:convert`; `conventions`, `versions` and `jsdoc:check` run between them)
 - Lint, valid (must pass; covers `examples/valid/` and `examples/lung-cancer/`): `npm run lint:valid`
 - Lint, invalid (must fail): `npm run lint:invalid`
 - Round-trip: `npm run roundtrip`
@@ -60,5 +60,6 @@ into a release PR; merging it tags a release. Nothing is published to npm. See `
 - What each step of `validate` covers: `docs/validator-overview.md`
 - Bundled lint rules for the package: after a change to a rule, the converter or the descriptor run `npm run lint:pack` and commit `extension/lint/lint-config.js` (a test in `npm test` fails when it is stale)
 - Conventions: `npm run conventions`
+- Release version: `npm run versions` (every file that carries it agrees with `.release-please-manifest.json`; it only reads: report a mismatch, never fix it by hand)
 - Changes in the template this repository was created from (needs the network, not part of `validate`): `npm run template:status` lists them and changes nothing; ask before running `npm run template:update`, and never edit `.template.json` by hand (`CONTRIBUTING.md`, *Changes in the Template*)
 - BPMN → Synthea converter (`docs/bpmn2gmf-concept.md`): tests `npm test`; convert the real pathways (must pass, strict) `npm run convert:check`; write the modules `npm run bpmn2gmf -- examples/lung-cancer --out-dir out/modules` (`--fuse-gateways` for fewer Simple states, `--strict` to refuse incomplete modules); the golden files `extension/test/golden/` pin the converted modules (rewrite with `UPDATE_GOLDEN=1 npm test`); run them in a real Synthea (needs Java + the release jar, not part of `validate`) `npm run synthea:smoke -- <synthea-with-dependencies.jar>`

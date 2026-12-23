@@ -4,11 +4,8 @@
 // package.json, package-lock.json and the "extra-files" of
 // release-please-config.json. releaseVersions() reads the same places, in the
 // way Release Please does, and reports what would keep it from bumping one of
-// them; tools/check-versions.mjs explains the rules. Two commands use it:
-//   - tools/check-versions.mjs (npm run versions) compares the versions and
-//     never writes;
-//   - tools/reset-version.mjs (npm run version:reset) sets them all to 0.0.0,
-//     once, in a repository created from the template.
+// them; tools/check-versions.mjs (npm run versions) explains the rules, compares
+// the versions and never writes.
 //
 // changelogOwner() tells whether CHANGELOG.md still holds the releases of the
 // template a repository was created from.
@@ -303,8 +300,7 @@ export function releaseVersions({ root }) {
   const listed = config && typeof config === 'object' ? extraFiles(config) : [];
   const RENAMED =
     'Release Please only logs an extra-files path it cannot find and carries on, so nothing would bump ' +
-    'that file\'s version any more. If you renamed or moved the file, point the entry at its new path ' +
-    '(docs/using-the-template.md, Where the names are).';
+    'that file\'s version any more. If you renamed or moved the file, point the entry at its new path.';
   for (const entry of listed) {
     if (!existsSync(join(root, entry.path))) {
       // A file already read above (the lockfile) was reported there, with its own advice.
