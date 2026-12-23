@@ -1,0 +1,56 @@
+name: template-status
+
+# Tells when the template this repository was once created from has changes to take over: it compares
+# the two (tools/template-status.mjs) and keeps one issue about it (tools/template-issue.mjs). It
+# changes no files. To take the changes over, run `npm run template:update` locally (CONTRIBUTING.md,
+# Changes in the Template).
+#
+# It runs on every push to dev. The schedule and the manual start belong to the default branch: GitHub
+# offers them only for a copy of this file on main.
+
+on:
+  push:
+    branches: [dev]
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-status
+  cancel-in-progress: false
+
+jobs:
+  template-status:
+    # Not in a fork: it would open the issue there.
+    if: github.repository == 'forschungsgruppe-digital-health/bpmn-extension-synthea-module'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # These replace the workflow-level permissions. The job installs no dependencies: only the scripts
+    # of this repository run here.
+    permissions:
+      contents: read # check out the repository
+      issues: write # open, update and close the issue
+    steps:
+      # dev, also when the run starts on main: that is where updates arrive.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: dev
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Compare with the template
+        run: |
+          node tools/template-status.mjs --json > "$RUNNER_TEMP/status.json"
+          jq -r .report "$RUNNER_TEMP/status.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update the issue
+        run: node tools/template-issue.mjs "$RUNNER_TEMP/status.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
