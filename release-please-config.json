@@ -18,6 +18,7 @@
     ".": {
       "extra-files": [
         { "type": "json", "path": "extension/lint/bpmnlint-plugin-synthea/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "package-lock.json", "jsonpath": "$.packages['extension/lint/bpmnlint-plugin-synthea'].version" },
         { "type": "json", "path": "extension/model/synthea.json", "jsonpath": "$.version" },
         "extension/model/synthea.xsd"
       ]

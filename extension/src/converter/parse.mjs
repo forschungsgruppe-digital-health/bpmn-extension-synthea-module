@@ -2,7 +2,7 @@
  * Stage 1: BPMN XML text -> moddle tree. Reads a string, not a file, so the same code runs in Node and
  * in the browser (the demo converts the open diagram on the client).
  */
-import BpmnModdle from 'bpmn-moddle';
+import { BpmnModdle } from 'bpmn-moddle';
 // A JSON import instead of readFileSync, so this file also runs in the browser
 // (the demo converts the open diagram client-side).
 import descriptor from '../../model/synthea.json' with { type: 'json' };
@@ -13,19 +13,77 @@ import descriptor from '../../model/synthea.json' with { type: 'json' };
  */
 export { descriptor };
 
+// The attributes bpmn-moddle turns into a boolean or a number, and the same descriptor with these
+// attributes as text: read with it, a diagram says what the file says.
+const CONVERTED = new Set(['Boolean', 'Integer', 'Real']);
+const asText = {
+  ...descriptor,
+  types: descriptor.types.map((type) => ({
+    ...type,
+    properties: (type.properties ?? []).map((p) => (CONVERTED.has(p.type) ? { ...p, type: 'String', default: undefined } : p))
+  }))
+};
+
 // fhirmap:, term:, i18n: and cp: have no descriptor here on purpose: bpmn-moddle
 // keeps unknown-namespace elements as generic elements whose attributes are
 // plain properties, which is all the converter needs from them.
 /**
  * Parses a BPMN XML string with the `synthea:` descriptor registered.
  *
+ * bpmn-moddle turns the text of a boolean or number into a value without a word about text it does not
+ * understand: `negate="1"` becomes false and `probability="0,3"` becomes 0. Such an attribute is returned
+ * in `misread`, so that the converter does not write a value the diagram does not contain.
+ *
  * @param {string} xml the text of a .bpmn file
- * @returns {Promise<{definitions: object, warnings: string[]}>} the root `bpmn:Definitions` element and the
- *   messages of what the parser could not place
+ * @returns {Promise<{definitions: object, warnings: string[], misread: {owner: object, message: string}[]}>} the root
+ *   `bpmn:Definitions` element, the messages of what the parser could not place, and the attributes read as another
+ *   value than the file says, each with the BPMN element it belongs to
  * @throws {Error} when the text is not well-formed XML
  */
 export async function parseBpmn(xml) {
-  const moddle = new BpmnModdle({ synthea: descriptor });
-  const { rootElement, warnings } = await moddle.fromXML(xml);
-  return { definitions: rootElement, warnings: warnings.map((w) => w.message) };
+  const { rootElement, warnings } = await new BpmnModdle({ synthea: descriptor }).fromXML(xml);
+  const { rootElement: text } = await new BpmnModdle({ synthea: asText }).fromXML(xml);
+  return { definitions: rootElement, warnings: warnings.map((w) => w.message), misread: misreadAttributes(rootElement, text) };
+}
+
+// Both trees come from the same file, so their elements correspond one to one.
+function misreadAttributes(definitions, text) {
+  const texts = syntheaElements(text);
+  return syntheaElements(definitions).flatMap(({ element, owner }, i) =>
+    element.$descriptor.properties
+      .filter((p) => CONVERTED.has(p.type) && Object.hasOwn(element, p.name))
+      .flatMap((p) => {
+        const name = p.ns.localName;
+        const problem = misreading(p.type, texts[i].element[p.name], element[p.name]);
+        return problem ? [{ owner, message: `${name}="${texts[i].element[p.name]}" in ${element.$type} ${problem}` }] : [];
+      })
+  );
+}
+
+// Why `text` is not the value bpmn-moddle made of it, or null when it is.
+function misreading(type, text, value) {
+  if (type === 'Boolean') {
+    return text === String(value) ? null : `is read as ${value}. Write "true" or "false".`;
+  }
+  if (text.trim() && Number.isFinite(value) && Number(text) === value) return null;
+  const read = Number.isFinite(value) ? `is read as ${value}` : 'is not a number';
+  return `${read}. Write ${type === 'Integer' ? 'a whole number' : 'a number, with a point before the decimals (0.3)'}.`;
+}
+
+// The elements of the extension in the order of the file, each with the BPMN element that holds it.
+function syntheaElements(root) {
+  const found = [];
+  const visit = (element, owner) => {
+    if (element.$descriptor.isGeneric) return;
+    const ours = element.$type.startsWith('synthea:');
+    if (ours) found.push({ element, owner });
+    for (const p of element.$descriptor.properties) {
+      if (p.isReference || p.isVirtual || !Object.hasOwn(element, p.name)) continue;
+      for (const child of [element[p.name]].flat()) {
+        if (child?.$type) visit(child, ours || !element.id ? owner : element);
+      }
+    }
+  };
+  visit(root, root);
+  return found;
 }

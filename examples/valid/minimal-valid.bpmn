@@ -12,7 +12,7 @@
     <!-- probability-sum-valid: two fixed probabilities that sum to exactly 1.0 -->
     <bpmn:task id="Task_Branch" name="Branch">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Simple" />
+        <synthea:stateTypeConfig stateType="Simple" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1</bpmn:incoming>
       <bpmn:outgoing>Flow_P1</bpmn:outgoing>
@@ -22,8 +22,8 @@
     <!-- state-code-complete: a code with system, code and display text, in a system the state type accepts -->
     <bpmn:task id="Task_A" name="A">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="399208008" codeDisplay="Plain X-ray of chest (procedure)" />
-        <synthea:EncounterContext requiresEncounterContext="true" encounterId="Encounter_ProcA" wellness="true" />
+        <synthea:stateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="399208008" codeDisplay="Plain X-ray of chest (procedure)" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Encounter_ProcA" wellness="true" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_P1</bpmn:incoming>
       <bpmn:outgoing>Flow_A_Out</bpmn:outgoing>
@@ -32,8 +32,8 @@
     <!-- set-attribute-requires-attribute: SetAttributeConfig has an attribute name -->
     <bpmn:task id="Task_B" name="B">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="smoker" value="true" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="smoker" value="true" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_P2</bpmn:incoming>
       <bpmn:outgoing>Flow_B_Out</bpmn:outgoing>
@@ -42,14 +42,14 @@
     <!-- negate-requires-condition: negate="true" with conditionType/operator set is valid -->
     <bpmn:endEvent id="EndEvent_A">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Terminal" />
+        <synthea:stateTypeConfig stateType="Terminal" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Chain_21</bpmn:incoming>
     </bpmn:endEvent>
 
     <bpmn:endEvent id="EndEvent_B">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Terminal" />
+        <synthea:stateTypeConfig stateType="Terminal" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Onset_2</bpmn:incoming>
     </bpmn:endEvent>
@@ -58,13 +58,13 @@
 
     <bpmn:sequenceFlow id="Flow_P1" sourceRef="Task_Branch" targetRef="Task_A">
       <bpmn:extensionElements>
-        <synthea:ProbabilityConfig probability="0.4" />
+        <synthea:probabilityConfig probability="0.4" />
       </bpmn:extensionElements>
     </bpmn:sequenceFlow>
 
     <bpmn:sequenceFlow id="Flow_P2" sourceRef="Task_Branch" targetRef="Task_B">
       <bpmn:extensionElements>
-        <synthea:ProbabilityConfig probability="0.3" />
+        <synthea:probabilityConfig probability="0.3" />
       </bpmn:extensionElements>
     </bpmn:sequenceFlow>
 
@@ -72,13 +72,13 @@
          reached from Initial: 0.4 + 0.3 + 0.2 + 0.1 = 1.0 (probability-sum-valid). -->
     <bpmn:sequenceFlow id="Flow_P3" sourceRef="Task_Branch" targetRef="Task_GenderBranch_Good">
       <bpmn:extensionElements>
-        <synthea:ProbabilityConfig probability="0.2" />
+        <synthea:probabilityConfig probability="0.2" />
       </bpmn:extensionElements>
     </bpmn:sequenceFlow>
 
     <bpmn:sequenceFlow id="Flow_P4" sourceRef="Task_Branch" targetRef="Task_AttrBranch_Good">
       <bpmn:extensionElements>
-        <synthea:ProbabilityConfig probability="0.1" />
+        <synthea:probabilityConfig probability="0.1" />
       </bpmn:extensionElements>
     </bpmn:sequenceFlow>
 
@@ -111,9 +111,9 @@
          converter rejects the mix (TRANSITION_MIXED). -->
     <bpmn:sequenceFlow id="Flow_B_Out" sourceRef="Task_B" targetRef="Encounter_Onset">
       <bpmn:extensionElements>
-        <synthea:ConditionConfig>
+        <synthea:conditionConfig>
           <synthea:condition conditionType="Attribute" attribute="lung_cancer" operator="==" value="true" negate="true" />
-        </synthea:ConditionConfig>
+        </synthea:conditionConfig>
       </bpmn:extensionElements>
     </bpmn:sequenceFlow>
 
@@ -121,10 +121,10 @@
          stateType="Guard" with a complete GuardConfig.allow -->
     <bpmn:exclusiveGateway id="Gateway_Guard_Good" name="Guard (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Guard" />
-        <synthea:GuardConfig>
+        <synthea:stateTypeConfig stateType="Guard" />
+        <synthea:guardConfig>
           <synthea:allow conditionType="Attribute" attribute="ready_for_op" operator="==" value="true" />
-        </synthea:GuardConfig>
+        </synthea:guardConfig>
       </bpmn:extensionElements>
     </bpmn:exclusiveGateway>
 
@@ -133,10 +133,10 @@
          patient turns 65 -->
     <bpmn:exclusiveGateway id="Gateway_AgeGuard_Good" name="Age guard (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Guard" />
-        <synthea:GuardConfig>
+        <synthea:stateTypeConfig stateType="Guard" />
+        <synthea:guardConfig>
           <synthea:allow conditionType="Age" operator=">=" quantity="65" unit="years" />
-        </synthea:GuardConfig>
+        </synthea:guardConfig>
       </bpmn:extensionElements>
     </bpmn:exclusiveGateway>
 
@@ -144,52 +144,52 @@
          verified against moddle's own export before writing this by hand -->
     <bpmn:exclusiveGateway id="Gateway_AndGuard_Good" name="And guard (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Guard" />
-        <synthea:GuardConfig>
+        <synthea:stateTypeConfig stateType="Guard" />
+        <synthea:guardConfig>
           <synthea:allow conditionType="And">
             <synthea:condition conditionType="Age" operator="&#62;=" quantity="45" unit="years" />
             <synthea:condition conditionType="Gender" gender="F" />
           </synthea:allow>
-        </synthea:GuardConfig>
+        </synthea:guardConfig>
       </bpmn:extensionElements>
     </bpmn:exclusiveGateway>
 
     <!-- Gender conditionType on a ConditionConfig (sequence flow) -->
     <bpmn:task id="Task_GenderBranch_Good" name="Gender branch source (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Simple" />
+        <synthea:stateTypeConfig stateType="Simple" />
       </bpmn:extensionElements>
       <bpmn:outgoing>Flow_GenderBranch</bpmn:outgoing>
     </bpmn:task>
 
     <bpmn:endEvent id="EndEvent_GenderBranch">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Terminal" />
+        <synthea:stateTypeConfig stateType="Terminal" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_GenderBranch</bpmn:incoming>
     </bpmn:endEvent>
 
     <bpmn:sequenceFlow id="Flow_GenderBranch" sourceRef="Task_GenderBranch_Good" targetRef="EndEvent_GenderBranch">
       <bpmn:extensionElements>
-        <synthea:ConditionConfig>
+        <synthea:conditionConfig>
           <synthea:condition conditionType="Gender" gender="F" />
-        </synthea:ConditionConfig>
+        </synthea:conditionConfig>
       </bpmn:extensionElements>
     </bpmn:sequenceFlow>
 
     <!-- callsubmodule-requires-submodule-config: stateType="CallSubmodule" with a submodule target -->
     <bpmn:callActivity id="CallActivity_Good" name="Call submodule (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="CallSubmodule" />
-        <synthea:SubmoduleConfig submodule="medications/otc_pain_reliever" />
+        <synthea:stateTypeConfig stateType="CallSubmodule" />
+        <synthea:submoduleConfig submodule="medications/otc_pain_reliever" />
       </bpmn:extensionElements>
     </bpmn:callActivity>
 
     <!-- delay-requires-shape: stateType="Delay" with a delayShape -->
     <bpmn:intermediateCatchEvent id="Delay_Good" name="Delay (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Delay" />
-        <synthea:DelayConfig delayShape="EXACT" delayValue="10" delayUnit="days" />
+        <synthea:stateTypeConfig stateType="Delay" />
+        <synthea:delayConfig delayShape="EXACT" delayValue="10" delayUnit="days" />
       </bpmn:extensionElements>
       <bpmn:timerEventDefinition />
     </bpmn:intermediateCatchEvent>
@@ -199,17 +199,17 @@
     <!-- The encounter it points to has to exist in the flow, so a state of that group comes first. -->
     <bpmn:task id="Encounter_Onset" name="Encounter for the onset">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="last_encounter_note" />
-        <synthea:EncounterContext requiresEncounterContext="true" encounterId="Encounter_Onset" wellness="true" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="last_encounter_note" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Encounter_Onset" wellness="true" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_B_Out</bpmn:incoming>
       <bpmn:outgoing>Flow_Onset_1</bpmn:outgoing>
     </bpmn:task>
     <bpmn:intermediateCatchEvent id="ConditionOnset_Good" name="Condition onset (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="254637007" codeDisplay="Non-small cell lung cancer (disorder)" />
-        <synthea:EncounterReference targetEncounter="Encounter_Onset" />
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="254637007" codeDisplay="Non-small cell lung cancer (disorder)" />
+        <synthea:encounterReference targetEncounter="Encounter_Onset" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Onset_1</bpmn:incoming>
       <bpmn:outgoing>Flow_Onset_2</bpmn:outgoing>
@@ -222,17 +222,17 @@
          no explicit Encounter/EncounterEnd states) -->
     <bpmn:task id="EncounterA_Member1_Good" name="Encounter A member 1 (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="last_encounter_note" />
-        <synthea:EncounterContext requiresEncounterContext="true" encounterId="Encounter_A" wellness="true" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="last_encounter_note" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Encounter_A" wellness="true" />
       </bpmn:extensionElements>
     </bpmn:task>
 
     <bpmn:task id="EncounterA_Member2_Good" name="Encounter A member 2 (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="last_encounter_note" />
-        <synthea:EncounterContext requiresEncounterContext="true" encounterId="Encounter_A" wellness="true" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="last_encounter_note" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Encounter_A" wellness="true" />
       </bpmn:extensionElements>
     </bpmn:task>
 
@@ -240,17 +240,17 @@
          consistent encounterClass set on both members -->
     <bpmn:task id="EncounterC_Member1_Good" name="Encounter C member 1 (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="last_encounter_note" />
-        <synthea:EncounterContext requiresEncounterContext="true" encounterId="Encounter_C" wellness="false" encounterClass="emergency" encounterCodeSystem="http://snomed.info/sct" encounterCode="50849002" encounterCodeDisplay="Emergency room admission (procedure)" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="last_encounter_note" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Encounter_C" wellness="false" encounterClass="emergency" encounterCodeSystem="http://snomed.info/sct" encounterCode="50849002" encounterCodeDisplay="Emergency room admission (procedure)" />
       </bpmn:extensionElements>
     </bpmn:task>
 
     <bpmn:task id="EncounterC_Member2_Good" name="Encounter C member 2 (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="SetAttribute" />
-        <synthea:SetAttributeConfig attribute="last_encounter_note" />
-        <synthea:EncounterContext requiresEncounterContext="true" encounterId="Encounter_C" wellness="false" encounterClass="emergency" encounterCodeSystem="http://snomed.info/sct" encounterCode="50849002" encounterCodeDisplay="Emergency room admission (procedure)" />
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="last_encounter_note" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Encounter_C" wellness="false" encounterClass="emergency" encounterCodeSystem="http://snomed.info/sct" encounterCode="50849002" encounterCodeDisplay="Emergency room admission (procedure)" />
       </bpmn:extensionElements>
     </bpmn:task>
 
@@ -259,7 +259,7 @@
          omission) -->
     <bpmn:task id="Task_AttrBranch_Good" name="Attribute branch (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Simple" />
+        <synthea:stateTypeConfig stateType="Simple" />
       </bpmn:extensionElements>
       <bpmn:outgoing>Flow_Attr1</bpmn:outgoing>
       <bpmn:outgoing>Flow_Attr2</bpmn:outgoing>
@@ -267,51 +267,51 @@
 
     <bpmn:endEvent id="EndEvent_Attr1">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Terminal" />
+        <synthea:stateTypeConfig stateType="Terminal" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Attr1</bpmn:incoming>
     </bpmn:endEvent>
 
     <bpmn:endEvent id="EndEvent_Attr2">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Terminal" />
+        <synthea:stateTypeConfig stateType="Terminal" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Attr2</bpmn:incoming>
     </bpmn:endEvent>
 
     <bpmn:sequenceFlow id="Flow_Attr1" sourceRef="Task_AttrBranch_Good" targetRef="EndEvent_Attr1">
       <bpmn:extensionElements>
-        <synthea:ProbabilityConfig probabilityAttribute="p_attr_1" probabilityDefault="0.5" />
+        <synthea:probabilityConfig probabilityAttribute="p_attr_1" probabilityDefault="0.5" />
       </bpmn:extensionElements>
     </bpmn:sequenceFlow>
 
     <bpmn:sequenceFlow id="Flow_Attr2" sourceRef="Task_AttrBranch_Good" targetRef="EndEvent_Attr2">
       <bpmn:extensionElements>
-        <synthea:ProbabilityConfig probabilityAttribute="p_attr_2" probabilityDefault="0.5" />
+        <synthea:probabilityConfig probabilityAttribute="p_attr_2" probabilityDefault="0.5" />
       </bpmn:extensionElements>
     </bpmn:sequenceFlow>
 
     <!-- counter-requires-action: CounterConfig has both attribute and action -->
     <bpmn:task id="Task_Counter_Good" name="Counter (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Counter" />
-        <synthea:CounterConfig attribute="chemo_cycles" action="increment" amount="1" />
+        <synthea:stateTypeConfig stateType="Counter" />
+        <synthea:counterConfig attribute="chemo_cycles" action="increment" amount="1" />
       </bpmn:extensionElements>
     </bpmn:task>
 
     <!-- assign-to-attribute-requires-valid-state: attribute set on a ConditionOnset state -->
     <bpmn:intermediateCatchEvent id="ConditionOnset_AssignGood" name="Condition onset with assign (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="254637007" codeDisplay="Non-small cell lung cancer (disorder)" />
-        <synthea:AssignToAttributeConfig attribute="lung_cancer_diagnosis_date" />
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="254637007" codeDisplay="Non-small cell lung cancer (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_diagnosis_date" />
       </bpmn:extensionElements>
     </bpmn:intermediateCatchEvent>
 
     <!-- delay-range-requires-high-value: delayShape="RANGE" with both delayValue and delayValueHigh -->
     <bpmn:intermediateCatchEvent id="Delay_Range_Good" name="Delay range (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Delay" />
-        <synthea:DelayConfig delayShape="RANGE" delayValue="3" delayValueHigh="5" delayUnit="months" />
+        <synthea:stateTypeConfig stateType="Delay" />
+        <synthea:delayConfig delayShape="RANGE" delayValue="3" delayValueHigh="5" delayUnit="months" />
       </bpmn:extensionElements>
       <bpmn:timerEventDefinition />
     </bpmn:intermediateCatchEvent>
@@ -319,71 +319,71 @@
     <!-- referenced-by-attribute-requires-valid-state: attribute set on a Death state -->
     <bpmn:endEvent id="Death_ReferencedGood" name="Death (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Death" />
-        <synthea:ReferencedByAttributeConfig attribute="lung_cancer_diagnosis_date" />
+        <synthea:stateTypeConfig stateType="Death" />
+        <synthea:referencedByAttributeConfig attribute="lung_cancer_diagnosis_date" />
       </bpmn:extensionElements>
     </bpmn:endEvent>
 
     <!-- symptom-config / observation-config / value-config / imaging-study-series / encounter code: a complete example of each -->
     <bpmn:task id="Symptom_Good" name="Symptom (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Symptom" />
-        <synthea:SymptomConfig symptom="Cough" />
-        <synthea:ValueConfig valueShape="RANGE" value="50" valueHigh="100" />
+        <synthea:stateTypeConfig stateType="Symptom" />
+        <synthea:symptomConfig symptom="Cough" />
+        <synthea:valueConfig valueShape="RANGE" value="50" valueHigh="100" />
       </bpmn:extensionElements>
     </bpmn:task>
 
     <bpmn:task id="Observation_Good" name="Observation (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Observation" codeSystem="http://loinc.org" code="8480-6" codeDisplay="Systolic blood pressure" />
-        <synthea:ObservationConfig category="vital-signs" />
-        <synthea:ValueConfig valueShape="RANGE" value="4" valueHigh="8" unit="{score}" decimals="0" />
-        <synthea:EncounterContext requiresEncounterContext="true" encounterId="Encounter_CodeGood" wellness="false" encounterClass="emergency" encounterCodeSystem="http://snomed.info/sct" encounterCode="50849002" encounterCodeDisplay="Emergency room admission (procedure)" />
+        <synthea:stateTypeConfig stateType="Observation" codeSystem="http://loinc.org" code="8480-6" codeDisplay="Systolic blood pressure" />
+        <synthea:observationConfig category="vital-signs" />
+        <synthea:valueConfig valueShape="RANGE" value="4" valueHigh="8" unit="{score}" decimals="0" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Encounter_CodeGood" wellness="false" encounterClass="emergency" encounterCodeSystem="http://snomed.info/sct" encounterCode="50849002" encounterCodeDisplay="Emergency room admission (procedure)" />
       </bpmn:extensionElements>
     </bpmn:task>
 
     <bpmn:task id="Imaging_Good" name="Imaging study with series (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="ImagingStudy" codeSystem="http://snomed.info/sct" code="399208008" codeDisplay="Plain X-ray of chest (procedure)" />
-        <synthea:ImagingStudySeries bodySiteCode="51185008" bodySiteDisplay="Thoracic structure (body structure)" modalityCode="CT" modalityDisplay="Computed Tomography" instanceTitle="CT Image Storage" sopClassCode="1.2.840.10008.5.1.4.1.1.2" sopClassDisplay="CT Image Storage" minInstances="300" maxInstances="500" />
+        <synthea:stateTypeConfig stateType="ImagingStudy" codeSystem="http://snomed.info/sct" code="399208008" codeDisplay="Plain X-ray of chest (procedure)" />
+        <synthea:imagingStudySeries bodySiteCode="51185008" bodySiteDisplay="Thoracic structure (body structure)" modalityCode="CT" modalityDisplay="Computed Tomography" instanceTitle="CT Image Storage" sopClassCode="1.2.840.10008.5.1.4.1.1.2" sopClassDisplay="CT Image Storage" minInstances="300" maxInstances="500" />
       </bpmn:extensionElements>
     </bpmn:task>
 
     <bpmn:task id="Procedure_Duration_Good" name="Procedure with duration (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="399208008" codeDisplay="Plain X-ray of chest (procedure)" />
-        <synthea:ValueConfig valueShape="RANGE" value="0.5" valueHigh="4" unit="hours" />
+        <synthea:stateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="399208008" codeDisplay="Plain X-ray of chest (procedure)" />
+        <synthea:valueConfig valueShape="RANGE" value="0.5" valueHigh="4" unit="hours" />
       </bpmn:extensionElements>
     </bpmn:task>
 
     <bpmn:task id="MedicationOrder_Administration_Good" name="Administered medication (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="MedicationOrder" codeSystem="http://www.nlm.nih.gov/research/umls/rxnorm" code="1049630" codeDisplay="Diazepam 2 MG Oral Tablet" />
-        <synthea:MedicationConfig administration="true" />
+        <synthea:stateTypeConfig stateType="MedicationOrder" codeSystem="http://www.nlm.nih.gov/research/umls/rxnorm" code="1049630" codeDisplay="Diazepam 2 MG Oral Tablet" />
+        <synthea:medicationConfig administration="true" />
       </bpmn:extensionElements>
     </bpmn:task>
 
     <bpmn:task id="CarePlan_Activities_Good" name="Care plan with activities (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="CarePlanStart" codeSystem="http://snomed.info/sct" code="734163000" codeDisplay="Care plan (record artifact)" />
-        <synthea:CarePlanActivity code="133918004" codeDisplay="Comfort measures (regime/therapy)" />
-        <synthea:CarePlanActivity code="243072006" codeDisplay="Cancer education (procedure)" />
+        <synthea:stateTypeConfig stateType="CarePlanStart" codeSystem="http://snomed.info/sct" code="734163000" codeDisplay="Care plan (record artifact)" />
+        <synthea:carePlanActivity code="133918004" codeDisplay="Comfort measures (regime/therapy)" />
+        <synthea:carePlanActivity code="243072006" codeDisplay="Cancer education (procedure)" />
       </bpmn:extensionElements>
     </bpmn:task>
 
     <bpmn:task id="DiagnosticReport_Good" name="Lab panel with contained observations (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="DiagnosticReport" codeSystem="http://loinc.org" code="58410-2" codeDisplay="CBC panel - Blood by Automated count" />
-        <synthea:ReportObservation code="718-7" codeDisplay="Hemoglobin [Mass/volume] in Blood" category="laboratory" unit="g/dL" valueShape="RANGE" value="10" valueHigh="11.9" />
-        <synthea:ReportObservation code="5767-9" codeDisplay="Appearance of Urine" category="laboratory" unit="{nominal}" valueCodeSystem="http://snomed.info/sct" valueCode="7766007" valueCodeDisplay="Cloudy urine (finding)" />
-        <synthea:ReportObservation code="2339-0" codeDisplay="Glucose [Mass/volume] in Blood" category="laboratory" unit="mg/dL" vitalSign="Glucose" />
+        <synthea:stateTypeConfig stateType="DiagnosticReport" codeSystem="http://loinc.org" code="58410-2" codeDisplay="CBC panel - Blood by Automated count" />
+        <synthea:reportObservation code="718-7" codeDisplay="Hemoglobin [Mass/volume] in Blood" category="laboratory" unit="g/dL" valueShape="RANGE" value="10" valueHigh="11.9" />
+        <synthea:reportObservation code="5767-9" codeDisplay="Appearance of Urine" category="laboratory" unit="{nominal}" valueCodeSystem="http://snomed.info/sct" valueCode="7766007" valueCodeDisplay="Cloudy urine (finding)" />
+        <synthea:reportObservation code="2339-0" codeDisplay="Glucose [Mass/volume] in Blood" category="laboratory" unit="mg/dL" vitalSign="Glucose" />
       </bpmn:extensionElements>
     </bpmn:task>
 
     <bpmn:intermediateThrowEvent id="Death_TimeSpanGood" name="Death with a time span (good)">
       <bpmn:extensionElements>
-        <synthea:StateTypeConfig stateType="Death" />
-        <synthea:ValueConfig valueShape="RANGE" value="2" valueHigh="6" unit="years" />
+        <synthea:stateTypeConfig stateType="Death" />
+        <synthea:valueConfig valueShape="RANGE" value="2" valueHigh="6" unit="years" />
       </bpmn:extensionElements>
     </bpmn:intermediateThrowEvent>
 

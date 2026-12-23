@@ -8,14 +8,16 @@ description: Validate a .bpmn file or a custom BPMN extension for BPMN 2.0 confo
 Run the deterministic checks in order and report results per stage. The
 pass/fail decision comes from the tools, never from your own reading.
 
-1. `npm run lint:valid` — bpmnlint (`recommended` + plugin rules) over `examples/valid/` and `examples/lung-cancer/`. Must pass.
+1. `npm run lint:valid` — bpmnlint with the rules of `.bpmnlintrc` (the `synthea` plugin and the converter's own checks) over `examples/valid/` and `examples/lung-cancer/`. Must pass.
 2. `npm run lint:invalid` — over `examples/invalid/`. Must FAIL. This is a negative test proving the rules actually fire; a pass here means a rule is broken.
-3. `npm run roundtrip` — moddle `fromXML`/`toXML` with the custom extension registered. Confirms extension data parses and serialises without warnings or loss.
+3. `npm run roundtrip` — moddle `fromXML`/`toXML` with the custom extension registered. Confirms extension data parses and serialises without warnings or loss, and that no value is read as another one (`negate="1"` would become false).
 4. `npm run xsd` — validates the BPMN **core** against the official BPMN20.xsd.
 
 `npm run validate` chains 1, 3, 4, the generated-XSD checks (5), the conventions check and the converter checks (`npm test` with the golden files, `convert:check`) for the common case, in two stages: `npm run validate:diagram` (is the BPMN a valid input) and `npm run validate:convert` (does the conversion work). Step 2 and `npm run synthea:smoke` run on their own.
 
-5. `npm run xsd:gen:check` and `npm run xsd:ext` — the extension XSD is generated from the moddle descriptor and `extension/model/synthea.values.json`; `xsd:gen:check` confirms the committed copy matches, `xsd:ext` validates the examples against the BPMN core XSD **and** the extension XSD. Both are part of `npm run validate`.
+5. `npm run xsd:gen:check` and `npm run xsd:ext` — the extension XSD is generated from the moddle descriptor and `extension/model/synthea.values.json`; `xsd:gen:check` confirms the committed copy matches, `xsd:ext` validates the examples against the BPMN core XSD **and** the extension XSD, and fails on a name in the `synthea:` namespace that the XSD does not declare. Both are part of `npm run validate`.
+
+For a diagram outside `examples/`, name it: `node tools/lint.mjs <path>...`, and `npm run roundtrip -- <path>...`, `npm run xsd -- <path>...`, `npm run xsd:ext -- <path>...`. A path may be a directory; one that does not exist fails. Without a path these commands read only `examples/`.
 
 ## Scope boundary — state this in every report
 The plain XSD step (4) checks the BPMN core only. Data under

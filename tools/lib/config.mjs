@@ -9,7 +9,8 @@
 // loadDescriptors() fails unless the list is complete and usable:
 //   - every extension/model/*.json is registered (a descriptor that nothing
 //     loads leaves its data untyped: bpmn-moddle keeps it as generic elements,
-//     and every check passes over it);
+//     and every check passes over it); the lists of allowed values next to a
+//     descriptor (*.values.json) are not descriptors;
 //   - every entry resolves (as bpmnlint resolves it: like require() from the
 //     repository root), is a JSON descriptor with a "prefix" and a "uri", and
 //     is listed under its own prefix (the key is the prefix bpmn-moddle
@@ -35,6 +36,8 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const LINT_CONFIG = '.bpmnlintrc';
 /** Where the extension's own descriptors live, relative to the root. */
 export const MODEL_DIR = 'extension/model';
+/** The lists of allowed values next to a descriptor (synthea.values.json); not a descriptor itself. */
+export const VALUES_FILE = /\.values\.json$/i;
 
 /** Thrown by loadDescriptors(); `problems` lists every problem found. */
 export class ConfigError extends Error {
@@ -141,7 +144,7 @@ export function loadDescriptors({ root = ROOT } = {}) {
   if (existsSync(modelDir)) {
     const registered = new Set(entries.map((e) => real(e.file)));
     const models = readdirSync(modelDir, { withFileTypes: true })
-      .filter((e) => (e.isFile() || e.isSymbolicLink()) && /\.json$/i.test(e.name))
+      .filter((e) => (e.isFile() || e.isSymbolicLink()) && /\.json$/i.test(e.name) && !VALUES_FILE.test(e.name))
       .map((e) => join(modelDir, e.name))
       .sort();
     for (const file of models) {

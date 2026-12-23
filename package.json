@@ -40,15 +40,16 @@
   ],
   "scripts": {
     "site": "node tools/build-site.mjs / site",
-    "lint:valid": "bpmnlint \"examples/valid/**/*.bpmn\" \"examples/lung-cancer/**/*.bpmn\"",
+    "lint:valid": "node tools/lint.mjs examples/valid examples/lung-cancer",
     "lint:invalid": "bpmnlint \"examples/invalid/**/*.bpmn\"",
     "roundtrip": "node tools/moddle-roundtrip.mjs",
     "xsd": "bash tools/validate-xsd.sh",
     "xsd:gen": "node tools/moddle-to-xsd.mjs",
-    "xsd:gen:check": "node tools/moddle-to-xsd.mjs --check",
+    "xsd:gen:check": "node tools/moddle-to-xsd.mjs --check --strict",
     "api:gen": "node tools/gen-extension-api.mjs",
     "api:gen:check": "node tools/gen-extension-api.mjs --check",
     "xsd:ext": "node tools/validate-xsd-ext.mjs",
+    "versions": "node tools/check-versions.mjs",
     "conventions": "node tools/check-package-conventions.mjs",
     "jsdoc:check": "node tools/check-jsdoc.mjs",
     "test:consumer": "node tools/test-consumer.mjs",
@@ -65,7 +66,7 @@
     "schema:gen:check": "node tools/gen-module-schema.mjs --check",
     "validate:diagram": "npm run lint:valid && npm run roundtrip && npm run xsd && npm run xsd:gen:check && npm run xsd:ext && npm run api:gen:check",
     "validate:convert": "npm run schema:gen:check && npm test && npm run convert:check",
-    "validate": "npm run validate:diagram && npm run conventions && npm run jsdoc:check && npm run validate:convert",
+    "validate": "npm run validate:diagram && npm run conventions && npm run versions && npm run jsdoc:check && npm run validate:convert",
     "demo": "npm --prefix demo run dev",
     "check:pages": "node tools/build-site.mjs /bpmn-extension-synthea-module/ site",
     "demo:build": "npm --prefix demo run build",
@@ -98,7 +99,7 @@
     "esbuild": "^0.25.12"
   },
   "dependencies": {
-    "bpmn-moddle": "^9.0.1",
+    "bpmn-moddle": "^10.4.0",
     "dmn-moddle": "^12.3.0"
   }
 }

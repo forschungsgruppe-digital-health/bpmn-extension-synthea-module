@@ -201,18 +201,19 @@
 
   <xsd:element name="condition" type="synthea:tCondition"/>
   <xsd:complexType name="tCondition">
-    <xsd:sequence>
-      <xsd:element name="conditions" type="synthea:tCondition" minOccurs="0" maxOccurs="unbounded"/>
-    </xsd:sequence>
+    <xsd:choice minOccurs="0" maxOccurs="unbounded">
+      <xsd:element ref="synthea:condition"/>
+      <xsd:element name="conditions" type="synthea:tCondition"/>
+    </xsd:choice>
     <xsd:attribute name="conditionType" type="synthea:sConditionType"/>
     <xsd:attribute name="attribute" type="xsd:string"/>
     <xsd:attribute name="operator" type="synthea:sAllOperators"/>
     <xsd:attribute name="value" type="xsd:string"/>
-    <xsd:attribute name="negate" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="negate" type="synthea:moddleBoolean" default="false"/>
     <xsd:attribute name="gender" type="synthea:sGender"/>
     <xsd:attribute name="race" type="synthea:sRace"/>
     <xsd:attribute name="category" type="xsd:string"/>
-    <xsd:attribute name="quantity" type="xsd:double"/>
+    <xsd:attribute name="quantity" type="synthea:moddleReal"/>
     <xsd:attribute name="unit" type="synthea:sTimeUnits"/>
     <xsd:attribute name="year" type="xsd:int"/>
     <xsd:attribute name="month" type="xsd:int"/>
@@ -230,9 +231,10 @@
 
   <xsd:element name="guardConfig" type="synthea:tGuardConfig"/>
   <xsd:complexType name="tGuardConfig">
-    <xsd:sequence>
-      <xsd:element name="allow" type="synthea:tCondition" minOccurs="0" maxOccurs="1"/>
-    </xsd:sequence>
+    <xsd:choice minOccurs="0">
+      <xsd:element ref="synthea:condition"/>
+      <xsd:element name="allow" type="synthea:tCondition"/>
+    </xsd:choice>
   </xsd:complexType>
 
   <xsd:element name="submoduleConfig" type="synthea:tSubmoduleConfig"/>
@@ -251,16 +253,16 @@
   <xsd:element name="probabilityConfig" type="synthea:tProbabilityConfig"/>
   <xsd:complexType name="tProbabilityConfig">
     <xsd:attribute name="probabilityKind" type="synthea:sProbabilityKind"/>
-    <xsd:attribute name="probability" type="xsd:double"/>
+    <xsd:attribute name="probability" type="synthea:moddleReal"/>
     <xsd:attribute name="probabilityAttribute" type="xsd:string"/>
-    <xsd:attribute name="probabilityDefault" type="xsd:double"/>
+    <xsd:attribute name="probabilityDefault" type="synthea:moddleReal"/>
   </xsd:complexType>
 
   <xsd:element name="encounterContext" type="synthea:tEncounterContext"/>
   <xsd:complexType name="tEncounterContext">
-    <xsd:attribute name="requiresEncounterContext" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="requiresEncounterContext" type="synthea:moddleBoolean" default="false"/>
     <xsd:attribute name="encounterId" type="xsd:string"/>
-    <xsd:attribute name="wellness" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="wellness" type="synthea:moddleBoolean" default="false"/>
     <xsd:attribute name="encounterClass" type="synthea:sEncounterClass"/>
     <xsd:attribute name="reason" type="xsd:string"/>
     <xsd:attribute name="telemedicinePossibility" type="synthea:sTelemedicinePossibility"/>
@@ -280,7 +282,7 @@
   <xsd:complexType name="tCounterConfig">
     <xsd:attribute name="attribute" type="xsd:string"/>
     <xsd:attribute name="action" type="synthea:sCounterAction"/>
-    <xsd:attribute name="amount" type="xsd:double"/>
+    <xsd:attribute name="amount" type="synthea:moddleReal"/>
   </xsd:complexType>
 
   <xsd:element name="setAttributeConfig" type="synthea:tSetAttributeConfig"/>
@@ -290,14 +292,14 @@
     <xsd:attribute name="value" type="xsd:string"/>
     <xsd:attribute name="valueAttribute" type="xsd:string"/>
     <xsd:attribute name="distribution" type="synthea:sDistributionKind"/>
-    <xsd:attribute name="distributionRound" type="xsd:boolean" default="false"/>
-    <xsd:attribute name="distributionValue" type="xsd:double"/>
-    <xsd:attribute name="distributionMean" type="xsd:double"/>
-    <xsd:attribute name="distributionStandardDeviation" type="xsd:double"/>
-    <xsd:attribute name="distributionMin" type="xsd:double"/>
-    <xsd:attribute name="distributionMax" type="xsd:double"/>
-    <xsd:attribute name="distributionLow" type="xsd:double"/>
-    <xsd:attribute name="distributionHigh" type="xsd:double"/>
+    <xsd:attribute name="distributionRound" type="synthea:moddleBoolean" default="false"/>
+    <xsd:attribute name="distributionValue" type="synthea:moddleReal"/>
+    <xsd:attribute name="distributionMean" type="synthea:moddleReal"/>
+    <xsd:attribute name="distributionStandardDeviation" type="synthea:moddleReal"/>
+    <xsd:attribute name="distributionMin" type="synthea:moddleReal"/>
+    <xsd:attribute name="distributionMax" type="synthea:moddleReal"/>
+    <xsd:attribute name="distributionLow" type="synthea:moddleReal"/>
+    <xsd:attribute name="distributionHigh" type="synthea:moddleReal"/>
   </xsd:complexType>
 
   <xsd:element name="assignToAttributeConfig" type="synthea:tAssignToAttributeConfig"/>
@@ -331,27 +333,27 @@
   <xsd:element name="valueConfig" type="synthea:tValueConfig"/>
   <xsd:complexType name="tValueConfig">
     <xsd:attribute name="valueShape" type="synthea:sValueShape"/>
-    <xsd:attribute name="value" type="xsd:double"/>
-    <xsd:attribute name="valueHigh" type="xsd:double"/>
+    <xsd:attribute name="value" type="synthea:moddleReal"/>
+    <xsd:attribute name="valueHigh" type="synthea:moddleReal"/>
     <xsd:attribute name="unit" type="xsd:string"/>
     <xsd:attribute name="decimals" type="xsd:int"/>
   </xsd:complexType>
 
   <xsd:element name="medicationConfig" type="synthea:tMedicationConfig"/>
   <xsd:complexType name="tMedicationConfig">
-    <xsd:attribute name="administration" type="xsd:boolean" default="false"/>
-    <xsd:attribute name="chronic" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="administration" type="synthea:moddleBoolean" default="false"/>
+    <xsd:attribute name="chronic" type="synthea:moddleBoolean" default="false"/>
   </xsd:complexType>
 
   <xsd:element name="prescriptionConfig" type="synthea:tPrescriptionConfig"/>
   <xsd:complexType name="tPrescriptionConfig">
     <xsd:attribute name="refills" type="xsd:int"/>
-    <xsd:attribute name="asNeeded" type="xsd:boolean" default="false"/>
-    <xsd:attribute name="dosageAmount" type="xsd:double"/>
-    <xsd:attribute name="dosageFrequency" type="xsd:double"/>
-    <xsd:attribute name="dosagePeriod" type="xsd:double"/>
+    <xsd:attribute name="asNeeded" type="synthea:moddleBoolean" default="false"/>
+    <xsd:attribute name="dosageAmount" type="synthea:moddleReal"/>
+    <xsd:attribute name="dosageFrequency" type="synthea:moddleReal"/>
+    <xsd:attribute name="dosagePeriod" type="synthea:moddleReal"/>
     <xsd:attribute name="dosageUnit" type="synthea:sTimeUnits"/>
-    <xsd:attribute name="durationQuantity" type="xsd:double"/>
+    <xsd:attribute name="durationQuantity" type="synthea:moddleReal"/>
     <xsd:attribute name="durationUnit" type="synthea:sTimeUnits"/>
   </xsd:complexType>
 
@@ -371,10 +373,10 @@
   <xsd:complexType name="tAllergyReaction">
     <xsd:attribute name="code" type="xsd:string"/>
     <xsd:attribute name="codeDisplay" type="xsd:string"/>
-    <xsd:attribute name="severityNone" type="xsd:double"/>
-    <xsd:attribute name="severityMild" type="xsd:double"/>
-    <xsd:attribute name="severityModerate" type="xsd:double"/>
-    <xsd:attribute name="severitySevere" type="xsd:double"/>
+    <xsd:attribute name="severityNone" type="synthea:moddleReal"/>
+    <xsd:attribute name="severityMild" type="synthea:moddleReal"/>
+    <xsd:attribute name="severityModerate" type="synthea:moddleReal"/>
+    <xsd:attribute name="severitySevere" type="synthea:moddleReal"/>
   </xsd:complexType>
 
   <xsd:element name="vitalSignConfig" type="synthea:tVitalSignConfig"/>
@@ -420,8 +422,8 @@
     <xsd:attribute name="category" type="synthea:sObservationCategory"/>
     <xsd:attribute name="unit" type="xsd:string"/>
     <xsd:attribute name="valueShape" type="synthea:sValueShape"/>
-    <xsd:attribute name="value" type="xsd:double"/>
-    <xsd:attribute name="valueHigh" type="xsd:double"/>
+    <xsd:attribute name="value" type="synthea:moddleReal"/>
+    <xsd:attribute name="valueHigh" type="synthea:moddleReal"/>
     <xsd:attribute name="decimals" type="xsd:int"/>
     <xsd:attribute name="valueCodeSystem" type="xsd:string"/>
     <xsd:attribute name="valueCode" type="xsd:string"/>
@@ -431,9 +433,25 @@
 
   <xsd:element name="conditionConfig" type="synthea:tConditionConfig"/>
   <xsd:complexType name="tConditionConfig">
-    <xsd:sequence>
-      <xsd:element ref="synthea:condition" minOccurs="0" maxOccurs="1"/>
-    </xsd:sequence>
+    <xsd:choice minOccurs="0">
+      <xsd:element ref="synthea:condition"/>
+    </xsd:choice>
   </xsd:complexType>
+
+  <!-- moddle Boolean: exactly "true" or "false". bpmn-moddle reads any other value, including
+       the xsd:boolean values "1" and "0", as false. -->
+  <xsd:simpleType name="moddleBoolean">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="true"/>
+      <xsd:enumeration value="false"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+
+  <!-- moddle Real: an xsd:double other than INF and -INF, which bpmn-moddle reads as NaN. -->
+  <xsd:simpleType name="moddleReal">
+    <xsd:restriction base="xsd:double">
+      <xsd:pattern value="[+\-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([Ee][+\-]?[0-9]+)?|NaN"/>
+    </xsd:restriction>
+  </xsd:simpleType>
 
 </xsd:schema>

@@ -1,0 +1,37 @@
+{
+  "name": "ChildrenFixture",
+  "uri": "http://example.com/schema/moddle-to-xsd-fixture/children",
+  "prefix": "fx",
+  "xml": {
+    "tagAlias": "lowerCase"
+  },
+  "types": [
+    {
+      "name": "Annotation",
+      "superClass": ["Element"],
+      "properties": [
+        { "name": "category", "type": "String", "isAttr": true },
+        { "name": "note", "type": "Note", "isMany": true },
+        { "name": "tag", "type": "Tag" },
+        { "name": "related", "type": "Note", "isReference": true },
+        { "name": "seeAlso", "type": "Note", "isReference": true, "isMany": true },
+        { "name": "label", "type": "String" }
+      ]
+    },
+    {
+      "name": "Note",
+      "superClass": ["Element"],
+      "properties": [
+        { "name": "id", "type": "String", "isAttr": true, "isId": true },
+        { "name": "text", "type": "String", "isBody": true }
+      ]
+    },
+    {
+      "name": "Tag",
+      "superClass": ["Element"],
+      "properties": [
+        { "name": "name", "type": "String", "isAttr": true }
+      ]
+    }
+  ]
+}

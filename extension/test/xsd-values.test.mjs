@@ -1,7 +1,9 @@
 // The extension XSD is generated from the model and from extension/model/synthea.values.json. Besides
 // the structure it has to refuse a value that is not one of the fixed choices: a state type or
 // condition type that does not exist, a unit that is not a unit of time, an operator or a gender
-// that Synthea does not know. These tests run xmllint on small diagrams against BPMN core + the
+// that Synthea does not know. It has to accept nested conditions under the tag the modeler writes and
+// under the name of the field, and to refuse a boolean or number that would be read as another one.
+// These tests run xmllint on small diagrams against BPMN core + the
 // extension, the way `npm run xsd:ext` does for the examples.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,6 +12,7 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BpmnModdle } from 'bpmn-moddle';
 import { generateXsd, loadValues } from '../../tools/moddle-to-xsd.mjs';
 import { wrap, start, end, task, timer, flow, gateway, stateType, cond } from './helpers.mjs';
 
@@ -70,6 +73,43 @@ test('xsd: operator and gender of a condition', opts, () => {
   assert.equal(validate(guardFlow('<synthea:condition conditionType="Age" operator="&gt;=" quantity="5" unit="years"/>')).ok, true);
   assert.equal(validate(guardFlow('<synthea:condition conditionType="Gender" gender="male"/>')).ok, false);
   assert.equal(validate(guardFlow('<synthea:condition conditionType="Gender" gender="F"/>')).ok, true);
+});
+
+const age = 'conditionType="Age" operator="&gt;=" quantity="18" unit="years"';
+const guard = (inner) => timerDiagram(`<synthea:guardConfig>${inner}</synthea:guardConfig>`);
+
+test('xsd: the condition of a guard, as the modeler writes it', opts, async () => {
+  const moddle = new BpmnModdle({ synthea: descriptor });
+  const condition = moddle.create('synthea:Condition', {
+    conditionType: 'And',
+    conditions: [moddle.create('synthea:Condition', { conditionType: 'Gender', gender: 'F' })]
+  });
+  const guardConfig = moddle.create('synthea:GuardConfig', { allow: condition });
+  const { xml } = await moddle.toXML(guardConfig, { format: false });
+  assert.match(xml, /<synthea:condition conditionType="And"><synthea:condition conditionType="Gender" gender="F" \/><\/synthea:condition>/);
+  const written = validate(timerDiagram(xml.replace(/<\?xml.*?\?>/, '')));
+  assert.equal(written.ok, true, written.message);
+});
+
+test('xsd: a nested condition may carry the name of the field, as bpmn-moddle reads it', opts, () => {
+  assert.equal(validate(guard(`<synthea:allow ${age}/>`)).ok, true);
+  assert.equal(validate(guard(`<synthea:condition conditionType="Or"><synthea:conditions ${age}/><synthea:condition ${age}/></synthea:condition>`)).ok, true);
+  assert.equal(validate(guard(`<synthea:permit ${age}/>`)).ok, false);
+});
+
+test('xsd: a guard has one condition', opts, () => {
+  assert.equal(validate(guard(`<synthea:condition ${age}/><synthea:condition ${age}/>`)).ok, false);
+  assert.equal(validate(guard(`<synthea:condition ${age}/><synthea:allow ${age}/>`)).ok, false);
+});
+
+test('xsd: a boolean is "true" or "false", a number has a point', opts, () => {
+  const condition = (attribute) => validate(guardFlow(`<synthea:condition conditionType="True" ${attribute}/>`));
+  for (const attribute of ['negate="true"', 'negate="false"', 'quantity="0.3"', 'quantity="-1"', 'quantity="1e3"']) {
+    assert.equal(condition(attribute).ok, true, attribute);
+  }
+  for (const attribute of ['negate="1"', 'negate="TRUE"', 'quantity="0,3"', 'quantity="INF"']) {
+    assert.equal(condition(attribute).ok, false, attribute);
+  }
 });
 
 test('xsd: the enumerations of the model are no longer free text, and are not elements either', () => {

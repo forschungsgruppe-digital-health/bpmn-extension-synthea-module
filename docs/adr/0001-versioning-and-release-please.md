@@ -34,7 +34,8 @@ the XSD, applied automatically by Release Please — and we leave the namespace
   derives from the descriptor (and the drift guard `xsd:gen:check` ties them
   together).
 - `release-please-config.json` lists `extra-files` so one release bumps, in
-  lockstep: the lint-plugin `package.json` (json updater), the descriptor's
+  lockstep: the lint-plugin `package.json` (json updater) and its entry in
+  `package-lock.json` (json updater), the descriptor's
   `version` (json updater), and the XSD line (generic updater) — alongside the
   root `package.json` it already owned.
 - The namespace `uri` is changed **by hand only**, as a deliberate breaking
