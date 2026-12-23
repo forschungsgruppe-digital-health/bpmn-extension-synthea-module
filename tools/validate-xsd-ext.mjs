@@ -15,7 +15,7 @@
 // extension XSD is generated on the fly from the moddle descriptor, so it can
 // never drift from the source of truth here.
 //
-// Requires: xmllint (libxml2-utils) and a prior `npm install`.
+// Requires: xmllint (libxml2-utils) and a prior `npm ci`.
 import { readFileSync, writeFileSync, mkdtempSync, existsSync, globSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -29,7 +29,7 @@ const bpmnXsd = fileURLToPath(
   new URL('../node_modules/bpmn-moddle/resources/bpmn/xsd/BPMN20.xsd', import.meta.url)
 );
 if (!existsSync(bpmnXsd)) {
-  console.error(`BPMN20.xsd not found at ${bpmnXsd}. Run 'npm install' first.`);
+  console.error(`BPMN20.xsd not found at ${bpmnXsd}. Run 'npm ci' first.`);
   process.exit(1);
 }
 

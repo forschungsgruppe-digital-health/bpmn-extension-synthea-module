@@ -7,7 +7,7 @@
 // and serialises back without warnings or loss. It is the check that actually
 // covers your <extensionElements>, which the XSD does not.
 //
-// Requires Node >= 22 (uses fs.globSync) and a prior `npm install`.
+// Requires Node >= 22 (uses fs.globSync) and a prior `npm ci`.
 import { readFileSync, globSync } from 'node:fs';
 import BpmnModdle from 'bpmn-moddle';
 

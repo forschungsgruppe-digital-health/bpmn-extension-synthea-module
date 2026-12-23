@@ -89,9 +89,9 @@ Veröffentlichung liegt bei den Autor:innen.
 Requires Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git
+git clone -b dev https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git
 cd bpmn-extension-synthea-module
-npm install
+npm ci
 
 npm run demo        # the modeler with the extension, in the browser
 npm run validate    # all checks (lint, round trip, XSD, tests, converter)
@@ -179,7 +179,7 @@ Exclusive gateways with probabilities or conditions on their flows, timers, call
 ## Contributing
 
 ```bash
-npm install
+npm ci
 npm run validate
 ```
 

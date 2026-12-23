@@ -15,7 +15,7 @@ You need Node.js 22 or newer. Java is only needed to run the converted modules i
 ```bash
 git clone -b dev https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git
 cd bpmn-extension-synthea-module
-npm install
+npm ci
 npm run demo        # the modeler with the extension, at http://localhost:5173/modeler/
 npm run validate    # all checks; run it before every commit
 ```

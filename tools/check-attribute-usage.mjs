@@ -10,7 +10,7 @@
 // so a modeler can visually confirm a shared name is deliberate rather
 // than an accidental collision between two unrelated attributes.
 //
-// Requires Node >= 22 (uses fs.globSync) and a prior `npm install`.
+// Requires Node >= 22 (uses fs.globSync) and a prior `npm ci`.
 import { readFileSync, globSync } from 'node:fs';
 import BpmnModdle from 'bpmn-moddle';
 

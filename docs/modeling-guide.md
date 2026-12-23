@@ -52,7 +52,7 @@ converting many files at once and for running Synthea:
 ```bash
 git clone -b dev https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git
 cd bpmn-extension-synthea-module
-npm install
+npm ci
 npm run demo        # the same modeler, served locally
 ```
 

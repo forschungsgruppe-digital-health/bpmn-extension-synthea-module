@@ -7,7 +7,7 @@ convention.
 ## Development Setup
 
 ```bash
-npm install        # Node 22+; sets up the workspaces (lint plugin + demo)
+npm ci             # Node 22+; sets up the workspaces (lint plugin + demo)
 npm run validate   # every automated check, see docs/validator-overview.md
 npm run demo       # optional: interactive modeler playground at http://localhost:5173/modeler/
 ```
@@ -45,6 +45,12 @@ a deliberately broken one in `examples/invalid/`.
 - Record non-obvious architectural decisions as an ADR under `docs/adr/`.
 
 ## Dependencies and Actions
+
+### Lockfile
+
+`npm ci` installs exactly the versions in the committed `package-lock.json`; CI, the `Dockerfile` and
+the dev container install the same way. Add or change a dependency with `npm install` and commit
+`package.json` and `package-lock.json` together. `docs-site/` has a lockfile of its own.
 
 ### Pinned Actions
 
