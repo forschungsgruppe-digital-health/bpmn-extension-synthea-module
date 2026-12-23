@@ -57,7 +57,7 @@ export async function convert(inputs, { strict = false, fuse = false } = {}) {
     }
     for (const w of parsed.warnings) diag.error('PARSE_WARNING', w, { module: fileBase });
 
-    convertDefinitions(parsed.definitions, fileBase, diag, modules, { strict, fuse, decisions });
+    convertDefinitions(parsed.definitions, fileBase, diag, modules, { strict, fuse, decisions, misread: parsed.misread });
   }
 
   checkEncountersAcrossSubprocesses(modules, diag);
@@ -82,11 +82,16 @@ export async function convert(inputs, { strict = false, fuse = false } = {}) {
  * @param {string} fileBase the module name of the file (see `fileBaseFor`)
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  * @param {object[]} modules receives the finished modules (one per process in the file)
- * @param {{strict?: boolean, fuse?: boolean, decisions?: Map<string, object>}} [options] as for `convert`;
- *   without `decisions` (the lint sees one diagram only) business rule tasks are not expanded
+ * @param {{strict?: boolean, fuse?: boolean, decisions?: Map<string, object>, misread?: {owner: object, message: string}[]}} [options]
+ *   as for `convert`; without `decisions` (the lint sees one diagram only) business rule tasks are not expanded;
+ *   `misread`: the attributes that were read as another value (see `parseBpmn`)
  */
-export function convertDefinitions(definitions, fileBase, diag, modules, { strict = false, fuse = false, decisions } = {}) {
-  for (const module of buildModules(definitions, fileBase, diag)) {
+export function convertDefinitions(definitions, fileBase, diag, modules, { strict = false, fuse = false, decisions, misread = [] } = {}) {
+  const built = buildModules(definitions, fileBase, diag);
+  for (const { owner, message } of misread) {
+    diag.error('VALUE_MISREAD', message, { module: moduleOf(owner, built)?.fileBase ?? fileBase, element: owner.id, label: owner.name });
+  }
+  for (const module of built) {
     expandDecisions(module, decisions, diag);
     resolveStates(module, diag);
     synthesizeEncounters(module, diag);
@@ -115,6 +120,15 @@ export function convertDefinitions(definitions, fileBase, diag, modules, { stric
     modules.push(module);
 
   }
+}
+
+// The module an element ends up in: that of the innermost process or sub-process that became one.
+function moduleOf(element, modules) {
+  for (let el = element; el; el = el.$parent) {
+    const module = modules.find((m) => m.processId === el.id);
+    if (module) return module;
+  }
+  return undefined;
 }
 
 /**

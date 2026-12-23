@@ -17,7 +17,9 @@ The converter collects errors, warnings and notes, each with a code and the elem
 first problem. A module with an error is not written; `--strict` also refuses incomplete modules.
 
 The lint runs the converter's own checks (`lib/converter-check.js`), so a diagram that passes the
-lint converts without an error (`extension/test/lint-contract.test.mjs`). In the modeler, lint and
+lint converts without an error (`extension/test/lint-contract.test.mjs`), apart from a boolean or
+number the XML parser reads as another value (`VALUE_MISREAD`), which the lint cannot see and the
+round trip and the extension XSD report. In the modeler, lint and
 conversion messages appear in the properties panel ([chapter 6](06_runtime_view.md)).
 
 ## Validation

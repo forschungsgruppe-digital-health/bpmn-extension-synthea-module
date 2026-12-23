@@ -96,6 +96,7 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | File | Covers |
 |---|---|
 | `convert.test.mjs` | converter behavior and its error cases |
+| `misread.test.mjs` | a boolean or number that `bpmn-moddle` reads as another value than the file says is an error |
 | `matrix.test.mjs` | keeps [extension-matrix.md](extension-matrix.md) and the behavior of panel and converter together |
 | `coverage.test.mjs` | which Synthea v4.0.0 state and transition classes the converter covers |
 | `complete.test.mjs` | for every offered state type a fully filled example converts strictly and every state has all required fields |
