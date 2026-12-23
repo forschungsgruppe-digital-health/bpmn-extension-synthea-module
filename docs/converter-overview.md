@@ -103,6 +103,16 @@ Neither is part of `validate`.
 
 Every module the converter writes carries a `remarks` entry that names the Synthea version it was built against ("... built against Synthea v4.0.0."). A file that is passed on therefore says which Synthea it was made for. The version comes from `extension/src/converter/synthea-target.json`; [Updating Synthea](updating-synthea.md) lists where to change it.
 
+Every module also carries `gmf_version: 2`, the highest version of the Generic Module Framework that Synthea v4.0.0 accepts. The engine only uses it to refuse newer modules.
+
+## Opening the Modules in the Synthea Module Builder
+
+The [Synthea Module Builder](https://synthetichealth.github.io/module-builder/) opens the converted modules: **Open Module**, then drop the `.json` file or use **Paste JSON**. Checked by hand on 2026-12-23 with the four modules of the lung cancer example: no warning, and what **Download** would save is the text the converter wrote. This is not part of `validate` or CI.
+
+- **One file at a time.** A `CallSubmodule` state shows the path of its submodule, but the builder does not open the submodule from there, and the column "Module" of its list "Related Modules" stays empty for it (for Synthea's own modules too). Open each file of the pathway separately.
+- **Rename a downloaded submodule.** The builder names the file after the module's `name`, not after the file you opened: `symptom_check_submodule.json` ("Symptom Check") is saved as `symptom_check.json`. Give it its old name and folder back, or the `CallSubmodule` path no longer finds it.
+- **Changes do not come back.** There is no import from Synthea to BPMN ([Limitations](limitations.md#4-cannot-be-modeled)). Use the builder to look at a module; change the diagram and convert again.
+
 ## Related
 
 - [validator-overview.md](validator-overview.md): the checks that `npm run validate` runs, including `npm test` with the golden files and `convert:check`.
