@@ -41,6 +41,7 @@ Codex and Copilot through `.agents/skills` (both symlinks to `skills/`). See `sk
 - Never report "XSD passed" as "extension valid" — the XSD does not cover `<extensionElements>`.
 - Never hand-edit the version in `package.json` or `.release-please-manifest.json`; Release Please owns it.
 - Never publish the package anywhere (it is `private`) without an explicit request.
+- Never put details of a vulnerability that is not public yet, or a leaked secret, into an issue, a PR or a commit message; `SECURITY.md` says where to report it.
 
 ## Commits & releases
 Use [Conventional Commits](https://www.conventionalcommits.org/): `fix:` → patch,
@@ -58,4 +59,5 @@ into a release PR; merging it tags a release. Nothing is published to npm. See `
 - What each step of `validate` covers: `docs/validator-overview.md`
 - Bundled lint rules for the package: after a change to a rule, the converter or the descriptor run `npm run lint:pack` and commit `extension/lint/lint-config.js` (a test in `npm test` fails when it is stale)
 - Conventions: `npm run conventions`
+- Changes in the template this repository was created from (needs the network, not part of `validate`): `npm run template:status` lists them and changes nothing; ask before running `npm run template:update`, and never edit `.template.json` by hand (`CONTRIBUTING.md`, *Changes in the Template*)
 - BPMN → Synthea converter (`docs/bpmn2gmf-concept.md`): tests `npm test`; convert the real pathways (must pass, strict) `npm run convert:check`; write the modules `npm run bpmn2gmf -- examples/lung-cancer --out-dir out/modules` (`--fuse-gateways` for fewer Simple states, `--strict` to refuse incomplete modules); the golden files `extension/test/golden/` pin the converted modules (rewrite with `UPDATE_GOLDEN=1 npm test`); run them in a real Synthea (needs Java + the release jar, not part of `validate`) `npm run synthea:smoke -- <synthea-with-dependencies.jar>`

@@ -12,11 +12,12 @@ ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 WORKDIR /app
 
-# Install first (own layer, cached until a package.json changes).
-COPY package.json ./
+# Install first (own layer, cached until a package.json or the lockfile changes): exactly the versions
+# in package-lock.json, the ones the checks ran with.
+COPY package.json package-lock.json .npmrc ./
 COPY demo/package.json demo/
 COPY extension/lint/bpmnlint-plugin-synthea/package.json extension/lint/bpmnlint-plugin-synthea/
-RUN npm install --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 
 COPY . .
 

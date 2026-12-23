@@ -78,7 +78,7 @@ Veröffentlichung liegt bei den Autor:innen.
 | **Lint plugin** | `extension/lint/bpmnlint-plugin-synthea/` | 33 [bpmnlint](https://github.com/bpmn-io/bpmnlint) rules that catch mistakes while modeling: probability sums over 1, inconsistent encounter groups, missing fields. See [docs/lint-rules.md](docs/lint-rules.md). |
 | **Converter** | `extension/src/converter/` | Turns the BPMN files into Synthea GMF JSON and checks the result. |
 | **Example pathway** | `examples/lung-cancer/` | The Synthea lung cancer pathway: a main module, three submodules called through call activities, and three DMN decision tables. |
-| **Tests** | `extension/test/` | `npm test`: converter, lint rules, properties panel, and the golden files of the example pathway. |
+| **Tests** | `extension/test/`, `tools/test/` | `npm test`: converter, lint rules, properties panel, and the golden files of the example pathway; setup of the repository and its tools. |
 | **Checks and build scripts** | `tools/` | What `npm run validate` runs besides the tests (round trip, XSD, conventions), the generators of the XSD and the module schema, the site build. |
 | **Drafts** | `examples/drafts/` | The first draft diagrams (v0.1), kept to show where the models started. |
 | **Demo** | `demo/` | A bpmn-js modeler with the extension, for trying it by hand. Not published. |
@@ -89,9 +89,9 @@ Veröffentlichung liegt bei den Autor:innen.
 Requires Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git
+git clone -b dev https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git
 cd bpmn-extension-synthea-module
-npm install
+npm ci
 
 npm run demo        # the modeler with the extension, in the browser
 npm run validate    # all checks (lint, round trip, XSD, tests, converter)
@@ -175,11 +175,12 @@ Exclusive gateways with probabilities or conditions on their flows, timers, call
 | [docs/adr/](docs/adr/) | Architecture decisions (versioning, encounter scope, DMN tables) |
 | [examples/lung-cancer/README.md](examples/lung-cancer/README.md) | The example pathway and how it converts |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) | Contributing, and the rules for AI coding agents |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability, and which version gets fixes |
 
 ## Contributing
 
 ```bash
-npm install
+npm ci
 npm run validate
 ```
 

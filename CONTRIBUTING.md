@@ -4,10 +4,13 @@ Thanks for contributing. This project enforces conformance automatically, so
 most rules are checked for you — keep the pipeline green and follow the commit
 convention.
 
+Found a vulnerability that is not public yet, or a leaked secret? Report it
+privately as described in [`SECURITY.md`](SECURITY.md), not in an issue or pull request.
+
 ## Development Setup
 
 ```bash
-npm install        # Node 22+; sets up the workspaces (lint plugin + demo)
+npm ci             # Node 22+; sets up the workspaces (lint plugin + demo)
 npm run validate   # every automated check, see docs/validator-overview.md
 npm run demo       # optional: interactive modeler playground at http://localhost:5173/modeler/
 ```
@@ -28,7 +31,7 @@ engine run (`synthea:smoke`) run on their own. The commands you will use most:
 | `npm run api:gen` | regenerate `docs/extension-api-types.md` after a change to the descriptor (checked in `validate`) |
 | `npm run jsdoc:check` | every source file and exported symbol in `extension/src/` has JSDoc |
 | `npm run conventions` | `package.json` follows the bpmn.io conventions (name, `type: module`, `bpmn-js` only as a peer dependency) |
-| `npm test` | all tests in `extension/test/`: converter, lint rules, panel, golden files |
+| `npm test` | all tests: `extension/test/` (converter, lint rules, panel, golden files) and `tools/test/` (repository setup and tools; `npm run test:tools` runs only these) |
 | `npm run convert:check` | the real pathways in `examples/lung-cancer/` convert strictly (`--strict`) |
 | `npm run synthea:smoke` | (optional, needs Java) run the converted modules in a Synthea jar; not part of `validate` |
 | `npm run demo` | (optional) interactive modeler playground — not a pass/fail gate |
@@ -40,8 +43,74 @@ a deliberately broken one in `examples/invalid/`.
 
 - Branch from `dev`; keep PRs focused.
 - `npm run validate` must pass locally before opening the PR.
-- CI (`.github/workflows/validate.yml`) re-runs every check on the PR.
+- CI (`.github/workflows/validate.yml`) re-runs every check on the PR. Its last job, `validate`,
+  passes only if every other job passed; it is the check to require in a branch rule.
+- With a merge commit, Release Please reads every commit of the pull request and also its title, which
+  GitHub writes into the merge commit. Give the title a type that the changelog shows
+  (`changelog-sections` in `release-please-config.json`) only if it should be an entry of its own.
+  With a squash merge only the title counts.
 - Record non-obvious architectural decisions as an ADR under `docs/adr/`.
+
+## Dependencies and Actions
+
+### Lockfile
+
+`npm ci` installs exactly the versions in the committed `package-lock.json`; CI, the `Dockerfile` and
+the dev container install the same way. Add or change a dependency with `npm install` and commit
+`package.json` and `package-lock.json` together. `docs-site/` has a lockfile of its own.
+
+Dependabot (`.github/dependabot.yml`) opens weekly pull requests against `dev` for both lockfiles and
+for the actions. GitHub reads that file from the default branch, so a change to it also goes to
+`main`. `validate.yml` runs `npm audit --audit-level=high` on the root lockfile after the checks. A new
+advisory can turn a pull request red that changed no dependency: run `npm audit` locally and update
+the package in a `build(deps): …` commit.
+
+### Pinned Actions
+
+Every action in `.github/workflows/` is referenced by the full commit SHA of a release, with that
+release in a comment (`uses: actions/checkout@<40-character sha> # v7.0.1`), because a tag can be
+moved to other code. `npm test` (`tools/test/action-pins.test.mjs`) fails on a reference without a
+SHA or without the comment, and when one action is pinned to two versions. To change an action by
+hand, look up the commit of the full release tag and update every reference together:
+
+```bash
+gh api repos/actions/checkout/commits/v7.0.1 --jq .sha
+```
+
+Workflows get read-only rights (`permissions: contents: read`); a job that needs more declares it
+itself. A checkout sets `persist-credentials: false` unless a later step pushes with git.
+
+### Node.js Versions
+
+`.nvmrc` holds the Node.js major the repository runs on (22): the workflows read it, and the dev
+container image and the `Dockerfile` name the same one. `validate.yml` runs the checks on that
+version and on 24. `npm test` (`tools/test/node-versions.test.mjs`) fails when these places differ,
+so change them together.
+
+### Changes in the Template
+
+This repository was created from
+[bpmn-extension-template](https://github.com/forschungsgruppe-digital-health/bpmn-extension-template).
+Later changes there do not arrive by themselves:
+
+- `npm run template:status` lists what the template has changed since the commit in `.template.json`,
+  which of these files were changed here too, and which protections the files here lack. It changes
+  nothing.
+- The workflow `template-status` runs the same comparison on every push to `dev` and keeps one issue
+  about it. Close the issue if the changes are not wanted: it stays closed until the template changes
+  again. GitHub offers its weekly schedule and the manual start only for a copy of the workflow on
+  the default branch.
+- `npm run template:update` merges the changes on a new branch, without committing. This repository
+  has moved far from the template, so most files conflict. Usually it is less work to take over by
+  hand what fits and then to record that everything up to now has been looked at:
+
+  ```bash
+  npm run template:update -- --record
+  ```
+
+  Commit `.template.json` together with the changes; never edit it by hand. The guide of the template
+  describes the
+  [whole procedure](https://github.com/forschungsgruppe-digital-health/bpmn-extension-template/blob/main/docs/using-the-template.md#getting-later-template-changes).
 
 ## Commit Messages — Conventional Commits
 
@@ -86,6 +155,13 @@ Release-As: 1.0.0
    `CHANGELOG.md`.
 3. When you merge that release PR, Release Please tags the commit and creates a
    GitHub Release.
+
+Release Please runs only after all checks of `validate.yml` have passed on the pushed commit (job
+`verify` in `release-please.yml`). If a check fails, that run tags nothing. After a transient failure,
+such as a network error, re-run the failed jobs. Otherwise fix the cause on `dev`, but note that a
+release that is still pending always gets its tag on the merge commit of its release PR: the next run
+that passes sets it there, without the fix, which then comes with the following release. So merge a
+release PR only after its own checks have passed.
 
 After merging a release PR, run the checks again and update `docs/status.md` (date, version,
 checked commit, open points) in a `docs:` commit. It belongs to the open issue "Project Status and Handover".

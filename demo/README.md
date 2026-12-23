@@ -65,7 +65,7 @@ The two slots are the whole mental model: **`moddleExtensions` is the data layer
 From the repo root (deps are installed once via the workspace):
 
 ```bash
-npm install        # installs this demo too (it is an npm workspace)
+npm ci             # installs this demo too (it is an npm workspace)
 npm run demo       # vite dev server → http://localhost:5173/modeler/
 ```
 
@@ -76,7 +76,7 @@ Or from here: `npm run dev` / `npm run build` / `npm run preview`.
 - **Locally** — `npm run demo`.
 - **Dev container / GitHub Codespaces** — `.devcontainer/` installs everything
   and auto-starts this server on a forwarded port (zero local setup). The preview
-  opens on port 5173 once `npm install` finishes; on a cold first boot it may be
+  opens on port 5173 once `npm ci` finishes; on a cold first boot it may be
   briefly unavailable while dependencies install.
 - **Docker** — `docker compose up` in the repo root runs this dev server in a
   container; `http://localhost:5173/` leads to the modeler.

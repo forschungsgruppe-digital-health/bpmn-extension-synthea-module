@@ -8,7 +8,7 @@
 # validated here. Their correctness is covered by the moddle round-trip
 # (tools/moddle-roundtrip.mjs) and the bpmnlint plugin.
 #
-# Requires: xmllint (libxml2-utils) and a prior `npm install`.
+# Requires: xmllint (libxml2-utils) and a prior `npm ci`.
 set -euo pipefail
 
 XSD="node_modules/bpmn-moddle/resources/bpmn/xsd/BPMN20.xsd"
@@ -19,7 +19,7 @@ if ! command -v xmllint >/dev/null 2>&1; then
 fi
 
 if [ ! -f "$XSD" ]; then
-  echo "BPMN20.xsd not found at $XSD. Run 'npm install' first." >&2
+  echo "BPMN20.xsd not found at $XSD. Run 'npm ci' first." >&2
   exit 1
 fi
 

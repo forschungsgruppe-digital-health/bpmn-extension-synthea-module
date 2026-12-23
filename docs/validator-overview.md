@@ -38,7 +38,7 @@ The contract between the two is the first stage: a diagram that passes it conver
 | # | Check | Command and files | What it covers |
 |---|---|---|---|
 | 8 | Module schema | `schema:gen:check`: `tools/gen-module-schema.mjs --check` (writes `extension/src/converter/module.schema.json` from `required-fields.mjs`) | the structure of every state; `--check` fails if the stored schema has drifted (see [Structure](#structure-of-a-module-the-json-schema)) |
-| 9 | Tests | `test` (`npm test`): `extension/test/*.test.mjs` (with `helpers.mjs` and `lint-helper.mjs`) | the converter in `extension/src/converter/`, the lint rules, the panel, and the golden files of `examples/lung-cancer/` (see [Tests](#tests)) |
+| 9 | Tests | `test` (`npm test`): `extension/test/*.test.mjs` (with `helpers.mjs` and `lint-helper.mjs`), `tools/test/*.test.mjs` | the converter in `extension/src/converter/`, the lint rules, the panel, and the golden files of `examples/lung-cancer/` (see [Tests](#tests)); the setup of the repository and its tools |
 | 10 | Converter check | `convert:check`: `extension/src/converter/cli.mjs examples/lung-cancer --check --strict` | `examples/lung-cancer/` converts strictly, nothing is written |
 
 The converter checks its own output while it converts (`verify.mjs`, `verify-flow.mjs`, and `codes.mjs` for the code system of each state type). Steps 9 and 10 run those checks, and a module with an error is not written.
@@ -46,6 +46,7 @@ The converter checks its own output while it converts (`verify.mjs`, `verify-flo
 ### Not Part of `validate`
 
 - `lint:invalid` is the opposite of step 1: the files in `examples/invalid/` must keep failing. CI runs it as a separate step.
+- `npm audit --audit-level=high` runs in CI after the checks: known vulnerabilities in the dependencies of the root lockfile.
 - `npm run synthea:smoke` (`tools/synthea-smoke.mjs`) starts the real Synthea engine (needs Java and `synthea-with-dependencies.jar`) and fails if Synthea cannot load a module or find a submodule.
 - `npm run check:attributes` (`tools/check-attribute-usage.mjs`) lists which attribute names occur in which files. Synthea attributes have no namespace: the same name in two modules is the same attribute.
 
@@ -81,7 +82,7 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 
 ## Tests
 
-`npm test` runs every `extension/test/*.test.mjs`.
+`npm test` runs every `extension/test/*.test.mjs` and `tools/test/*.test.mjs`.
 
 | File | Covers |
 |---|---|
@@ -93,6 +94,10 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `verify-flow.test.mjs` | the order checks of `verify-flow.mjs` on plain module JSON: one module that passes and one that is reported per rule |
 | `golden.test.mjs` | the `examples/lung-cancer/` files convert to exactly the modules in `golden/` |
 | `lung-cancer.test.mjs` | two facts about the converted pathway: the treatment cycle never returns, every call of the anemia module follows an `EncounterEnd` |
+| `tools/test/action-pins.test.mjs` | every GitHub Action is pinned to the commit of a release |
+| `tools/test/validate-workflow.test.mjs` | the CI job `validate` cannot be skipped and passes only if every other job passed |
+| `tools/test/template-changes.test.mjs` | the commands that compare this repository with its template and take changes over (skipped where git is missing) |
+| `tools/test/node-versions.test.mjs` | `.nvmrc`, the workflows, the dev container and the `Dockerfile` name the same Node.js version |
 
 ## What Is Not Automated
 
