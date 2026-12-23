@@ -4,6 +4,9 @@ Thanks for contributing. This project enforces conformance automatically, so
 most rules are checked for you — keep the pipeline green and follow the commit
 convention.
 
+Found a vulnerability that is not public yet, or a leaked secret? Report it
+privately as described in [`SECURITY.md`](SECURITY.md), not in an issue or pull request.
+
 ## Development Setup
 
 ```bash

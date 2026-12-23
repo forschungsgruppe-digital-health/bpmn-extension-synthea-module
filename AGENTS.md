@@ -41,6 +41,7 @@ Codex and Copilot through `.agents/skills` (both symlinks to `skills/`). See `sk
 - Never report "XSD passed" as "extension valid" — the XSD does not cover `<extensionElements>`.
 - Never hand-edit the version in `package.json` or `.release-please-manifest.json`; Release Please owns it.
 - Never publish the package anywhere (it is `private`) without an explicit request.
+- Never put details of a vulnerability that is not public yet, or a leaked secret, into an issue, a PR or a commit message; `SECURITY.md` says where to report it.
 
 ## Commits & releases
 Use [Conventional Commits](https://www.conventionalcommits.org/): `fix:` → patch,

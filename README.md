@@ -175,6 +175,7 @@ Exclusive gateways with probabilities or conditions on their flows, timers, call
 | [docs/adr/](docs/adr/) | Architecture decisions (versioning, encounter scope, DMN tables) |
 | [examples/lung-cancer/README.md](examples/lung-cancer/README.md) | The example pathway and how it converts |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) | Contributing, and the rules for AI coding agents |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability, and which version gets fixes |
 
 ## Contributing
 
