@@ -96,6 +96,7 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `lung-cancer.test.mjs` | two facts about the converted pathway: the treatment cycle never returns, every call of the anemia module follows an `EncounterEnd` |
 | `tools/test/action-pins.test.mjs` | every GitHub Action is pinned to the commit of a release |
 | `tools/test/validate-workflow.test.mjs` | the CI job `validate` cannot be skipped and passes only if every other job passed |
+| `tools/test/template-changes.test.mjs` | the commands that compare this repository with its template and take changes over (skipped where git is missing) |
 | `tools/test/node-versions.test.mjs` | `.nvmrc`, the workflows, the dev container and the `Dockerfile` name the same Node.js version |
 
 ## What Is Not Automated

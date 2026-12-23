@@ -69,7 +69,9 @@
     "demo": "npm --prefix demo run dev",
     "check:pages": "node tools/build-site.mjs /bpmn-extension-synthea-module/ site",
     "demo:build": "npm --prefix demo run build",
-    "lint:pack": "node tools/pack-lint-config.mjs"
+    "lint:pack": "node tools/pack-lint-config.mjs",
+    "template:status": "node tools/template-status.mjs",
+    "template:update": "node tools/template-update.mjs"
   },
   "peerDependencies": {
     "@bpmn-io/properties-panel": ">=3",

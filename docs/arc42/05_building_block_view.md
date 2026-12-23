@@ -43,8 +43,8 @@ GitHub Pages serves.
 | Modeler demo | `demo/` | A bpmn-js modeler with the extension, the live lint and the converter panel. Built into `/modeler/` of the site. Not a pass/fail gate. |
 | Documentation site | `docs-site/` | Starlight site; `scripts/sync-docs.mjs` turns the guides in `docs/` into its pages. |
 | Examples | `examples/` | `valid/` and `invalid/` fixtures for the lint, the real lung cancer pathway in `lung-cancer/` (checked against golden files), the first drafts in `drafts/`, and `consumer/`, a minimal project that installs the packed package. |
-| Tests | `extension/test/` | `npm test`: converter, lint rules, panel, diagnostics, label breaks, annotation switch, golden files of the lung cancer modules. |
-| Tools | `tools/` | Deterministic checks and generators run by `npm run validate`, the site build, the test data script and the Synthea smoke run. |
+| Tests | `extension/test/` | `npm test`: converter, lint rules, panel, diagnostics, label breaks, annotation switch, golden files of the lung cancer modules. `tools/test/` (also `npm test`): setup of the repository and its tools. |
+| Tools | `tools/` | Deterministic checks and generators run by `npm run validate`, the site build, the test data script, the Synthea smoke run and the comparison with the template this repository was created from. |
 
 ## Level 2: The Extension Package
 

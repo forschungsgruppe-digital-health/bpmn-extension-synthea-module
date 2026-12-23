@@ -83,6 +83,31 @@ container image and the `Dockerfile` name the same one. `validate.yml` runs the 
 version and on 24. `npm test` (`tools/test/node-versions.test.mjs`) fails when these places differ,
 so change them together.
 
+### Changes in the Template
+
+This repository was created from
+[bpmn-extension-template](https://github.com/forschungsgruppe-digital-health/bpmn-extension-template).
+Later changes there do not arrive by themselves:
+
+- `npm run template:status` lists what the template has changed since the commit in `.template.json`,
+  which of these files were changed here too, and which protections the files here lack. It changes
+  nothing.
+- The workflow `template-status` runs the same comparison on every push to `dev` and keeps one issue
+  about it. Close the issue if the changes are not wanted: it stays closed until the template changes
+  again. GitHub offers its weekly schedule and the manual start only for a copy of the workflow on
+  the default branch.
+- `npm run template:update` merges the changes on a new branch, without committing. This repository
+  has moved far from the template, so most files conflict. Usually it is less work to take over by
+  hand what fits and then to record that everything up to now has been looked at:
+
+  ```bash
+  npm run template:update -- --record
+  ```
+
+  Commit `.template.json` together with the changes; never edit it by hand. The guide of the template
+  describes the
+  [whole procedure](https://github.com/forschungsgruppe-digital-health/bpmn-extension-template/blob/main/docs/using-the-template.md#getting-later-template-changes).
+
 ## Commit Messages — Conventional Commits
 
 Releases and version bumps are automated by
