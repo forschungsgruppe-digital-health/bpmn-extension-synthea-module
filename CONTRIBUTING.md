@@ -45,6 +45,10 @@ a deliberately broken one in `examples/invalid/`.
 - `npm run validate` must pass locally before opening the PR.
 - CI (`.github/workflows/validate.yml`) re-runs every check on the PR. Its last job, `validate`,
   passes only if every other job passed; it is the check to require in a branch rule.
+- With a merge commit, Release Please reads every commit of the pull request and also its title, which
+  GitHub writes into the merge commit. Give the title a type that the changelog shows
+  (`changelog-sections` in `release-please-config.json`) only if it should be an entry of its own.
+  With a squash merge only the title counts.
 - Record non-obvious architectural decisions as an ADR under `docs/adr/`.
 
 ## Dependencies and Actions
