@@ -28,7 +28,7 @@ engine run (`synthea:smoke`) run on their own. The commands you will use most:
 | `npm run api:gen` | regenerate `docs/extension-api-types.md` after a change to the descriptor (checked in `validate`) |
 | `npm run jsdoc:check` | every source file and exported symbol in `extension/src/` has JSDoc |
 | `npm run conventions` | `package.json` follows the bpmn.io conventions (name, `type: module`, `bpmn-js` only as a peer dependency) |
-| `npm test` | all tests in `extension/test/`: converter, lint rules, panel, golden files |
+| `npm test` | all tests: `extension/test/` (converter, lint rules, panel, golden files) and `tools/test/` (repository setup and tools; `npm run test:tools` runs only these) |
 | `npm run convert:check` | the real pathways in `examples/lung-cancer/` convert strictly (`--strict`) |
 | `npm run synthea:smoke` | (optional, needs Java) run the converted modules in a Synthea jar; not part of `validate` |
 | `npm run demo` | (optional) interactive modeler playground — not a pass/fail gate |
@@ -42,6 +42,23 @@ a deliberately broken one in `examples/invalid/`.
 - `npm run validate` must pass locally before opening the PR.
 - CI (`.github/workflows/validate.yml`) re-runs every check on the PR.
 - Record non-obvious architectural decisions as an ADR under `docs/adr/`.
+
+## Dependencies and Actions
+
+### Pinned Actions
+
+Every action in `.github/workflows/` is referenced by the full commit SHA of a release, with that
+release in a comment (`uses: actions/checkout@<40-character sha> # v7.0.1`), because a tag can be
+moved to other code. `npm test` (`tools/test/action-pins.test.mjs`) fails on a reference without a
+SHA or without the comment, and when one action is pinned to two versions. To change an action by
+hand, look up the commit of the full release tag and update every reference together:
+
+```bash
+gh api repos/actions/checkout/commits/v7.0.1 --jq .sha
+```
+
+Workflows get read-only rights (`permissions: contents: read`); a job that needs more declares it
+itself. A checkout sets `persist-credentials: false` unless a later step pushes with git.
 
 ## Commit Messages — Conventional Commits
 
