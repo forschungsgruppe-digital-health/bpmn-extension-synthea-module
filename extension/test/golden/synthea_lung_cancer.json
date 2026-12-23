@@ -852,5 +852,6 @@
       "type": "EncounterEnd",
       "direct_transition": "Lung Cancer Treatment Cycle"
     }
-  }
+  },
+  "gmf_version": 2
 }

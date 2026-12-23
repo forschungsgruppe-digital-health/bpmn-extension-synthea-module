@@ -22,7 +22,8 @@ test('linear flow: Initial -> SetAttribute -> Terminal', async () => {
       Initial: { type: 'Initial', direct_transition: 'Set smoker' },
       'Set smoker': { type: 'SetAttribute', attribute: 'smoker', value: true, direct_transition: 'Terminal' },
       Terminal: { type: 'Terminal' }
-    }
+    },
+    gmf_version: 2
   });
 });
 

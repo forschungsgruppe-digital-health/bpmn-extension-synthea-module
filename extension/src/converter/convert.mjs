@@ -37,7 +37,7 @@ export const fileBaseFor = (path) =>
  *   and the DMN files (`.dmn`) with the decisions their business rule tasks refer to
  * @param {{strict?: boolean, fuse?: boolean}} [options] `strict`: a required field the model lacks is an error;
  *   `fuse`: merge the helper states that exist only because of a gateway
- * @returns {Promise<{modules: {fileBase: string, path: string, ok: boolean, json: {name: string, remarks: string[], states: object}}[], diagnostics: import('./diagnostics.mjs').Diagnostics}>}
+ * @returns {Promise<{modules: {fileBase: string, path: string, ok: boolean, json: {name: string, remarks: string[], states: object, gmf_version: number}}[], diagnostics: import('./diagnostics.mjs').Diagnostics}>}
  *   the modules (`ok` is false when one of their messages is an error) and all messages
  */
 export async function convert(inputs, { strict = false, fuse = false } = {}) {
@@ -69,7 +69,7 @@ export async function convert(inputs, { strict = false, fuse = false } = {}) {
     fileBase: m.fileBase,
     path: m.path,
     ok: diag.forModule(m.fileBase).every((i) => i.level !== 'error'),
-    json: { name: m.name, remarks: [MODULE_REMARK], states: m.states }
+    json: { name: m.name, remarks: [MODULE_REMARK], states: m.states, gmf_version: target.gmfVersion }
   }));
   return { modules: results, diagnostics: diag };
 }
