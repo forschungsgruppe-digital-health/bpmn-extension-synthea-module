@@ -10,6 +10,9 @@ import { DIAGRAM } from './diagram.mjs';
 import { UNSUPPORTED_PALETTE_ENTRIES } from '../../src/SyntheaPaletteFilter.js';
 import { UNSUPPORTED_ENTRIES } from '../../src/SyntheaReplaceMenuFilter.js';
 
+// bpmn-js is loaded by modeler.mjs (see there); this is the list its replace menu is built from.
+const replaceOptions = await import('bpmn-js/lib/features/replace/ReplaceOptions.js');
+
 const HEADER_ENTRIES = ['toggle-parallel-mi', 'toggle-sequential-mi', 'toggle-loop'];
 
 let modeler;
@@ -71,6 +74,48 @@ test('the replace menu of every element holds what bpmn-js offers, without the r
   }
 });
 
+test('the replace menu of a boundary event holds none of the boundary variants', () => {
+  // The converter rejects boundary events, and the rule above keeps the modeler from making one; a
+  // diagram that was imported can still hold some. `modeling` attaches them here, past the rules.
+  const attach = (instance, id, host, attrs) => {
+    const target = instance.element(host);
+    const shape = instance.get('elementFactory').createShape({ type: 'bpmn:BoundaryEvent', id, ...attrs });
+    instance.get('modeling').createShape(shape, { x: target.x + target.width / 2, y: target.y + target.height }, target, { attach: true });
+    assert.equal(instance.element(id).host, target, `${id} is attached`);
+  };
+  const boundary = UNSUPPORTED_ENTRIES.filter((entry) => entry.endsWith('-boundary'));
+  const seen = new Set();
+
+  for (const instance of [modeler, plain]) {
+    attach(instance, 'OnTimer', 'Task', { eventDefinitionType: 'bpmn:TimerEventDefinition' });
+    attach(instance, 'OnMessage', 'Task', { eventDefinitionType: 'bpmn:MessageEventDefinition' });
+    // the cancel boundary event is offered on a transaction only
+    instance.get('bpmnReplace').replaceElement(instance.element('Filled'), { type: 'bpmn:Transaction', isExpanded: true });
+    attach(instance, 'OnTransaction', 'Filled', { eventDefinitionType: 'bpmn:TimerEventDefinition' });
+  }
+  for (const id of ['OnTimer', 'OnMessage', 'OnTransaction']) {
+    const withExtension = replaceMenu(modeler, id);
+    const withoutExtension = replaceMenu(plain, id);
+    assert.deepEqual(withExtension, withoutExtension.filter((entry) => !UNSUPPORTED_ENTRIES.includes(entry)), id);
+    assert.deepEqual(withExtension.filter((entry) => entry.startsWith('replace-with-')), [], `${id}: nothing to replace it with`);
+    withoutExtension.forEach((entry) => seen.add(entry));
+  }
+
+  assert.deepEqual(boundary.filter((entry) => !seen.has(entry)), [], 'bpmn-js offers every boundary entry the filter names');
+});
+
+test('every entry the replace menu filter names is one bpmn-js has', () => {
+  // The lists bpmn-js builds the menu from, and the two entries it builds on its own for a flow.
+  const known = new Set(['replace-with-default-flow', 'replace-with-conditional-flow']);
+  for (const list of Object.values(replaceOptions)) {
+    if (Array.isArray(list)) list.forEach((option) => known.add(option.actionName));
+  }
+  assert.ok(known.has('replace-with-user-task') && known.has('replace-with-timer-boundary'), 'the lists are read');
+  assert.deepEqual(UNSUPPORTED_ENTRIES.filter((entry) => !known.has(entry)), [],
+    'the filter names an entry bpmn-js does not have');
+  assert.equal(new Set(UNSUPPORTED_ENTRIES).size, UNSUPPORTED_ENTRIES.length, 'no entry twice');
+});
+
 test('the replace menu keeps what the converter reads', () => {
   assert.deepEqual(replaceMenu(modeler, 'Gateway'), ['replace-with-parallel-gateway', 'replace-with-inclusive-gateway']);
   assert.deepEqual(replaceMenu(modeler, 'Task'), ['replace-with-rule-task', 'replace-with-call-activity',
@@ -105,6 +150,30 @@ test('a new intermediate event cannot be dropped onto a task either', () => {
   }
 });
 
+test('an intermediate event cannot be attached to the border of an expanded sub-process either', () => {
+  // on the lower border, where bpmn-js attaches; inside, the event is content (the next test)
+  const onBorder = (instance) => {
+    const target = instance.element('Filled');
+    return { target, position: { x: target.x + target.width / 2, y: target.y + target.height } };
+  };
+  for (const event of ['Throw', 'Timer']) {
+    const context = (instance) => ({ shapes: [instance.element(event)], shape: instance.element(event), ...onBorder(instance) });
+    assert.equal(plain.get('rules').allowed('elements.move', context(plain)), 'attach', `bpmn-js: ${event}`);
+    assert.equal(modeler.get('rules').allowed('elements.move', context(modeler)), false, `move ${event}`);
+    assert.equal(modeler.get('rules').allowed('shape.attach', context(modeler)), false, `attach ${event}`);
+  }
+
+  const created = (instance) => {
+    const shape = instance.get('elementFactory').createShape({ type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:TimerEventDefinition' });
+    return { shape, elements: [shape], ...onBorder(instance) };
+  };
+  assert.equal(plain.get('rules').allowed('shape.attach', created(plain)), 'attach', 'bpmn-js');
+  // refused for all three: when attaching is not allowed, the modeler asks whether it may create instead
+  for (const action of ['shape.attach', 'shape.create', 'elements.create']) {
+    assert.equal(modeler.get('rules').allowed(action, created(modeler)), false, action);
+  }
+});
+
 test('the rule leaves the rest alone: an event goes into an expanded sub-process and onto the process, a task moves', () => {
   const rules = modeler.get('rules');
   const filled = modeler.element('Filled');
@@ -112,6 +181,11 @@ test('the rule leaves the rest alone: an event goes into an expanded sub-process
   assert.equal(rules.allowed('elements.move', { shapes: [modeler.element('Throw')], target: filled, position: inside }), true);
   assert.equal(rules.allowed('elements.move', { shapes: [modeler.element('Throw')], target: modeler.get('canvas').getRootElement(), position: { x: 50, y: 400 } }), true);
   assert.equal(rules.allowed('elements.move', { shapes: [modeler.element('Task')], target: filled, position: inside }), true);
+  const timer = modeler.get('elementFactory').createShape({ type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:TimerEventDefinition' });
+  assert.equal(rules.allowed('shape.create', { shape: timer, target: filled, position: inside }), true);
+  // only an event is kept off the border
+  const border = { x: filled.x + filled.width / 2, y: filled.y + filled.height };
+  assert.equal(rules.allowed('elements.move', { shapes: [modeler.element('Task')], target: filled, position: border }), true);
 });
 
 test('a new start event gets stateType="Initial", in the same undo step as the event', async () => {

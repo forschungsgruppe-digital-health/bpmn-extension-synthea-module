@@ -822,11 +822,25 @@ function isNotStorable(options, value) {
   return !!options.parse && value !== '' && !!numberError(value, { integer: isIntegerParser(options) });
 }
 
+// An emptied field: the panel hands it over as `undefined`. A number field that holds only spaces is
+// empty as well (fieldValidation.js reads it so and shows no message); parsed, it would be NaN.
+function isEmptied(options, value) {
+  return value === undefined || value === null || value === '' || (!!options.parse && String(value).trim() === '');
+}
+
 // What a field stores: the number of a number field, the text of a text field. An emptied field
-// removes the attribute; the panel hands it over as `undefined`, which is no number to parse.
+// removes the attribute.
 function storedValue(options, value) {
-  if (value === undefined || value === null || value === '') return undefined;
+  if (isEmptied(options, value)) return undefined;
   return options.parse ? options.parse(value) : value;
+}
+
+// An emptied field whose attribute is not there has nothing to remove: no command runs, so no
+// element is created for it and no undo step.
+function nothingToRemove(options, value, config, prop) {
+  if (!isEmptied(options, value)) return false;
+  const current = config ? config.get(prop) : undefined;
+  return current === undefined || current === null;
 }
 
 function fieldValidator(options, getConfig, element) {
@@ -922,6 +936,7 @@ function makeTextEntry(type, prop, label, options = {}) {
 
     const setValue = (value) => {
       if (isNotStorable(options, value)) return; // not a number in a number field: the message shows, nothing is stored
+      if (nothingToRemove(options, value, getExtension(element, type), prop)) return;
       const config = ensureExtension(element, type, bpmnFactory, modeling, options.defaults);
       modeling.updateModdleProperties(element, config, { [prop]: storedValue(options, value) });
     };
@@ -1026,6 +1041,7 @@ function makeNestedConditionTextEntry(getCondition, ensureCondition, prop, label
 
     const setValue = (value) => {
       if (isNotStorable(options, value)) return;
+      if (nothingToRemove(options, value, getCondition(element), prop)) return;
       const condition = ensureCondition(element, bpmnFactory, modeling);
       modeling.updateModdleProperties(element, condition, { [prop]: storedValue(options, value) });
     };
