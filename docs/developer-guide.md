@@ -27,7 +27,7 @@ Without Node: `docker compose up` serves the modeler. The test data script and D
 | I want to … | Change | Then run |
 |---|---|---|
 | add a field or a type | `extension/model/synthea.json` | `npm run xsd:gen`, `npm run roundtrip` |
-| show it in the panel | `extension/src/SyntheaPropertiesProvider.js` (`getGroups`, a `create…Group` function, an entry from `makeTextEntry` / `makeSelectEntry` / `makeCheckboxEntry`) | `npm run demo` |
+| show it in the panel | `extension/src/SyntheaPropertiesProvider.js` (`getGroups`, a `create…Group` function, an entry from `makeTextEntry` / `makeSelectEntry` / `makeCheckboxEntry`), its row in [extension-matrix.md](extension-matrix.md), a new section also in `SECTION_OF` of `extension/test/modeler/panel-groups.test.mjs` | `npm test`, `npm run demo` |
 | add a lint rule | a file in `extension/lint/bpmnlint-plugin-synthea/rules/`, an entry in its `index.js` (in `rules` **and** `configs.all.rules`), a fixture in `examples/valid/` and `examples/invalid/` | `npm run lint:valid`, `npm run lint:invalid`, `npm run lint:pack` |
 | write the field into the JSON | `extension/src/converter/emit.mjs` (per state type), `required-fields.mjs`, a test in `extension/test/convert.test.mjs` | `npm test`, `npm run convert:check` |
 | change how a BPMN element maps to a state | [Conversion Rules](implicit-rules.md), `extension/src/converter/resolve.mjs`, `transitions.mjs` | `npm test` |
