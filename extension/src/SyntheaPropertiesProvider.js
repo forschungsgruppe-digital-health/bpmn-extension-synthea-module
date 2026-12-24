@@ -18,7 +18,7 @@ import { useService } from 'bpmn-js-properties-panel';
 import { jsx, jsxs } from '@bpmn-io/properties-panel/preact/jsx-runtime';
 import { PROBLEMS_ENTRY_ID } from './SyntheaDiagnostics.js';
 import { describe } from './descriptions.js';
-import { numberError, rangeError, codeError, patternError, attributeNameError } from './fieldValidation.js';
+import { numberError, fieldError, isHardLimit, codeError, patternError, attributeNameError } from './fieldValidation.js';
 
 const LOW_PRIORITY = 500;
 
@@ -833,7 +833,8 @@ function fieldValidator(options, getConfig, element) {
     if (options.required && options.required(element) && (value === undefined || value === null || String(value).trim() === '')) {
       return soft(`Required for the state type ${stateTypeOf(element)}.`);
     }
-    return soft(options.check && options.check(value, getConfig(), element));
+    const message = options.check && options.check(value, getConfig(), element);
+    return options.hard ? message || null : soft(message);
   };
 }
 
@@ -879,7 +880,9 @@ const codeCompleteness = (value, config) => (
 );
 const stateCodeKey = (config) => STATE_CODE_FIELDS.map((field) => (config && config.get(field)) || '').join('|');
 const snomedCode = (value) => codeError(value, 'http://snomed.info/sct');
-const probability = (value) => rangeError(value, { min: 0, max: 1 });
+// A number field with limits in core/ranges.mjs, which the lint and the converter use as well. A
+// value the converter rejects is shown as an error, one that is only implausible as a warning.
+const limited = (type, field) => ({ check: (value) => fieldError(type, field, value), hard: isHardLimit(type, field) });
 
 // --- generic flat-extension entry factories -----------------------------
 
@@ -963,9 +966,9 @@ const ProbabilityKindEntry = makeKindSelectEntry(PROBABILITY_TYPE, 'probabilityK
   { value: 'FIXED', label: 'Fixed number' },
   { value: 'ATTRIBUTE', label: 'Value of a patient attribute' }
 ], PROBABILITY_KIND_FIELDS, 'FIXED');
-const ProbabilityEntry = makeTextEntry(PROBABILITY_TYPE, 'probability', 'Probability (0.0 - 1.0)', { parse: parseFloat, check: probability });
+const ProbabilityEntry = makeTextEntry(PROBABILITY_TYPE, 'probability', 'Probability (0.0 - 1.0)', { parse: parseFloat, ...limited(PROBABILITY_TYPE, 'probability') });
 const ProbabilityAttributeEntry = makeTextEntry(PROBABILITY_TYPE, 'probabilityAttribute', 'Attribute that holds the probability', { check: attributeNameError });
-const ProbabilityDefaultEntry = makeTextEntry(PROBABILITY_TYPE, 'probabilityDefault', 'Default probability (used when the attribute is not set; required)', { parse: parseFloat, check: probability });
+const ProbabilityDefaultEntry = makeTextEntry(PROBABILITY_TYPE, 'probabilityDefault', 'Default probability (used when the attribute is not set; required)', { parse: parseFloat, ...limited(PROBABILITY_TYPE, 'probabilityDefault') });
 
 // --- Flow condition entries (synthea:ConditionConfig on sequence flows,
 //     for conditional_transition) -----------------------------------------
@@ -1251,8 +1254,8 @@ function makeSelectEntry(type, prop, label, values, clears = {}, options = {}) {
 }
 
 const DelayShapeEntry = makeSelectEntry(DELAY_TYPE, 'delayShape', 'Delay shape', DELAY_SHAPE_VALUES, { EXACT: ['delayValueHigh'], '': ['delayValueHigh'] }, { required: requiredFor('Delay') });
-const DelayValueEntry = makeTextEntry(DELAY_TYPE, 'delayValue', 'Delay value (exact value, or range low)', { check: (v) => numberError(v), required: requiredFor('Delay') });
-const DelayValueHighEntry = makeTextEntry(DELAY_TYPE, 'delayValueHigh', 'Delay value, high (range high, only for RANGE)', { check: (v, config) => (!v && config && config.get('delayShape') === 'RANGE' ? 'A range needs its high value.' : numberError(v)), dependsOn: (config) => (config && config.get('delayShape')) || '' });
+const DelayValueEntry = makeTextEntry(DELAY_TYPE, 'delayValue', 'Delay value (exact value, or range low)', { ...limited(DELAY_TYPE, 'delayValue'), required: requiredFor('Delay') });
+const DelayValueHighEntry = makeTextEntry(DELAY_TYPE, 'delayValueHigh', 'Delay value, high (range high, only for RANGE)', { check: (v, config) => (!v && config && config.get('delayShape') === 'RANGE' ? 'A range needs its high value.' : fieldError(DELAY_TYPE, 'delayValueHigh', v)), hard: isHardLimit(DELAY_TYPE, 'delayValueHigh'), dependsOn: (config) => (config && config.get('delayShape')) || '' });
 const DelayUnitEntry = makeTextEntry(DELAY_TYPE, 'delayUnit', 'Delay unit');
 
 function getGuardCondition(element) {
@@ -1340,13 +1343,13 @@ const SeriesSopClassDisplayEntry = makeTextEntry(SERIES_TYPE, 'sopClassDisplay',
 const SeriesMinInstancesEntry = makeTextEntry(SERIES_TYPE, 'minInstances', 'Min. number of instances (optional)', { parse: parseInt });
 const MedicationAdministrationEntry = makeCheckboxEntry(MEDICATION_TYPE, 'administration', 'Administered during the encounter (inpatient), not only prescribed');
 const MedicationChronicEntry = makeCheckboxEntry(MEDICATION_TYPE, 'chronic', 'Chronic medication (Synthea plans wellness visits more often)');
-const PrescriptionRefillsEntry = makeTextEntry(PRESCRIPTION_TYPE, 'refills', 'Refills (default 0)', { parse: parseInt, check: (v) => rangeError(v, { min: 0, integer: true }) });
+const PrescriptionRefillsEntry = makeTextEntry(PRESCRIPTION_TYPE, 'refills', 'Refills (default 0)', { parse: parseInt, ...limited(PRESCRIPTION_TYPE, 'refills') });
 const PrescriptionAsNeededEntry = makeCheckboxEntry(PRESCRIPTION_TYPE, 'asNeeded', 'As needed (not on a schedule)');
-const PrescriptionDosageAmountEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageAmount', 'Dosage: doses at a time', { parse: parseFloat, check: (v) => rangeError(v, { above: 0 }) });
-const PrescriptionDosageFrequencyEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageFrequency', 'Dosage: times per period', { parse: parseFloat, check: (v) => rangeError(v, { above: 0 }) });
-const PrescriptionDosagePeriodEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosagePeriod', 'Dosage: length of a period', { parse: parseFloat, check: (v) => rangeError(v, { above: 0 }) });
+const PrescriptionDosageAmountEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageAmount', 'Dosage: doses at a time', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'dosageAmount') });
+const PrescriptionDosageFrequencyEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageFrequency', 'Dosage: times per period', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'dosageFrequency') });
+const PrescriptionDosagePeriodEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosagePeriod', 'Dosage: length of a period', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'dosagePeriod') });
 const PrescriptionDosageUnitEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageUnit', 'Dosage: unit of the period (e.g. days)');
-const PrescriptionDurationQuantityEntry = makeTextEntry(PRESCRIPTION_TYPE, 'durationQuantity', 'Duration: how long', { parse: parseFloat });
+const PrescriptionDurationQuantityEntry = makeTextEntry(PRESCRIPTION_TYPE, 'durationQuantity', 'Duration: how long', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'durationQuantity') });
 const PrescriptionDurationUnitEntry = makeTextEntry(PRESCRIPTION_TYPE, 'durationUnit', 'Duration: unit (e.g. weeks)');
 const PrescriptionInstructionCodeEntry = makeTextEntry(PRESCRIPTION_INSTRUCTION_TYPE, 'code', 'SNOMED code of the instruction', { check: snomedCode });
 const PrescriptionInstructionDisplayEntry = makeTextEntry(PRESCRIPTION_INSTRUCTION_TYPE, 'codeDisplay', 'Display text of the instruction');
@@ -1362,10 +1365,10 @@ const AllergyTypeEntry = makeSelectEntry(ALLERGY_TYPE, 'allergyType', 'Allergy t
 const AllergyCategoryEntry = makeSelectEntry(ALLERGY_TYPE, 'category', 'Category (required)', ALLERGY_CATEGORY_VALUES, {}, { required: requiredFor('AllergyOnset') });
 const ReactionCodeEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'code', 'SNOMED code of the reaction', { check: snomedCode });
 const ReactionDisplayEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'codeDisplay', 'Display text of the reaction');
-const ReactionNoneEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityNone', 'Probability: no reaction', { parse: parseFloat, check: probability });
-const ReactionMildEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityMild', 'Probability: mild', { parse: parseFloat, check: probability });
-const ReactionModerateEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityModerate', 'Probability: moderate', { parse: parseFloat, check: probability });
-const ReactionSevereEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severitySevere', 'Probability: severe', { parse: parseFloat, check: probability });
+const ReactionNoneEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityNone', 'Probability: no reaction', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severityNone') });
+const ReactionMildEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityMild', 'Probability: mild', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severityMild') });
+const ReactionModerateEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityModerate', 'Probability: moderate', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severityModerate') });
+const ReactionSevereEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severitySevere', 'Probability: severe', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severitySevere') });
 const SeriesEntry = makeTextEntry(VACCINE_TYPE, 'series', 'Series (dose number, optional)', { parse: parseInt });
 const CounterAmountEntry = makeTextEntry(COUNTER_TYPE, 'amount', 'Amount (default 1)', { parse: parseFloat });
 const SetAttributeKindEntry = makeKindSelectEntry(SET_ATTRIBUTE_TYPE, 'valueKind', 'Value as', [

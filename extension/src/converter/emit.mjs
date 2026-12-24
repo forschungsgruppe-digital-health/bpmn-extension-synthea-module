@@ -84,8 +84,9 @@ function readValue(node, ctx, where) {
     return ctx.report('VALUE_CONFIG_INVALID', 'valueConfig needs a numeric value.');
   }
   const range = v.valueShape === 'RANGE';
-  if (range && (high === undefined || Number.isNaN(high) || high < low)) {
-    return ctx.report('VALUE_CONFIG_INVALID', 'A RANGE value needs a numeric valueHigh that is not below the low value.');
+  // a high value below the low one is VALUE_OUT_OF_RANGE (convert.mjs, with the limits of core/ranges.mjs)
+  if (range && (high === undefined || Number.isNaN(high))) {
+    return ctx.report('VALUE_CONFIG_INVALID', 'A RANGE value needs a numeric valueHigh.');
   }
   if (!range && high !== undefined) {
     return ctx.report('VALUE_CONFIG_INVALID', 'valueHigh only belongs to a RANGE value; set valueShape="RANGE" or remove it.');
@@ -189,7 +190,8 @@ function readReactions(node, ctx) {
     if (!r.code || !r.codeDisplay) return ctx.report('REACTION_INCOMPLETE', `allergyReaction "${r.code ?? r.codeDisplay ?? ''}" needs both code and codeDisplay.`);
     const levels = SEVERITIES.filter(([prop]) => num(r[prop]) !== undefined).map(([prop, level]) => ({ level, value: num(r[prop]) }));
     if (!levels.length) return ctx.report('REACTION_SEVERITIES_MISSING', `The reaction "${r.codeDisplay}" needs the probability of at least one severity (severityNone, severityMild, severityModerate, severitySevere).`);
-    if (levels.some((l) => Number.isNaN(l.value) || l.value < 0 || l.value > 1)) return ctx.report('REACTION_SEVERITIES_INVALID', `The severities of the reaction "${r.codeDisplay}" must be numbers between 0 and 1.`);
+    // a severity outside 0 to 1 is VALUE_OUT_OF_RANGE (convert.mjs, with the limits of core/ranges.mjs)
+    if (levels.some((l) => Number.isNaN(l.value))) return ctx.report('REACTION_SEVERITIES_INVALID', `The severities of the reaction "${r.codeDisplay}" must be numbers between 0 and 1.`);
     const sum = levels.reduce((n, l) => n + l.value, 0);
     if (Math.abs(sum - 1) > 1e-6) {
       ctx.warn('REACTION_SEVERITIES_SUM', `The severities of the reaction "${r.codeDisplay}" add up to ${Math.round(sum * 1e6) / 1e6}, not 1; the values act as weights, so with only the listed severities every patient gets one of them; add severityNone for the share without this reaction.`);

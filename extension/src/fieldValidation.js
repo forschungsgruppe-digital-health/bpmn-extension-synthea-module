@@ -5,10 +5,12 @@
  * converter's job, `extension/src/converter/required-fields.mjs`).
  *
  * The shapes of codes and attribute names are the ones of the lint rules (`patterns` in
- * extension/model/synthea.values.json), so the panel and the lint never disagree. Only an entry that
- * is not a number in a number field is not stored; the other messages warn, and the value stays.
+ * extension/model/synthea.values.json), and the limits of the numbers are the ones of the lint and
+ * the converter (extension/src/core/ranges.mjs), so the three never disagree. Only an entry that is
+ * not a number in a number field is not stored; with every other message the value stays.
  */
-import values from '../model/synthea.values.json';
+import values from '../model/synthea.values.json' with { type: 'json' };
+import { limitPhrase, numberLimit } from './core/ranges.mjs';
 
 const { patterns } = values;
 const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
@@ -40,13 +42,30 @@ export function numberError(value, { integer = false } = {}) {
 export function rangeError(value, { min, max, above, integer = false } = {}) {
   const notNumber = numberError(value, { integer });
   if (notNumber || isEmpty(value)) return notNumber;
-  const n = Number(value);
-  if (min !== undefined && max !== undefined && (n < min || n > max)) return `Has to be between ${min} and ${max}.`;
-  if (min !== undefined && n < min) return `Cannot be below ${min}.`;
-  if (max !== undefined && n > max) return `Cannot be above ${max}.`;
-  if (above !== undefined && n <= above) return `Has to be above ${above}.`;
-  return null;
+  const phrase = limitPhrase(Number(value), { min, max, above });
+  return phrase ? `${phrase[0].toUpperCase()}${phrase.slice(1)}.` : null;
 }
+
+/**
+ * Is the number of a field inside the limits that extension/src/core/ranges.mjs has for it?
+ *
+ * @param {string} type the type of the configuration element, e.g. `synthea:DelayConfig`
+ * @param {string} field the property, e.g. `delayValue`
+ * @param {string} value the text in the field
+ * @returns {string|null} the message, or null when the value is fine or empty; a field without limits is only checked for being a number
+ */
+export function fieldError(type, field, value) {
+  return rangeError(value, numberLimit(type, field));
+}
+
+/**
+ * Is a value outside the limits of a field one Synthea cannot use (and not only an implausible one)?
+ *
+ * @param {string} type the type of the configuration element
+ * @param {string} field the property
+ * @returns {boolean} true when the converter rejects such a value, so the panel shows the message as an error
+ */
+export const isHardLimit = (type, field) => numberLimit(type, field)?.level === 'error';
 
 /**
  * Does the code have the shape of its code system (not a lookup, only a typo check)?

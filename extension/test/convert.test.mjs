@@ -762,7 +762,6 @@ test('Observation: category, unit and value; decimals only for a range', async (
 test('a valueConfig that does not add up is an error', async () => {
   const cases = {
     rangeWithoutHigh: '<synthea:valueConfig valueShape="RANGE" value="4"/>',
-    highBelowLow: '<synthea:valueConfig valueShape="RANGE" value="9" valueHigh="4"/>',
     exactWithHigh: '<synthea:valueConfig valueShape="EXACT" value="4" valueHigh="8"/>',
     notANumber: '<synthea:valueConfig valueShape="EXACT" value="abc"/>'
   };
@@ -770,6 +769,8 @@ test('a valueConfig that does not add up is an error', async () => {
     const { codes } = await clinical('Observation', coding(LOINC, '1-1', 'x') + xml);
     assert.ok(codes.includes('VALUE_CONFIG_INVALID'), `${name} should be an error`);
   }
+  const highBelowLow = await clinical('Observation', coding(LOINC, '1-1', 'x') + '<synthea:valueConfig valueShape="RANGE" value="9" valueHigh="4"/>');
+  assert.ok(highBelowLow.codes.includes('VALUE_OUT_OF_RANGE'), 'highBelowLow should be an error');
 });
 
 // A clinical state inside encounter E1 (Procedure, MedicationOrder and CarePlanStart need one).
@@ -1630,7 +1631,8 @@ test('AllergyOnset: without allergyConfig the state is reported incomplete; bad 
   const reaction = (attrs) => run(allergy(`<synthea:allergyConfig allergyType="allergy" category="food"/><synthea:allergyReaction ${attrs}/>`));
   assert.ok(errorCodes((await reaction('code="1"')).diagnostics).includes('REACTION_INCOMPLETE'));
   assert.ok(errorCodes((await reaction('code="1" codeDisplay="x"')).diagnostics).includes('REACTION_SEVERITIES_MISSING'));
-  assert.ok(errorCodes((await reaction('code="1" codeDisplay="x" severityMild="1.5"')).diagnostics).includes('REACTION_SEVERITIES_INVALID'));
+  assert.ok(errorCodes((await reaction('code="1" codeDisplay="x" severityMild="1.5"')).diagnostics).includes('VALUE_OUT_OF_RANGE'));
+  assert.ok(errorCodes((await reaction('code="1" codeDisplay="x" severityMild="abc"')).diagnostics).includes('REACTION_SEVERITIES_INVALID'));
   const sum = await reaction('code="1" codeDisplay="x" severityMild="0.3"');
   assert.ok(sum.diagnostics.items.some((i) => i.code === 'REACTION_SEVERITIES_SUM' && i.level === 'warning'));
 });

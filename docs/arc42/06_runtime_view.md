@@ -27,7 +27,8 @@ sequenceDiagram
 ```
 
 The fields also check their own value while the modeler types (`fieldValidation.js`), before the
-lint runs. Two lint rules (`converter-errors`, `converter-warnings`) run the converter's checks on
+lint runs. The limits of the numbers and the units of time are in one module (`core/ranges.mjs`)
+that the fields, the lint and the converter all ask. Two lint rules (`converter-errors`, `converter-warnings`) run the converter's checks on
 the diagram, so a problem the converter would report shows up while modeling.
 
 ## Scenario 2: Converting in the Modeler
@@ -104,7 +105,7 @@ the records (`--trace-submodules`), so that it is visible that Synthea really ra
 
 | Situation | Behavior |
 |---|---|
-| A field holds a value Synthea does not accept | The field shows a message while typing; the lint reports it as well. |
+| A field holds a value Synthea does not accept | The field shows a message while typing; the lint reports it as well. A number Synthea cannot use (a probability outside 0 to 1, a negative delay, a range that runs backwards) is the converter's error `VALUE_OUT_OF_RANGE`, an unknown unit of time is `TIME_UNIT_UNKNOWN`; the module is then not written. A number that is only implausible (a negative number of refills) is the warning `VALUE_IMPLAUSIBLE`. |
 | The diagram has an element the converter cannot map | The lint reports it while modeling; the converter reports an error and writes no module for that file. |
 | A submodule is called but not opened or not in the folder | The converter reports the error `SUBMODULE_NOT_FOUND` and does not write the calling module; in the modeler, open the submodule too and convert again. Circular calls are reported as `SUBMODULE_CYCLE`. |
 | Two files give the same module name (`a/m.bpmn` and `b/m.bpmn`), or a file name is no module name (a space, an umlaut, empty) | The converter reports the error `MODULE_NAME_DUPLICATE` with both files, or `MODULE_NAME_INVALID`, and writes none of these modules, so no module replaces another one. Rename the file: a module name has letters from a to z, digits, `_` and `.`; `-` in the file name is written as `_`. |

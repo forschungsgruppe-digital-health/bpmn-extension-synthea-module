@@ -137,6 +137,11 @@ export const EXPLANATIONS = {
     why: 'Synthea itself or another module may set it, and then nothing is wrong. Otherwise the Guard blocks the patient for good.',
     fix: 'Set the attribute with a SetAttribute state, or check that Synthea or the other module provides it.'
   },
+  VALUE_IMPLAUSIBLE: {
+    what: 'A number is outside the range that makes sense for its field, for example a negative number of refills, a dosage of 0 or a standard deviation below 0.',
+    why: 'Synthea takes the number as it is, so the generated records contain it. It is almost certainly a typo.',
+    fix: 'Correct the number in the field the message names. The lint rule number-ranges-plausible (SYN-40) reports this before the conversion.'
+  },
   CONFIG_IGNORED: {
     what: 'A configuration was added to an element whose state type does not read it.',
     why: 'The setting has no effect on the generated module.',

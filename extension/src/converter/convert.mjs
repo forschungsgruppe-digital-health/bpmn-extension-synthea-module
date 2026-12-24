@@ -2,7 +2,7 @@
  * Pure pipeline: BPMN XML strings in, GMF module objects + diagnostics out.
  */
 import { Diagnostics } from './diagnostics.mjs';
-import { parseBpmn } from './parse.mjs';
+import { parseBpmn, syntheaElements } from './parse.mjs';
 import { buildModules, first } from './ir.mjs';
 import { resolveStates } from './resolve.mjs';
 import { synthesizeEncounters } from './encounters.mjs';
@@ -14,6 +14,7 @@ import { missingFields } from './required-fields.mjs';
 import { fuseGateways, fuseComplexTransitions } from './fuse.mjs';
 import { assignPaths } from './layout.mjs';
 import { readDecisions, expandDecisions } from './dmn.mjs';
+import { valueProblems } from '../core/ranges.mjs';
 import target from './synthea-target.json' with { type: 'json' };
 
 // Written into every module, so a file that is passed on says which Synthea it was built for.
@@ -172,6 +173,7 @@ export function convertDefinitions(definitions, fileBase, diag, modules, { stric
   for (const { owner, message } of misread) {
     diag.error('VALUE_MISREAD', message, { module: moduleOf(owner, built)?.fileBase ?? fileBase, element: owner.id, label: owner.name });
   }
+  checkValues(definitions, built, fileBase, diag);
   for (const module of built) {
     expandDecisions(module, decisions, diag);
     resolveStates(module, diag);
@@ -200,6 +202,20 @@ export function convertDefinitions(definitions, fileBase, diag, modules, { stric
     module.states = states;
     modules.push(module);
 
+  }
+}
+
+// The numbers and units of time in the diagram, against the limits the properties panel and the
+// lint use as well (extension/src/core/ranges.mjs). A value Synthea cannot use is an error, so the
+// module is not written; one that is only implausible is a warning.
+function checkValues(definitions, built, fileBase, diag) {
+  for (const { element, owner } of syntheaElements(definitions)) {
+    const where = { module: moduleOf(owner, built)?.fileBase ?? fileBase, element: owner.id, label: owner.name };
+    for (const problem of valueProblems(element)) {
+      if (problem.level === 'warning') diag.warn('VALUE_IMPLAUSIBLE', problem.message, where);
+      else if (problem.kind === 'unit') diag.error('TIME_UNIT_UNKNOWN', problem.message, where);
+      else diag.error('VALUE_OUT_OF_RANGE', problem.message, where);
+    }
   }
 }
 

@@ -1,5 +1,4 @@
-const { is } = require('../lib/utils');
-const { TIME_UNITS, nearestReportableId, ownerStateType, isSet } = require('../lib/values');
+const { nearestReportableId, valueProblems } = require('../lib/values');
 
 /**
  * SYN-38 — time-unit-valid.
@@ -13,39 +12,18 @@ const { TIME_UNITS, nearestReportableId, ownerStateType, isSet } = require('../l
  *
  * The fields are free text in the model, so a typo ("day", "Years", "mins") is valid XML and would
  * only fail when Synthea loads the module.
+ *
+ * The fields and the units are in extension/src/core/ranges.mjs (the states whose value is a time
+ * are 'Death' and 'Procedure'), which the converter asks as well
+ * (its error `TIME_UNIT_UNKNOWN` is this rule, so the lint reports it once, here).
  */
 module.exports = function() {
 
-  function checkUnit(node, reporter, unit, where) {
-    if (!isSet(unit) || TIME_UNITS.includes(unit)) {
-      return;
-    }
-
-    const hint = unit.toLowerCase() === unit ? '' : ` (lower case: "${unit.toLowerCase()}")`;
-
-    reporter.report(
-      nearestReportableId(node),
-      `${where} is "${unit}", which is not a unit of time${hint}. Use one of: ${TIME_UNITS.join(', ')}.`
-    );
-  }
-
   function check(node, reporter) {
-
-    if (is(node, 'synthea:DelayConfig')) {
-      checkUnit(node, reporter, node.delayUnit, 'The unit of the delay');
-    }
-
-    if (is(node, 'synthea:PrescriptionConfig')) {
-      checkUnit(node, reporter, node.dosageUnit, 'The unit of the dosage period');
-      checkUnit(node, reporter, node.durationUnit, 'The unit of the prescription duration');
-    }
-
-    if (is(node, 'synthea:Condition') && node.conditionType === 'Age') {
-      checkUnit(node, reporter, node.unit, 'The unit of the age');
-    }
-
-    if (is(node, 'synthea:ValueConfig') && [ 'Death', 'Procedure' ].includes(ownerStateType(node))) {
-      checkUnit(node, reporter, node.unit, `The unit of the ${ownerStateType(node) === 'Death' ? 'time until death' : 'procedure duration'}`);
+    for (const problem of valueProblems(node)) {
+      if (problem.kind === 'unit') {
+        reporter.report(nearestReportableId(node), problem.message);
+      }
     }
   }
 

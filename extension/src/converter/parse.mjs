@@ -70,8 +70,14 @@ function misreading(type, text, value) {
   return `${read}. Write ${type === 'Integer' ? 'a whole number' : 'a number, with a point before the decimals (0.3)'}.`;
 }
 
-// The elements of the extension in the order of the file, each with the BPMN element that holds it.
-function syntheaElements(root) {
+/**
+ * The elements of the extension in the order of the file, nested ones included (a condition inside
+ * a condition), each with the BPMN element that holds it.
+ *
+ * @param {object} root the moddle element to start from, e.g. the `bpmn:Definitions`
+ * @returns {{element: object, owner: object}[]} each `synthea:` element and the nearest element with an id around it
+ */
+export function syntheaElements(root) {
   const found = [];
   const visit = (element, owner) => {
     if (element.$descriptor.isGeneric) return;
