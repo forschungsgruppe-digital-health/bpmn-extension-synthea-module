@@ -7,7 +7,7 @@ This repository is built against Synthea v4.0.0. The version is set in [`tools/s
 1. Download the jar of the new release from the [Synthea releases](https://github.com/synthetichealth/synthea/releases).
 2. Compare: `npm run synthea:check -- <jar>`. It lists new and removed classes and fields (needs a JDK).
 3. Change what the differences affect (see the tables below).
-4. Take over the new lists: add `--write` to the command, then set `version` in that file and in [`extension/src/converter/synthea-target.json`](../extension/src/converter/synthea-target.json) (the converter writes it into every module; a test checks both agree). Also change the version in the pages that name it (`npm test` lists them).
+4. Take over the new lists: add `--write` to the command, then set `version` in that file and in [`extension/src/converter/synthea-target.json`](../extension/src/converter/synthea-target.json) (the converter writes it into every module; a test checks both agree). `gmfVersion` in the second file must not be higher than `GMF_VERSION` in the engine's `Module.java`, or Synthea refuses to load the modules. Also change the version in the pages that name it (`npm test` lists them).
 5. Regenerate: `npm run xsd:gen`, `npm run api:gen`, `npm run schema:gen`, `npm run lint:pack`, `npm run synthea:doc`.
 6. Verify: `npm run validate`, then `npm run synthea:smoke -- <jar> --force-diagnosis --trace-submodules`.
 

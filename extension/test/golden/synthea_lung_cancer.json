@@ -1,5 +1,5 @@
 {
-  "name": "Process_1",
+  "name": "synthea_lung_cancer",
   "remarks": [
     "Converted from BPMN by bpmn-js-synthea-extension; built against Synthea v4.0.0."
   ],
@@ -852,5 +852,6 @@
       "type": "EncounterEnd",
       "direct_transition": "Lung Cancer Treatment Cycle"
     }
-  }
+  },
+  "gmf_version": 2
 }

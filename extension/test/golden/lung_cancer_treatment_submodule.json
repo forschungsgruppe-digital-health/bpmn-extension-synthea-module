@@ -980,5 +980,6 @@
       "type": "EncounterEnd",
       "direct_transition": "Simple_Gateway_typeB1"
     }
-  }
+  },
+  "gmf_version": 2
 }
