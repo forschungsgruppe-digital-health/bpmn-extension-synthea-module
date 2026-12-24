@@ -85,6 +85,70 @@ test('a condition: the type shows its fields, a number is stored as one, and an 
   assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /NaN/);
 });
 
+test('a number field that holds only spaces counts as emptied: no NaN is written', async () => {
+  await modeler.select('Flow');
+  await modeler.type('synthea-probability-value', '  ');
+  assert.equal(modeler.element('Flow').businessObject.get('extensionElements'), undefined, 'nothing was created');
+  assert.equal(message('synthea-probability-value'), null);
+
+  await modeler.type('synthea-probability-value', '0.5');
+  await modeler.type('synthea-probability-value', '   ');
+  assert.equal(modeler.extension('Flow', 'synthea:ProbabilityConfig').get('probability'), undefined);
+  assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /probability="|NaN/);
+
+  // a number with spaces around it is the number
+  await modeler.type('synthea-probability-value', ' 0.75 ');
+  assert.equal(modeler.extension('Flow', 'synthea:ProbabilityConfig').get('probability'), 0.75);
+
+  // a field for a whole number
+  await modeler.select('Task');
+  await modeler.choose('synthea-state-type-value', 'MedicationOrder');
+  await modeler.open('synthea-prescription');
+  await modeler.type('synthea-prescription-refills', '  ');
+  assert.equal(modeler.extension('Task', 'synthea:PrescriptionConfig')?.get('refills'), undefined);
+  await modeler.type('synthea-prescription-refills', '3');
+  await modeler.type('synthea-prescription-refills', ' ');
+  assert.equal(modeler.extension('Task', 'synthea:PrescriptionConfig').get('refills'), undefined);
+  assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /NaN/);
+});
+
+test('a number field of a condition that holds only spaces removes the attribute', async () => {
+  await modeler.select('Flow');
+  await modeler.open('synthea-condition');
+  await modeler.choose('synthea-condition-type', 'Age');
+  await waitFor(() => modeler.entry('synthea-condition-quantity'), { message: 'the fields of an Age condition' });
+  const steps = () => modeler.get('commandStack')._stackIdx;
+
+  const before = steps();
+  await modeler.type('synthea-condition-quantity', '  ');
+  const condition = modeler.extension('Flow', 'synthea:ConditionConfig').get('condition');
+  assert.equal(condition.get('quantity'), undefined);
+  assert.equal(steps(), before, 'no command ran: there was nothing to remove');
+
+  await modeler.type('synthea-condition-quantity', '65');
+  await modeler.type('synthea-condition-quantity', '  ');
+  assert.equal(condition.get('quantity'), undefined);
+  assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /quantity="|NaN/);
+});
+
+test('emptying a field that stores nothing creates no synthea: element and no undo step', async () => {
+  await modeler.select('Flow');
+  await modeler.type('synthea-probability-value', 'x');
+  await modeler.type('synthea-probability-value', '');
+  assert.equal(modeler.element('Flow').businessObject.get('extensionElements'), undefined, 'nothing was created');
+  assert.equal(modeler.get('commandStack').canUndo(), false, 'no command ran');
+  assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /extensionElements>\s*<synthea:probabilityConfig/);
+
+  // a text field does the same
+  await modeler.select('Call');
+  await modeler.open('synthea-submodule');
+  const entryId = modeler.panel.querySelector('[data-entry-id^="synthea-submodule"] input[type="text"]')
+    .closest('[data-entry-id]').getAttribute('data-entry-id');
+  await modeler.type(entryId, '');
+  assert.equal(modeler.extension('Call', 'synthea:SubmoduleConfig'), undefined);
+  assert.equal(modeler.get('commandStack').canUndo(), false, 'no command ran');
+});
+
 test('a text field stores the text as it is typed', async () => {
   await modeler.select('Call');
   await modeler.open('synthea-submodule');
