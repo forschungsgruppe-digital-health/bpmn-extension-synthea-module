@@ -33,7 +33,9 @@ export function initConverterResult({ modeler, getCurrent, showMessages }) {
   let marked = []; // [elementId, marker] currently on the canvas
 
   function clear() {
-    for (const [id, marker] of marked) canvas.removeMarker(id, marker);
+    // An element can be gone by now: deleted, or part of the diagram that was open before. The canvas
+    // throws for an unknown id, and an exception here would make the import of the new diagram fail.
+    for (const [id, marker] of marked) if (registry.get(id)) canvas.removeMarker(id, marker);
     marked = [];
     overlays.remove({ type: OVERLAY_TYPE });
   }
