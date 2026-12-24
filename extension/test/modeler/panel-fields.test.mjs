@@ -1,0 +1,163 @@
+// The fields of the group "Synthea" in a real modeler (extension/src/SyntheaPropertiesProvider.js):
+// what typing stores in the diagram, what undo takes back, and what a number field does with text
+// and with a number outside its limits (extension/src/fieldValidation.js).
+import { test, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { startModeler, waitFor } from './modeler.mjs';
+import { DIAGRAM } from './diagram.mjs';
+
+let modeler;
+beforeEach(async () => { modeler = await startModeler(DIAGRAM); });
+afterEach(() => modeler.destroy());
+
+const input = (entryId) => modeler.entry(entryId).querySelector('input');
+
+/**
+ * The message under a field and whether the panel shows it as an error or as a warning.
+ *
+ * @param {string} entryId
+ * @returns {{ severity: string, text: string }|null}
+ */
+function message(entryId) {
+  const entry = modeler.entry(entryId);
+  for (const severity of ['error', 'warning']) {
+    const found = entry.querySelector(`.bio-properties-panel-${severity}`);
+    if (found) return { severity, text: found.textContent };
+  }
+  return null;
+}
+
+async function undoAll() {
+  const commandStack = modeler.get('commandStack');
+  while (commandStack.canUndo()) commandStack.undo();
+}
+
+test('typing into a field writes the synthea: element; undo removes it, redo brings it back', async () => {
+  await modeler.select('Flow');
+  assert.equal(modeler.element('Flow').businessObject.get('extensionElements'), undefined);
+
+  await modeler.type('synthea-probability-value', '0.25');
+  const config = modeler.extension('Flow', 'synthea:ProbabilityConfig');
+  assert.equal(config.get('probability'), 0.25, 'stored as a number');
+  assert.equal(config.$parent, modeler.element('Flow').businessObject.get('extensionElements'));
+  assert.equal(message('synthea-probability-value'), null);
+  assert.match((await modeler.modeler.saveXML()).xml, /<synthea:probabilityConfig probability="0.25" \/>/);
+
+  const commandStack = modeler.get('commandStack');
+  await undoAll();
+  assert.equal(modeler.element('Flow').businessObject.get('extensionElements'), undefined);
+  assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /synthea:probabilityConfig/);
+  await waitFor(() => input('synthea-probability-value').value === '', { message: 'the empty field' });
+
+  while (commandStack.canRedo()) commandStack.redo();
+  assert.equal(modeler.extension('Flow', 'synthea:ProbabilityConfig').get('probability'), 0.25);
+  await waitFor(() => input('synthea-probability-value').value === '0.25', { message: 'the field with its value' });
+});
+
+test('a second value changes the same element, and an emptied field removes the attribute', async () => {
+  await modeler.select('Flow');
+  await modeler.type('synthea-probability-value', '0.25');
+  await modeler.type('synthea-probability-value', '0.75');
+  const values = modeler.element('Flow').businessObject.get('extensionElements').get('values');
+  assert.equal(values.length, 1);
+  assert.equal(values[0].get('probability'), 0.75);
+
+  // The panel hands an emptied field over as `undefined`: the attribute goes, and no `NaN` is written.
+  await modeler.type('synthea-probability-value', '');
+  assert.equal(values[0].get('probability'), undefined);
+  assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /probability="|NaN/);
+});
+
+test('a condition: the type shows its fields, a number is stored as one, and an emptied number field removes it', async () => {
+  await modeler.select('Flow');
+  await modeler.open('synthea-condition');
+  assert.equal(modeler.entry('synthea-condition-quantity'), null);
+  await modeler.choose('synthea-condition-type', 'Age');
+  await waitFor(() => modeler.entry('synthea-condition-quantity'), { message: 'the fields of an Age condition' });
+
+  await modeler.type('synthea-condition-quantity', '65');
+  const condition = modeler.extension('Flow', 'synthea:ConditionConfig').get('condition');
+  assert.equal(condition.get('conditionType'), 'Age');
+  assert.equal(condition.get('quantity'), 65);
+
+  await modeler.type('synthea-condition-quantity', '');
+  assert.equal(condition.get('quantity'), undefined);
+  assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /NaN/);
+});
+
+test('a text field stores the text as it is typed', async () => {
+  await modeler.select('Call');
+  await modeler.open('synthea-submodule');
+  const entryId = modeler.panel.querySelector('[data-entry-id^="synthea-submodule"] input[type="text"]')
+    .closest('[data-entry-id]').getAttribute('data-entry-id');
+  await modeler.type(entryId, 'lung_cancer/treatment');
+  assert.match((await modeler.modeler.saveXML()).xml, /<synthea:submoduleConfig [a-zA-Z]+="lung_cancer\/treatment" \/>/);
+});
+
+test('text in a number field is not stored, and the field says why', async () => {
+  await modeler.select('Flow');
+  await modeler.type('synthea-probability-value', 'often');
+  assert.equal(modeler.element('Flow').businessObject.get('extensionElements'), undefined, 'nothing was created');
+  assert.deepEqual(message('synthea-probability-value'), { severity: 'error', text: 'Enter a number, e.g. 0.25 (with a dot, no unit).' });
+  assert.equal(modeler.get('commandStack').canUndo(), false, 'no command ran');
+
+  // a value that is there stays as it was
+  await modeler.type('synthea-probability-value', '0.5');
+  await modeler.type('synthea-probability-value', '0,7');
+  assert.equal(modeler.extension('Flow', 'synthea:ProbabilityConfig').get('probability'), 0.5);
+  assert.equal(message('synthea-probability-value').severity, 'error');
+});
+
+test('a number the converter rejects is stored and shown as an error', async () => {
+  await modeler.select('Flow');
+  await modeler.type('synthea-probability-value', '1.5');
+  assert.equal(modeler.extension('Flow', 'synthea:ProbabilityConfig').get('probability'), 1.5);
+  await waitFor(() => message('synthea-probability-value'), { message: 'the message under the field' });
+  assert.deepEqual(message('synthea-probability-value'), { severity: 'error', text: 'Has to be between 0 and 1.' });
+});
+
+test('a number that is only implausible is stored and shown as a warning', async () => {
+  await modeler.select('Task');
+  await modeler.choose('synthea-state-type-value', 'MedicationOrder');
+  await modeler.open('synthea-prescription');
+
+  await modeler.type('synthea-prescription-refills', '1.5');
+  assert.equal(modeler.extension('Task', 'synthea:PrescriptionConfig'), undefined, 'a whole number is needed');
+  assert.deepEqual(message('synthea-prescription-refills'), { severity: 'error', text: 'Enter a whole number, e.g. 3.' });
+
+  await modeler.type('synthea-prescription-refills', '-1');
+  assert.equal(modeler.extension('Task', 'synthea:PrescriptionConfig').get('refills'), -1);
+  await waitFor(() => message('synthea-prescription-refills')?.severity === 'warning', { message: 'the warning under the field' });
+  assert.match(message('synthea-prescription-refills').text, /0/);
+
+  await modeler.type('synthea-prescription-refills', '2');
+  assert.equal(modeler.extension('Task', 'synthea:PrescriptionConfig').get('refills'), 2);
+  await waitFor(() => message('synthea-prescription-refills') === null, { message: 'the field without a message' });
+});
+
+test('a field the state type needs is marked while it is empty', async () => {
+  await modeler.select('Task');
+  await modeler.choose('synthea-state-type-value', 'ConditionOnset');
+  await modeler.open('synthea-code');
+  await waitFor(() => message('synthea-code-value'), { message: 'the message under the empty code' });
+  assert.deepEqual(message('synthea-code-value'), { severity: 'warning', text: 'Required for the state type ConditionOnset.' });
+
+  await modeler.choose('synthea-code-system', 'http://snomed.info/sct');
+  await modeler.type('synthea-code-value', 'not a code');
+  assert.equal(modeler.extension('Task', 'synthea:StateTypeConfig').get('code'), 'not a code', 'stored all the same');
+  await waitFor(() => /SNOMED CT code/.test(message('synthea-code-value')?.text), { message: 'the message about the shape of the code' });
+
+  await modeler.type('synthea-code-value', '254637007');
+  await waitFor(() => message('synthea-code-value') === null, { message: 'the code without a message' });
+});
+
+test('"Probability as" swaps the fields and clears those of the other choice', async () => {
+  await modeler.select('Flow');
+  await modeler.type('synthea-probability-value', '0.25');
+  await modeler.choose('synthea-probability-kind', 'ATTRIBUTE');
+  await waitFor(() => modeler.entry('synthea-probability-attribute'), { message: 'the attribute field' });
+  assert.equal(modeler.entry('synthea-probability-value'), null);
+  const config = modeler.extension('Flow', 'synthea:ProbabilityConfig');
+  assert.equal(config.get('probabilityKind'), 'ATTRIBUTE');
+  assert.equal(config.get('probability'), undefined);
+});

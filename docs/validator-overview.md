@@ -47,7 +47,7 @@ npm run xsd:ext -- my-diagrams/visit.bpmn
 | # | Check | Command and files | What it covers |
 |---|---|---|---|
 | 8 | Module schema | `schema:gen:check`: `tools/gen-module-schema.mjs --check` (writes `extension/src/converter/module.schema.json` from `required-fields.mjs`) | the structure of every state; `--check` fails if the stored schema has drifted (see [Structure](#structure-of-a-module-the-json-schema)) |
-| 9 | Tests | `test` (`npm test`): `extension/test/*.test.mjs` (with `helpers.mjs` and `lint-helper.mjs`), `tools/test/*.test.mjs` | the converter in `extension/src/converter/`, the lint rules, the panel, and the golden files of `examples/lung-cancer/` (see [Tests](#tests)); the setup of the repository and its tools |
+| 9 | Tests | `test` (`npm test`): `extension/test/*.test.mjs` (with `helpers.mjs` and `lint-helper.mjs`), `extension/test/modeler/*.test.mjs`, `tools/test/*.test.mjs` | the converter in `extension/src/converter/`, the lint rules, the panel and the modeling modules in a real modeler, and the golden files of `examples/lung-cancer/` (see [Tests](#tests)); the setup of the repository and its tools |
 | 10 | Converter check | `convert:check`: `extension/src/converter/cli.mjs examples/lung-cancer --check --strict` | `examples/lung-cancer/` converts strictly, nothing is written |
 
 The converter checks its own output while it converts (`verify.mjs`, `verify-flow.mjs`, and `codes.mjs` for the code system of each state type). Steps 9 and 10 run those checks, and a module with an error is not written.
@@ -91,7 +91,7 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 
 ## Tests
 
-`npm test` runs every `extension/test/*.test.mjs` and `tools/test/*.test.mjs`.
+`npm test` runs every `extension/test/*.test.mjs`, `extension/test/modeler/*.test.mjs` and `tools/test/*.test.mjs`.
 
 | File | Covers |
 |---|---|
@@ -104,6 +104,9 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `verify-flow.test.mjs` | the order checks of `verify-flow.mjs` on plain module JSON: one module that passes and one that is reported per rule |
 | `golden.test.mjs` | the `examples/lung-cancer/` files convert to exactly the modules in `golden/` |
 | `lung-cancer.test.mjs` | two facts about the converted pathway: the treatment cycle never returns, every call of the anemia module follows an `EncounterEnd` |
+| `modeler/panel-groups.test.mjs` | in a real modeler: every BPMN element shows the sections that [extension-matrix.md](extension-matrix.md) marks with P, a section limited to state types shows for exactly those, and the sections follow the chosen state type, a decision and the switch "Documentation Only" |
+| `modeler/panel-fields.test.mjs` | in a real modeler: typing writes the `synthea:` element and undo removes it, an emptied field removes the attribute, text in a number field is not stored, a number outside its limits is stored with an error or a warning, a required field is marked |
+| `modeler/modeling.test.mjs` | in a real modeler, compared with bpmn-js alone: the palette and the replace menu without the removed entries, no intermediate event attached to a task, `stateType="Initial"` on a new start event |
 | `tools/test/action-pins.test.mjs` | every GitHub Action is pinned to the commit of a release |
 | `tools/test/validate-workflow.test.mjs` | `validate.yml` keeps what the ruleset and a release rely on: the job `validate` cannot be skipped and passes only if every other job passed, and a job runs `npm audit` and the publish check |
 | `tools/test/release-workflow.test.mjs` | the release workflow: no job that can publish checks out the repository, installs dependencies or runs its code; the steps that hand a release on are run against a simulated GitHub |
@@ -117,6 +120,27 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `tools/test/config.test.mjs`, `diagrams.test.mjs` | how the checks find the descriptor and the diagrams |
 | `tools/test/template-changes.test.mjs` | the commands that compare this repository with its template and take changes over (skipped where git is missing) |
 | `tools/test/node-versions.test.mjs` | `.nvmrc`, the workflows, the dev container and the `Dockerfile` name the same Node.js version |
+
+### The Modeler Tests
+
+The tests in `extension/test/modeler/` start a real bpmn-js modeler with the properties panel and the
+extension, import a diagram, select elements and type into the fields. They run in Node.js like the
+other tests, without a browser:
+
+- `modeler.mjs` sets up the DOM with [jsdom](https://github.com/jsdom/jsdom) (a development
+  dependency) and returns the modeler with what a test does in the panel (`select`, `sections`,
+  `open`, `type`, `choose`). Import it before anything that imports bpmn-js.
+- `resolve-hooks.mjs` resolves the imports of the bpmn.io libraries, which are written for bundlers
+  (files without extension, directories, the `module` field), as a bundler would.
+- `diagram.mjs` is the diagram of the tests: one element of every BPMN type the panel knows.
+
+jsdom has no layout and no SVG geometry. The tests read the model, the rules and the entries of the
+palette, the menus and the panel; where something is drawn and how it looks stays a matter for
+`npm run demo`.
+
+`npm run test:coverage` runs the tests of `extension/test/` with the coverage report of Node.js for
+`extension/src/`. It lists the panel and the modeling modules, because the modeler tests load them.
+The report is for reading; it is not part of `validate` and has no threshold.
 
 ## What Is Not Automated
 

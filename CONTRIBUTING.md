@@ -38,7 +38,8 @@ engine run (`synthea:smoke`) run on their own. The commands you will use most:
 | `npm run types:check` | the JSDoc types in `extension/src/` fit the code (`tsc` with `checkJs`, `tsconfig.json`); nothing is compiled |
 | `npm run conventions` | the package follows the bpmn.io conventions (name, `type: module`, the bpmn.io libraries only as peer dependencies, every import declared, every entry point in the tarball) |
 | `npm run versions` | every file that carries the release version agrees with `.release-please-manifest.json`; it only reads |
-| `npm test` | all tests: `extension/test/` (converter, lint rules, panel, golden files) and `tools/test/` (repository setup and tools; `npm run test:tools` runs only these) |
+| `npm test` | all tests: `extension/test/` (converter, lint rules, panel, golden files), `extension/test/modeler/` (the panel and the modeling modules in a real bpmn-js modeler, with jsdom as the DOM) and `tools/test/` (repository setup and tools; `npm run test:tools` runs only these) |
+| `npm run test:coverage` | (optional) the tests of `extension/test/` with a coverage report for `extension/src/`; not part of `validate` |
 | `npm run convert:check` | the real pathways in `examples/lung-cancer/` convert strictly (`--strict`) |
 | `npm run synthea:smoke` | (optional, needs Java) run the converted modules in a Synthea jar; not part of `validate` |
 | `npm run demo` | (optional) interactive modeler playground — not a pass/fail gate |

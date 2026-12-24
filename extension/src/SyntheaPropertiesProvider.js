@@ -822,6 +822,13 @@ function isNotStorable(options, value) {
   return !!options.parse && value !== '' && !!numberError(value, { integer: isIntegerParser(options) });
 }
 
+// What a field stores: the number of a number field, the text of a text field. An emptied field
+// removes the attribute; the panel hands it over as `undefined`, which is no number to parse.
+function storedValue(options, value) {
+  if (value === undefined || value === null || value === '') return undefined;
+  return options.parse ? options.parse(value) : value;
+}
+
 function fieldValidator(options, getConfig, element) {
   return (value) => {
     if (options.parse) {
@@ -916,8 +923,7 @@ function makeTextEntry(type, prop, label, options = {}) {
     const setValue = (value) => {
       if (isNotStorable(options, value)) return; // not a number in a number field: the message shows, nothing is stored
       const config = ensureExtension(element, type, bpmnFactory, modeling, options.defaults);
-      const parsed = options.parse && value !== '' ? options.parse(value) : (value === '' ? undefined : value);
-      modeling.updateModdleProperties(element, config, { [prop]: parsed });
+      modeling.updateModdleProperties(element, config, { [prop]: storedValue(options, value) });
     };
 
     return TextFieldEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, validate, debounce });
@@ -1021,8 +1027,7 @@ function makeNestedConditionTextEntry(getCondition, ensureCondition, prop, label
     const setValue = (value) => {
       if (isNotStorable(options, value)) return;
       const condition = ensureCondition(element, bpmnFactory, modeling);
-      const parsed = options.parse && value !== '' ? options.parse(value) : (value === '' ? undefined : value);
-      modeling.updateModdleProperties(element, condition, { [prop]: parsed });
+      modeling.updateModdleProperties(element, condition, { [prop]: storedValue(options, value) });
     };
 
     return TextFieldEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, validate, debounce });
