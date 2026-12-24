@@ -21,7 +21,7 @@ The package is not on npm yet. Use it as a file dependency (`"bpmn-js-synthea-ex
 
 ## Register It in bpmn-js
 
-The module extends the properties panel, so register the panel modules next to it. The moddle extension has to be registered under the prefix `synthea`; the XML in your diagrams uses that prefix. The module has no options. The lint is optional: leave out the three lines for `bpmn-js-bpmnlint` and the lint configuration if you do not want it.
+The module extends the properties panel, so register the panel modules next to it. The moddle extension has to be registered under the prefix `synthea`; the XML in your diagrams uses that prefix. The module has no options. The lint is optional: leave out the three lines for `bpmn-js-bpmnlint` and the lint configuration if you do not want it. So is the result of a conversion on the canvas, the lines with `converterFeedbackModule` and the function `showConversion` ([The Result of a Conversion on the Canvas](#the-result-of-a-conversion-on-the-canvas)).
 
 This is the whole file `src/main.js` of the consumer example, which CI builds:
 
@@ -46,15 +46,27 @@ import lintConfig from 'bpmn-js-synthea-extension/lint';
 import syntheaModule from 'bpmn-js-synthea-extension';
 import syntheaModdle from 'bpmn-js-synthea-extension/model';
 
+// Optional: the result of a conversion on the canvas, with the converter itself.
+import 'bpmn-js-synthea-extension/converter-feedback.css';
+import converterFeedbackModule from 'bpmn-js-synthea-extension/converter-feedback';
+import { convert, fileBaseFor } from 'bpmn-js-synthea-extension/converter';
+
 const modeler = new BpmnModeler({
   container: '#canvas',
   propertiesPanel: { parent: '#properties' },
-  additionalModules: [BpmnPropertiesPanelModule, BpmnPropertiesProviderModule, syntheaModule, lintModule],
+  additionalModules: [BpmnPropertiesPanelModule, BpmnPropertiesProviderModule, syntheaModule, converterFeedbackModule, lintModule],
   linting: { bpmnlint: lintConfig, active: true },
   moddleExtensions: { synthea: syntheaModdle }
 });
 
-modeler.createDiagram();
+// Convert the open diagram and mark the elements the converter has a message for.
+async function showConversion() {
+  const { xml } = await modeler.saveXML();
+  const { diagnostics, modules } = await convert([{ path: 'diagram.bpmn', xml }]);
+  modeler.get('syntheaConverterFeedback').show(diagnostics, { module: fileBaseFor('diagram.bpmn'), modules });
+}
+
+modeler.createDiagram().then(showConversion);
 ```
 
 **Peer dependencies** (`package.json`): `bpmn-js` 17 or newer and `diagram-js` 14 or newer are required. `@bpmn-io/properties-panel` 3 or newer and `bpmn-js-properties-panel` 5 or newer are optional: without them the module cannot add its groups, but the moddle extension alone is enough to read and write the data. `bpmn-js-bpmnlint` (0.25 or newer) is optional as well and only needed for the lint.
@@ -109,11 +121,11 @@ import { convert, fileBaseFor } from 'bpmn-js-synthea-extension/converter';
 // new BpmnModeler({ additionalModules: [..., syntheaModule, converterFeedbackModule] })
 
 const { xml } = await modeler.saveXML();
-const { diagnostics } = await convert([{ path: 'diagram.bpmn', xml }]);
-modeler.get('syntheaConverterFeedback').show(diagnostics, { module: fileBaseFor('diagram.bpmn') });
+const { diagnostics, modules } = await convert([{ path: 'diagram.bpmn', xml }]);
+modeler.get('syntheaConverterFeedback').show(diagnostics, { module: fileBaseFor('diagram.bpmn'), modules });
 ```
 
-- `show(diagnostics, { module })` replaces the last result and returns `{ errors, warnings }`. `diagnostics` is the `diagnostics` of `convert` or its `items`. With `module`, the module name of the open diagram, only its messages are shown (and those of the modules made from its sub-processes); this is what a conversion of several files needs. With the main module registered, `show` also hands the messages to the properties panel (`setConverterMessages`, see above), so one call does both.
+- `show(diagnostics, { module, modules })` replaces the last result and returns `{ errors, warnings }`. `diagnostics` is the `diagnostics` of `convert` or its `items`. With `module`, the module name of the open diagram, only its messages are shown; this is what a conversion of several files needs. Pass the `modules` of the same `convert` with it: a sub-process and a second pool become modules of their own (`anemia_check`), and `modules` says which of them come from the open diagram (their `source` is `module`). Their name does not: `anemia_submodule` can be a sub-process of `anemia.bpmn` or the file `anemia_submodule.bpmn`. Without `modules`, only the messages of the module named `module` itself are shown; without `module`, all messages. With the main module registered, `show` also hands the messages to the properties panel (`setConverterMessages`, see above), so one call does both.
 - `clear()` removes the result, for example when a conversion failed.
 - The next change of the diagram and the next diagram remove the result by themselves, so an old result is never taken for the current diagram.
 - `synthea.converterFeedback.changed` is fired with `{ reason, shown, errors, warnings }` whenever the result is set or removed; `reason` is `shown`, `cleared`, `diagram.changed` or `diagram.imported`. A host shows the counts in its own place with it. `synthea.converterFeedback.clicked` is fired with `{ element, messages }` when a badge is clicked. Both names are exported as `CONVERTER_FEEDBACK_CHANGED_EVENT` and `CONVERTER_FEEDBACK_CLICKED_EVENT`.

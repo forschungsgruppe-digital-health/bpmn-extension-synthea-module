@@ -18,7 +18,8 @@ import { useService } from 'bpmn-js-properties-panel';
 import { jsx, jsxs } from '@bpmn-io/properties-panel/preact/jsx-runtime';
 import { PROBLEMS_ENTRY_ID } from './SyntheaDiagnostics.js';
 import { describe } from './descriptions.js';
-import { numberError, fieldError, isHardLimit, codeError, patternError, attributeNameError } from './fieldValidation.js';
+import { numberError, fieldCheck, codeError, patternError, attributeNameError } from './fieldValidation.js';
+import { fieldDependencies } from './core/ranges.mjs';
 
 const LOW_PRIORITY = 500;
 
@@ -834,6 +835,8 @@ function fieldValidator(options, getConfig, element) {
       return soft(`Required for the state type ${stateTypeOf(element)}.`);
     }
     const message = options.check && options.check(value, getConfig(), element);
+    // a check of core/ranges.mjs says itself whether the converter rejects the value
+    if (message && typeof message === 'object') return message.hard ? message.message : soft(message.message);
     return options.hard ? message || null : soft(message);
   };
 }
@@ -880,9 +883,15 @@ const codeCompleteness = (value, config) => (
 );
 const stateCodeKey = (config) => STATE_CODE_FIELDS.map((field) => (config && config.get(field)) || '').join('|');
 const snomedCode = (value) => codeError(value, 'http://snomed.info/sct');
-// A number field with limits in core/ranges.mjs, which the lint and the converter use as well. A
-// value the converter rejects is shown as an error, one that is only implausible as a warning.
-const limited = (type, field) => ({ check: (value) => fieldError(type, field, value), hard: isHardLimit(type, field) });
+// A field with a check in core/ranges.mjs, which the lint and the converter use as well: the limits
+// of a number, a range that runs backwards, a unit of time. A value the converter rejects is shown
+// as an error, one that is only implausible as a warning. The check reads the stored element (the
+// other end of a range, the kind of a condition), so it runs again when that changes.
+const limited = (type, field) => ({
+  check: (value, config) => fieldCheck(type, field, value, config),
+  dependsOn: (config) => fieldDependencies(type, field, config)
+});
+const CONDITION_TYPE = 'synthea:Condition';
 
 // --- generic flat-extension entry factories -----------------------------
 
@@ -1081,8 +1090,8 @@ function buildConditionFieldEntries(getCondition, ensureCondition) {
     gender: makeNestedConditionTextEntry(getCondition, ensureCondition, 'gender', 'Gender (M/F)'),
     race: makeNestedConditionTextEntry(getCondition, ensureCondition, 'race', 'Race'),
     category: makeNestedConditionTextEntry(getCondition, ensureCondition, 'category', 'Category (High/Middle/Low)'),
-    quantity: makeNestedConditionTextEntry(getCondition, ensureCondition, 'quantity', 'Quantity (Age threshold, or PriorState "within" duration)', { parse: parseFloat }),
-    unit: makeNestedConditionTextEntry(getCondition, ensureCondition, 'unit', 'Unit (e.g. years — Age threshold, or PriorState "within" duration)'),
+    quantity: makeNestedConditionTextEntry(getCondition, ensureCondition, 'quantity', 'Quantity (Age threshold, or PriorState "within" duration)', { parse: parseFloat, ...limited(CONDITION_TYPE, 'quantity') }),
+    unit: makeNestedConditionTextEntry(getCondition, ensureCondition, 'unit', 'Unit (e.g. years — Age threshold, or PriorState "within" duration)', limited(CONDITION_TYPE, 'unit')),
     year: makeNestedConditionTextEntry(getCondition, ensureCondition, 'year', 'Year', { parse: parseInt }),
     month: makeNestedConditionTextEntry(getCondition, ensureCondition, 'month', 'Month', { parse: parseInt }),
     symptom: makeNestedConditionTextEntry(getCondition, ensureCondition, 'symptom', 'Symptom name'),
@@ -1255,8 +1264,8 @@ function makeSelectEntry(type, prop, label, values, clears = {}, options = {}) {
 
 const DelayShapeEntry = makeSelectEntry(DELAY_TYPE, 'delayShape', 'Delay shape', DELAY_SHAPE_VALUES, { EXACT: ['delayValueHigh'], '': ['delayValueHigh'] }, { required: requiredFor('Delay') });
 const DelayValueEntry = makeTextEntry(DELAY_TYPE, 'delayValue', 'Delay value (exact value, or range low)', { ...limited(DELAY_TYPE, 'delayValue'), required: requiredFor('Delay') });
-const DelayValueHighEntry = makeTextEntry(DELAY_TYPE, 'delayValueHigh', 'Delay value, high (range high, only for RANGE)', { check: (v, config) => (!v && config && config.get('delayShape') === 'RANGE' ? 'A range needs its high value.' : fieldError(DELAY_TYPE, 'delayValueHigh', v)), hard: isHardLimit(DELAY_TYPE, 'delayValueHigh'), dependsOn: (config) => (config && config.get('delayShape')) || '' });
-const DelayUnitEntry = makeTextEntry(DELAY_TYPE, 'delayUnit', 'Delay unit');
+const DelayValueHighEntry = makeTextEntry(DELAY_TYPE, 'delayValueHigh', 'Delay value, high (range high, only for RANGE)', { ...limited(DELAY_TYPE, 'delayValueHigh'), check: (v, config) => (!v && config && config.get('delayShape') === 'RANGE' ? { message: 'A range needs its high value.', hard: true } : fieldCheck(DELAY_TYPE, 'delayValueHigh', v, config)) });
+const DelayUnitEntry = makeTextEntry(DELAY_TYPE, 'delayUnit', 'Delay unit', limited(DELAY_TYPE, 'delayUnit'));
 
 function getGuardCondition(element) {
   const cfg = getExtension(element, GUARD_TYPE);
@@ -1327,11 +1336,11 @@ const EncounterCodeDisplayEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'encount
 const SymptomNameEntry = makeTextEntry(SYMPTOM_TYPE, 'symptom', 'Symptom name (e.g. Cough)', { required: requiredFor('Symptom') });
 const ObservationCategoryEntry = makeSelectEntry(OBSERVATION_TYPE, 'category', 'Observation category', OBSERVATION_CATEGORY_VALUES, {}, { required: requiredFor('Observation', 'MultiObservation') });
 const ValueShapeEntry = makeSelectEntry(VALUE_TYPE, 'valueShape', 'Value: exact or range', ['EXACT', 'RANGE'], { EXACT: ['valueHigh'], '': ['valueHigh'] }, { required: requiredFor('Symptom', 'VitalSign') });
-const ValueEntry = makeTextEntry(VALUE_TYPE, 'value', 'Value (EXACT) / lowest value (RANGE)', { parse: parseFloat, required: requiredFor('Symptom', 'VitalSign') });
-const ValueHighEntry = makeTextEntry(VALUE_TYPE, 'valueHigh', 'Highest value (RANGE only)', { parse: parseFloat });
+const ValueEntry = makeTextEntry(VALUE_TYPE, 'value', 'Value (EXACT) / lowest value (RANGE)', { parse: parseFloat, ...limited(VALUE_TYPE, 'value'), required: requiredFor('Symptom', 'VitalSign') });
+const ValueHighEntry = makeTextEntry(VALUE_TYPE, 'valueHigh', 'Highest value (RANGE only)', { parse: parseFloat, ...limited(VALUE_TYPE, 'valueHigh') });
 const ValueDecimalsEntry = makeTextEntry(VALUE_TYPE, 'decimals', 'Decimals (optional)', { parse: parseInt });
 const ValueUnitObservationEntry = makeTextEntry(VALUE_TYPE, 'unit', 'Unit (e.g. {score}, mg/dL)', { required: requiredFor('VitalSign') });
-const ValueUnitTimeEntry = makeTextEntry(VALUE_TYPE, 'unit', 'Unit of time (years, months, weeks, days, …)');
+const ValueUnitTimeEntry = makeTextEntry(VALUE_TYPE, 'unit', 'Unit of time (years, months, weeks, days, …)', limited(VALUE_TYPE, 'unit'));
 
 const SeriesBodySiteCodeEntry = makeTextEntry(SERIES_TYPE, 'bodySiteCode', 'Body site code (SNOMED CT)', { check: snomedCode });
 const SeriesBodySiteDisplayEntry = makeTextEntry(SERIES_TYPE, 'bodySiteDisplay', 'Body site display text');
@@ -1348,9 +1357,9 @@ const PrescriptionAsNeededEntry = makeCheckboxEntry(PRESCRIPTION_TYPE, 'asNeeded
 const PrescriptionDosageAmountEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageAmount', 'Dosage: doses at a time', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'dosageAmount') });
 const PrescriptionDosageFrequencyEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageFrequency', 'Dosage: times per period', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'dosageFrequency') });
 const PrescriptionDosagePeriodEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosagePeriod', 'Dosage: length of a period', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'dosagePeriod') });
-const PrescriptionDosageUnitEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageUnit', 'Dosage: unit of the period (e.g. days)');
+const PrescriptionDosageUnitEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageUnit', 'Dosage: unit of the period (e.g. days)', limited(PRESCRIPTION_TYPE, 'dosageUnit'));
 const PrescriptionDurationQuantityEntry = makeTextEntry(PRESCRIPTION_TYPE, 'durationQuantity', 'Duration: how long', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'durationQuantity') });
-const PrescriptionDurationUnitEntry = makeTextEntry(PRESCRIPTION_TYPE, 'durationUnit', 'Duration: unit (e.g. weeks)');
+const PrescriptionDurationUnitEntry = makeTextEntry(PRESCRIPTION_TYPE, 'durationUnit', 'Duration: unit (e.g. weeks)', limited(PRESCRIPTION_TYPE, 'durationUnit'));
 const PrescriptionInstructionCodeEntry = makeTextEntry(PRESCRIPTION_INSTRUCTION_TYPE, 'code', 'SNOMED code of the instruction', { check: snomedCode });
 const PrescriptionInstructionDisplayEntry = makeTextEntry(PRESCRIPTION_INSTRUCTION_TYPE, 'codeDisplay', 'Display text of the instruction');
 const ActivityCodeEntry = makeTextEntry(ACTIVITY_TYPE, 'code', 'SNOMED code of the activity');
@@ -1382,7 +1391,7 @@ const SetAttributeValueAttributeEntry = makeTextEntry(SET_ATTRIBUTE_TYPE, 'value
 
 const DistributionKindEntry = makeSelectEntry(SET_ATTRIBUTE_TYPE, 'distribution', 'Distribution', DISTRIBUTION_KINDS);
 const DistributionRoundEntry = makeCheckboxEntry(SET_ATTRIBUTE_TYPE, 'distributionRound', 'Round to a whole number');
-const distributionParameter = (prop, label) => makeTextEntry(SET_ATTRIBUTE_TYPE, prop, label, { parse: parseFloat });
+const distributionParameter = (prop, label) => makeTextEntry(SET_ATTRIBUTE_TYPE, prop, label, { parse: parseFloat, ...limited(SET_ATTRIBUTE_TYPE, prop) });
 const DISTRIBUTION_PARAMETER_ENTRIES = {
   value: distributionParameter('distributionValue', 'Value'),
   mean: distributionParameter('distributionMean', 'Mean'),

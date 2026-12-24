@@ -29,15 +29,40 @@ const RANK = { info: 0, warning: 1, error: 2 };
 const CODE_IN_MESSAGE = /^\[([A-Z][A-Z0-9_]*)\]\s*/;
 
 const onFlow = (element) => is(element, 'bpmn:SequenceFlow');
-const hasDelay = (element) => (element.businessObject?.extensionElements?.values || []).some((v) => v.$type === 'synthea:DelayConfig');
 
-// The message of VALUE_OUT_OF_RANGE names the property in brackets: "The delay (delayValue) is -5, ...".
+// The messages of extension/src/core/ranges.mjs name the property in brackets: "The delay (delayValue)
+// is -5, ..."; a range names both ends, "(delayValue, delayValueHigh)", and the field to change is the
+// high one. The fields of a condition have no entry here: their ids depend on where the condition is.
 const RANGE_FIELD = {
   delayValue: 'synthea-delay-value',
   delayValueHigh: 'synthea-delay-value-high',
+  delayUnit: 'synthea-delay-unit',
   probability: 'synthea-probability-value',
   probabilityDefault: 'synthea-probability-default',
-  value: 'synthea-value-high'
+  severityNone: 'synthea-reaction-none',
+  severityMild: 'synthea-reaction-mild',
+  severityModerate: 'synthea-reaction-moderate',
+  severitySevere: 'synthea-reaction-severe',
+  value: 'synthea-value-value',
+  valueHigh: 'synthea-value-high',
+  refills: 'synthea-prescription-refills',
+  dosageAmount: 'synthea-prescription-dosage-amount',
+  dosageFrequency: 'synthea-prescription-dosage-frequency',
+  dosagePeriod: 'synthea-prescription-dosage-period',
+  dosageUnit: 'synthea-prescription-dosage-unit',
+  durationQuantity: 'synthea-prescription-duration-quantity',
+  durationUnit: 'synthea-prescription-duration-unit',
+  distributionMean: 'synthea-distribution-mean',
+  distributionStandardDeviation: 'synthea-distribution-standardDeviation',
+  distributionMax: 'synthea-distribution-max',
+  distributionHigh: 'synthea-distribution-high'
+};
+const rangeField = (element, message) => {
+  const names = /\((\w+(?:, \w+)?)\)/.exec(message)?.[1].split(', ') ?? [];
+  const field = names.at(-1);
+  // "unit" is the unit of a value (Death, Procedure) or of a condition
+  if (field === 'unit') return onFlow(element) || /\bage\b|"within"/.test(message) ? undefined : 'synthea-value-unit';
+  return Object.hasOwn(RANGE_FIELD, field ?? '') ? RANGE_FIELD[field] : undefined;
 };
 
 /**
@@ -52,7 +77,9 @@ export const FIELD = {
   'delay-requires-shape': 'synthea-delay-shape',
   'delay-range-requires-high-value': 'synthea-delay-value-high',
   'value-range-requires-high-value': 'synthea-value-high',
-  'time-unit-valid': (element) => (hasDelay(element) ? 'synthea-delay-unit' : 'synthea-value-unit'),
+  'time-unit-valid': rangeField,
+  'number-ranges-valid': rangeField,
+  'number-ranges-plausible': rangeField,
   'counter-requires-action': 'synthea-counter-action',
   'set-attribute-requires-attribute': 'synthea-set-attribute-value',
   'callsubmodule-requires-submodule-config': 'synthea-submodule-ref',
@@ -79,7 +106,9 @@ export const FIELD = {
   ENCOUNTER_DISCHARGE_INCOMPLETE: 'synthea-encounter-context-discharge-code',
   SUBMODULE_NOT_FOUND: 'synthea-submodule-ref',
   CONDITION_INVALID: (element) => (onFlow(element) ? 'synthea-condition-type' : 'synthea-guard-condition-type'),
-  VALUE_OUT_OF_RANGE: (element, message) => RANGE_FIELD[/\((\w+)[,)]/.exec(message)?.[1]],
+  VALUE_OUT_OF_RANGE: rangeField,
+  VALUE_IMPLAUSIBLE: rangeField,
+  TIME_UNIT_UNKNOWN: rangeField,
   TRANSITION_PROBABILITY_MISSING: (element) => (onFlow(element) ? 'synthea-probability-value' : undefined),
   TRANSITION_PROBABILITY_EMPTY: (element) => (onFlow(element) ? 'synthea-probability-value' : undefined),
   TRANSITION_PROBABILITY_DEFAULT: (element) => (onFlow(element) ? 'synthea-probability-default' : undefined),

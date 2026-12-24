@@ -54,8 +54,9 @@ export function initConverterStatus({ modeler, getCurrent, showMessages }) {
 
   return {
     // the messages of the open diagram: its own module, and the modules made from its sub-processes
-    report(diagnostics) {
-      feedback.show(diagnostics, { module: fileBaseFor(getCurrent()?.file ?? '') });
+    // (`modules` of the same conversion says which modules those are)
+    report(diagnostics, modules) {
+      feedback.show(diagnostics, { module: fileBaseFor(getCurrent()?.file ?? ''), modules });
     },
     failed(err) {
       feedback.clear();

@@ -18,12 +18,24 @@ import lintConfig from 'bpmn-js-synthea-extension/lint';
 import syntheaModule from 'bpmn-js-synthea-extension';
 import syntheaModdle from 'bpmn-js-synthea-extension/model';
 
+// Optional: the result of a conversion on the canvas, with the converter itself.
+import 'bpmn-js-synthea-extension/converter-feedback.css';
+import converterFeedbackModule from 'bpmn-js-synthea-extension/converter-feedback';
+import { convert, fileBaseFor } from 'bpmn-js-synthea-extension/converter';
+
 const modeler = new BpmnModeler({
   container: '#canvas',
   propertiesPanel: { parent: '#properties' },
-  additionalModules: [BpmnPropertiesPanelModule, BpmnPropertiesProviderModule, syntheaModule, lintModule],
+  additionalModules: [BpmnPropertiesPanelModule, BpmnPropertiesProviderModule, syntheaModule, converterFeedbackModule, lintModule],
   linting: { bpmnlint: lintConfig, active: true },
   moddleExtensions: { synthea: syntheaModdle }
 });
 
-modeler.createDiagram();
+// Convert the open diagram and mark the elements the converter has a message for.
+async function showConversion() {
+  const { xml } = await modeler.saveXML();
+  const { diagnostics, modules } = await convert([{ path: 'diagram.bpmn', xml }]);
+  modeler.get('syntheaConverterFeedback').show(diagnostics, { module: fileBaseFor('diagram.bpmn'), modules });
+}
+
+modeler.createDiagram().then(showConversion);

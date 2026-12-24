@@ -13,11 +13,14 @@ const { nearestReportableId, valueProblems } = require('../lib/values');
  *    min <= max, an exponential one a mean above 0.
  *
  * The limits are in extension/src/core/ranges.mjs (level `warning`), which the properties panel and
- * the converter ask as well. The numbers Synthea cannot use at all are errors of the converter and
- * reach the lint through converter-errors (SYN-36, `VALUE_OUT_OF_RANGE`): a probability, a
- * probability default and an allergy reaction severity outside 0 to 1, a negative delay, a delay or
- * value range whose low value is above the high value. Probabilities that sum to more than 1 are
- * SYN-16.
+ * the converter ask as well. The numbers Synthea cannot use at all are errors, of the converter
+ * (`VALUE_OUT_OF_RANGE`) and of the rule number-ranges-valid (SYN-44): a probability, a
+ * probability default and an allergy reaction severity outside 0 to 1, a negative delay, a negative
+ * age or time in a condition, a delay or value range whose low value is above the high value.
+ * Probabilities that sum to more than 1 are SYN-16.
+ *
+ * A negative time until death and a negative duration of a procedure are warnings on purpose: the
+ * Synthea wiki does not say that Synthea rejects them, so the module is still written.
  *
  * Left out on purpose: "a Symptom value is between 0 and 100". The wiki says so (and contradicts
  * itself, "1-100" in one place), but the lung cancer module of Synthea itself uses 250 and 350, and

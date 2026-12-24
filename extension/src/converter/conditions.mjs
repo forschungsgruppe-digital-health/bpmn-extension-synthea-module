@@ -2,6 +2,7 @@
  * synthea:Condition -> GMF condition object.
  */
 import { systemName } from './codes.mjs';
+import { readNumber } from '../core/ranges.mjs';
 
 const NUMERIC = /^-?\d+(\.\d+)?$/;
 
@@ -23,14 +24,17 @@ export function typedValue(raw) {
 
 /**
  * Reads a numeric attribute. Attributes of type `Real` come as numbers from moddle; this stays
- * tolerant of strings so hand-built or older models still convert.
+ * tolerant of strings so hand-built or older models still convert. Only a finite decimal number
+ * counts (`readNumber` of core/ranges.mjs): "Infinity", "1e999" and "0x10" are NaN, so the caller
+ * reports them instead of writing `null` or another number into the module.
  *
  * @param {number|string|undefined|null} v the stored value
- * @returns {number|undefined} the number, undefined for a missing or empty value
+ * @returns {number|undefined} the number, NaN for a value that is none, undefined for a missing or empty value
  */
-export const num = (v) => (v === undefined || v === null || v === '' ? undefined : Number(v));
+export const num = readNumber;
 
 const NIL_OPERATORS = new Set(['is nil', 'is not nil']);
+const isSet = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 
 const compact = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 
@@ -114,6 +118,7 @@ export function conditionToGmf(c, report) {
       out = { ...t, category: c.category };
       break;
     case 'Age':
+      if (Number.isNaN(num(c.quantity))) report(`Age: the quantity must be a number, got "${c.quantity}".`);
       out = { ...t, operator: c.operator, quantity: num(c.quantity), unit: c.unit };
       break;
     case 'Date':
@@ -135,11 +140,17 @@ export function conditionToGmf(c, report) {
       out = { ...t, ...entityReference(c, report) };
       break;
     case 'PriorState':
+      // "within" is a quantity with its unit of time; half of it is nothing Synthea can read
+      if (isSet(c.quantity) !== isSet(c.unit)) {
+        report(`PriorState "${c.priorStateName}": "within" needs quantity and unit together, but only the ${isSet(c.quantity) ? 'quantity' : 'unit'} is set.`);
+      } else if (Number.isNaN(num(c.quantity))) {
+        report(`PriorState "${c.priorStateName}": the quantity of "within" must be a number, got "${c.quantity}".`);
+      }
       out = compact({
         ...t,
         name: c.priorStateName,
         since: c.since,
-        within: c.quantity !== undefined ? { quantity: num(c.quantity), unit: c.unit } : undefined
+        within: isSet(c.quantity) ? { quantity: num(c.quantity), unit: c.unit } : undefined
       });
       break;
     case 'True':

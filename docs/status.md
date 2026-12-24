@@ -21,7 +21,7 @@ All commands were run on the date above.
 The engine run forces the diagnosis to reach the pathway, so it says nothing about realistic rates. No
 patient returns from the treatment submodule.
 
-The scope: a properties panel for the `synthea:` types, 33 lint rules, the converter from BPMN (and DMN
+The scope: a properties panel for the `synthea:` types, 34 lint rules, the converter from BPMN (and DMN
 tables) to Synthea JSON, test data by script or Docker, and the documentation including
 [arc42](ARCHITECTURE.md).
 

@@ -9,7 +9,7 @@ flowchart TB
     EXT["<b>Extension</b><br/>extension/<br/>moddle · editor · converter"]
     EX["<b>Examples</b><br/>examples/<br/>valid · invalid · lung cancer"]
 
-    LINT["<b>Lint Plugin</b><br/>extension/lint/<br/>33 rules"]
+    LINT["<b>Lint Plugin</b><br/>extension/lint/<br/>34 rules"]
     TEST["<b>Tests</b><br/>extension/test/<br/>npm test · golden files"]
     TOOLS["<b>Tools</b><br/>tools/<br/>checks · generators · build"]
 
@@ -39,7 +39,7 @@ GitHub Pages serves.
 | Building block | Where | Responsibility |
 |---|---|---|
 | Extension package | `extension/` | The moddle descriptor of `synthea:`, the bpmn-js editor module and the converter. The root `package.json` publishes it (it is `private`, so it is used as a file dependency or a tarball). |
-| Lint plugin | `extension/lint/bpmnlint-plugin-synthea/` | 33 bpmnlint rules for the `synthea:` data. Two of them run the converter's own checks on the diagram, through `lib/converter-check.js`. The package ships them bundled as `lint/lint-config.js`. |
+| Lint plugin | `extension/lint/bpmnlint-plugin-synthea/` | 34 bpmnlint rules for the `synthea:` data. Two of them run the converter's own checks on the diagram, through `lib/converter-check.js`. The package ships them bundled as `lint/lint-config.js`. |
 | Modeler demo | `demo/` | A bpmn-js modeler with the extension, the live lint and the converter panel. Built into `/modeler/` of the site. Not a pass/fail gate. |
 | Documentation site | `docs-site/` | Starlight site; `scripts/sync-docs.mjs` turns the guides in `docs/` into its pages. |
 | Examples | `examples/` | `valid/` and `invalid/` fixtures for the lint, the real lung cancer pathway in `lung-cancer/` (checked against golden files), the first drafts in `drafts/`, and `consumer/`, a minimal project that installs the packed package. |
@@ -59,7 +59,7 @@ extension/
 │   ├── SyntheaPropertiesProvider.js     group "Synthea" in the properties panel
 │   ├── descriptions.js                  short explanations under the fields
 │   ├── fieldValidation.js               checks of the values while typing
-│   ├── core/ranges.mjs                  limits of numbers and units of time, for panel, lint and converter
+│   ├── core/ranges.mjs                  limits of numbers, units of time and what text is a number, for panel, lint and converter
 │   ├── SyntheaReplaceMenuFilter.js      offers only element kinds the converter accepts
 │   ├── SyntheaPaletteFilter.js          the same for the palette and the context pad
 │   ├── SyntheaNoBoundaryRules.js        no events attached to tasks (no boundary events)
@@ -150,9 +150,9 @@ generated from `required-fields.mjs`. Each stage is described in
 
 ### Lint Plugin
 
-`extension/lint/bpmnlint-plugin-synthea/` holds 33 rules in `rules/`, shared helpers in `lib/utils.js`
-and `lib/values.js` (the fixed value lists of `synthea.values.json`, for the value checks SYN-38 to
-SYN-41), and `lib/converter-check.js`, the bridge to
+`extension/lint/bpmnlint-plugin-synthea/` holds 34 rules in `rules/`, shared helpers in `lib/utils.js`
+and `lib/values.js` (the fixed value lists of `synthea.values.json` and the limits of `core/ranges.mjs`, for the value
+checks SYN-38 to SYN-41 and SYN-44), and `lib/converter-check.js`, the bridge to
 the converter that the rules `converter-errors` and `converter-warnings` use. `.bpmnlintrc` in the
 repository root enables all rules; `tools/pack-lint-config.mjs` bundles the same configuration for
 the browser (`lint/lint-config.js`, exported as `/lint`), so the demo lints live with the same rules as `npm run lint:valid`. The

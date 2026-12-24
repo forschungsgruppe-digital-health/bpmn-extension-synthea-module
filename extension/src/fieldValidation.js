@@ -10,10 +10,9 @@
  * not a number in a number field is not stored; with every other message the value stays.
  */
 import values from '../model/synthea.values.json' with { type: 'json' };
-import { limitPhrase, numberLimit } from './core/ranges.mjs';
+import { TIME_UNIT_FIELDS, fieldProblem, limitPhrase, numberLimit, readNumber } from './core/ranges.mjs';
 
 const { patterns } = values;
-const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 const INTEGER = /^[+-]?\d+$/;
 
 const isEmpty = (value) => value === undefined || value === null || String(value).trim() === '';
@@ -29,7 +28,8 @@ export function numberError(value, { integer = false } = {}) {
   if (isEmpty(value)) return null;
   const text = String(value).trim();
   if (integer) return INTEGER.test(text) ? null : 'Enter a whole number, e.g. 3.';
-  return NUMBER.test(text) ? null : 'Enter a number, e.g. 0.25 (with a dot, no unit).';
+  // what the converter reads as a number (a finite decimal number: not "0x10", not "1e999")
+  return Number.isNaN(readNumber(text)) ? 'Enter a number, e.g. 0.25 (with a dot, no unit).' : null;
 }
 
 /**
@@ -47,25 +47,47 @@ export function rangeError(value, { min, max, above, integer = false } = {}) {
 }
 
 /**
- * Is the number of a field inside the limits that extension/src/core/ranges.mjs has for it?
+ * The check of a field that extension/src/core/ranges.mjs knows: a number inside its limits, a range
+ * that does not run backwards, a unit of time Synthea knows.
  *
  * @param {string} type the type of the configuration element, e.g. `synthea:DelayConfig`
  * @param {string} field the property, e.g. `delayValue`
  * @param {string} value the text in the field
- * @returns {string|null} the message, or null when the value is fine or empty; a field without limits is only checked for being a number
+ * @param {object} [config] the configuration element as it is stored, for the checks that read it (the other
+ *   end of a range, the kind of a condition); without it only the limits that hold for every element
+ * @returns {{message: string, hard: boolean}|null} the message, with `hard` when the converter rejects the
+ *   value (the panel shows an error, otherwise a warning); null when the value is fine or empty
  */
-export function fieldError(type, field, value) {
-  return rangeError(value, numberLimit(type, field));
+export function fieldCheck(type, field, value, config) {
+  const isUnit = TIME_UNIT_FIELDS.some((rule) => rule.type === type && rule.field === field);
+  const notNumber = isUnit ? null : numberError(value);
+  if (notNumber) return { message: notNumber, hard: true };
+  const problem = fieldProblem(type, field, value, config);
+  return problem ? { message: problem.message, hard: problem.level === 'error' } : null;
 }
 
 /**
- * Is a value outside the limits of a field one Synthea cannot use (and not only an implausible one)?
+ * The message of `fieldCheck` alone.
  *
  * @param {string} type the type of the configuration element
  * @param {string} field the property
+ * @param {string} value the text in the field
+ * @param {object} [config] the configuration element as it is stored
+ * @returns {string|null} the message, or null when the value is fine or empty; a field without limits is only checked for being a number
+ */
+export function fieldError(type, field, value, config) {
+  return fieldCheck(type, field, value, config)?.message ?? null;
+}
+
+/**
+ * Is a value outside the limits of a number field one Synthea cannot use (and not only an implausible one)?
+ *
+ * @param {string} type the type of the configuration element
+ * @param {string} field the property
+ * @param {object} [config] the configuration element, for the limits that depend on it
  * @returns {boolean} true when the converter rejects such a value, so the panel shows the message as an error
  */
-export const isHardLimit = (type, field) => numberLimit(type, field)?.level === 'error';
+export const isHardLimit = (type, field, config) => numberLimit(type, field, config)?.level === 'error';
 
 /**
  * Does the code have the shape of its code system (not a lookup, only a typo check)?

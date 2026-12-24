@@ -1781,3 +1781,36 @@ test('convert: a wrong call throws a TypeError that says what is expected', asyn
   assert.equal((await convert([], { strict: true, fuse: true })).modules.length, 0);
   assert.equal((await convert([], undefined)).modules.length, 0);
 });
+
+test('bpmn2gmf: a file that is named twice, or named and found in a named directory, is converted once', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const cli = new URL('../src/converter/cli.mjs', import.meta.url).pathname;
+  const dir = mkdtempSync(join(tmpdir(), 'bpmn2gmf-twice-'));
+  try {
+    mkdirSync(join(dir, 'a'));
+    mkdirSync(join(dir, 'b'));
+    writeFileSync(join(dir, 'a/m.bpmn'), tiny('One'));
+    writeFileSync(join(dir, 'b/m.bpmn'), tiny('Two'));
+    const run = (...args) => spawnSync(process.execPath, [cli, ...args, '--out-dir', 'out'], { cwd: dir, encoding: 'utf8' });
+
+    for (const args of [['a/m.bpmn', 'a/m.bpmn'], ['a', 'a/m.bpmn'], ['a/m.bpmn', './a/../a/m.bpmn']]) {
+      const r = run(...args);
+      assert.equal(r.status, 0, `${args.join(' ')}\n${r.stdout}${r.stderr}`);
+      assert.doesNotMatch(r.stdout, /MODULE_NAME_DUPLICATE/);
+      assert.equal(r.stdout.match(/^WROTE /gm).length, 1);
+      assert.deepEqual(readdirSync(join(dir, 'out')), ['m.json']);
+      rmSync(join(dir, 'out'), { recursive: true });
+    }
+
+    // two different files with one name are still an error, and nothing is written
+    const r = run('a/m.bpmn', 'b/m.bpmn');
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /MODULE_NAME_DUPLICATE/);
+    assert.doesNotMatch(r.stdout, /^WROTE /m);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

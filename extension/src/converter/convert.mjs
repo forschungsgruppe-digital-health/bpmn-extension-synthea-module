@@ -72,8 +72,10 @@ function checkArguments(inputs, options) {
  * @param {{strict?: boolean, fuse?: boolean}} [options] `strict`: a required field the model lacks is an error;
  *   `fuse`: merge the helper states that exist only because of a gateway
  * @throws {TypeError} when `inputs` is not such an array, or `options` has a key that is not listed here
- * @returns {Promise<{modules: {fileBase: string, path: string, ok: boolean, json: {name: string, remarks: string[], states: object, gmf_version: number}}[], diagnostics: import('./diagnostics.mjs').Diagnostics}>}
- *   the modules (`ok` is false when one of their messages is an error) and all messages. A file whose
+ * @returns {Promise<{modules: {fileBase: string, source: string, path: string, ok: boolean, json: {name: string, remarks: string[], states: object, gmf_version: number}}[], diagnostics: import('./diagnostics.mjs').Diagnostics}>}
+ *   the modules (`ok` is false when one of their messages is an error) and all messages. `source` is the
+ *   module name of the file a module was made from (`fileBaseFor` of its path): the same as `fileBase`,
+ *   except for a second pool and a sub-process, which become modules of their own. A file whose
  *   name is no module name (`MODULE_NAME_INVALID`) and files that give the same module name
  *   (`MODULE_NAME_DUPLICATE`) are errors, so no module is written under a wrong name or over another one.
  */
@@ -100,7 +102,10 @@ export async function convert(inputs, options = {}) {
     const before = modules.length;
     convertDefinitions(parsed.definitions, fileBase, diag, modules, { strict, fuse, decisions, misread: parsed.misread });
     const own = modules.slice(before);
-    for (const m of own) m.file = path;
+    for (const m of own) {
+      m.file = path;
+      m.source = fileBase;
+    }
     checkModuleName(path, fileBase, own, diag);
   }
 
@@ -112,6 +117,7 @@ export async function convert(inputs, options = {}) {
 
   const results = modules.map((m) => ({
     fileBase: m.fileBase,
+    source: m.source,
     path: m.path,
     ok: diag.forModule(m.fileBase).every((i) => i.level !== 'error'),
     json: { name: m.name, remarks: [MODULE_REMARK], states: m.states, gmf_version: target.gmfVersion }

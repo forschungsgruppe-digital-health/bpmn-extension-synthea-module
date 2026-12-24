@@ -55,15 +55,18 @@ test('condition-values-valid: "is nil" is an operator of Attribute but not of Ag
   assert.equal((await reported(withGateway('<synthea:condition conditionType="Age" operator="is nil" quantity="1" unit="years"/>'), 'condition-values-valid')).length, 1);
 });
 
-// What Synthea cannot use is an error of the converter (SYN-36); this rule warns about the rest.
-test('number-ranges-plausible: warns about an implausible number; a probability above 1 and a delay range that runs backwards are errors of the converter', async () => {
+// What Synthea cannot use is an error (SYN-44, the converter's VALUE_OUT_OF_RANGE); SYN-40 warns about the rest.
+test('number-ranges-valid and number-ranges-plausible: a probability above 1 and a delay range that runs backwards are errors, an implausible number is a warning', async () => {
   const flows = (p) =>
     start() + task('A', 'A', stateType('Simple')) + task('B', 'B', stateType('Simple')) + end() +
     flow('f1', 'S', 'A') + flow('f2', 'A', 'B', `<synthea:probabilityConfig probability="${p}"/>`) + flow('f3', 'A', 'E') + flow('f4', 'B', 'E');
-  assert.match((await reported(wrap(flows(1.5)), 'converter-errors')).join('\n'), /\[VALUE_OUT_OF_RANGE\].*probability \(probability\) is 1.5/);
+  assert.match((await reported(wrap(flows(1.5)), 'number-ranges-valid')).join('\n'), /probability \(probability\) is 1.5/);
   assert.deepEqual(await reported(wrap(flows(1.5)), 'number-ranges-plausible'), []);
-  assert.deepEqual((await reported(wrap(flows(0.5)), 'converter-errors')).filter((m) => /VALUE_OUT_OF_RANGE/.test(m)), []);
-  assert.match((await reported(withTimer('<synthea:delayConfig delayShape="RANGE" delayValue="5" delayValueHigh="2" delayUnit="days"/>'), 'converter-errors')).join('\n'), /\[VALUE_OUT_OF_RANGE\].*from 5 to 2/);
+  assert.deepEqual((await reported(wrap(flows(1.5)), 'converter-errors')).filter((m) => /VALUE_OUT_OF_RANGE/.test(m)), [], 'reported once, by number-ranges-valid');
+  assert.deepEqual(await reported(wrap(flows(0.5)), 'number-ranges-valid'), []);
+  assert.match((await reported(withTimer('<synthea:delayConfig delayShape="RANGE" delayValue="5" delayValueHigh="2" delayUnit="days"/>'), 'number-ranges-valid')).join('\n'), /from 5 to 2/);
+  assert.match((await reported(withGateway('<synthea:condition conditionType="Age" operator="&gt;" quantity="-5" unit="years"/>'), 'number-ranges-valid'))[0], /The age \(quantity\) is -5, but it cannot be below 0/);
+  assert.deepEqual(await reported(withGateway('<synthea:condition conditionType="Age" operator="&gt;" quantity="-5" unit="years"/>'), 'condition-values-valid'), []);
   const refills = (n) => withState(stateType('MedicationOrder') + `<synthea:prescriptionConfig refills="${n}"/>`);
   assert.match((await reported(refills(-1), 'number-ranges-plausible'))[0], /refills \(refills\) is -1, but it cannot be below 0/);
   assert.deepEqual(await reported(refills(2), 'number-ranges-plausible'), []);
