@@ -65,6 +65,9 @@ export function reachableFrom(states, from) {
 // caller reaches it. Of the 97 shipped modules nobody calls, about half put a SetAttribute or Simple
 // in front of the Delay, which is why those are skipped.
 const PASS_THROUGH = new Set(stateTypes.passingThrough());
+// A Delay or a Guard waits; after a Terminal nothing follows, and a CallSubmodule leaves the wait to the callee.
+const WAIT_OR_LEAVE = new Set([...stateTypes.waiting(), ...stateTypes.leavingModule()]);
+const SETS_ATTRIBUTE = new Set(stateTypes.settingAttribute());
 /**
  * Reports a state that can run right after `Initial` without a Delay or Guard before it (see above). Adds
  * a warning to `diag`.
@@ -82,7 +85,7 @@ export function checkInitialWait(states, where, diag) {
     const s = states[name];
     if (!s || seen.has(name)) continue;
     seen.add(name);
-    if (s.type === 'Delay' || s.type === 'Guard' || s.type === 'CallSubmodule' || s.type === 'Terminal') continue;
+    if (WAIT_OR_LEAVE.has(s.type)) continue;
     if (s.type === 'Encounter' && s.wellness) continue;
     if (PASS_THROUGH.has(s.type)) {
       stack.push(...targetsOf(s));
@@ -210,7 +213,7 @@ function guardAttributes(condition, out = new Set()) {
 export const attributesSetIn = (states) => {
   const set = new Set();
   for (const s of Object.values(states)) {
-    if (s.type === 'SetAttribute' || s.type === 'Counter') set.add(s.attribute);
+    if (SETS_ATTRIBUTE.has(s.type)) set.add(s.attribute);
     if (s.assign_to_attribute) set.add(s.assign_to_attribute);
   }
   return set;

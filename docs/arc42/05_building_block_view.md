@@ -62,7 +62,8 @@ extension/
 │   ├── core/ranges.mjs                  limits of numbers, units of time and what text is a number, for panel, lint and converter
 │   ├── core/enums.mjs                   the enumerations and type names, read from the descriptor
 │   ├── core/state-types.mjs             one entry per state type: elements, synthea: types, code systems, required fields, encounter
-│   ├── core/condition-types.mjs         the condition types that combine other conditions
+│   ├── core/condition-types.mjs         one entry per condition type: fields, operators, fixed values, combinators
+│   ├── core/choices.mjs                 one entry per kind of probability, value and distribution: label, fields, parameters
 │   ├── SyntheaReplaceMenuFilter.js      offers only element kinds the converter accepts
 │   ├── SyntheaPaletteFilter.js          the same for the palette and the context pad
 │   ├── SyntheaNoBoundaryRules.js        no events attached to tasks (no boundary events)
@@ -112,8 +113,14 @@ The code reads the same source. `extension/src/core/` has no bpmn-js and no DOM 
 properties panel, the converter and the lint plugin (through its bundle) all use it:
 `enums.mjs` gives the values of the enumerations of the descriptor, and `state-types.mjs` holds one
 entry per state type, from which the groups are derived (the state types that need an encounter,
-that assign or reference an attribute, that carry a code, the fields Synthea requires). No reader
-keeps a list of its own; `extension/test/single-source.test.mjs` fails on a list that is typed again.
+that assign or reference an attribute, that carry a code, the fields Synthea requires).
+`condition-types.mjs` and `choices.mjs` do the same for the condition types and for the choices that
+decide which fields apply. Each of these is a table of `byValue()` with one entry per value, which
+is compared with the descriptor when the module loads; the converter keeps its emitters per state
+type and per condition type in tables of the same kind. No reader keeps a list of its own:
+`extension/test/single-source.test.mjs` parses the sources and fails when two or more values of one
+enumeration are named together outside such a table. Single values in a condition remain
+([One Place per Value](../updating-synthea.md#one-place-per-value)).
 
 ### Editor Building Block
 
@@ -163,7 +170,7 @@ generated from the required fields of the state types (`core/state-types.mjs`, c
 
 `extension/lint/bpmnlint-plugin-synthea/` holds 34 rules in `rules/`, shared helpers in `lib/utils.js`,
 `lib/values.js` (the fixed value lists of `synthea.values.json` and the limits of `core/ranges.mjs`, for the value
-checks SYN-38 to SYN-41 and SYN-44) and `lib/state-types.js` (the groups of state types of `core/state-types.mjs`,
+checks SYN-38 to SYN-41 and SYN-44) and `lib/state-types.js` (the groups of state types, the condition types and the choices of `extension/src/core/`,
 for the rules that are about a group of them), and `lib/converter-check.js`, the bridge to
 the converter that the rules `converter-errors` and `converter-warnings` use. `.bpmnlintrc` in the
 repository root enables all rules; `tools/pack-lint-config.mjs` bundles the same configuration for

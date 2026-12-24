@@ -3,6 +3,7 @@
  */
 import { systemName } from './codes.mjs';
 import { readNumber } from '../core/ranges.mjs';
+import { byValue } from '../core/enums.mjs';
 
 const NUMERIC = /^-?\d+(\.\d+)?$/;
 
@@ -74,12 +75,73 @@ function entityReference(c, report) {
   return {};
 }
 
+// The fields of each condition type besides `condition_type`: one function per value of the
+// enumeration `ConditionType`. `byValue` compares the table with the descriptor when the module
+// loads, so a condition type that is only in the descriptor fails there.
+//   c       the synthea:Condition
+//   report  records an error
+//   sub     converts the sub-conditions of a combinator
+const operatorAndValue = (c, report, numericValue) => ({
+  operator: c.operator,
+  value: NIL_OPERATORS.has(c.operator)
+    ? undefined
+    : numericValue ? numeric(c.value, 'value', report) : typedValue(c.value)
+});
+const nothing = () => ({});
+const combined = (c, report, sub) => ({ conditions: sub() });
+
+const CONDITION_FIELDS = byValue('ConditionType', {
+  'Attribute'(c, report) {
+    // "== nil" compares with the text "nil": it is false for a missing attribute and makes
+    // Synthea throw for one that holds an entity (a diagnosis, a medication). The nil test
+    // has its own operators.
+    if (['==', '!='].includes(c.operator) && ['nil', 'null'].includes(String(c.value).trim())) {
+      report(`Attribute "${c.attribute}" ${c.operator} ${c.value} compares with the text "${c.value}"; use the operator "${c.operator === '==' ? 'is nil' : 'is not nil'}" (no value).`);
+    }
+    return compact({ attribute: c.attribute, ...operatorAndValue(c, report, false) });
+  },
+  'Gender': (c) => ({ gender: c.gender }),
+  'Race': (c) => ({ race: c.race }),
+  'Socioeconomic Status': (c) => ({ category: c.category }),
+  'Age'(c, report) {
+    if (Number.isNaN(num(c.quantity))) report(`Age: the quantity must be a number, got "${c.quantity}".`);
+    return { operator: c.operator, quantity: num(c.quantity), unit: c.unit };
+  },
+  'Date': (c) => compact({ operator: c.operator, year: c.year, month: c.month }),
+  'Symptom': (c, report) => compact({ symptom: c.symptom, ...operatorAndValue(c, report, true) }),
+  'Observation': (c, report) => compact({ ...entityReference(c, report), ...operatorAndValue(c, report, true) }),
+  'Vital Sign': (c, report) => compact({ vital_sign: c.vitalSign, ...operatorAndValue(c, report, true) }),
+  'Active Condition': entityReference,
+  'Active Medication': entityReference,
+  'Active Allergy': entityReference,
+  'Active CarePlan': entityReference,
+  'PriorState'(c, report) {
+    // "within" is a quantity with its unit of time; half of it is nothing Synthea can read
+    if (isSet(c.quantity) !== isSet(c.unit)) {
+      report(`PriorState "${c.priorStateName}": "within" needs quantity and unit together, but only the ${isSet(c.quantity) ? 'quantity' : 'unit'} is set.`);
+    } else if (Number.isNaN(num(c.quantity))) {
+      report(`PriorState "${c.priorStateName}": the quantity of "within" must be a number, got "${c.quantity}".`);
+    }
+    return compact({
+      name: c.priorStateName,
+      since: c.since,
+      within: isSet(c.quantity) ? { quantity: num(c.quantity), unit: c.unit } : undefined
+    });
+  },
+  'True': nothing,
+  'False': nothing,
+  'And': combined,
+  'Or': combined,
+  'At Least': (c, report, sub) => ({ minimum: c.minimum, conditions: sub() }),
+  'At Most': (c, report, sub) => ({ maximum: c.maximum, conditions: sub() })
+});
+
 /**
  * Converts a `synthea:Condition` (nested ones included) to a GMF condition object.
  *
  * @param {object} c the condition element, with its `conditionType` and the fields of that type
  * @param {(message: string) => void} report records an error together with the caller's context
- * @returns {object|null} the GMF condition, or null when the condition has no `conditionType`
+ * @returns {object|null} the GMF condition, or null when the condition has no `conditionType` or one the descriptor does not have
  */
 export function conditionToGmf(c, report) {
   const type = c.conditionType;
@@ -87,90 +149,13 @@ export function conditionToGmf(c, report) {
     report('Condition has no conditionType.');
     return null;
   }
-  const t = { condition_type: type };
-  const operatorAndValue = (numericValue) => ({
-    operator: c.operator,
-    value: NIL_OPERATORS.has(c.operator)
-      ? undefined
-      : numericValue ? numeric(c.value, 'value', report) : typedValue(c.value)
-  });
+  if (!Object.hasOwn(CONDITION_FIELDS, type)) {
+    report(`Unknown conditionType "${type}".`);
+    return null;
+  }
   const sub = () =>
     (c.conditions ?? []).map((s) => conditionToGmf(s, report)).filter(Boolean);
-
-  let out;
-  switch (type) {
-    case 'Attribute':
-      // "== nil" compares with the text "nil": it is false for a missing attribute and makes
-      // Synthea throw for one that holds an entity (a diagnosis, a medication). The nil test
-      // has its own operators.
-      if (['==', '!='].includes(c.operator) && ['nil', 'null'].includes(String(c.value).trim())) {
-        report(`Attribute "${c.attribute}" ${c.operator} ${c.value} compares with the text "${c.value}"; use the operator "${c.operator === '==' ? 'is nil' : 'is not nil'}" (no value).`);
-      }
-      out = compact({ ...t, attribute: c.attribute, ...operatorAndValue(false) });
-      break;
-    case 'Gender':
-      out = { ...t, gender: c.gender };
-      break;
-    case 'Race':
-      out = { ...t, race: c.race };
-      break;
-    case 'Socioeconomic Status':
-      out = { ...t, category: c.category };
-      break;
-    case 'Age':
-      if (Number.isNaN(num(c.quantity))) report(`Age: the quantity must be a number, got "${c.quantity}".`);
-      out = { ...t, operator: c.operator, quantity: num(c.quantity), unit: c.unit };
-      break;
-    case 'Date':
-      out = compact({ ...t, operator: c.operator, year: c.year, month: c.month });
-      break;
-    case 'Symptom':
-      out = compact({ ...t, symptom: c.symptom, ...operatorAndValue(true) });
-      break;
-    case 'Observation':
-      out = compact({ ...t, ...entityReference(c, report), ...operatorAndValue(true) });
-      break;
-    case 'Vital Sign':
-      out = compact({ ...t, vital_sign: c.vitalSign, ...operatorAndValue(true) });
-      break;
-    case 'Active Condition':
-    case 'Active Medication':
-    case 'Active Allergy':
-    case 'Active CarePlan':
-      out = { ...t, ...entityReference(c, report) };
-      break;
-    case 'PriorState':
-      // "within" is a quantity with its unit of time; half of it is nothing Synthea can read
-      if (isSet(c.quantity) !== isSet(c.unit)) {
-        report(`PriorState "${c.priorStateName}": "within" needs quantity and unit together, but only the ${isSet(c.quantity) ? 'quantity' : 'unit'} is set.`);
-      } else if (Number.isNaN(num(c.quantity))) {
-        report(`PriorState "${c.priorStateName}": the quantity of "within" must be a number, got "${c.quantity}".`);
-      }
-      out = compact({
-        ...t,
-        name: c.priorStateName,
-        since: c.since,
-        within: isSet(c.quantity) ? { quantity: num(c.quantity), unit: c.unit } : undefined
-      });
-      break;
-    case 'True':
-    case 'False':
-      out = t;
-      break;
-    case 'And':
-    case 'Or':
-      out = { ...t, conditions: sub() };
-      break;
-    case 'At Least':
-      out = { ...t, minimum: c.minimum, conditions: sub() };
-      break;
-    case 'At Most':
-      out = { ...t, maximum: c.maximum, conditions: sub() };
-      break;
-    default:
-      report(`Unknown conditionType "${type}".`);
-      return null;
-  }
+  const out = { condition_type: type, ...CONDITION_FIELDS[type](c, report, sub) };
 
   // negate is a bridging construct: GMF only knows a separate Not wrapper.
   return c.negate ? { condition_type: 'Not', condition: out } : out;

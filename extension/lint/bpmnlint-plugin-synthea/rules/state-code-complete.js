@@ -1,31 +1,12 @@
 const { is } = require('../lib/utils');
 
-const SNOMED = 'http://snomed.info/sct';
-const LOINC = 'http://loinc.org';
-const RXNORM = 'http://www.nlm.nih.gov/research/umls/rxnorm';
-const CVX = 'http://hl7.org/fhir/sid/cvx';
+const { CODE_SYSTEMS_BY_STATE_TYPE, CODE_SYSTEM_URIS } = require('../lib/state-types');
 
-// The code systems each state type accepts (mirrors SYSTEMS_BY_STATE_TYPE in
-// extension/src/converter/codes.mjs). A state type that is not listed carries no code.
-const SYSTEMS_BY_STATE_TYPE = {
-  ConditionOnset: [SNOMED],
-  ConditionEnd: [SNOMED],
-  AllergyOnset: [SNOMED, RXNORM],
-  AllergyEnd: [SNOMED, RXNORM],
-  MedicationOrder: [RXNORM],
-  MedicationEnd: [RXNORM],
-  CarePlanStart: [SNOMED],
-  CarePlanEnd: [SNOMED],
-  Procedure: [SNOMED],
-  ImagingStudy: [SNOMED],
-  Device: [SNOMED],
-  DeviceEnd: [SNOMED],
-  Observation: [LOINC],
-  MultiObservation: [LOINC],
-  DiagnosticReport: [LOINC],
-  Death: [SNOMED],
-  Vaccine: [CVX]
-};
+// The code systems each state type accepts, by their URI (extension/src/core/state-types.mjs,
+// `codeSystems`, which the converter asks as well). A state type that is not listed carries no code.
+const SYSTEMS_BY_STATE_TYPE = Object.fromEntries(
+  Object.entries(CODE_SYSTEMS_BY_STATE_TYPE).map(([stateType, systems]) => [stateType, systems.map((system) => CODE_SYSTEM_URIS[system])])
+);
 
 /**
  * SYN-31 — the code of a state is complete and in a system the state type accepts (warn).

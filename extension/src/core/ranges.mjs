@@ -17,6 +17,7 @@
  * and 100" (the lung cancer module of Synthea itself uses 250 and 350).
  */
 import values from '../../model/synthea.values.json' with { type: 'json' };
+import { TIME_VALUES } from './state-types.mjs';
 
 /**
  * The units of time Synthea knows (Synthea wiki, Generic Module Framework: Basics, "Time units"),
@@ -56,8 +57,9 @@ function ownerStateType(config) {
   return stateType?.stateType ?? null;
 }
 
-// The value of a Death state is the time until death, the one of a Procedure its duration.
-const TIME_VALUE = { Death: 'time until death', Procedure: 'procedure duration' };
+// The value of a Death state is the time until death, the one of a Procedure its duration
+// (state-types.mjs, `timeValue`).
+const TIME_VALUE = TIME_VALUES;
 const isTimeValue = (config) => ownerStateType(config) in TIME_VALUE;
 const timeValueName = (config) => TIME_VALUE[ownerStateType(config)];
 

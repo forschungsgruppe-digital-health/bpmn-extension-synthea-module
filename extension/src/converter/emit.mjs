@@ -5,6 +5,8 @@ import { first } from './ir.mjs';
 import { conditionToGmf, typedValue, num } from './conditions.mjs';
 import { codesForState, systemName } from './codes.mjs';
 import * as stateTypes from '../core/state-types.mjs';
+import { byValue } from '../core/enums.mjs';
+import { DISTRIBUTIONS } from '../core/choices.mjs';
 
 const { END_STATES } = stateTypes;
 const TARGETS_ENCOUNTER = stateTypes.targetingEncounter();
@@ -154,21 +156,15 @@ function reportObservation(o, ctx, index) {
 }
 
 // The distribution fields of a synthea:SetAttributeConfig -> {kind, round?, parameters}. Which
-// parameters each kind needs follows the States wiki (Delay, "distribution"): EXACT value;
-// UNIFORM low+high; GAUSSIAN mean+standardDeviation (optional min/max); EXPONENTIAL mean.
-const DISTRIBUTION_PARAMETERS = {
-  EXACT: { need: ['value'], optional: [] },
-  UNIFORM: { need: ['low', 'high'], optional: [] },
-  GAUSSIAN: { need: ['mean', 'standardDeviation'], optional: ['min', 'max'] },
-  EXPONENTIAL: { need: ['mean'], optional: [] }
-};
+// parameters each kind needs is in core/choices.mjs (`DISTRIBUTIONS`).
+const DISTRIBUTION_KINDS = Object.keys(DISTRIBUTIONS);
 const DISTRIBUTION_FIELDS = ['value', 'mean', 'standardDeviation', 'min', 'max', 'low', 'high'];
 const distributionField = (name) => `distribution${name[0].toUpperCase()}${name.slice(1)}`;
 
 function distributionToGmf(c, ctx) {
   const kind = c.distribution;
-  const spec = DISTRIBUTION_PARAMETERS[kind];
-  if (!spec) return ctx.report('DISTRIBUTION_INVALID', 'A distribution needs a kind: EXACT, UNIFORM, GAUSSIAN or EXPONENTIAL.');
+  const spec = kind !== undefined && Object.hasOwn(DISTRIBUTIONS, kind) ? DISTRIBUTIONS[kind] : undefined;
+  if (!spec) return ctx.report('DISTRIBUTION_INVALID', `A distribution needs a kind: ${DISTRIBUTION_KINDS.slice(0, -1).join(', ')} or ${DISTRIBUTION_KINDS.at(-1)}.`);
   const parameters = {};
   for (const name of [...spec.need, ...spec.optional]) {
     const v = num(c[distributionField(name)]);
@@ -249,7 +245,9 @@ function readPrescription(node, ctx) {
   };
 }
 
-const EMITTERS = {
+// One emitter per state type of the descriptor: `byValue` compares the table with the enumeration
+// `StateType` when the module loads.
+const STATE_EMITTERS = byValue('StateType', {
   Initial: () => ({}),
   Terminal: () => ({}),
   Simple: () => ({}),
@@ -291,7 +289,7 @@ const EMITTERS = {
     const c = first(node.ext, 'synthea:SetAttributeConfig');
     if (!c?.attribute) return ctx.report('SET_ATTRIBUTE_MISSING', 'SetAttribute needs synthea:setAttributeConfig with an attribute.');
     const hasDistribution = c.distribution !== undefined || c.distributionRound || DISTRIBUTION_FIELDS.some((n) => c[distributionField(n)] !== undefined);
-    const present = { VALUE: c.value !== undefined, ATTRIBUTE: !!c.valueAttribute, DISTRIBUTION: hasDistribution };
+    const present = byValue('SetAttributeValueKind', { VALUE: c.value !== undefined, ATTRIBUTE: !!c.valueAttribute, DISTRIBUTION: hasDistribution });
     const kind = c.valueKind ?? Object.keys(present).find((k) => present[k]);
     const others = Object.keys(present).filter((k) => k !== kind && present[k]);
     if (others.length || (!c.valueKind && Object.values(present).filter(Boolean).length > 1)) {
@@ -425,25 +423,6 @@ const EMITTERS = {
     return { ...(codes[0] ? { procedure_code: codes[0] } : {}), ...(series.length ? { series } : {}) };
   },
 
-  // Synthesized by encounters.mjs from synthea:encounterContext, never drawn.
-  // `codes` come from the group's encounterCode* attributes (a missing one is reported by verify).
-  Encounter(node) {
-    const g = node.synthetic.group;
-    return compact({
-      ...(g.wellness ? { wellness: true } : { encounter_class: g.encounterClass }),
-      reason: g.reason,
-      telemedicine_possibility: g.telemedicine,
-      codes: g.code ? [{ system: g.codeSystem, code: g.code, display: g.codeDisplay }] : undefined
-    });
-  },
-  // discharge_disposition: a NUBC code from the group's dischargeCode / dischargeDisplay (the system is fixed).
-  EncounterEnd(node) {
-    const g = node.synthetic.group;
-    return g.dischargeCode && g.dischargeDisplay
-      ? { discharge_disposition: { system: 'NUBC', code: g.dischargeCode, display: g.dischargeDisplay } }
-      : {};
-  },
-
   Symptom(node, ctx) {
     const name = first(node.ext, 'synthea:SymptomConfig')?.symptom;
     const value = readValue(node, ctx, 'none');
@@ -489,6 +468,30 @@ const EMITTERS = {
     if (referenced) warnCodeNotUsed(node, ctx);
     const cause = referenced ? { referenced_by_attribute: referenced } : codesField(node, ctx);
     return { ...cause, ...(value ? value.value : {}) };
+  }
+});
+
+// The states the converter adds itself are no state types of the descriptor.
+const EMITTERS = {
+  ...STATE_EMITTERS,
+
+  // Synthesized by encounters.mjs from synthea:encounterContext, never drawn.
+  // `codes` come from the group's encounterCode* attributes (a missing one is reported by verify).
+  Encounter(node) {
+    const g = node.synthetic.group;
+    return compact({
+      ...(g.wellness ? { wellness: true } : { encounter_class: g.encounterClass }),
+      reason: g.reason,
+      telemedicine_possibility: g.telemedicine,
+      codes: g.code ? [{ system: g.codeSystem, code: g.code, display: g.codeDisplay }] : undefined
+    });
+  },
+  // discharge_disposition: a NUBC code from the group's dischargeCode / dischargeDisplay (the system is fixed).
+  EncounterEnd(node) {
+    const g = node.synthetic.group;
+    return g.dischargeCode && g.dischargeDisplay
+      ? { discharge_disposition: { system: 'NUBC', code: g.dischargeCode, display: g.dischargeDisplay } }
+      : {};
   }
 };
 
