@@ -60,6 +60,9 @@ extension/
 │   ├── descriptions.js                  short explanations under the fields
 │   ├── fieldValidation.js               checks of the values while typing
 │   ├── core/ranges.mjs                  limits of numbers, units of time and what text is a number, for panel, lint and converter
+│   ├── core/enums.mjs                   the enumerations and type names, read from the descriptor
+│   ├── core/state-types.mjs             one entry per state type: elements, synthea: types, code systems, required fields, encounter
+│   ├── core/condition-types.mjs         the condition types that combine other conditions
 │   ├── SyntheaReplaceMenuFilter.js      offers only element kinds the converter accepts
 │   ├── SyntheaPaletteFilter.js          the same for the palette and the context pad
 │   ├── SyntheaNoBoundaryRules.js        no events attached to tasks (no boundary events)
@@ -105,6 +108,13 @@ The descriptor and `synthea.values.json` are the only source: the XSD and the ty
 (`docs/extension-api-types.md`) are generated from them and checked for drift in `validate`. Which
 type belongs on which BPMN element is in the [extension matrix](../extension-matrix.md).
 
+The code reads the same source. `extension/src/core/` has no bpmn-js and no DOM import, so the
+properties panel, the converter and the lint plugin (through its bundle) all use it:
+`enums.mjs` gives the values of the enumerations of the descriptor, and `state-types.mjs` holds one
+entry per state type, from which the groups are derived (the state types that need an encounter,
+that assign or reference an attribute, that carry a code, the fields Synthea requires). No reader
+keeps a list of its own; `extension/test/single-source.test.mjs` fails on a list that is typed again.
+
 ### Editor Building Block
 
 `index.js` wires the editor modules into bpmn-js. `SyntheaPropertiesProvider` registers at low
@@ -144,15 +154,17 @@ graph TB
 
 `diagnostics.mjs` collects errors, warnings and notes along the way; `explanations.mjs` holds the
 explanation shown for each message code; `module.schema.json` is the JSON Schema of a module,
-generated from `required-fields.mjs`. Each stage is described in
+generated from the required fields of the state types (`core/state-types.mjs`, checked in
+`required-fields.mjs`). Each stage is described in
 [What the Converter Does](../converter-overview.md); the design and the decisions are in the
 [converter concept](../bpmn2gmf-concept.md).
 
 ### Lint Plugin
 
-`extension/lint/bpmnlint-plugin-synthea/` holds 34 rules in `rules/`, shared helpers in `lib/utils.js`
-and `lib/values.js` (the fixed value lists of `synthea.values.json` and the limits of `core/ranges.mjs`, for the value
-checks SYN-38 to SYN-41 and SYN-44), and `lib/converter-check.js`, the bridge to
+`extension/lint/bpmnlint-plugin-synthea/` holds 34 rules in `rules/`, shared helpers in `lib/utils.js`,
+`lib/values.js` (the fixed value lists of `synthea.values.json` and the limits of `core/ranges.mjs`, for the value
+checks SYN-38 to SYN-41 and SYN-44) and `lib/state-types.js` (the groups of state types of `core/state-types.mjs`,
+for the rules that are about a group of them), and `lib/converter-check.js`, the bridge to
 the converter that the rules `converter-errors` and `converter-warnings` use. `.bpmnlintrc` in the
 repository root enables all rules; `tools/pack-lint-config.mjs` bundles the same configuration for
 the browser (`lint/lint-config.js`, exported as `/lint`), so the demo lints live with the same rules as `npm run lint:valid`. The

@@ -1,32 +1,22 @@
 /**
  * Stage 3: decide each node's GMF state type and state name.
  */
-import { descriptor } from './parse.mjs';
 import { first } from './ir.mjs';
+import { enumValues } from '../core/enums.mjs';
+import { stateTypesOn, inferredStateType } from '../core/state-types.mjs';
 
-const STATE_TYPES = new Set(
-  descriptor.types.find((t) => t.name === 'StateType').literalValues.map((v) => v.name)
+const STATE_TYPES = new Set(enumValues('StateType'));
+
+// Kinds that only allow a fixed set of state types (core/state-types.mjs, `elements`).
+const ALLOWED_BY_KIND = Object.fromEntries(
+  ['start', 'end', 'gateway', 'call', 'subprocess'].map((kind) => [kind, new Set(stateTypesOn(kind))])
 );
 
-// Kinds that only allow a fixed set of state types.
-const ALLOWED_BY_KIND = {
-  start: new Set(['Initial']),
-  end: new Set(['Terminal', 'Death']),
-  gateway: new Set(['Simple', 'Guard']),
-  call: new Set(['CallSubmodule']),
-  subprocess: new Set(['CallSubmodule'])
-};
-
+// The state type of a node that names none (core/state-types.mjs, `inferredOn`). A gateway is a
+// Guard when it carries a guard configuration, a Simple state otherwise.
 function infer(node) {
-  switch (node.kind) {
-    case 'start': return 'Initial';
-    case 'end': return 'Terminal';
-    case 'call':
-    case 'subprocess': return 'CallSubmodule';
-    case 'event': return node.hasTimer ? 'Delay' : null;
-    case 'gateway': return first(node.ext, 'synthea:GuardConfig') ? 'Guard' : 'Simple';
-    default: return null;
-  }
+  if (node.kind === 'gateway') return first(node.ext, 'synthea:GuardConfig') ? 'Guard' : 'Simple';
+  return inferredStateType(node.kind === 'event' && node.hasTimer ? 'timer' : node.kind) ?? null;
 }
 
 /**

@@ -1,6 +1,5 @@
 const { is } = require('../lib/utils');
-
-const COMBINATOR_CONDITION_TYPES = ['And', 'Or', 'At Least', 'At Most'];
+const { isCombinator } = require('../lib/state-types');
 
 /**
  * SYN-14 — GuardConfig.allow requires a non-empty condition.
@@ -38,7 +37,7 @@ module.exports = function() {
       return;
     }
 
-    if (COMBINATOR_CONDITION_TYPES.includes(allow.conditionType) && !(allow.conditions && allow.conditions.length)) {
+    if (isCombinator(allow.conditionType) && !(allow.conditions && allow.conditions.length)) {
       reporter.report(
         nearestReportableId(node),
         `allow has conditionType "${allow.conditionType}" but no conditions to combine — a combinator needs at least one nested condition.`

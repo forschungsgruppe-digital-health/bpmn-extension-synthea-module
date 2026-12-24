@@ -20,52 +20,74 @@ import { PROBLEMS_ENTRY_ID } from './SyntheaDiagnostics.js';
 import { describe } from './descriptions.js';
 import { numberError, fieldCheck, codeError, patternError, attributeNameError } from './fieldValidation.js';
 import { fieldDependencies } from './core/ranges.mjs';
+import { enumValues, typeName } from './core/enums.mjs';
+import { isCombinator } from './core/condition-types.mjs';
+import {
+  CODE_SYSTEMS_BY_STATE_TYPE,
+  assigning,
+  inferredStateType,
+  readBy,
+  referencing,
+  requiring,
+  stateTypesOn,
+  targetingEncounter
+} from './core/state-types.mjs';
 
 const LOW_PRIORITY = 500;
 
 
-const PROBABILITY_TYPE = 'synthea:ProbabilityConfig';
-const CONDITION_CONFIG_TYPE = 'synthea:ConditionConfig';
-const STATE_TYPE = 'synthea:StateTypeConfig';
-const DELAY_TYPE = 'synthea:DelayConfig';
-const GUARD_TYPE = 'synthea:GuardConfig';
-const SUBMODULE_TYPE = 'synthea:SubmoduleConfig';
-const DECISION_TYPE = 'synthea:DecisionConfig';
-const DOCUMENTATION_ONLY_TYPE = 'synthea:DocumentationOnly';
-const ENCOUNTER_CONTEXT_TYPE = 'synthea:EncounterContext';
-const ENCOUNTER_REFERENCE_TYPE = 'synthea:EncounterReference';
-const COUNTER_TYPE = 'synthea:CounterConfig';
-const SYMPTOM_TYPE = 'synthea:SymptomConfig';
-const OBSERVATION_TYPE = 'synthea:ObservationConfig';
-const VALUE_TYPE = 'synthea:ValueConfig';
-const SERIES_TYPE = 'synthea:ImagingStudySeries';
-const MEDICATION_TYPE = 'synthea:MedicationConfig';
-const VACCINE_TYPE = 'synthea:VaccineConfig';
-const SUPPLY_TYPE = 'synthea:SupplyItem';
-const VITAL_SIGN_TYPE = 'synthea:VitalSignConfig';
-const ALLERGY_TYPE = 'synthea:AllergyConfig';
-const ALLERGY_REACTION_TYPE = 'synthea:AllergyReaction';
-const ALLERGY_TYPE_VALUES = ['allergy', 'intolerance'];
-const ALLERGY_CATEGORY_VALUES = ['medication', 'food', 'environment'];
-const PRESCRIPTION_TYPE = 'synthea:PrescriptionConfig';
-const PRESCRIPTION_INSTRUCTION_TYPE = 'synthea:PrescriptionInstruction';
-const ACTIVITY_TYPE = 'synthea:CarePlanActivity';
-const SET_ATTRIBUTE_TYPE = 'synthea:SetAttributeConfig';
-const ASSIGN_TO_ATTRIBUTE_TYPE = 'synthea:AssignToAttributeConfig';
-const REFERENCED_BY_ATTRIBUTE_TYPE = 'synthea:ReferencedByAttributeConfig';
+const PROBABILITY_TYPE = typeName('ProbabilityConfig');
+const CONDITION_CONFIG_TYPE = typeName('ConditionConfig');
+const STATE_TYPE = typeName('StateTypeConfig');
+const DELAY_TYPE = typeName('DelayConfig');
+const GUARD_TYPE = typeName('GuardConfig');
+const SUBMODULE_TYPE = typeName('SubmoduleConfig');
+const DECISION_TYPE = typeName('DecisionConfig');
+const DOCUMENTATION_ONLY_TYPE = typeName('DocumentationOnly');
+const ENCOUNTER_CONTEXT_TYPE = typeName('EncounterContext');
+const ENCOUNTER_REFERENCE_TYPE = typeName('EncounterReference');
+const COUNTER_TYPE = typeName('CounterConfig');
+const SYMPTOM_TYPE = typeName('SymptomConfig');
+const OBSERVATION_TYPE = typeName('ObservationConfig');
+const VALUE_TYPE = typeName('ValueConfig');
+const SERIES_TYPE = typeName('ImagingStudySeries');
+const MEDICATION_TYPE = typeName('MedicationConfig');
+const VACCINE_TYPE = typeName('VaccineConfig');
+const SUPPLY_TYPE = typeName('SupplyItem');
+const VITAL_SIGN_TYPE = typeName('VitalSignConfig');
+const ALLERGY_TYPE = typeName('AllergyConfig');
+const ALLERGY_REACTION_TYPE = typeName('AllergyReaction');
+const PRESCRIPTION_TYPE = typeName('PrescriptionConfig');
+const PRESCRIPTION_INSTRUCTION_TYPE = typeName('PrescriptionInstruction');
+const ACTIVITY_TYPE = typeName('CarePlanActivity');
+const SET_ATTRIBUTE_TYPE = typeName('SetAttributeConfig');
+const ASSIGN_TO_ATTRIBUTE_TYPE = typeName('AssignToAttributeConfig');
+const REFERENCED_BY_ATTRIBUTE_TYPE = typeName('ReferencedByAttributeConfig');
 
-// Which state types a group applies to. The two attribute lists mirror the lint rules
-// assign-to-attribute-requires-valid-state and referenced-by-attribute-requires-valid-state.
-const COUNTER_STATE_TYPES = ['Counter'];
-const SET_ATTRIBUTE_STATE_TYPES = ['SetAttribute'];
-const ASSIGN_STATE_TYPES = ['ConditionOnset', 'AllergyOnset', 'MedicationOrder', 'CarePlanStart', 'Device'];
-const REFERENCED_STATE_TYPES = ['ConditionEnd', 'AllergyEnd', 'MedicationEnd', 'CarePlanEnd', 'DeviceEnd', 'Death'];
-
-const DELAY_SHAPE_VALUES = ['EXACT', 'RANGE'];
-const COUNTER_ACTION_VALUES = ['increment', 'decrement'];
+// The values of the fields with a fixed choice are the enumerations of the descriptor
+// (core/enums.mjs); none of them is typed here a second time.
+const ALLERGY_TYPE_VALUES = enumValues('AllergyType');
+const ALLERGY_CATEGORY_VALUES = enumValues('AllergyCategory');
+const DELAY_SHAPE_VALUES = enumValues('DelayShape');
+const VALUE_SHAPE_VALUES = enumValues('ValueShape');
+const COUNTER_ACTION_VALUES = enumValues('CounterAction');
 // HL7 observation categories (the list the Synthea wiki points to)
+const OBSERVATION_CATEGORY_VALUES = enumValues('ObservationCategory');
+const TELEMEDICINE_VALUES = enumValues('TelemedicinePossibility');
+const ENCOUNTER_CLASS_VALUES = enumValues('EncounterClass');
+const CONDITION_TYPE_VALUES = enumValues('ConditionType');
+
+// Which state types a group applies to (core/state-types.mjs, `configs`): the converter reads a
+// configuration for these state types only, and the lint rules
+// assign-to-attribute-requires-valid-state and referenced-by-attribute-requires-valid-state ask the
+// same lists.
+const COUNTER_STATE_TYPES = readBy('CounterConfig');
+const SET_ATTRIBUTE_STATE_TYPES = readBy('SetAttributeConfig');
+const ASSIGN_STATE_TYPES = assigning();
+const REFERENCED_STATE_TYPES = referencing();
+
 // Distributions of a SetAttribute and the parameters each needs (States wiki, Delay "distribution")
-const DISTRIBUTION_KINDS = ['EXACT', 'UNIFORM', 'GAUSSIAN', 'EXPONENTIAL'];
+const DISTRIBUTION_KINDS = enumValues('DistributionKind');
 const DISTRIBUTION_PARAMETERS_BY_KIND = {
   EXACT: ['value'],
   UNIFORM: ['low', 'high'],
@@ -86,21 +108,9 @@ const PROBABILITY_KIND_FIELDS = {
   ATTRIBUTE: ['probabilityAttribute', 'probabilityDefault']
 };
 
-const OBSERVATION_CATEGORY_VALUES = ['vital-signs', 'laboratory', 'procedure', 'imaging', 'survey', 'exam', 'therapy', 'social-history'];
-
-const TELEMEDICINE_VALUES = ['none', 'possible', 'always'];
-const ENCOUNTER_CLASS_VALUES = ['wellness', 'ambulatory', 'emergency', 'urgentcare', 'inpatient', 'outpatient', 'hospice', 'home', 'snf', 'virtual'];
-
-const CONDITION_TYPE_VALUES = [
-  'Attribute', 'Gender', 'Race', 'Socioeconomic Status', 'Age', 'Date', 'Symptom',
-  'Observation', 'Vital Sign', 'Active Condition', 'Active Medication', 'Active Allergy',
-  'Active CarePlan', 'PriorState', 'True', 'False', 'And', 'Or', 'At Least', 'At Most'
-];
-
-// Combinator types hold their sub-conditions in `conditions` instead of flat
-// fields — see MAX_NESTED_CONDITIONS below for the panel's (schema-unlimited,
-// UI-limited) nesting support.
-const CONDITION_COMBINATOR_TYPES = ['And', 'Or', 'At Least', 'At Most'];
+// Combinator types (core/condition-types.mjs) hold their sub-conditions in `conditions` instead of
+// flat fields — see MAX_NESTED_CONDITIONS below for the panel's (schema-unlimited, UI-limited)
+// nesting support.
 
 // Observation and the Active-* types match their entity either by the name of an
 // attribute (`referencedAttribute`) or by a code (`codeSystem` + `code` +
@@ -158,9 +168,7 @@ function getRelevantConditionFields(conditionType) {
   return CONDITION_FIELDS_BY_TYPE[conditionType] || CONDITION_FIELDS_BY_TYPE['Attribute'];
 }
 
-function isCombinatorConditionType(conditionType) {
-  return CONDITION_COMBINATOR_TYPES.includes(conditionType);
-}
+const isCombinatorConditionType = isCombinator;
 
 // Systems the code of an Observation/Active-* condition can come from; the value
 // is the system URI; extension/src/converter maps it to Synthea's name.
@@ -176,21 +184,22 @@ const STATE_CODE_SYSTEM_OPTIONS = [
   { value: 'http://hl7.org/fhir/sid/cvx', label: 'CVX (vaccines)' }
 ];
 
-// The state types the converter accepts per kind of element (extension/src/converter/resolve.mjs,
-// ALLOWED_BY_KIND). Tasks and other events accept every state type.
-const TASK_EXCLUDED_STATE_TYPES = ['Initial', 'Terminal', 'CallSubmodule', 'Guard', 'Delay'];
-
-function stateTypeValuesFor(element) {
-  if (is(element, 'bpmn:StartEvent')) return ['Initial'];
-  if (is(element, 'bpmn:EndEvent')) return ['Terminal', 'Death'];
-  if (is(element, 'bpmn:ExclusiveGateway')) return ['Simple', 'Guard'];
-  if (is(element, 'bpmn:CallActivity')) return ['CallSubmodule'];
-  if (is(element, 'bpmn:SubProcess')) return ['CallSubmodule'];
-  // Initial, Terminal, CallSubmodule, Guard and Delay each have an element of their own (start event,
-  // end event, call activity, gateway, timer event); a task is none of them.
-  if (is(element, 'bpmn:Task')) return STATE_TYPE_VALUES.filter((v) => !TASK_EXCLUDED_STATE_TYPES.includes(v));
-  return STATE_TYPE_VALUES;
+// The kind of an element as core/state-types.mjs names it (the `kind` of converter/ir.mjs).
+function elementKind(element) {
+  if (is(element, 'bpmn:StartEvent')) return 'start';
+  if (is(element, 'bpmn:EndEvent')) return 'end';
+  if (is(element, 'bpmn:ExclusiveGateway')) return 'gateway';
+  if (is(element, 'bpmn:CallActivity')) return 'call';
+  if (is(element, 'bpmn:SubProcess')) return 'subprocess';
+  if (is(element, 'bpmn:Task')) return 'task';
+  return 'event';
 }
+
+// The state types the converter accepts per kind of element (core/state-types.mjs, which
+// extension/src/converter/resolve.mjs asks as well). Initial, Terminal, CallSubmodule, Guard and
+// Delay each have an element of their own (start event, end event, call activity, gateway, timer
+// event); a task is none of them. Other events accept every state type the panel offers.
+const stateTypeValuesFor = (element) => stateTypesOn(elementKind(element));
 
 /**
  * The state type the converter infers for an element that names none (extension/src/converter/resolve.mjs,
@@ -201,22 +210,13 @@ function stateTypeValuesFor(element) {
  * @returns {string|undefined} the state type, undefined when the element has no fixed default
  */
 export function defaultStateTypeFor(element) {
-  if (is(element, 'bpmn:StartEvent')) return 'Initial';
-  if (is(element, 'bpmn:EndEvent')) return 'Terminal';
-  if (is(element, 'bpmn:CallActivity') || is(element, 'bpmn:SubProcess')) return 'CallSubmodule';
-  if (is(element, 'bpmn:IntermediateCatchEvent')
-    && (getBusinessObject(element).get('eventDefinitions') || []).some((d) => is(d, 'bpmn:TimerEventDefinition'))) return 'Delay';
-  return undefined;
+  const kind = elementKind(element);
+  if (kind === 'gateway' || kind === 'task') return undefined; // a gateway is a Guard or a Simple state, by its configuration
+  if (kind !== 'event') return inferredStateType(kind);
+  const timer = is(element, 'bpmn:IntermediateCatchEvent')
+    && (getBusinessObject(element).get('eventDefinitions') || []).some((d) => is(d, 'bpmn:TimerEventDefinition'));
+  return timer ? inferredStateType('timer') : undefined;
 }
-
-const STATE_TYPE_VALUES = [
-  'Initial', 'Terminal', 'Simple', 'Guard', 'Delay', 'SetAttribute', 'Counter',
-  'CallSubmodule', 'ConditionOnset', 'ConditionEnd',
-  'MedicationOrder', 'MedicationEnd', 'CarePlanStart',
-  'CarePlanEnd', 'Procedure', 'ImagingStudy', 'Device', 'DeviceEnd',
-  'Observation', 'MultiObservation', 'DiagnosticReport', 'Symptom',
-  'Death', 'Vaccine', 'AllergyOnset', 'AllergyEnd', 'SupplyList', 'VitalSign'
-];
 
 
 // Which sections of the Synthea group are open, per element (kept while the diagram is open, not
@@ -472,12 +472,9 @@ function ProblemsEntry(props) {
   });
 }
 
-// The state types that carry a clinical code (the same list as extension/src/converter/codes.mjs).
-const CODED_STATE_TYPES = [
-  'ConditionOnset', 'ConditionEnd', 'AllergyOnset', 'AllergyEnd', 'MedicationOrder', 'MedicationEnd',
-  'CarePlanStart', 'CarePlanEnd', 'Procedure', 'ImagingStudy', 'Device', 'DeviceEnd',
-  'Observation', 'MultiObservation', 'DiagnosticReport', 'Death', 'Vaccine'
-];
+// The state types that carry a clinical code (core/state-types.mjs, `codeSystems`; the converter
+// reads the same list in extension/src/converter/codes.mjs).
+const CODED_STATE_TYPES = Object.keys(CODE_SYSTEMS_BY_STATE_TYPE);
 
 // State Type, followed by Code for the state types that carry one. A code that is already
 // set is shown whatever the state type.
@@ -865,10 +862,14 @@ function stableValidator(cache, element, options, getConfig) {
 // (series, supplies, report observations) and the encounter, whose requirements depend on the other
 // states of the same visit.
 const requiredFor = (...types) => (element) => types.includes(stateTypeOf(element));
-const CODE_REQUIRED_TYPES = [
-  'ConditionOnset', 'AllergyOnset', 'MedicationOrder', 'CarePlanStart', 'Procedure', 'Vaccine',
-  'Observation', 'MultiObservation', 'DiagnosticReport', 'Device', 'ImagingStudy'
-];
+// The state types that need a field of the GMF state which a configuration fills
+// (core/state-types.mjs, `required`): a field that is required on its own, or a choice that only
+// the given fields satisfy.
+const requiredWhere = (fields, config) => requiredFor(...requiring(fields, config));
+// The code of a state is `codes`, `code` (Device) or `procedure_code` (ImagingStudy) in Synthea.
+const codeRequired = requiredWhere(['codes', 'code', 'procedure_code']);
+// The value of a state is an exact one or a range; no other field can take its place for these.
+const valueRequired = requiredWhere(['exact', 'range', 'distribution'], 'ValueConfig');
 
 // The code system of the owner of a code field (a state, an encounter, a condition).
 const codeOf = (systemProp) => (value, config) => codeError(value, config && config.get(systemProp));
@@ -891,7 +892,7 @@ const limited = (type, field) => ({
   check: (value, config) => fieldCheck(type, field, value, config),
   dependsOn: (config) => fieldDependencies(type, field, config)
 });
-const CONDITION_TYPE = 'synthea:Condition';
+const CONDITION_TYPE = typeName('Condition');
 
 // --- generic flat-extension entry factories -----------------------------
 
@@ -1326,17 +1327,17 @@ const EncounterReasonEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'reason', 'Re
 const EncounterReferenceEntry = makeTextEntry(ENCOUNTER_REFERENCE_TYPE, 'targetEncounter', 'Encounter reference');
 const CounterAttributeEntry = makeTextEntry(COUNTER_TYPE, 'attribute', 'Attribute name', { check: attributeNameError, required: requiredFor('Counter') });
 const CounterActionEntry = makeSelectEntry(COUNTER_TYPE, 'action', 'Action', COUNTER_ACTION_VALUES, {}, { required: requiredFor('Counter') });
-const CodeSystemEntry = makeSelectEntry(STATE_TYPE, 'codeSystem', 'Code system', STATE_CODE_SYSTEM_OPTIONS, {}, { check: codeCompleteness, dependsOn: stateCodeKey, required: requiredFor(...CODE_REQUIRED_TYPES) });
-const CodeValueEntry = makeTextEntry(STATE_TYPE, 'code', 'Code', { check: (v, config) => codeOf('codeSystem')(v, config) || codeCompleteness(v, config), dependsOn: stateCodeKey, required: requiredFor(...CODE_REQUIRED_TYPES) });
-const CodeDisplayEntry = makeTextEntry(STATE_TYPE, 'codeDisplay', 'Display text', { check: codeCompleteness, dependsOn: stateCodeKey, required: requiredFor(...CODE_REQUIRED_TYPES) });
+const CodeSystemEntry = makeSelectEntry(STATE_TYPE, 'codeSystem', 'Code system', STATE_CODE_SYSTEM_OPTIONS, {}, { check: codeCompleteness, dependsOn: stateCodeKey, required: codeRequired });
+const CodeValueEntry = makeTextEntry(STATE_TYPE, 'code', 'Code', { check: (v, config) => codeOf('codeSystem')(v, config) || codeCompleteness(v, config), dependsOn: stateCodeKey, required: codeRequired });
+const CodeDisplayEntry = makeTextEntry(STATE_TYPE, 'codeDisplay', 'Display text', { check: codeCompleteness, dependsOn: stateCodeKey, required: codeRequired });
 const EncounterCodeSystemEntry = makeSelectEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterCodeSystem', 'Encounter code system (e.g. SNOMED CT)', CODE_SYSTEM_OPTIONS);
 const EncounterCodeEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterCode', 'Encounter code (e.g. 185347001)', { check: codeOf('encounterCodeSystem'), dependsOn: systemOf('encounterCodeSystem') });
 const EncounterCodeDisplayEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterCodeDisplay', 'Encounter code display text');
 
 const SymptomNameEntry = makeTextEntry(SYMPTOM_TYPE, 'symptom', 'Symptom name (e.g. Cough)', { required: requiredFor('Symptom') });
-const ObservationCategoryEntry = makeSelectEntry(OBSERVATION_TYPE, 'category', 'Observation category', OBSERVATION_CATEGORY_VALUES, {}, { required: requiredFor('Observation', 'MultiObservation') });
-const ValueShapeEntry = makeSelectEntry(VALUE_TYPE, 'valueShape', 'Value: exact or range', ['EXACT', 'RANGE'], { EXACT: ['valueHigh'], '': ['valueHigh'] }, { required: requiredFor('Symptom', 'VitalSign') });
-const ValueEntry = makeTextEntry(VALUE_TYPE, 'value', 'Value (EXACT) / lowest value (RANGE)', { parse: parseFloat, ...limited(VALUE_TYPE, 'value'), required: requiredFor('Symptom', 'VitalSign') });
+const ObservationCategoryEntry = makeSelectEntry(OBSERVATION_TYPE, 'category', 'Observation category', OBSERVATION_CATEGORY_VALUES, {}, { required: requiredWhere(['category'], 'ObservationConfig') });
+const ValueShapeEntry = makeSelectEntry(VALUE_TYPE, 'valueShape', 'Value: exact or range', VALUE_SHAPE_VALUES, { EXACT: ['valueHigh'], '': ['valueHigh'] }, { required: valueRequired });
+const ValueEntry = makeTextEntry(VALUE_TYPE, 'value', 'Value (EXACT) / lowest value (RANGE)', { parse: parseFloat, ...limited(VALUE_TYPE, 'value'), required: valueRequired });
 const ValueHighEntry = makeTextEntry(VALUE_TYPE, 'valueHigh', 'Highest value (RANGE only)', { parse: parseFloat, ...limited(VALUE_TYPE, 'valueHigh') });
 const ValueDecimalsEntry = makeTextEntry(VALUE_TYPE, 'decimals', 'Decimals (optional)', { parse: parseInt });
 const ValueUnitObservationEntry = makeTextEntry(VALUE_TYPE, 'unit', 'Unit (e.g. {score}, mg/dL)', { required: requiredFor('VitalSign') });
@@ -1408,13 +1409,17 @@ const ReferencedByAttributeEntry = makeTextEntry(REFERENCED_BY_ATTRIBUTE_TYPE, '
 
 const stateTypeOf = (element) => getExtension(element, STATE_TYPE)?.get('stateType') || defaultStateTypeFor(element);
 
+// Does the state type read this configuration (core/state-types.mjs, `configs`)? The converter
+// ignores a configuration on any other state type, so the panel shows its section for these only.
+const reads = (type, config) => readBy(config).includes(type);
+
 // Groups for the fields only some state types have (Synthea requires them for
 // Symptom, Observation, ImagingStudy; Death may carry a time span).
 function createStateDetailGroups(element) {
   const type = stateTypeOf(element);
   const groups = [];
 
-  if (type === 'Symptom') {
+  if (reads(type, 'SymptomConfig')) {
     groups.push({
       id: 'synthea-symptom',
       label: 'Symptom',
@@ -1422,7 +1427,7 @@ function createStateDetailGroups(element) {
     });
   }
 
-  if (type === 'Observation' || type === 'MultiObservation') {
+  if (reads(type, 'ObservationConfig')) {
     groups.push({
       id: 'synthea-observation',
       label: 'Observation',
@@ -1430,7 +1435,7 @@ function createStateDetailGroups(element) {
     });
   }
 
-  if (type === 'VitalSign') {
+  if (reads(type, 'VitalSignConfig')) {
     groups.push({
       id: 'synthea-vital-sign',
       label: 'Vital Sign',
@@ -1438,11 +1443,11 @@ function createStateDetailGroups(element) {
     });
   }
 
-  if (type === 'Observation' || type === 'Symptom' || type === 'Death' || type === 'Procedure' || type === 'VitalSign') {
+  if (reads(type, 'ValueConfig')) {
     groups.push(createValueGroup(element, type));
   }
 
-  if (type === 'MedicationOrder') {
+  if (reads(type, 'MedicationConfig')) {
     groups.push({
       id: 'synthea-medication',
       label: 'Medication',
@@ -1454,7 +1459,7 @@ function createStateDetailGroups(element) {
     groups.push(createPrescriptionGroup(element));
   }
 
-  if (type === 'SupplyList') {
+  if (reads(type, 'SupplyItem')) {
     const edited = isTextFieldEntryEdited;
     // One supply; further ones can be added in the XML (as for care plan activities).
     groups.push({
@@ -1468,7 +1473,7 @@ function createStateDetailGroups(element) {
     });
   }
 
-  if (type === 'AllergyOnset') {
+  if (reads(type, 'AllergyConfig')) {
     const edited = isTextFieldEntryEdited;
     groups.push({
       id: 'synthea-allergy',
@@ -1493,7 +1498,7 @@ function createStateDetailGroups(element) {
     });
   }
 
-  if (type === 'Vaccine') {
+  if (reads(type, 'VaccineConfig')) {
     groups.push({
       id: 'synthea-vaccine',
       label: 'Vaccine',
@@ -1501,15 +1506,15 @@ function createStateDetailGroups(element) {
     });
   }
 
-  if (type === 'CarePlanStart') {
+  if (reads(type, 'CarePlanActivity')) {
     groups.push(createCarePlanActivityGroup(element));
   }
 
-  if (type === 'ImagingStudy') {
+  if (reads(type, 'ImagingStudySeries')) {
     groups.push(createImagingSeriesGroup(element));
   }
 
-  if (type === 'DiagnosticReport' || type === 'MultiObservation') {
+  if (reads(type, 'ReportObservation')) {
     groups.push(createReportObservationsGroup(element));
   }
 
@@ -1642,11 +1647,15 @@ function createImagingSeriesGroup(element) {
   };
 }
 
+// The state types that can name their encounter (core/state-types.mjs, `targetEncounter`), as the
+// lint rule encounter-reference-requires-condition-or-allergy-context asks them.
+const TARGET_ENCOUNTER_STATE_TYPES = targetingEncounter();
+
 function isConditionOrAllergyOnset(element) {
   const config = getExtension(element, STATE_TYPE);
   const stateType = config ? config.get('stateType') : undefined;
 
-  return stateType === 'ConditionOnset' || stateType === 'AllergyOnset';
+  return TARGET_ENCOUNTER_STATE_TYPES.includes(stateType);
 }
 
 // Is a group relevant for the chosen state type? With no state type chosen nothing is hidden
