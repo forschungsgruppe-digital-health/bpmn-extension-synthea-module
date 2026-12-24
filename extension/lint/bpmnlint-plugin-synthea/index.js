@@ -30,6 +30,7 @@ module.exports = {
         'synthea/time-unit-valid': 'error',
         'synthea/condition-values-valid': 'error',
         'synthea/number-ranges-plausible': 'warn',
+        'synthea/number-ranges-valid': 'error',
         'synthea/code-format-plausible': 'warn',
         'synthea/no-delay-after-death': 'warn',
         'synthea/observation-condition-needs-observation': 'warn'
@@ -73,6 +74,7 @@ module.exports = {
     'time-unit-valid': './rules/time-unit-valid',
     'condition-values-valid': './rules/condition-values-valid',
     'number-ranges-plausible': './rules/number-ranges-plausible',
+    'number-ranges-valid': './rules/number-ranges-valid',
     'code-format-plausible': './rules/code-format-plausible',
     'no-delay-after-death': './rules/no-delay-after-death',
     'observation-condition-needs-observation': './rules/observation-condition-needs-observation',

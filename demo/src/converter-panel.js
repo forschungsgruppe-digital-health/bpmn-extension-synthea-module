@@ -35,7 +35,7 @@ export function initConverterPanel({ getXml, getCurrent, getFiles, onResult = ()
     const current = getCurrent();
     if (!current) return;
     result = await compute();
-    onResult(result.diagnostics);
+    onResult(result.diagnostics, result.modules);
     const own = fileBaseFor(current.file);
     select.innerHTML = '';
     for (const m of result.modules) {

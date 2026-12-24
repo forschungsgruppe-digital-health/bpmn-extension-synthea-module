@@ -12,6 +12,7 @@ const OWNED_BY_OTHER_RULE = new Set([
   'TRANSITION_NO_FALLBACK', // exclusive-gateway-requires-default-flow (SYN-35)
   'TIME_UNIT_UNKNOWN', // time-unit-valid (SYN-38)
   'VALUE_IMPLAUSIBLE', // number-ranges-plausible (SYN-40)
+  'VALUE_OUT_OF_RANGE', // number-ranges-valid (SYN-44)
   // Needs to know whether another module calls this one, which one file cannot tell: a sub-module
   // entered by a call legitimately starts right after Initial.
   'INITIAL_WITHOUT_WAIT'

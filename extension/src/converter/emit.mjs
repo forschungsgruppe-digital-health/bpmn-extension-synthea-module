@@ -260,16 +260,18 @@ const EMITTERS = {
   Delay(node, ctx) {
     const d = first(node.ext, 'synthea:DelayConfig');
     if (!d) return ctx.report('DELAY_CONFIG_MISSING', 'Delay needs synthea:delayConfig.');
-    const quantity = Number(d.delayValue);
-    if (!d.delayUnit || Number.isNaN(quantity)) {
+    // delayValue and delayValueHigh are text in the model: only a finite decimal number is one
+    // ("Infinity" and "1e999" would be written as null, "0x10" as 16)
+    const quantity = num(d.delayValue);
+    if (!d.delayUnit || quantity === undefined || Number.isNaN(quantity)) {
       return ctx.report('DELAY_CONFIG_INVALID', 'delayConfig needs a numeric delayValue and a delayUnit.');
     }
     if (d.delayShape !== 'RANGE' && d.delayValueHigh !== undefined && d.delayValueHigh !== '') {
       return ctx.report('DELAY_CONFIG_INVALID', 'delayValueHigh only belongs to a RANGE delay; set delayShape="RANGE" or remove it.');
     }
     if (d.delayShape === 'RANGE') {
-      const high = Number(d.delayValueHigh);
-      if (Number.isNaN(high)) return ctx.report('DELAY_CONFIG_INVALID', 'RANGE delay needs a numeric delayValueHigh.');
+      const high = num(d.delayValueHigh);
+      if (high === undefined || Number.isNaN(high)) return ctx.report('DELAY_CONFIG_INVALID', 'RANGE delay needs a numeric delayValueHigh.');
       return { range: { low: quantity, high, unit: d.delayUnit } };
     }
     return { exact: { quantity, unit: d.delayUnit } };

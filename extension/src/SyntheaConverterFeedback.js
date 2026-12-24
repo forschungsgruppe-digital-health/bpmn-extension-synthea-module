@@ -58,15 +58,19 @@ export default function SyntheaConverterFeedback(eventBus, canvas, overlays, ele
    *
    * @param {{items: object[]}|object[]} diagnostics the `diagnostics` of `convert`, or its `items`:
    *   each `{ level, code, message, module?, element? }`
-   * @param {{module?: string}} [options] `module`: the module name of the open diagram (`fileBaseFor`
-   *   of its file). Then only its messages are shown, and those of the modules made from its
-   *   sub-processes; without it, all of them (a conversion of the open diagram alone)
+   * @param {{module?: string, modules?: {fileBase: string, source: string}[]}} [options] `module`: the
+   *   module name of the open diagram (`fileBaseFor` of its file). Then only its messages are shown;
+   *   without it, all of them (a conversion of the open diagram alone). `modules`: the `modules` of the
+   *   same `convert`. With them, the messages of the modules made from the open diagram's sub-processes
+   *   and further pools are shown as well (their `source` is `module`). The name alone does not tell:
+   *   `anemia_submodule` can be a sub-process of `anemia.bpmn` or the file `anemia_submodule.bpmn`
    * @returns {{errors: number, warnings: number}} how many errors and warnings the open diagram has
    */
-  this.show = (diagnostics, { module } = {}) => {
+  this.show = (diagnostics, { module, modules = [] } = {}) => {
     remove();
     const items = Array.isArray(diagnostics) ? diagnostics : diagnostics.items;
-    const own = module === undefined ? items : items.filter((i) => i.module === module || i.module?.startsWith(`${module}_`));
+    const fromOpenDiagram = new Set([module, ...modules.filter((m) => m.source === module).map((m) => m.fileBase)]);
+    const own = module === undefined ? items : items.filter((i) => fromOpenDiagram.has(i.module));
     panelDiagnostics?.setConverterMessages(own);
 
     // the converter names an element by its id or by the name of its state

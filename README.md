@@ -75,7 +75,7 @@ Veröffentlichung liegt bei den Autor:innen.
 |---|---|---|
 | **Moddle descriptor** | `extension/model/synthea.json` | The 29 `synthea:` types (and 13 enums): state type, clinical code, probability, condition, delay, guard, encounter, attribute links, … The XSD in `extension/model/synthea.xsd` is generated from it. |
 | **Properties panel** | `extension/src/` | One group "Synthea" in the bpmn-js properties panel, one collapsible section per type, showing only what fits the chosen State Type and what the converter accepts. |
-| **Lint plugin** | `extension/lint/bpmnlint-plugin-synthea/` | 33 [bpmnlint](https://github.com/bpmn-io/bpmnlint) rules that catch mistakes while modeling: probability sums over 1, inconsistent encounter groups, missing fields. See [docs/lint-rules.md](docs/lint-rules.md). |
+| **Lint plugin** | `extension/lint/bpmnlint-plugin-synthea/` | 34 [bpmnlint](https://github.com/bpmn-io/bpmnlint) rules that catch mistakes while modeling: probability sums over 1, inconsistent encounter groups, missing fields. See [docs/lint-rules.md](docs/lint-rules.md). |
 | **Converter** | `extension/src/converter/` | Turns the BPMN files into Synthea GMF JSON and checks the result. |
 | **Example pathway** | `examples/lung-cancer/` | The Synthea lung cancer pathway: a main module, three submodules called through call activities, and three DMN decision tables. |
 | **Tests** | `extension/test/`, `tools/test/` | `npm test`: converter, lint rules, properties panel, and the golden files of the example pathway; setup of the repository and its tools. |
@@ -162,7 +162,7 @@ Exclusive gateways with probabilities or conditions on their flows, timers, call
 | [docs/bpmn2gmf-concept.md](docs/bpmn2gmf-concept.md) | The converter: pipeline, decisions, comparison with Synthea's lung cancer module |
 | [docs/converter-overview.md](docs/converter-overview.md) | What the converter does: options, the stages of the pipeline, the golden files |
 | [docs/validator-overview.md](docs/validator-overview.md) | What the validator does: the checks that `npm run validate` runs, in order |
-| [docs/lint-rules.md](docs/lint-rules.md) | The 33 lint rules in one table: ID, severity and what each one checks |
+| [docs/lint-rules.md](docs/lint-rules.md) | The 34 lint rules in one table: ID, severity and what each one checks |
 | [docs/extension-api.md](docs/extension-api.md) | The extension API: register it in bpmn-js, read the data in Node, what the XSD checks |
 | [docs/extension-api-types.md](docs/extension-api-types.md) | The `synthea:` types, attributes and enumerations (generated from the moddle descriptor) |
 | [docs/extension-matrix.md](docs/extension-matrix.md) | Which `synthea:` type sits on which BPMN element (panel and converter) |

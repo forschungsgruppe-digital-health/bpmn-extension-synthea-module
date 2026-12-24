@@ -11,7 +11,10 @@ const { lists, nearestReportableId, isSet } = require('../lib/values');
  *    status (category) is High, Middle or Low.
  *  - At Least and At Most: the number is between 1 and the number of sub-conditions.
  *  - Date: exactly one of year and month (the full date object is not modelled).
- *  - Age: the quantity is not negative.
+ *
+ * That the age of an Age condition and the time of "within" in a PriorState condition are not
+ * negative is SYN-44 (number-ranges-valid), their unit of time SYN-38 (time-unit-valid); both take
+ * their limits from extension/src/core/ranges.mjs, as the converter does.
  *
  * Operator and the names are free text in the model, so "=" or "male" are valid XML and would only
  * fail when Synthea loads the module.
@@ -69,10 +72,6 @@ module.exports = function() {
 
     if (type === 'Date' && isSet(node.year) && isSet(node.month)) {
       report('set either year or month, not both.');
-    }
-
-    if (type === 'Age' && isSet(node.quantity) && node.quantity < 0) {
-      report(`the quantity ${node.quantity} is negative.`);
     }
   }
 

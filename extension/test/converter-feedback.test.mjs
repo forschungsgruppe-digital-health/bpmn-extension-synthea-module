@@ -101,7 +101,29 @@ test('show() without a module name takes every message, and takes the items as w
 test('the messages of the modules made from the sub-processes of the open diagram belong to it', () => {
   const modeler = fakeModeler(['Task_1']);
   const items = [{ level: 'error', code: 'X', message: 'inside', module: 'main_check', element: 'Task_1' }, { level: 'error', code: 'X', message: 'other', module: 'mainly', element: 'Task_1' }];
-  assert.deepEqual(modeler.feedback.show(items, { module: 'main' }), { errors: 1, warnings: 0 });
+  const modules = [{ fileBase: 'main', source: 'main' }, { fileBase: 'main_check', source: 'main' }, { fileBase: 'mainly', source: 'mainly' }];
+  assert.deepEqual(modeler.feedback.show(items, { module: 'main', modules }), { errors: 1, warnings: 0 });
+});
+
+test('the messages of another file whose name starts like the open one do not belong to it', async () => {
+  const { convert } = await import('../src/converter/convert.mjs');
+  const { wrap, start, end, task, flow, stateType } = await import('./helpers.mjs');
+  const diagram = (inner) => wrap(start() + inner + end() + flow('f1', 'S', 'A') + flow('f2', 'A', 'E'));
+  const sub = `<bpmn2:subProcess id="A" name="check"><bpmn2:startEvent id="S2" name="Initial"/>${task('Task_1', 'In', stateType('Bogus'))}<bpmn2:endEvent id="E2" name="Terminal"/>${flow('g1', 'S2', 'Task_1')}${flow('g2', 'Task_1', 'E2')}</bpmn2:subProcess>`;
+  const { modules, diagnostics } = await convert([
+    { path: 'anemia.bpmn', xml: diagram(sub) },
+    { path: 'anemia_submodule.bpmn', xml: diagram(task('A', 'A', stateType('Bogus'))) }
+  ]);
+  assert.deepEqual(modules.map((m) => [m.fileBase, m.source]), [['anemia', 'anemia'], ['anemia_check', 'anemia'], ['anemia_submodule', 'anemia_submodule']]);
+  const errorsOf = (module) => diagnostics.items.filter((i) => i.level === 'error' && i.module === module).length;
+  assert.deepEqual([errorsOf('anemia'), errorsOf('anemia_check'), errorsOf('anemia_submodule')], [0, 1, 1], diagnostics.format().join('\n'));
+
+  // the open diagram is anemia.bpmn: the error inside its sub-process counts, the one of the other file (on an element with the same id) does not
+  const modeler = fakeModeler(['A', 'Task_1']);
+  assert.deepEqual(modeler.feedback.show(diagnostics, { module: 'anemia', modules }), { errors: 1, warnings: 0 });
+  assert.deepEqual(modeler.badges(), ['Task_1']);
+  // without the modules of the conversion only the module of the open diagram itself is known
+  assert.deepEqual(modeler.feedback.show(diagnostics, { module: 'anemia' }), { errors: 0, warnings: 0 });
 });
 
 test('a second show() replaces the first result', () => {
