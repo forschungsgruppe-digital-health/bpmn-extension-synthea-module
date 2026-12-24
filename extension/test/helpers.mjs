@@ -74,3 +74,9 @@ export async function run(body, { path = 'test.bpmn', name, strict = false, fuse
   const { modules, diagnostics } = await convert([{ path, xml: wrap(body, name) }], { strict, fuse });
   return { module: modules[0], diagnostics, codes: diagnostics.items.map((i) => i.code) };
 }
+
+// Converts one finished diagram (the text of a .bpmn file); returns its first module and all diagnostics.
+export async function convertOne(xml, options = {}) {
+  const { modules, diagnostics } = await convert([{ path: 'test.bpmn', xml }], options);
+  return { module: modules[0], diagnostics };
+}

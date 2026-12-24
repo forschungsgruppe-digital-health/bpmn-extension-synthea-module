@@ -59,6 +59,7 @@ extension/
 │   ├── SyntheaPropertiesProvider.js     group "Synthea" in the properties panel
 │   ├── descriptions.js                  short explanations under the fields
 │   ├── fieldValidation.js               checks of the values while typing
+│   ├── core/ranges.mjs                  limits of numbers and units of time, for panel, lint and converter
 │   ├── SyntheaReplaceMenuFilter.js      offers only element kinds the converter accepts
 │   ├── SyntheaPaletteFilter.js          the same for the palette and the context pad
 │   ├── SyntheaNoBoundaryRules.js        no events attached to tasks (no boundary events)

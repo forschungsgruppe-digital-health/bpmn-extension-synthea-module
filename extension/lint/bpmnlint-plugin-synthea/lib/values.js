@@ -5,7 +5,10 @@ const { getStateType } = require('./utils');
 // extension/model/synthea.values.json, which the extension XSD is generated from as well.
 const { lists } = require('../../../model/synthea.values.json');
 
-const TIME_UNITS = lists.timeUnits;
+// The limits of numbers and the units of time are in extension/src/core/ranges.mjs, which the
+// properties panel and the converter ask as well. require() of an ES module: Node >= 22.12
+// (bundlers resolve it statically).
+const { TIME_UNITS, valueProblems } = require('../../../src/core/ranges.mjs');
 
 // The id of the BPMN element a configuration element belongs to, for the report.
 function nearestReportableId(node) {
@@ -36,4 +39,4 @@ function numberOf(v) {
   return isSet(v) ? Number(v) : undefined;
 }
 
-module.exports = { lists, TIME_UNITS, nearestReportableId, ownerStateType, isSet, numberOf };
+module.exports = { lists, TIME_UNITS, valueProblems, nearestReportableId, ownerStateType, isSet, numberOf };

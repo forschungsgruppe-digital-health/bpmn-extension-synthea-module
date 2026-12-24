@@ -41,6 +41,8 @@ The input is one or more `.bpmn` files or a folder. Every process in a file, and
 
 Problems are collected by `diagnostics.mjs` on three levels: **errors** stop a module from being written, **warnings** and **notes** are only reported. Every message has a code, the module and the element: its id, or the name of the state it became (the checks of stage 12 work on the JSON).
 
+Before the stages run, `convert.mjs` checks the numbers and the units of time of the diagram against `extension/src/core/ranges.mjs`, the limits the properties panel and the lint use as well. A value Synthea cannot use is an error with the element and the field in the message: `VALUE_OUT_OF_RANGE` (a probability, a probability default or a reaction severity outside 0 to 1, a negative delay, a delay or value range whose low value is above the high value) and `TIME_UNIT_UNKNOWN` (a unit that is not one of years, months, weeks, days, hours, minutes, seconds). A number that is only implausible is the warning `VALUE_IMPLAUSIBLE` (a negative number of refills, a dosage of 0, a standard deviation below 0). That the probabilities of a gateway sum to 1 stays a warning (`DISTRIBUTION_SUM`): Synthea's own lung cancer module has a sum of 0.99805.
+
 Business rule tasks with a DMN decision are expanded right after the intermediate form (`dmn.mjs`, [Conversion Rules](implicit-rules.md#decision-tables-dmn)).
 
 ## Golden Files

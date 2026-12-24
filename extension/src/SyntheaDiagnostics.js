@@ -31,6 +31,15 @@ const CODE_IN_MESSAGE = /^\[([A-Z][A-Z0-9_]*)\]\s*/;
 const onFlow = (element) => is(element, 'bpmn:SequenceFlow');
 const hasDelay = (element) => (element.businessObject?.extensionElements?.values || []).some((v) => v.$type === 'synthea:DelayConfig');
 
+// The message of VALUE_OUT_OF_RANGE names the property in brackets: "The delay (delayValue) is -5, ...".
+const RANGE_FIELD = {
+  delayValue: 'synthea-delay-value',
+  delayValueHigh: 'synthea-delay-value-high',
+  probability: 'synthea-probability-value',
+  probabilityDefault: 'synthea-probability-default',
+  value: 'synthea-value-high'
+};
+
 /**
  * Message (lint rule or converter code) -> the panel entry of the field to change: an entry id, or a
  * function of the element (and the message text) that returns one. Only where the message clearly
@@ -70,6 +79,7 @@ export const FIELD = {
   ENCOUNTER_DISCHARGE_INCOMPLETE: 'synthea-encounter-context-discharge-code',
   SUBMODULE_NOT_FOUND: 'synthea-submodule-ref',
   CONDITION_INVALID: (element) => (onFlow(element) ? 'synthea-condition-type' : 'synthea-guard-condition-type'),
+  VALUE_OUT_OF_RANGE: (element, message) => RANGE_FIELD[/\((\w+)[,)]/.exec(message)?.[1]],
   TRANSITION_PROBABILITY_MISSING: (element) => (onFlow(element) ? 'synthea-probability-value' : undefined),
   TRANSITION_PROBABILITY_EMPTY: (element) => (onFlow(element) ? 'synthea-probability-value' : undefined),
   TRANSITION_PROBABILITY_DEFAULT: (element) => (onFlow(element) ? 'synthea-probability-default' : undefined),
