@@ -43,10 +43,12 @@ const PAGES = {
 const slug = (src) => posix.basename(src, '.md').toLowerCase();
 const urlOf = (src) => `/${PAGES[src]}/${slug(src)}/`;
 
-// Pages for contributors (design concept, decision records, the arc42 architecture) stay on GitHub and are not part of
-// the site; links to them are rewritten to GitHub. A new file in docs/ that is neither mapped nor
+// Pages for contributors (design concept, decision records, the arc42 architecture) and for maintainers (releasing,
+// publishing, continuous integration) stay on GitHub and are not part of the site; links to them are rewritten to GitHub. A new file in docs/ that is neither mapped nor
 // listed here is an error, not a silent omission.
-const IGNORED = new Set(['bpmn2gmf-concept.md', 'adr/TEMPLATE.md', 'ARCHITECTURE.md']);
+const IGNORED = new Set([
+  'bpmn2gmf-concept.md', 'adr/TEMPLATE.md', 'ARCHITECTURE.md', 'releasing.md', 'publishing.md', 'continuous-integration.md'
+]);
 const found = [
   ...readdirSync(docsDir).filter((f) => f.endsWith('.md')),
   ...readdirSync(join(docsDir, 'adr')).filter((f) => f.endsWith('.md')).map((f) => `adr/${f}`)

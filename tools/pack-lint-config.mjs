@@ -4,7 +4,7 @@
 //
 //   node tools/pack-lint-config.mjs            writes extension/lint/lint-config.js
 //
-// The file is committed and shipped as `bpmn-js-synthea-extension/lint`; the modeler demo imports
+// The file is committed and shipped as `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/lint`; the modeler demo imports
 // the same file. A test (extension/test/lint-config.test.mjs) fails when it is stale. The version
 // fields are left out, so that a release does not change the file.
 import { createRequire } from 'node:module';

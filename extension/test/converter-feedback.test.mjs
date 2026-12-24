@@ -1,4 +1,4 @@
-// The result of a conversion on the canvas of the modeler (bpmn-js-synthea-extension/converter-feedback):
+// The result of a conversion on the canvas of the modeler (@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback):
 // one module and one call mark the elements, the markers go away with the next change and with the
 // next diagram, also when the marked element no longer exists, and the host learns the counts from
 // an event. The demo's toolbar status (demo/src/converter-status.js) only listens.

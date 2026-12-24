@@ -1,6 +1,6 @@
 // The converter status in the toolbar. The conversion does not run on its own: it runs when the user
 // presses "Convert to Synthea" (or this status). Its problems are then shown on the canvas by the
-// library (bpmn-js-synthea-extension/converter-feedback: outline, "C" badge, messages on hover) and
+// library (@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback: outline, "C" badge, messages on hover) and
 // counted here. The next change to the diagram removes them, and the status says the converter has
 // not run since, so an old result is never taken for the current diagram.
 //

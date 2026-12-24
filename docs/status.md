@@ -38,5 +38,5 @@ What cannot be modeled, what the converter changes and what no check covers: [Li
 
 ## Where to Start
 
-[Quickstart](quickstart.md), then [Architecture](ARCHITECTURE.md). With Node 22: `npm ci`,
+[Quickstart](quickstart.md), then [Architecture](ARCHITECTURE.md). With Node 24 or 22: `npm ci`,
 `npm run demo`, `npm run validate`. Without it: `docker compose up`.

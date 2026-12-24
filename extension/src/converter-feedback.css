@@ -1,4 +1,4 @@
-/* Styles of bpmn-js-synthea-extension/converter-feedback: the elements the converter has a message
+/* Styles of @forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback: the elements the converter has a message
    for (dashed outline; red = error, orange = warning) and the "C" badge on them. */
 .synthea-converter-error:not(.djs-connection) .djs-visual > :nth-child(1) { stroke: #c62828 !important; stroke-width: 3px !important; stroke-dasharray: 7 4 !important; }
 .synthea-converter-warning:not(.djs-connection) .djs-visual > :nth-child(1) { stroke: #ef6c00 !important; stroke-width: 3px !important; stroke-dasharray: 7 4 !important; }

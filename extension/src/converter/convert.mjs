@@ -18,7 +18,7 @@ import { valueProblems } from '../core/ranges.mjs';
 import target from './synthea-target.json' with { type: 'json' };
 
 // Written into every module, so a file that is passed on says which Synthea it was built for.
-const MODULE_REMARK = `Converted from BPMN by bpmn-js-synthea-extension; built against Synthea ${target.version}.`;
+const MODULE_REMARK = `Converted from BPMN by @forschungsgruppe-digital-health/bpmn-extension-synthea-module; built against Synthea ${target.version}.`;
 
 /**
  * The module name of a file: its name without folders (split at `/` and at `\`, so a Windows path

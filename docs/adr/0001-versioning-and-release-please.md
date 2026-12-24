@@ -1,7 +1,7 @@
 # ADR-0001: One SemVer Across All Extension Artifacts, Namespace URI Excluded
 
 - **Status:** accepted
-- **Date:** 2026-06-27 (Consequences amended 2026-12-24: changes of the data format under the same `uri`)
+- **Date:** 2026-06-27 (Consequences amended 2026-12-24: changes of the data format under the same `uri`; which check enforces the one version)
 - **Deciders:** maintainers
 
 ## Context
@@ -43,9 +43,13 @@ the XSD, applied automatically by Release Please — and we leave the namespace
 
 ## Consequences
 
-- A reader of any artifact sees the same version; CI's drift guard fails loudly
-  if the XSD and descriptor ever disagree, so a misconfigured updater cannot ship
-  a silent inconsistency.
+- A reader of any artifact sees the same version. A check enforces it, Release
+  Please does not: if it cannot find a path in `extra-files`, it only logs this
+  and leaves the file at the old version. So `npm run versions` compares all
+  places, on every pull request and before a release is tagged or published, and
+  the drift guard fails if the XSD and the descriptor disagree.
+- A new kind of file that carries the version must be added to `extra-files` by
+  hand.
 - The namespace stays stable across ordinary releases — diagrams keep parsing.
 - The format can still change under the same `uri`, and no check sees it.
   [Changing the Data Format After a Release](../concepts.md#changing-the-data-format-after-a-release)

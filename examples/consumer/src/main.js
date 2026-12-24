@@ -12,16 +12,16 @@ import {
 import lintModule from 'bpmn-js-bpmnlint';
 
 // Optional: the lint rules, live. Needs the package bpmn-js-bpmnlint.
-import lintConfig from 'bpmn-js-synthea-extension/lint';
+import lintConfig from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/lint';
 
-// Both entries resolve through the "exports" of bpmn-js-synthea-extension.
-import syntheaModule from 'bpmn-js-synthea-extension';
-import syntheaModdle from 'bpmn-js-synthea-extension/model';
+// Both entries resolve through the "exports" of @forschungsgruppe-digital-health/bpmn-extension-synthea-module.
+import syntheaModule from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module';
+import syntheaModdle from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model';
 
 // Optional: the result of a conversion on the canvas, with the converter itself.
-import 'bpmn-js-synthea-extension/converter-feedback.css';
-import converterFeedbackModule from 'bpmn-js-synthea-extension/converter-feedback';
-import { convert, fileBaseFor } from 'bpmn-js-synthea-extension/converter';
+import '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback.css';
+import converterFeedbackModule from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback';
+import { convert, fileBaseFor } from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter';
 
 const modeler = new BpmnModeler({
   container: '#canvas',

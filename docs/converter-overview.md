@@ -51,7 +51,7 @@ Business rule tasks with a DMN decision are expanded right after the intermediat
 
 ## File Names and Wrong Calls
 
-The name of a file is the name of its module: without folders and extension, `-` written as `_` (`anemia-submodule.bpmn` gives `anemia_submodule`). It is the file name of the JSON and what a `CallSubmodule` refers to, so it has to mean the same on every system. This holds for `bpmn2gmf` and for `convert` of `bpmn-js-synthea-extension/converter` alike:
+The name of a file is the name of its module: without folders and extension, `-` written as `_` (`anemia-submodule.bpmn` gives `anemia_submodule`). It is the file name of the JSON and what a `CallSubmodule` refers to, so it has to mean the same on every system. This holds for `bpmn2gmf` and for `convert` of `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter` alike:
 
 - **A name that is no module name** is the error `MODULE_NAME_INVALID`, and no module of that file is written. A module name has the letters a to z and A to Z, digits, `_` and `.`, and does not start with `.`. A file name with a space, an umlaut or a colon (`My pathway.bpmn`, `Übersicht.bpmn`) has to be renamed; this also applies to a diagram opened in the demo.
 - **Two files that give the same module name** are the error `MODULE_NAME_DUPLICATE`, which names both files; none of the modules is written. `a/m.bpmn` and `b/m.bpmn` are such a pair, also `Asthma.bpmn` and `asthma.bpmn` (upper and lower case are not told apart, as on Windows and macOS), and a file named like the module of a sub-process of another file (`main-check.bpmn` next to a sub-process "Check" in `main.bpmn`).
@@ -113,8 +113,8 @@ Neither is part of `validate`.
 - **Converter Result** (`modules/` on the published site, `npm run convert:site` locally) lists the
   JSON modules and the report that `tools/build-converter-site.mjs` made from `examples/lung-cancer/`,
   with `build.json` (the commit it was built from). `tools/build-site.mjs` runs it while it builds the
-  site and checks the site with `tools/check-pages-build.mjs`; the site is deployed after every green
-  `validate` run on `dev`.
+  site and checks the site with `tools/check-pages-build.mjs`; the site is published on every push
+  to `main`.
 
 ## The Version in the Output
 

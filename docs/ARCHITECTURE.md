@@ -1,6 +1,6 @@
 # Architecture
 
-This document is the index to the arc42 architecture documentation of `bpmn-js-synthea-extension`:
+This document is the index to the arc42 architecture documentation of `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`:
 the `synthea:` extension for bpmn.io, its converter from BPMN to Synthea modules, the lint plugin,
 the modeler demo and the checks around them. It follows the same arc42 layout as the sister
 repository [`bpmn-extension-medical-terminology`](https://github.com/forschungsgruppe-digital-health/bpmn-extension-medical-terminology/blob/main/docs/ARCHITECTURE.md).

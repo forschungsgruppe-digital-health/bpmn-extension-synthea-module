@@ -89,8 +89,8 @@ Or from here: `npm run dev` / `npm run build` / `npm run preview`.
   container; `http://localhost:5173/` leads to the modeler.
 - **GitHub Pages** — `tools/build-site.mjs` builds the whole site: the overview and guides
   (`docs-site/`) at the root, this modeler under `modeler/` and the converter result under
-  `modules/`. `.github/workflows/pages.yml` on `dev` builds and checks it on every push; the same
-  file on `main` deploys it after every green `validate` run on `dev`.
+  `modules/`. `.github/workflows/pages.yml` builds and checks it for every pull request, and
+  publishes it on every push to `main`.
 
 > Static hosting is enough because bpmn-js runs entirely in the browser. The
 > published bundle is public, so keep only abstract/synthetic diagrams here —

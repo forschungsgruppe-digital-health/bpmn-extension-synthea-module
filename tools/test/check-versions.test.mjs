@@ -370,11 +370,40 @@ describe('extra-files in release-please-config.json', () => {
   });
 
   test('fails on an updater it cannot read, instead of skipping the file', () => {
-    const r = run(['--root', tree('yaml-updater', all('0.2.0'), {
-      extraFiles: [...extraFilesFor(), { type: 'yaml', path: 'chart.yaml', jsonpath: '$.version' }]
+    const r = run(['--root', tree('toml-updater', all('0.2.0'), {
+      extraFiles: [...extraFilesFor(), { type: 'toml', path: 'chart.toml', jsonpath: '$.version' }, 'pom.xml']
     })]);
     assert.equal(r.code, 1, r.out);
-    assert.match(r.out, /^FAIL versions: release-please-config\.json: extra-files\[4\] \(chart\.yaml\): this check cannot read a "yaml" updater/m);
+    assert.match(r.out, /^FAIL versions: release-please-config\.json: extra-files\[4\] \(chart\.toml\): this check cannot read a "toml" updater/m);
+    assert.match(r.out, /^FAIL versions: release-please-config\.json: extra-files\[5\] \(pom\.xml\): Release Please updates this file type with an updater this check cannot read/m);
+  });
+
+  test('reads a top-level key of a YAML file, such as the version of CITATION.cff', () => {
+    const cff = { type: 'yaml', path: 'CITATION.cff', jsonpath: '$.version' };
+    const withCff = (name, text, extra = cff) => {
+      const dir = tree(name, all('0.2.0'), { extraFiles: [...extraFilesFor(), extra] });
+      if (text !== null) writeFileSync(join(dir, extra.path ?? extra), text);
+      return run(['--root', dir]);
+    };
+    for (const [i, line] of ['version: 0.2.0', 'version: "0.2.0"', "version: '0.2.0'   # the release"].entries()) {
+      const r = withCff(`yaml-${i}`, `cff-version: 1.2.0\ntitle: X\n${line}\n`);
+      assert.equal(r.code, 0, r.out);
+      assert.match(r.out, /^ {5}CITATION\.cff:3 \(version\)$/m);
+    }
+    let r = withCff('yaml-string', 'version: 0.2.0\n', 'chart.yaml');
+    assert.equal(r.code, 0, r.out);
+    r = withCff('yaml-behind', 'cff-version: 1.2.0\nversion: 0.1.0\n');
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, differs('CITATION.cff'));
+    r = withCff('yaml-no-key', 'cff-version: 1.2.0\nreferences:\n  - version: 0.2.0\n');
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /^FAIL versions: CITATION\.cff: no top-level "version" with a plain value\.$/m);
+    r = withCff('yaml-missing', null);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /the extra-files path CITATION\.cff does not exist/);
+    r = withCff('yaml-nested', 'version: 0.2.0\n', { ...cff, jsonpath: '$.a.version' });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /extra-files\[4\] \(CITATION\.cff\): this check reads a yaml updater's "jsonpath" only as one top-level key/);
   });
 
   test('reads bracket steps in a jsonpath, and fails on a form it cannot read', () => {
@@ -391,6 +420,113 @@ describe('extra-files in release-please-config.json', () => {
     const r = run(['--root', tree('nothing-registered', all('0.2.0'), { moddleExtensions: {} })]);
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, /^FAIL versions: extension\/model\/synthea\.json is not registered in \.bpmnlintrc/m);
+  });
+});
+
+// A repository whose root is private and whose released package is the workspace
+// extension/: the manifest and the config name it by its directory, and
+// extra-files paths start there unless they begin with "/".
+describe('a released package in a workspace', () => {
+  const W_PLUGIN = 'extension/lint/bpmnlint-plugin-acme';
+  const W_DESCRIPTOR = 'extension/src/moddle/acme.json';
+  const workspaceFiles = () => [
+    jsonFile('src/moddle/acme.json'),
+    '/schema/acme.xsd',
+    { type: 'yaml', path: '/CITATION.cff', jsonpath: '$.version' },
+    { type: 'json', path: '/package-lock.json', jsonpath: "$.packages['extension'].version" }
+  ];
+  // `v`: the version of a place, where it is not 1.0.0-rc.3.
+  function workspace(name, v = {}, { extraFiles = workspaceFiles(), packages, rc = true, privatePlugin = true } = {}) {
+    const at = (key) => (key in v ? v[key] : '1.0.0-rc.3');
+    const dir = join(scratch, name);
+    const json = (data) => `${JSON.stringify(data, null, 2)}\n`;
+    const write = (file, content) => {
+      if (content === null) return;
+      mkdirSync(dirname(join(dir, file)), { recursive: true });
+      writeFileSync(join(dir, file), content);
+    };
+    const own = { ...descriptor, prefix: 'acme', uri: 'http://example.com/schema/acme/1.0' };
+    write('.release-please-manifest.json', json({ extension: at('manifest') }));
+    write('release-please-config.json', json({ packages: packages ?? { extension: { 'release-type': 'node', component: 'acme', 'extra-files': extraFiles } } }));
+    write('package.json', json({ name: 'acme-workspace', private: true, workspaces: ['extension', W_PLUGIN] }));
+    write('extension/package.json', json({ name: '@acme-org/bpmn-extension-acme', version: at('package') }));
+    write(`${W_PLUGIN}/package.json`, json({ name: 'bpmnlint-plugin-acme', version: at('plugin'), ...(privatePlugin ? { private: true } : {}) }));
+    if (rc) write('.bpmnlintrc', json({ extends: ['bpmnlint:recommended'], moddleExtensions: { acme: `./${W_DESCRIPTOR}` } }));
+    write(W_DESCRIPTOR, json({ ...own, version: at('descriptor') }));
+    write('schema/acme.xsd', generateXsd({ ...own, version: at('xsd') }).xsd);
+    write('CITATION.cff', `cff-version: 1.2.0\ntitle: Acme\nversion: ${at('cff')}\n`);
+    write(LOCKFILE, json({
+      name: 'acme-workspace',
+      lockfileVersion: 3,
+      requires: true,
+      packages: {
+        '': { name: 'acme-workspace', workspaces: ['extension', W_PLUGIN] },
+        extension: { name: '@acme-org/bpmn-extension-acme', version: at('lock') },
+        [W_PLUGIN]: { name: 'bpmnlint-plugin-acme', version: at('lockPlugin') }
+      }
+    }));
+    return dir;
+  }
+
+  test('passes when every place agrees, and names each from the repository root', () => {
+    const r = run(['--root', workspace('w-ok')]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /^OK {3}versions: 1\.0\.0-rc\.3 in all 6 places /m);
+    for (const where of ['.release-please-manifest.json "extension"', 'extension/package.json "version"',
+      `${W_DESCRIPTOR} "version"`, 'schema/acme.xsd:5 (x-release-please-version)', 'CITATION.cff:3 (version)',
+      'package-lock.json packages["extension"].version']) {
+      assert.ok(r.out.includes(`     ${where}\n`), `${where}\n${r.out}`);
+    }
+    assert.match(r.out, /the released package is extension\/$/m);
+  });
+
+  for (const [key, file] of [['manifest', '.release-please-manifest.json'], ['package', 'extension/package.json'],
+    ['descriptor', W_DESCRIPTOR], ['xsd', 'schema/acme.xsd'], ['cff', 'CITATION.cff'], ['lock', LOCKFILE]]) {
+    test(`fails when ${file} differs`, () => {
+      const r = run(['--root', workspace(`w-${key}`, { [key]: '1.0.0-rc.2' })]);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, key === 'manifest' ? /5 place\(s\) differ/ : differs(file));
+    });
+  }
+
+  test('requires the descriptor and the workspace entry of the lockfile, as the config has to name them', () => {
+    const r = run(['--root', workspace('w-not-listed', {}, { extraFiles: ['/schema/acme.xsd'] })]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /^FAIL versions: extension\/src\/moddle\/acme\.json \(the moddle descriptor .*Add \{ "type": "json", "path": "src\/moddle\/acme\.json", "jsonpath": "\$\.version" \}\.$/m);
+    assert.match(r.out, /^FAIL versions: package-lock\.json packages\["extension"\]\.version \(the workspace entry of the released package\) .*Add \{ "type": "json", "path": "\/package-lock\.json", "jsonpath": "\$\.packages\.extension\.version" \}\.$/m);
+  });
+
+  test('a published lint plugin must be listed, a private one not', () => {
+    const r = run(['--root', workspace('w-plugin', {}, { privatePlugin: false })]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /Add \{ "type": "json", "path": "lint\/bpmnlint-plugin-acme\/package\.json", "jsonpath": "\$\.version" \}\./);
+    assert.match(r.out, /in "extra-files" as \{ "type": "json", "path": "\/package-lock\.json", "jsonpath": "\$\.packages\['extension\/lint\/bpmnlint-plugin-acme'\]\.version" \}\./);
+  });
+
+  test('reads a path without "/" from the package, not from the root', () => {
+    const r = run(['--root', workspace('w-relative', {}, { extraFiles: [...workspaceFiles().slice(0, 3), { type: 'json', path: 'package-lock.json', jsonpath: "$.packages['extension'].version" }] })]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /the extra-files path extension\/package-lock\.json does not exist/);
+  });
+
+  test('passes without .bpmnlintrc: a repository need not have a descriptor', () => {
+    const r = run(['--root', workspace('w-no-rc', {}, { rc: false, extraFiles: workspaceFiles().slice(2) })]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /^OK {3}versions: 1\.0\.0-rc\.3 in all 4 places /m);
+  });
+
+  test('fails on any number of packages but one, and on a path that is no directory', () => {
+    for (const [packages, message] of [
+      [{}, /must have exactly one entry under "packages".*\(found none\)/],
+      [{ '.': {}, extension: {} }, /must have exactly one entry under "packages".*\(found "\.", "extension"\)/],
+      [{ './extension': {} }, /the package "\.\/extension" must be "\." or a directory/],
+      [{ 'extension/': {} }, /the package "extension\/" must be "\." or a directory/],
+      [{ '../x': {} }, /the package "\.\.\/x" must be "\." or a directory/]
+    ]) {
+      const r = run(['--root', workspace(`w-packages-${Object.keys(packages).length}-${Object.keys(packages)[0]?.length ?? 0}`, {}, { packages })]);
+      assert.equal(r.code, 1, `${JSON.stringify(packages)}\n${r.out}`);
+      assert.match(r.out, message);
+    }
   });
 });
 

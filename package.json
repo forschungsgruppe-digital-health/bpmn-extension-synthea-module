@@ -1,8 +1,8 @@
 {
-  "name": "bpmn-js-synthea-extension",
+  "name": "@forschungsgruppe-digital-health/bpmn-extension-synthea-module",
   "version": "0.2.2",
-  "private": true,
   "description": "bpmn.io extension and converter to model patient pathways in BPMN and generate Synthea modules",
+  "author": "Forschungsgruppe Digital Health",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git"
@@ -13,6 +13,9 @@
   },
   "type": "module",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "./extension/src/index.js",
   "exports": {
     ".": "./extension/src/index.js",
@@ -28,7 +31,7 @@
     "bpmn2gmf": "./extension/src/converter/cli.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "devEngines": {
     "runtime": {
@@ -59,7 +62,10 @@
     "api:gen:check": "node tools/gen-extension-api.mjs --check",
     "xsd:ext": "node tools/validate-xsd-ext.mjs",
     "versions": "node tools/check-versions.mjs",
+    "release:changes": "node tools/release-changes.mjs",
+    "release:sync": "node tools/release-sync.mjs",
     "conventions": "node tools/check-package-conventions.mjs",
+    "publish:check": "node tools/check-publish.mjs",
     "jsdoc:check": "node tools/check-jsdoc.mjs",
     "lint:js": "eslint . --max-warnings 0",
     "types:check": "tsc -p tsconfig.json",

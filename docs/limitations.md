@@ -64,11 +64,11 @@ Because of the first two rows, the diagram shows less than the module does. Put 
 ## 5. Working on the Code
 
 - **Node.js for the site.** `npm run site` and `npm run check:pages` need Node.js 22.23.4 or newer; on an older 22 release npm stops with `EBADENGINE`. The other commands are not affected by this.
-- **Not on npm.** Use the package as a file dependency ([Extension API](extension-api.md)).
+- **Versions up to 0.2.2 are on no registry.** Use them from git or as a file dependency ([Extension API](extension-api.md#install)).
 - **Bundled lint rules.** The package ships the rules as one generated file for the browser. After a change to a rule, the converter or the descriptor, run `npm run lint:pack` and commit the result; a test fails when it is stale.
 - **Generated files.** The XSD, the type reference, the module schema and part of [Updating Synthea](updating-synthea.md) are generated; `validate` fails when they are stale.
 - **Docker.** A container made before a dependency change needs `docker compose up --build --renew-anon-volumes`.
-- **Deployment.** The site is deployed from `main` after a green `validate` on `dev` and can start late ([arc42 chapter 7](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/blob/dev/docs/arc42/07_deployment_view.md)).
+- **Deployment.** The site shows `main`: a change on `dev` reaches it with the next pull request into `main` ([arc42 chapter 7](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/blob/dev/docs/arc42/07_deployment_view.md)).
 - **Release pull requests** wait for a manual approval of their checks ([Contributing](../CONTRIBUTING.md)).
 - **Research prototype.** The descriptor, the panel and the converter can change. Use synthetic data only.
 

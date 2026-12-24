@@ -23,8 +23,8 @@ What the tool cannot do for a user is in [Limitations](../limitations.md); this 
 | Order checks | they only warn, because the graph cannot tell that two branches exclude each other. Attribute and event order are covered in part. |
 | Bundled lint configuration | the package ships the rules as one generated file for the browser; after a change to a rule or the converter it has to be rebuilt (`npm run lint:pack`, checked by a test). It is not a `bpmnlint` plugin for a consumer's own `.bpmnlintrc`. |
 | Upstream comparison | the comparison with Synthea's own modules lives on the branch `upstream-comparison` and no longer runs on `dev`. |
-| Deployment chain | the deploy runs from `main` after `validate` on `dev` and can start late ([chapter 7](07_deployment_view.md)). |
-| Release PR checks | they wait for a manual approval ([CONTRIBUTING.md](../../CONTRIBUTING.md)). |
+| The site shows `main` | a change on `dev` reaches the site with the next pull request into `main` ([chapter 7](07_deployment_view.md)). |
+| Release PR checks | they wait for a manual approval, unless a token of its own is set up ([Releasing](../releasing.md#checks-that-start-by-themselves)). |
 | Palliative care | the palliative sub-pathway is not part of the lung cancer example yet. |
 
 Open work is tracked in the

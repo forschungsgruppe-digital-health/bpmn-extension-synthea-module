@@ -18,7 +18,7 @@ _Lists what was given before any design decision and limits the choices._
 | Constraint | Consequence |
 |---|---|
 | Conventional Commits and Release Please | Versions and the changelog are never edited by hand. |
-| The package is private | Nothing is published to npm; consumers use git or a file dependency. |
+| One package, published by the release workflow only | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` goes to npmjs.com and GitHub Packages once the registries are turned on ([Publishing](../publishing.md)); nothing is published by hand. |
 | MIT license | See [LICENSE](../../LICENSE). |
 | A new runtime dependency needs agreement | The same holds for a change of `uri` or `prefix` and for edits under `examples/invalid/` ([AGENTS.md](../../AGENTS.md)). |
 | Repository rights | The `github-pages` environment allows deployments from `main` only, which shapes the deployment ([chapter 7](07_deployment_view.md)). |

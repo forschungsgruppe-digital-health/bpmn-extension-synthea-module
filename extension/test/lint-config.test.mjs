@@ -1,4 +1,4 @@
-// The lint configuration the package ships (bpmn-js-synthea-extension/lint): it is current and it
+// The lint configuration the package ships (@forschungsgruppe-digital-health/bpmn-extension-synthea-module/lint): it is current and it
 // lints without the plugin being installed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

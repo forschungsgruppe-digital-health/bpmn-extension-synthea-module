@@ -6,7 +6,7 @@
 // and after the last "}"). A file in any other layout, such as an array or an
 // object kept on one line, therefore comes back reformatted as a whole: the
 // release PR changes far more than the version, which hides the lines that
-// matter (see "How a Release Happens" in CONTRIBUTING.md). This test fails
+// matter (docs/releasing.md#the-release-pull-request). This test fails
 // while one of these files is not already in the layout Release Please writes:
 //
 // - package.json, package-lock.json, npm-shrinkwrap.json and
@@ -31,9 +31,11 @@
 // Run: npm run test:tools
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, posix } from 'node:path';
 import { ROOT } from '../lib/config.mjs';
+import { releasePackage } from '../lib/versions.mjs';
 
 const CONFIG = 'release-please-config.json';
 const MANIFEST = '.release-please-manifest.json';
@@ -66,8 +68,11 @@ function releasePleaseLayout(text) {
 // The file as Release Please reads it: the committed text, which is LF.
 const committedText = (text) => text.replace(/\r\n/g, '\n');
 
-// A path in release-please-config.json, relative to the repository root.
-const releasePath = (dir, path) => posix.join(dir, path.replace(/^\/+/, '').replace(/\/+$/, ''));
+// A path in release-please-config.json, relative to the repository root. As
+// Release Please resolves it: from the directory of the package, and from the
+// root with a leading "/".
+const releasePath = (dir, path) =>
+  (dir === '.' || path.startsWith('/') ? path.replace(/^\/+/, '') : posix.join(dir, path)).replace(/\/+$/, '');
 
 // The JSON files a release rewrites, relative to the repository root.
 function rewrittenFiles(root = ROOT) {
@@ -112,18 +117,55 @@ test('releasePleaseLayout matches what Release Please writes', () => {
   assert.equal(releasePleaseLayout(committedText(crlf)), committedText(crlf));
 });
 
-test(`the JSON files a release rewrites include the root package and every JSON extra-file of ${CONFIG}`, () => {
-  const files = rewrittenFiles();
-  for (const file of ['package.json', 'package-lock.json', MANIFEST]) {
-    assert.ok(files.includes(file), `${file} is missing from ${files.join(', ')}`);
-  }
-  const config = JSON.parse(readFileSync(join(ROOT, CONFIG), 'utf8'));
-  const extra = config.packages?.['.']?.['extra-files'] ?? config['extra-files'] ?? [];
+// The files that must be among them: the package.json of the released package,
+// the lockfile next to it if there is one, the manifest and each JSON
+// extra-file that exists.
+function expectedFiles(root = ROOT) {
+  const config = JSON.parse(readFileSync(join(root, CONFIG), 'utf8'));
+  const { path: dir, problem } = releasePackage(config);
+  assert.equal(problem, undefined);
+  const extra = config.packages[dir]?.['extra-files'] ?? config['extra-files'] ?? [];
   const jsonExtras = extra.filter((e) => e?.type === 'json' || (typeof e === 'string' && e.endsWith('.json')));
   assert.ok(jsonExtras.length > 0, `${CONFIG} lists no JSON extra-files entry`);
-  for (const e of jsonExtras) {
-    const file = releasePath('.', typeof e === 'string' ? e : e.path);
-    if (existsSync(join(ROOT, file))) assert.ok(files.includes(file), `${file} is missing from ${files.join(', ')}`);
+  return [
+    MANIFEST, posix.join(dir, 'package.json'), posix.join(dir, 'package-lock.json'),
+    ...jsonExtras.map((e) => releasePath(dir, typeof e === 'string' ? e : e.path))
+  ].filter((file, i) => i < 2 || existsSync(join(root, file)));
+}
+
+test(`the JSON files a release rewrites include the released package and every JSON extra-file of ${CONFIG}`, () => {
+  const files = rewrittenFiles();
+  for (const file of expectedFiles()) assert.ok(files.includes(file), `${file} is missing from ${files.join(', ')}`);
+});
+
+test('a package in a workspace: its files count from its directory, a leading "/" from the root', () => {
+  const root = mkdtempSync(join(tmpdir(), 'release-json-'));
+  try {
+    const write = (file, data) => {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), `${JSON.stringify(data, null, 2)}\n`);
+    };
+    write(CONFIG, {
+      packages: {
+        extension: {
+          'release-type': 'node',
+          'extra-files': [
+            { type: 'json', path: 'model/acme.json', jsonpath: '$.version' },
+            { type: 'json', path: '/package-lock.json', jsonpath: '$.packages.extension.version' },
+            '/codemeta.json',
+            { type: 'generic', path: 'model/acme.xsd' }
+          ]
+        }
+      }
+    });
+    for (const file of [MANIFEST, 'package.json', 'package-lock.json', 'codemeta.json', 'extension/package.json', 'extension/model/acme.json']) {
+      write(file, { version: '1.2.3' });
+    }
+    const files = [MANIFEST, 'extension/package.json', 'extension/model/acme.json', 'package-lock.json', 'codemeta.json'];
+    assert.deepEqual(rewrittenFiles(root).sort(), [...files].sort());
+    assert.deepEqual(expectedFiles(root).sort(), [...files].sort());
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
 
@@ -134,8 +176,8 @@ for (const file of rewrittenFiles()) {
       text,
       releasePleaseLayout(text),
       `${file} is not in the layout Release Please writes it in, so the next release PR would reformat ` +
-        'the whole file instead of changing only its version (see "How a Release Happens" in ' +
-        `CONTRIBUTING.md). Rewrite it in that layout, which keeps the data:\n  ${FIX} ${file}`
+        'the whole file instead of changing only its version (docs/releasing.md#the-release-pull-request). ' +
+        `Rewrite it in that layout, which keeps the data:\n  ${FIX} ${file}`
     );
   });
 }

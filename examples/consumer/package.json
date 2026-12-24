@@ -2,7 +2,7 @@
   "name": "synthea-extension-consumer-example",
   "private": true,
   "version": "0.0.0",
-  "description": "Minimal project that uses bpmn-js-synthea-extension as a file-based dependency.",
+  "description": "Minimal project that uses @forschungsgruppe-digital-health/bpmn-extension-synthea-module as a file-based dependency.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,7 @@
     "bpmn-js": "^18.0.0",
     "bpmn-js-bpmnlint": "^0.25.0",
     "bpmn-js-properties-panel": "^5.30.0",
-    "bpmn-js-synthea-extension": "file:../.."
+    "@forschungsgruppe-digital-health/bpmn-extension-synthea-module": "file:../.."
   },
   "devDependencies": {
     "vite": "^6.0.0"
