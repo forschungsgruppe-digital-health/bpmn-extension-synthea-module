@@ -124,10 +124,8 @@ know the extension keep the model unchanged:
 
 A larger example, and how to register the extension in your own bpmn-js modeler or read the data in
 Node, is in [docs/extension-api.md](docs/extension-api.md). The package is
-`@forschungsgruppe-digital-health/bpmn-extension-synthea-module`. No version of it is on a registry yet; until
-the first one is, use it as a file dependency
-(`"@forschungsgruppe-digital-health/bpmn-extension-synthea-module": "file:../bpmn-extension-synthea-module"`),
-as [`examples/consumer/`](examples/consumer/) does.
+`@forschungsgruppe-digital-health/bpmn-extension-synthea-module`;
+[Install](docs/extension-api.md#install) says how to get it.
 
 ## From BPMN to Synthea
 
@@ -186,10 +184,11 @@ npm ci
 npm run validate
 ```
 
-Run `npm run validate` before a commit or pull request. Commits follow
-[Conventional Commits](https://www.conventionalcommits.org/): `fix:` makes a patch, `feat:` a minor
-version (a patch while below 1.0.0), `feat!:` a major one (a minor while below 1.0.0). [Release Please](https://github.com/googleapis/release-please) turns them
-into a release pull request; do not change the version by hand. The namespace `uri` and `prefix` of the
+Run `npm run validate` before a commit or pull request. Pull requests go to `dev` and are
+squash-merged, so their title is the [Conventional Commit](https://www.conventionalcommits.org/)
+that counts: `fix:` makes a patch, `feat:` a minor version, `feat!:` a major one (a minor while below
+1.0.0). [Release Please](https://github.com/googleapis/release-please) turns them into a release pull
+request; do not change the version by hand. The namespace `uri` and `prefix` of the
 extension must not change, or diagrams already in the wild break. See [CONTRIBUTING.md](CONTRIBUTING.md)
 and [AGENTS.md](AGENTS.md).
 

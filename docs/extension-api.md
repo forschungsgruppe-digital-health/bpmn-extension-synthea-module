@@ -17,7 +17,18 @@ The package is `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`.
 | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter` | The converter as a function (`extension/src/converter/convert.mjs`). The command line is the binary `bpmn2gmf`. |
 | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback` | A second bpmn-js module, optional: shows the result of a conversion on the canvas (see [The Result of a Conversion on the Canvas](#the-result-of-a-conversion-on-the-canvas)). Its styles are `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback.css`. |
 
-No version of the package is on a registry yet. Until the first one is, use it as a file dependency (`"@forschungsgruppe-digital-health/bpmn-extension-synthea-module": "file:../.."`, see [examples/consumer](../examples/consumer/)) or install a tarball made with `npm pack`. CI checks both (`npm run test:consumer`).
+### Install
+
+From the first release after 0.2.2 on, the package is on npmjs.com and on GitHub Packages:
+
+```bash
+npm install @forschungsgruppe-digital-health/bpmn-extension-synthea-module
+```
+
+- **A release candidate** such as `0.3.0-rc.1` has the tag `rc`: add `@rc` to the name. Until the first stable version is published, a plain `npm install` finds no usable version.
+- **From GitHub Packages** instead of npmjs.com: add the line `@forschungsgruppe-digital-health:registry=https://npm.pkg.github.com` to your `.npmrc`, and log in to that registry with a token that may read packages.
+- **Versions up to 0.2.2** are on no registry, and their package is called `bpmn-js-synthea-extension`. Use them from git, or build a tarball with `npm pack`.
+- **To work on both at once,** use a file dependency (`"@forschungsgruppe-digital-health/bpmn-extension-synthea-module": "file:../.."`, see [examples/consumer](../examples/consumer/)). CI checks that the packed package installs and builds (`npm run test:consumer`).
 
 ## Register It in bpmn-js
 

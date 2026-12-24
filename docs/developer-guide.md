@@ -57,4 +57,4 @@ The XSD does not cover `<extensionElements>`, so "XSD passed" never means "exten
 
 ## 6. Contribute
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/); Release Please builds the release pull request, so never change the version by hand. The namespace `uri` and `prefix` of the extension must not change, or diagrams already in use break. Details: [Contributing](../CONTRIBUTING.md). AI coding agents read [AGENTS.md](../AGENTS.md).
+Pull requests go to `dev` and are squash-merged; their title follows [Conventional Commits](https://www.conventionalcommits.org/), and Release Please builds the release pull request from it, so never change the version by hand. The namespace `uri` and `prefix` of the extension must not change, or diagrams already in use break. Details: [Contributing](../CONTRIBUTING.md). AI coding agents read [AGENTS.md](../AGENTS.md).

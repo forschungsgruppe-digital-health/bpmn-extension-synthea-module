@@ -47,7 +47,7 @@
 // job, before anything is tagged.
 //
 // It only reads. It never repairs a value: Release Please owns all of them
-// (see CONTRIBUTING.md, How a Release Happens). The places are read by
+// (see docs/releasing.md#when-a-release-run-fails). The places are read by
 // tools/lib/versions.mjs.
 //
 // Not covered, on purpose: the namespace `uri` (the data-format version,
@@ -69,7 +69,7 @@ for (let i = 0; i < args.length; i++) {
   }
 }
 
-const { problems, found, reference } = releaseVersions({ root });
+const { problems, found, reference, path } = releaseVersions({ root });
 
 const mismatched = reference ? found.filter((f) => f.version !== reference.version) : [];
 
@@ -88,7 +88,7 @@ if (problems.length || mismatched.length) {
     console.error(
       '     Release Please sets all of these in one release PR. A place that differs was missed by an\n' +
         '     updater (check its extra-files entry in release-please-config.json) or edited by hand.\n' +
-        '     Do not edit a version just to make this check pass; see CONTRIBUTING.md, How a Release Happens.'
+        '     Do not edit a version just to make this check pass; see docs/releasing.md#when-a-release-run-fails.'
     );
   }
   process.exit(1);
@@ -98,5 +98,5 @@ console.log(`OK   versions: ${reference.version} in all ${found.length} places t
 for (const f of found) console.log(`     ${f.where}`);
 console.log(
   `     ${RELEASE_CONFIG}: every extra-files path exists, and the list covers each registered descriptor, ` +
-    'its XSD and each published lint plugin'
+    `its XSD and each published lint plugin${path === '.' ? '' : `; the released package is ${path}/`}`
 );

@@ -111,7 +111,9 @@ function report(changes, settings) {
   const gaps = fileGaps(ours);
   out.push('', '## Protection', '', ...(gaps.length ? list(gaps) : ['Nothing is missing in the files.']));
   if (settings) {
-    out.push('', `## Settings of ${code(settings.repository)}`, '', ...(settings.gaps.length || settings.unknown.length ? list(settings.gaps) : ['Nothing is missing.']));
+    out.push('', `## Settings of ${code(settings.repository)}`, '');
+    if (settings.publishing.length) out.push(...list(settings.publishing), '');
+    out.push(...(settings.gaps.length ? [`To do for the owner (${settings.gaps.length}):`, '', ...settings.gaps.map((gap) => `- ${gap}`)] : settings.unknown.length ? [] : ['Nothing is missing.']));
     if (settings.unknown.length) out.push('', `Unknown, because not readable with these rights: ${settings.unknown.join(', ')}.`);
     out.push('', `How to change them: [docs/using-the-template.md](https://github.com/${TEMPLATE_REPOSITORY}/blob/main/docs/using-the-template.md) of the template, *Set up the repository*.`);
   }

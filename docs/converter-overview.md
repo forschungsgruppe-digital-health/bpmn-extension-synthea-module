@@ -113,8 +113,8 @@ Neither is part of `validate`.
 - **Converter Result** (`modules/` on the published site, `npm run convert:site` locally) lists the
   JSON modules and the report that `tools/build-converter-site.mjs` made from `examples/lung-cancer/`,
   with `build.json` (the commit it was built from). `tools/build-site.mjs` runs it while it builds the
-  site and checks the site with `tools/check-pages-build.mjs`; the site is deployed after every green
-  `validate` run on `dev`.
+  site and checks the site with `tools/check-pages-build.mjs`; the site is published on every push
+  to `main`.
 
 ## The Version in the Output
 

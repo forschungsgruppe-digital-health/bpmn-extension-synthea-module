@@ -14,13 +14,13 @@ permissions:
 
 # A newer push to a pull request cancels the older run. Every other run, also one called from
 # release-please.yml (the github context is then the caller's push), has a group of its own: it
-# cancels nothing and waits for nothing, so every commit on dev keeps its result.
+# cancels nothing and waits for nothing, so every commit on main and dev keeps its result.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The checks, on the Node version in .nvmrc and on the next long-term support release.
+  # The checks, once for each supported Node.js version (docs/continuous-integration.md#nodejs-versions).
   # Only the last job of this file may be called "validate", see there.
   gate:
     name: gate (Node ${{ matrix.node }})
@@ -39,6 +39,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
+          # The download cache of npm, not node_modules.
+          cache: npm
 
       - name: Install dependencies
         id: install
@@ -61,9 +63,20 @@ jobs:
             echo "invalid examples correctly rejected"
           fi
 
+      # Only when a variable turns publishing on (docs/publishing.md#2-run-the-publish-check). In a
+      # release run this comes before the tag. Like the audit below, it runs even if a check failed,
+      # so that one run reports everything.
+      - name: Publish check (npm run publish:check)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && (vars.NPM_PUBLISH != '' || vars.GITHUB_PACKAGES_PUBLISH != '') }}
+        env:
+          NPM_PUBLISH: ${{ vars.NPM_PUBLISH }}
+          GITHUB_PACKAGES_PUBLISH: ${{ vars.GITHUB_PACKAGES_PUBLISH }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: npm run publish:check
+
       # Known vulnerabilities, rated high or critical, in the versions of package-lock.json. Not part
-      # of "validate", because the result depends on the advisories of the day and not on the change.
-      # It also runs after a failed check, so that one run reports both.
+      # of "validate", because the result depends on the advisories of the day and not on the change
+      # (docs/continuous-integration.md#npm-audit).
       - name: Audit dependencies (npm audit)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm audit --audit-level=high
@@ -117,8 +130,8 @@ jobs:
         if: always()
         run: docker compose down
 
-  # The one check to require in a branch rule: it passes only if every job above passed. A job that
-  # is skipped counts as passed on GitHub, so this one always runs (tools/test/validate-workflow.test.mjs
+  # The check the ruleset on main requires: it passes only if every job above passed. A job that is
+  # skipped counts as passed on GitHub, so this one always runs (tools/test/validate-workflow.test.mjs
   # checks that, and that no job is missing in "needs").
   validate:
     needs: [gate, consumer, docker]

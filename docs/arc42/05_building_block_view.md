@@ -38,7 +38,7 @@ GitHub Pages serves.
 
 | Building block | Where | Responsibility |
 |---|---|---|
-| Extension package | `extension/` | The moddle descriptor of `synthea:`, the bpmn-js editor module and the converter. The root `package.json` describes the package (no version is on a registry yet, so it is used as a file dependency or a tarball). |
+| Extension package | `extension/` | The moddle descriptor of `synthea:`, the bpmn-js editor module and the converter. The root `package.json` describes the package, `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`. |
 | Lint plugin | `extension/lint/bpmnlint-plugin-synthea/` | 34 bpmnlint rules for the `synthea:` data. Two of them run the converter's own checks on the diagram, through `lib/converter-check.js`. The package ships them bundled as `lint/lint-config.js`. |
 | Modeler demo | `demo/` | A bpmn-js modeler with the extension, the live lint and the converter panel. Built into `/modeler/` of the site. Not a pass/fail gate. |
 | Documentation site | `docs-site/` | Starlight site; `scripts/sync-docs.mjs` turns the guides in `docs/` into its pages. |
@@ -166,8 +166,8 @@ browser and show its result as a graph, as JSON and as messages, and `converter-
 its problems in the toolbar. The markers on the canvas are part of the library (`/converter-feedback`).
 `tools/build-site.mjs` builds the documentation site, the demo (under `/modeler/`) and the converter
 result for the lung cancer pathway (under `/modules/`, `tools/build-converter-site.mjs`) into one
-directory and checks it with `tools/check-pages-build.mjs`; the Pages workflow on `main` deploys it
-after every green `validate` run on `dev`.
+directory and checks it with `tools/check-pages-build.mjs`; the Pages workflow publishes it on every
+push to `main`.
 
 ---
 

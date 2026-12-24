@@ -13,8 +13,8 @@ Older ones get no backports.
 | Latest `0.x` release | Yes |
 | Older `0.x` releases | No |
 
-A fix ships in the next release from `dev`, made by the normal Release Please workflow (see
-[`CONTRIBUTING.md`](CONTRIBUTING.md)). To receive fixes, upgrade to the latest release. This policy
+A fix ships in the next release, made by the normal Release Please workflow (see
+[Releasing](docs/releasing.md)). To receive fixes, upgrade to the latest release. This policy
 will be revised when `1.0.0` is released.
 
 ## Scope
