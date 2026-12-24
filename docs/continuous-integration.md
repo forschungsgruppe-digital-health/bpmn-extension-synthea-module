@@ -48,7 +48,6 @@ and shares its release process, not every file. `npm test` and
 
 - **The gate jobs** in `validate.yml`: `gate`, `consumer` and `docker`.
 - **The tag:** `v1.2.3`, without the name of the package.
-- **`"prerelease": true`,** see [Release candidates](releasing.md#release-candidates).
 - `pages.yml` and `dependabot.yml`.
 
 **The same as in the template:**

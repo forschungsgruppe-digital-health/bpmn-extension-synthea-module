@@ -37,6 +37,14 @@ test('the workflows pin their actions, leave no token on disk, and only validate
   assert.deepEqual(fileGaps({ files, text }).filter((gap) => gap.startsWith(`\`${WORKFLOWS}/`)), []);
 });
 
+// This repository's own: until 0.2.2 the releases came from `dev`.
+test('the release workflow runs on a push to main only and names no other target branch', () => {
+  const text = readFileSync(join(ROOT, WORKFLOWS, 'release-please.yml'), 'utf8');
+  const on = text.match(/^on:\n((?:[ \t]+.*\n|\n)*)/m)?.[1].replace(/^\s*#.*\n/gm, '').trim();
+  assert.equal(on, 'push:\n    branches: [main]');
+  assert.doesNotMatch(text, /^\s*target-branch:/m);
+});
+
 // A gate as a repository created from the template may write it: other jobs,
 // a browser matrix, block lists, quotes.
 const gate = (change = (text) => text) => change(`name: validate
