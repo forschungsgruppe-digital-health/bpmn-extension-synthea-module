@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 
@@ -30,10 +31,26 @@ const redirectToModeler = () => {
   };
 };
 
+// The findings list below the diagram comes from bpm-plus-diagnostics. It needs Node.js 24, so it is
+// an optional dependency: on Node.js 22 npm leaves it out, and the demo runs without the list.
+const hasDiagnostics = () => {
+  try {
+    createRequire(import.meta.url).resolve('@forschungsgruppe-digital-health/bpm-plus-diagnostics');
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export default defineConfig({
   base,
   define: { __SYNTHEA_VERSION__: JSON.stringify(syntheaVersion) },
   plugins: [redirectToModeler()],
+  resolve: {
+    alias: {
+      'virtual:diagnostics': resolve(import.meta.dirname, hasDiagnostics() ? 'src/diagnostics.js' : 'src/no-diagnostics.js')
+    }
+  },
   build: {
     rollupOptions: {
       input: {

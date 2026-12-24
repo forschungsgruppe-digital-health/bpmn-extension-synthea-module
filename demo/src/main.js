@@ -21,6 +21,8 @@ import { showDecision } from './dmn-viewer.js';
 import bpmnlintConfig from '../../extension/lint/lint-config.js';
 import syntheaModule from '../../extension/src/index.js';
 import syntheaModdle from '../../extension/model/synthea.json';
+// src/diagnostics.js, or src/no-diagnostics.js without bpm-plus-diagnostics (vite.config.js).
+import { diagnosticsConfig, diagnosticsModules, mountFindingsList } from 'virtual:diagnostics';
 
 // The version of Synthea this build targets (injected by vite.config.js from tools/synthea-version.json).
 for (const el of document.querySelectorAll('.synthea-version')) el.textContent = __SYNTHEA_VERSION__;
@@ -34,12 +36,16 @@ const modeler = new BpmnModeler({
     BpmnPropertiesPanelModule,
     BpmnPropertiesProviderModule,
     syntheaModule,
-    lintModule
+    lintModule,
+    ...diagnosticsModules
   ],
+  bpmPlusDiagnostics: diagnosticsConfig,
   moddleExtensions: {
     synthea: syntheaModdle
   }
 });
+
+mountFindingsList(modeler, document.querySelector('#findings'));
 
 // ---------------------------------------------------------------------------------------------
 // Files. The modeler ships no diagrams: people open their own (files, a folder, drag and drop).
