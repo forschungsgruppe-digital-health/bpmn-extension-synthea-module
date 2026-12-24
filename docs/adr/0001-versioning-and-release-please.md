@@ -1,7 +1,7 @@
 # ADR-0001: One SemVer Across All Extension Artifacts, Namespace URI Excluded
 
 - **Status:** accepted
-- **Date:** 2026-06-27
+- **Date:** 2026-06-27 (Consequences amended 2026-12-24: changes of the data format under the same `uri`)
 - **Deciders:** maintainers
 
 ## Context
@@ -47,6 +47,9 @@ the XSD, applied automatically by Release Please — and we leave the namespace
   if the XSD and descriptor ever disagree, so a misconfigured updater cannot ship
   a silent inconsistency.
 - The namespace stays stable across ordinary releases — diagrams keep parsing.
+- The format can still change under the same `uri`, and no check sees it.
+  [Changing the Data Format After a Release](../concepts.md#changing-the-data-format-after-a-release)
+  lists which changes are safe and which lose data or need a new `uri`.
 - Cost: the descriptor carries a `version` field that moddle ignores, and the XSD
   carries a version comment. Both verified harmless (round-trip is clean).
 

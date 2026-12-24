@@ -159,6 +159,61 @@ not declare is skipped for the same reason, so the runner looks for such names
 itself. Even then the XSD covers **structure only** — the
 semantic rules stay in the lint plugin.
 
+### Changing the Data Format After a Release
+
+The extension is released, so two versions of it meet each other's files. An
+older installation opens a diagram from a newer one, and the other way round.
+Some changes then lose data or change what a stored file means. That cannot be
+repaired later, because the older versions are in use.
+
+Measured with the descriptor of this repository and bpmn-moddle 10. First, an
+**older installation** loads and saves a diagram from a newer version:
+
+| The newer version added | Warning on load | After saving |
+|-------------------------|-----------------|--------------|
+| an attribute on `synthea:delayConfig` | `unknown attribute` | kept |
+| a child element in `synthea:delayConfig` or `synthea:conditionConfig` | `unparsable content` | gone |
+| another `synthea:` element directly in `extensionElements` | `unparsable content` | gone |
+| an element in a new namespace of its own, directly in `extensionElements` | none | kept, with its children |
+| the same element inside `synthea:delayConfig` | `unparsable content` | gone |
+| a value in a fixed list, such as a new state type or time unit | none | kept |
+
+The lint (`node tools/lint.mjs`), `npm run roundtrip` and `npm run xsd:ext` of the
+older version pass only the fourth row. On the last row the round trip passes,
+but the older lint and the older XSD reject the value. On the others all three
+fail.
+
+Then a **newer installation** loads a diagram from an older version:
+
+| The newer version | Effect |
+|-------------------|--------|
+| renamed the attribute `delayUnit` to `unit`, or removed it | Warning `unknown attribute`. `unit` is empty. The old `delayUnit` stays in the file, but nothing reads it. |
+| renamed or removed a type | Warning `unparsable content`. The element is gone after saving. |
+| changed the default of `negate` to `true` | No warning. Every condition without the attribute now counts as negated. |
+
+The last row also hits values that someone set on purpose. moddle does not write
+a value that equals the default, so `negate="false"` is missing after saving and
+a new default of `true` takes its place. Every default in the descriptor is
+`false` today.
+
+The rules that follow from this:
+
+- **Safe for bpmn.io consumers:** add an optional attribute without a default.
+  Older installations warn and keep it. Consumers that validate with an older
+  `synthea.xsd` must update it first.
+- **Not safe:** add a child element to a type, add a type, rename or remove a
+  type or property, or change a default. Older installations drop the element,
+  or stored files change their meaning.
+- **A new value in a fixed list** is kept, but the lint and the XSD of older
+  versions reject it.
+- **Need more structure later?** Put it in a new element with its own namespace,
+  next to the existing ones in `extensionElements`. Do not nest it. It needs a
+  descriptor of its own, or bpmn-moddle reads it as data without a type.
+
+If none of this fits, break the format on purpose: a new namespace `uri`
+([ADR-0001](adr/0001-versioning-and-release-please.md)). Ask before a change
+that is not safe, and before a change of the `uri` (`AGENTS.md`, *Ask first*).
+
 ---
 
 ## 4. How It All Fits Together at Runtime

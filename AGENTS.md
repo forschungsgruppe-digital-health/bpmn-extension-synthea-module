@@ -36,6 +36,7 @@ Codex and Copilot through `.agents/skills` (both symlinks to `skills/`). See `sk
 ## Ask first
 - Adding a runtime dependency (extensions should rely on `peerDependencies`).
 - Changing the extension's `uri` or `prefix` (this breaks diagrams already in the wild).
+- In the descriptor `extension/model/synthea.json`, which is released: renaming or removing a type or property, changing a default, adding a type, or adding a child element to a type. Older installations lose data, or stored files change their meaning ([Changing the Data Format After a Release](docs/concepts.md#changing-the-data-format-after-a-release)). Adding an optional attribute without a default needs no question.
 - Editing files under `examples/invalid/` (they must keep failing lint).
 
 ## Never do
