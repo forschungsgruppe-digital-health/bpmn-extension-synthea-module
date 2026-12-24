@@ -222,7 +222,7 @@ These follow from the concept mapping and the differences in [§4](#sec-4).
 <a id="sec-6"></a>
 ## 6. The MiHUB Lung Cancer Pathway
 
-This page started as background for the MiHUB lung cancer pathway. The work on that pathway (its modeling conventions, the findings against its models, the plan for generating a data set and the sources for its probabilities and timings) lives in the [`mihub-lung-cancer-pathway`](https://github.com/forschungsgruppe-digital-health/mihub-lung-cancer-pathway/tree/research/synthea-dataset-generation/docs) repository, not in this one.
+This page started as background for the MiHUB lung cancer pathway. The work on that pathway (its modeling conventions, the findings against its models, the plan for generating a data set and the sources for its probabilities and timings) lives in the [`mihub-lung-cancer-pathway`](https://github.com/forschungsgruppe-digital-health/mihub-lung-cancer-pathway/tree/main/docs) repository, not in this one.
 
 ---
 
