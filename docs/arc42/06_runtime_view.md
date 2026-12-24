@@ -107,6 +107,7 @@ the records (`--trace-submodules`), so that it is visible that Synthea really ra
 | A field holds a value Synthea does not accept | The field shows a message while typing; the lint reports it as well. |
 | The diagram has an element the converter cannot map | The lint reports it while modeling; the converter reports an error and writes no module for that file. |
 | A submodule is called but not opened or not in the folder | The converter reports the error `SUBMODULE_NOT_FOUND` and does not write the calling module; in the modeler, open the submodule too and convert again. Circular calls are reported as `SUBMODULE_CYCLE`. |
+| Two files give the same module name (`a/m.bpmn` and `b/m.bpmn`), or a file name is no module name (a space, an umlaut, empty) | The converter reports the error `MODULE_NAME_DUPLICATE` with both files, or `MODULE_NAME_INVALID`, and writes none of these modules, so no module replaces another one. Rename the file: a module name has letters from a to z, digits, `_` and `.`; `-` in the file name is written as `_`. |
 | The diagram was edited outside the modeler | The lint and the converter check the file the same way; `npm run roundtrip` proves that reading and writing keep the `synthea:` data. |
 
 ---
