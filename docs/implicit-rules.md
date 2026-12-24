@@ -50,7 +50,7 @@ Core problem: several Synthea states share the same BPMN element (e.g. a `Task` 
 
 The clinical code of a state (`codes` in the GMF JSON: SNOMED CT, LOINC, RxNorm) sits on the element's `synthea:StateTypeConfig` as `codeSystem` (the system URI, e.g. `http://snomed.info/sct`), `code` and `codeDisplay`. One code per state; the converter turns the URI into Synthea's name (`SNOMED-CT`, `LOINC`, `RxNorm`) and keeps only the systems the state type accepts. The Encounter code is separate: it lives in `synthea:EncounterContext` and belongs to the generated Encounter state.
 
-Which code system a state accepts (what the converter keeps, `codes.mjs`):
+Which code system a state accepts (what the converter keeps; `codeSystems` in `extension/src/core/state-types.mjs`, read by `codes.mjs`):
 
 | Vocabulary | States | Note |
 |---|---|---|

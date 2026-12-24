@@ -154,7 +154,7 @@ What else the modeler leaves out, because the converter cannot tell it apart or 
 ## 4. What the Matrix Shows
 
 - **Start event and gateway:** the panel offers the State Type there as well, because the converter reads it (without it a start event is `Initial` and a gateway `Simple` or `Guard`).
-- **Which state types a node kind may carry is fixed in the converter:** start `Initial`, end `Terminal`/`Death`, gateway `Simple`/`Guard`, call activity `CallSubmodule`, sub-process `CallSubmodule`, timer event `Delay`. Task and other events take any other state type (`resolve.mjs`, `ALLOWED_BY_KIND` and `infer`).
+- **Which state types a node kind may carry is fixed in the converter:** start `Initial`, end `Terminal`/`Death`, gateway `Simple`/`Guard`, call activity `CallSubmodule`, sub-process `CallSubmodule`, timer event `Delay`. Task and other events take any other state type (`extension/src/core/state-types.mjs`, `elements` and `inferredOn`; the converter applies it in `resolve.mjs`, the panel offers the same lists).
 - **Detail types are not offered on an end event:** the State Type list there is only `Terminal` and `Death`, and the converter allows no other type on an end event.
 
 ## 5. Sources and How This Was Derived

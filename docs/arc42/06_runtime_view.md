@@ -28,7 +28,7 @@ sequenceDiagram
 
 The fields also check their own value while the modeler types (`fieldValidation.js`), before the
 lint runs. The limits of the numbers, the ranges and the units of time are in one module (`core/ranges.mjs`)
-that the fields, the lint and the converter all ask; it also says what text is a number. Two lint rules (`converter-errors`, `converter-warnings`) run the converter's checks on
+that the fields, the lint and the converter all ask; it also says what text is a number. The values of the fixed choices and the groups of state types have one source in the same way (`core/enums.mjs`, `core/state-types.mjs`). Two lint rules (`converter-errors`, `converter-warnings`) run the converter's checks on
 the diagram, so a problem the converter would report shows up while modeling.
 
 ## Scenario 2: Converting in the Modeler

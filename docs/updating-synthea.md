@@ -19,11 +19,19 @@ AI agents can follow the skill [`synthea-update`](../skills/synthea-update/SKILL
 
 | Change in Synthea | Files |
 |---|---|
-| state type or field | `extension/model/synthea.json`, `extension/src/SyntheaPropertiesProvider.js`, `extension/src/converter/emit.mjs`, `required-fields.mjs` |
+| state type | the value in the enumeration `StateType` of `extension/model/synthea.json`, one entry in `extension/src/core/state-types.mjs`, an emitter in `extension/src/converter/emit.mjs`, and its fields in `extension/src/SyntheaPropertiesProvider.js` |
+| field of a state | `extension/model/synthea.json`, `extension/src/converter/emit.mjs`, `extension/src/SyntheaPropertiesProvider.js`; if Synthea requires it, `required` of the state type in `extension/src/core/state-types.mjs` |
+| value of a fixed choice (encounter class, observation category, …) | the enumeration in `extension/model/synthea.json` |
 | transition | `extension/src/converter/transitions.mjs` |
 | condition | `extension/model/synthea.json`, `extension/src/converter/conditions.mjs` |
 | allowed values (time units, gender, race, …) | `extension/model/synthea.values.json` |
 | coverage notes (what is not converted, and why) | `extension/test/coverage.test.mjs` |
+
+### One Entry per State Type
+
+`extension/src/core/state-types.mjs` says what each state type is: which BPMN elements take it, which `synthea:` types it reads, which code systems its code may come from, which fields Synthea requires, whether it needs an encounter, and which state an end state ends. The properties panel, the converter (`resolve.mjs`, `emit.mjs`, `codes.mjs`, `required-fields.mjs`, `encounters.mjs`, `verify-flow.mjs`) and the lint rules take their lists from this entry, so a new or changed state type is not repeated in each of them. The module fails to load when its entries and the enumeration `StateType` differ.
+
+The values of an enumeration are written once, in the descriptor: the panel reads them through `extension/src/core/enums.mjs`, and the XSD and the type reference are generated from it. `extension/test/single-source.test.mjs` fails when a list of enumeration values is typed again in `extension/src/` or in the lint plugin, and checks the registry against the fields of the states in `tools/synthea-version.json`.
 
 The values in `synthea.values.json` come from the Synthea wiki (Generic Module Framework: Basics, Logic), not from the jar, so the comparison does not check them. The date they were taken from the wiki was not recorded; compare them with the wiki at the next update.
 

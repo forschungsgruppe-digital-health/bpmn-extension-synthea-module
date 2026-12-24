@@ -2,6 +2,9 @@
  * Code system URIs (as used by synthea:stateTypeConfig codeSystem, and synthea:Condition.codeSystem)
  * -> the names Synthea's GMF expects in `codes`.
  */
+import { CODE_SYSTEMS_BY_STATE_TYPE } from '../core/state-types.mjs';
+
+// Code system URI -> Synthea's name.
 const SYSTEMS = {
   'http://snomed.info/sct': 'SNOMED-CT',
   'http://loinc.org': 'LOINC',
@@ -19,29 +22,12 @@ export const systemName = (uri) => SYSTEMS[uri] ?? null;
 
 /**
  * Which code systems each state type accepts, in Synthea's naming (implicit-rules.md, code system
- * table). A state type that is not listed carries no code.
+ * table). A state type that is not listed carries no code. The list is in
+ * extension/src/core/state-types.mjs (`codeSystems`).
  *
- * @type {Record<string, string[]>}
+ * @type {Readonly<Record<string, string[]>>}
  */
-export const SYSTEMS_BY_STATE_TYPE = {
-  ConditionOnset: ['SNOMED-CT'],
-  ConditionEnd: ['SNOMED-CT'],
-  AllergyOnset: ['SNOMED-CT', 'RxNorm'],
-  AllergyEnd: ['SNOMED-CT', 'RxNorm'],
-  MedicationOrder: ['RxNorm'],
-  MedicationEnd: ['RxNorm'],
-  CarePlanStart: ['SNOMED-CT'],
-  CarePlanEnd: ['SNOMED-CT'],
-  Procedure: ['SNOMED-CT'],
-  ImagingStudy: ['SNOMED-CT'],
-  Device: ['SNOMED-CT'],
-  DeviceEnd: ['SNOMED-CT'],
-  Observation: ['LOINC'],
-  MultiObservation: ['LOINC'],
-  DiagnosticReport: ['LOINC'],
-  Death: ['SNOMED-CT'],
-  Vaccine: ['CVX']
-};
+export const SYSTEMS_BY_STATE_TYPE = CODE_SYSTEMS_BY_STATE_TYPE;
 
 /**
  * The code of a node, read from `<synthea:stateTypeConfig codeSystem= code= codeDisplay= />`.

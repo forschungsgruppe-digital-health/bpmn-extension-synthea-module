@@ -7,6 +7,7 @@
  * Sources: States wiki (Encounter, EncounterEnd, the *End states) and Kramer et al. 2025 (Level 1:
  * temporal logic, care delivery sequence, event timing, attribute validity).
  */
+import * as stateTypes from '../core/state-types.mjs';
 
 /**
  * The names of the states a state leads to, whatever kind of transition it has.
@@ -24,25 +25,17 @@ export const targetsOf = (s) => {
 
 // The wiki says these "must occur during an Encounter"; without a current encounter the engine
 // raises an error. Vaccine is not on the wiki page but the converter treats it the same way.
+// The list is in extension/src/core/state-types.mjs (`needsEncounter`).
 /** The state types that need a current encounter. */
-export const NEEDS_ENCOUNTER = new Set([
-  'MedicationOrder', 'CarePlanStart', 'Procedure', 'ImagingStudy', 'Device', 'Vaccine',
-  'SupplyList', 'Observation', 'MultiObservation', 'DiagnosticReport'
-]);
+export const NEEDS_ENCOUNTER = new Set(stateTypes.needingEncounter());
 
-// End state -> the field that names its start state, and the type that start state must have.
 /**
- * For each end state: the field that names its start state, and the type that start state must have.
+ * For each end state: the field that names its start state, and the type that start state must have
+ * (extension/src/core/state-types.mjs, `endOf`).
  *
- * @type {Record<string, {field: string, start: string}>}
+ * @type {Readonly<Record<string, {field: string, start: string}>>}
  */
-export const END_STATES = {
-  ConditionEnd: { field: 'condition_onset', start: 'ConditionOnset' },
-  AllergyEnd: { field: 'allergy_onset', start: 'AllergyOnset' },
-  MedicationEnd: { field: 'medication_order', start: 'MedicationOrder' },
-  CarePlanEnd: { field: 'careplan', start: 'CarePlanStart' },
-  DeviceEnd: { field: 'device', start: 'Device' }
-};
+export const END_STATES = stateTypes.END_STATES;
 
 /**
  * The states that can be reached from a state, the state itself included.
@@ -71,7 +64,7 @@ export function reachableFrom(states, from) {
 // the callee, so both count as a wait. Only for a module nobody calls: a submodule starts when its
 // caller reaches it. Of the 97 shipped modules nobody calls, about half put a SetAttribute or Simple
 // in front of the Delay, which is why those are skipped.
-const PASS_THROUGH = new Set(['Simple', 'SetAttribute', 'Counter']);
+const PASS_THROUGH = new Set(stateTypes.passingThrough());
 /**
  * Reports a state that can run right after `Initial` without a Delay or Guard before it (see above). Adds
  * a warning to `diag`.
