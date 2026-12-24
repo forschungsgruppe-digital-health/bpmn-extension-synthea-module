@@ -6,7 +6,7 @@ at it too.
 
 ## Project
 A custom BPMN 2.0 / bpmn.io extension (`synthea:`) with a converter from BPMN to
-Synthea modules (`extension/src/converter`) and automated conformance checks. Node 22, ES modules.
+Synthea modules (`extension/src/converter`) and automated conformance checks. Node 22 (from 22.12) or 24, ES modules.
 
 - `extension/` — the extension: `model/` (moddle descriptor, values, generated XSD), `lint/` (bpmnlint plugin), `src/` (bpmn-js modules; `src/converter/` is the BPMN → Synthea converter with its CLI `bpmn2gmf`), `test/` (converter and extension tests, golden files).
 - `examples/` — `valid/` and `invalid/`: abstract diagrams used as positive and negative validation fixtures; `lung-cancer/`: the real pathways (main pathway, three submodules and three DMN decision tables) that the converter is checked against (golden files); `drafts/`: the first draft diagrams (v0.1), kept to show where the models started, not checked; `consumer/`: a minimal app that installs the packed package (`npm run test:consumer`, CI).
@@ -29,6 +29,7 @@ Codex and Copilot through `.agents/skills` (both symlinks to `skills/`). See `sk
 - Run `npm run validate` before proposing a commit or PR.
 - Keep custom data in its own namespace; never reuse the `bpmn:` prefix for extension data.
 - Treat `tools/` output as the decision. Do not declare conformance from your own reading of a diagram.
+- Keep `devEngines` in `package.json` and the `node:` matrix in `validate.yml` on the same Node.js majors; `.nvmrc`, the dev container image and the `Dockerfile` name the one the repository runs on (*Node.js Versions* in `CONTRIBUTING.md`).
 - Write documentation as the current state: no struck-through text, no "was wrong, now fixed", no build phases. History belongs to Git, the changelog and the ADRs.
 - Name the Synthea version (`tools/synthea-version.json`) on every page a newcomer starts from; `extension/test/synthea-version.test.mjs` checks it. Limits of the tool go to one page, not into each topic page.
 
