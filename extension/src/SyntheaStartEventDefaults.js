@@ -54,8 +54,11 @@ export function ensureInitial(shape, bpmnFactory, modeling) {
 export default function SyntheaStartEventDefaults(eventBus, bpmnFactory, modeling) {
   CommandInterceptor.call(this, eventBus);
 
-  this.postExecuted('shape.create', (context) => ensureInitial(context.shape, bpmnFactory, modeling), true);
-  this.postExecuted('shape.replace', (context) => ensureInitial(context.newShape, bpmnFactory, modeling), true);
+  // For the type check: `this` is a CommandInterceptor (the call above and the prototype below),
+  // which a function used as a constructor cannot say.
+  const interceptor = /** @type {CommandInterceptor} */ (/** @type {unknown} */ (this));
+  interceptor.postExecuted('shape.create', (context) => ensureInitial(context.shape, bpmnFactory, modeling), true);
+  interceptor.postExecuted('shape.replace', (context) => ensureInitial(context.newShape, bpmnFactory, modeling), true);
 }
 
 SyntheaStartEventDefaults.$inject = ['eventBus', 'bpmnFactory', 'modeling'];

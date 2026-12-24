@@ -40,9 +40,9 @@ const TIME_VALUE = { Death: 'time until death', Procedure: 'procedure duration' 
 const isTimeValue = (config) => ownerStateType(config) in TIME_VALUE;
 const timeValueName = (config) => TIME_VALUE[ownerStateType(config)];
 
-const PROBABILITY = { min: 0, max: 1, level: 'error' };
-const NOT_NEGATIVE = { min: 0, level: 'error' };
-const DOSAGE = { above: 0, level: 'warning' };
+const PROBABILITY = /** @type {const} */ ({ min: 0, max: 1, level: 'error' });
+const NOT_NEGATIVE = /** @type {const} */ ({ min: 0, level: 'error' });
+const DOSAGE = /** @type {const} */ ({ above: 0, level: 'warning' });
 
 /**
  * The limits of single numbers: `min` and `max` are allowed values, `above` is not; `integer`: a
@@ -136,6 +136,7 @@ const nameOf = (rule, config) => (typeof rule.name === 'function' ? rule.name(co
  *   `kind` is `unit` for an unknown unit of time, `field` is the property to change
  */
 export function valueProblems(config) {
+  /** @type {{kind: 'number'|'unit', level: 'error'|'warning', field: string, message: string}[]} */
   const problems = [];
   const applies = (rule) => rule.type === config?.$type && (!rule.when || rule.when(config));
 

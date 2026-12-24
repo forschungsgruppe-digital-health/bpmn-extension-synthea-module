@@ -47,6 +47,7 @@ const REJECTED = {
  * @returns {Record<string, object[]>} the extension elements, by `$type` (e.g. `synthea:StateTypeConfig`)
  */
 export function extensionsOf(element) {
+  /** @type {Record<string, object[]>} */
   const out = {};
   for (const value of element.extensionElements?.values ?? []) {
     (out[value.$type] ??= []).push(value);
