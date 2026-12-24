@@ -20,14 +20,47 @@ import target from './synthea-target.json' with { type: 'json' };
 const MODULE_REMARK = `Converted from BPMN by bpmn-js-synthea-extension; built against Synthea ${target.version}.`;
 
 /**
- * The module name of a file: its name without extension (`.bpmn` or `.xml`) and with `-` written
- * as `_`. It is also what CallSubmodule refers to until layout.mjs turns it into a path.
+ * The module name of a file: its name without folders (split at `/` and at `\`, so a Windows path
+ * works on every system), without extension (`.bpmn` or `.xml`) and with `-` written as `_`. It is
+ * also what CallSubmodule refers to until layout.mjs turns it into a path. The result is not checked
+ * here: `convert` reports a name that is none as `MODULE_NAME_INVALID`.
  *
  * @param {string} path the path of a .bpmn or .xml file
  * @returns {string} e.g. `anemia_submodule` for `examples/lung-cancer/bpmn/anemia-submodule.bpmn`
  */
 export const fileBaseFor = (path) =>
-  path.split('/').pop().replace(/\.(bpmn|xml)$/i, '').replace(/-/g, '_');
+  path.split(/[/\\]/).pop().replace(/\.(bpmn|xml)$/i, '').replace(/-/g, '_');
+
+/**
+ * What a module name has to look like: letters, digits, `_` and `.`, and not a `.` at the start.
+ * The name becomes the file name of the module and the path a CallSubmodule state names, so it
+ * must mean the same on every system.
+ */
+const MODULE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.]*$/;
+
+// The options of `convert`. One that is not listed is a mistake of the caller (a typo would
+// otherwise switch a check off without a word).
+const OPTIONS = ['strict', 'fuse'];
+
+// A wrong call is a programming error, not a problem of a diagram: it throws instead of being a message.
+function checkArguments(inputs, options) {
+  const shape = 'an array of { path: string, xml: string }';
+  if (!Array.isArray(inputs)) {
+    throw new TypeError(`convert: inputs must be ${shape}, got ${inputs === null ? 'null' : typeof inputs}.`);
+  }
+  inputs.forEach((input, i) => {
+    if (typeof input?.path !== 'string' || typeof input?.xml !== 'string') {
+      throw new TypeError(`convert: inputs must be ${shape}; inputs[${i}] is not.`);
+    }
+  });
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new TypeError(`convert: options must be an object with ${OPTIONS.join(', ')}.`);
+  }
+  const unknown = Object.keys(options).filter((key) => !OPTIONS.includes(key));
+  if (unknown.length) {
+    throw new TypeError(`convert: unknown option(s) ${unknown.join(', ')}. Known options: ${OPTIONS.join(', ')}.`);
+  }
+}
 
 /**
  * The whole pipeline: BPMN XML in, Synthea modules and messages out. Pure: it reads and writes no
@@ -37,10 +70,15 @@ export const fileBaseFor = (path) =>
  *   and the DMN files (`.dmn`) with the decisions their business rule tasks refer to
  * @param {{strict?: boolean, fuse?: boolean}} [options] `strict`: a required field the model lacks is an error;
  *   `fuse`: merge the helper states that exist only because of a gateway
+ * @throws {TypeError} when `inputs` is not such an array, or `options` has a key that is not listed here
  * @returns {Promise<{modules: {fileBase: string, path: string, ok: boolean, json: {name: string, remarks: string[], states: object, gmf_version: number}}[], diagnostics: import('./diagnostics.mjs').Diagnostics}>}
- *   the modules (`ok` is false when one of their messages is an error) and all messages
+ *   the modules (`ok` is false when one of their messages is an error) and all messages. A file whose
+ *   name is no module name (`MODULE_NAME_INVALID`) and files that give the same module name
+ *   (`MODULE_NAME_DUPLICATE`) are errors, so no module is written under a wrong name or over another one.
  */
-export async function convert(inputs, { strict = false, fuse = false } = {}) {
+export async function convert(inputs, options = {}) {
+  checkArguments(inputs, options);
+  const { strict = false, fuse = false } = options;
   const diag = new Diagnostics();
   const modules = [];
   const isDmn = ({ path }) => /\.dmn$/i.test(path);
@@ -53,13 +91,19 @@ export async function convert(inputs, { strict = false, fuse = false } = {}) {
       parsed = await parseBpmn(xml);
     } catch (err) {
       diag.error('PARSE_FAILED', err.message, { module: fileBase });
+      checkModuleName(path, fileBase, [], diag);
       continue;
     }
     for (const w of parsed.warnings) diag.error('PARSE_WARNING', w, { module: fileBase });
 
+    const before = modules.length;
     convertDefinitions(parsed.definitions, fileBase, diag, modules, { strict, fuse, decisions, misread: parsed.misread });
+    const own = modules.slice(before);
+    for (const m of own) m.file = path;
+    checkModuleName(path, fileBase, own, diag);
   }
 
+  checkDuplicateNames(modules, diag);
   checkEncountersAcrossSubprocesses(modules, diag);
   verifySubmodules(modules, diag);
   verifyFlow(modules, diag);
@@ -72,6 +116,43 @@ export async function convert(inputs, { strict = false, fuse = false } = {}) {
     json: { name: m.name, remarks: [MODULE_REMARK], states: m.states, gmf_version: target.gmfVersion }
   }));
   return { modules: results, diagnostics: diag };
+}
+
+// The file name is the module name, the file name of the module and what CallSubmodule refers to.
+// A name that is none is reported on every module of the file (a second pool and a sub-process get
+// their names from it), so none of them is written.
+function checkModuleName(path, fileBase, own, diag) {
+  if (MODULE_NAME.test(fileBase)) return;
+  const message = `The file "${path}" gives the module name "${fileBase}", which ${fileBase ? 'cannot be used' : 'is empty'}: a module name consists of letters (a to z, A to Z), digits, "_" and ".", and does not start with ".". Rename the file ("-" in the file name is written as "_").`;
+  const names = new Set([fileBase, ...own.map((m) => m.fileBase)]);
+  for (const module of names) diag.error('MODULE_NAME_INVALID', message, { module });
+}
+
+// Two modules with one name would be written to one file, the second over the first, and a
+// CallSubmodule could mean either. Upper and lower case are not told apart, as on the file systems
+// of Windows and macOS. Reported on each of them, so none is written.
+function checkDuplicateNames(modules, diag) {
+  const byName = new Map();
+  for (const m of modules) {
+    const key = m.fileBase.toLowerCase();
+    byName.set(key, [...(byName.get(key) ?? []), m]);
+  }
+  for (const group of byName.values()) {
+    if (group.length < 2) continue;
+    const files = [...new Set(group.map((m) => m.file))];
+    const from = files.length > 1
+      ? `more than one file gives it: ${files.map((f) => `"${f}"`).join(' and ')}`
+      : `the file "${files[0]}" is given more than once, or gives it more than once`;
+    const names = [...new Set(group.map((m) => m.fileBase))];
+    const shown = names.map((n) => `"${n}"`).join(' and ');
+    for (const module of names) {
+      diag.error(
+        'MODULE_NAME_DUPLICATE',
+        `The module name ${shown} is not unique in this run: ${from}. The modules would be written to the same file, so none of them is written. Rename one of the files; a second pool and a sub-process take their module name from the file name.`,
+        { module }
+      );
+    }
+  }
 }
 
 /**

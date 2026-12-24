@@ -375,7 +375,7 @@ test('circular submodule calls are an error', async () => {
 
 // ---- real model -----------------------------------------------------------------
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 // ---- clinical states and codes (phase 2) -------------------------------------------
 
@@ -1691,4 +1691,91 @@ test('fileBaseFor: .bpmn and .xml files get the same module name, folders are dr
   assert.equal(fileBaseFor('examples/lung-cancer/bpmn/anemia-submodule.bpmn'), 'anemia_submodule');
   assert.equal(fileBaseFor('examples/lung-cancer/anemia-submodule.xml'), 'anemia_submodule');
   assert.equal(fileBaseFor('Anemia-Submodule.XML'), 'Anemia_Submodule');
+});
+
+test('fileBaseFor: a Windows path is split at the backslash', () => {
+  assert.equal(fileBaseFor('C:\\work\\pathways\\my-asthma.bpmn'), 'my_asthma');
+  assert.equal(fileBaseFor('pathways\\sub/x.bpmn'), 'x');
+});
+
+const tiny = (name = 'Test Module') => wrap(start() + end() + flow('f1', 'S', 'E'), name);
+const errorsWith = (diagnostics, code) => diagnostics.items.filter((i) => i.level === 'error' && i.code === code);
+
+test('two files with the same name: MODULE_NAME_DUPLICATE names both, neither module is ok', async () => {
+  const { modules, diagnostics } = await convert([
+    { path: 'a/m.bpmn', xml: tiny('One') },
+    { path: 'b/m.bpmn', xml: tiny('Two') },
+    { path: 'b/other.bpmn', xml: tiny('Three') }
+  ]);
+  const found = errorsWith(diagnostics, 'MODULE_NAME_DUPLICATE');
+  assert.equal(found.length, 1, diagnostics.format().join('\n'));
+  assert.match(found[0].message, /"a\/m\.bpmn" and "b\/m\.bpmn"/);
+  assert.deepEqual(modules.map((m) => [m.fileBase, m.ok]), [['m', false], ['m', false], ['other', true]]);
+});
+
+test('module names that differ in upper and lower case only are duplicates (one file on Windows and macOS)', async () => {
+  const { modules, diagnostics } = await convert([
+    { path: 'a/Asthma.bpmn', xml: tiny() },
+    { path: 'b/asthma.bpmn', xml: tiny() }
+  ]);
+  assert.equal(errorsWith(diagnostics, 'MODULE_NAME_DUPLICATE').length, 2, diagnostics.format().join('\n'));
+  assert.deepEqual(modules.map((m) => m.ok), [false, false]);
+});
+
+test('a file named like the module of a sub-process of another file is a duplicate', async () => {
+  const withSub = wrap(
+    start() +
+      `<bpmn2:subProcess id="SP" name="Check">${start('S2')}${end('E2', 'Done')}${flow('g1', 'S2', 'E2')}</bpmn2:subProcess>` +
+      end() + flow('f1', 'S', 'SP') + flow('f2', 'SP', 'E')
+  );
+  const { modules, diagnostics } = await convert([
+    { path: 'main.bpmn', xml: withSub },
+    { path: 'main-check.bpmn', xml: tiny() }
+  ]);
+  assert.equal(errorsWith(diagnostics, 'MODULE_NAME_DUPLICATE').length, 1, diagnostics.format().join('\n'));
+  assert.deepEqual(modules.filter((m) => m.fileBase === 'main_check').map((m) => m.ok), [false, false]);
+});
+
+test('a Windows path gives the module the name of the file, not the whole path', async () => {
+  const { modules, diagnostics } = await convert([{ path: 'C:\\work\\my-asthma.bpmn', xml: tiny() }]);
+  assert.equal(diagnostics.errorCount, 0, diagnostics.format().join('\n'));
+  assert.deepEqual(modules.map((m) => [m.fileBase, m.path, m.ok]), [['my_asthma', 'my_asthma', true]]);
+});
+
+for (const [path, why] of [['.bpmn', 'empty'], ['dir/.xml', 'empty'], ['my pathway.bpmn', 'a space'], ['..bpmn', 'a dot only'], ['Übersicht.bpmn', 'not a to z'], ['a:b.bpmn', 'a colon']]) {
+  test(`a file name that gives no module name is MODULE_NAME_INVALID: ${JSON.stringify(path)} (${why})`, async () => {
+    const { modules, diagnostics } = await convert([{ path, xml: tiny() }]);
+    const found = errorsWith(diagnostics, 'MODULE_NAME_INVALID');
+    assert.equal(found.length, 1, diagnostics.format().join('\n'));
+    assert.ok(found[0].message.includes(`"${path}"`), found[0].message);
+    assert.deepEqual(modules.map((m) => m.ok), [false]);
+  });
+}
+
+test('MODULE_NAME_INVALID: also the modules made from a second pool, and a file that cannot be read', async () => {
+  const twoPools = tiny().replace('</bpmn2:definitions>', '<bpmn2:process id="P2" name="Second"><bpmn2:startEvent id="S9" name="Initial"/></bpmn2:process></bpmn2:definitions>');
+  const { modules, diagnostics } = await convert([
+    { path: 'my pathway.bpmn', xml: twoPools },
+    { path: 'not xml.bpmn', xml: '<<<' }
+  ]);
+  assert.deepEqual(modules.map((m) => [m.fileBase, m.ok]), [['my pathway_1', false], ['my pathway_2', false]]);
+  assert.deepEqual(errorsWith(diagnostics, 'MODULE_NAME_INVALID').map((i) => i.module), ['my pathway', 'my pathway_1', 'my pathway_2', 'not xml']);
+});
+
+test('every file name in examples/ gives a module name', async () => {
+  const files = readdirSync(new URL('../../examples', import.meta.url), { recursive: true }).filter((f) => /\.(bpmn|xml)$/i.test(f));
+  assert.ok(files.length > 10);
+  const { diagnostics } = await convert(files.map((path) => ({ path, xml: '<<<' })));
+  assert.deepEqual(errorsWith(diagnostics, 'MODULE_NAME_INVALID'), []);
+});
+
+test('convert: a wrong call throws a TypeError that says what is expected', async () => {
+  await assert.rejects(convert('x.bpmn'), { name: 'TypeError', message: /inputs must be an array of \{ path: string, xml: string \}, got string/ });
+  await assert.rejects(convert(), { name: 'TypeError', message: /got undefined/ });
+  await assert.rejects(convert([{ path: 'x.bpmn' }]), { name: 'TypeError', message: /inputs\[0\]/ });
+  await assert.rejects(convert([{ path: 'x.bpmn', xml: tiny() }, 'y.bpmn']), { name: 'TypeError', message: /inputs\[1\]/ });
+  await assert.rejects(convert([], { strikt: true }), { name: 'TypeError', message: /unknown option\(s\) strikt\. Known options: strict, fuse\./ });
+  await assert.rejects(convert([], null), { name: 'TypeError', message: /options must be an object/ });
+  assert.equal((await convert([], { strict: true, fuse: true })).modules.length, 0);
+  assert.equal((await convert([], undefined)).modules.length, 0);
 });
