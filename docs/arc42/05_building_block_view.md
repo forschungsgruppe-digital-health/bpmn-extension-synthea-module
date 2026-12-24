@@ -67,6 +67,8 @@ extension/
 │   ├── SyntheaDiagnostics.js            lint and converter messages in the panel
 │   ├── SyntheaLabelBreaks.js            line breaks after underscores in drawn names
 │   ├── SyntheaAnnotationVisibility.js   switch that hides the text annotations
+│   ├── converter-feedback.js            a module of its own: the result of a conversion on the canvas
+│   │                                    (SyntheaConverterFeedback.js, converter-feedback.css)
 │   └── converter/                       BPMN -> Synthea GMF JSON (see below)
 └── lint/bpmnlint-plugin-synthea/        the lint plugin
 └── lint/lint-config.js                  the rules bundled for the browser (generated, in the package)
@@ -159,8 +161,9 @@ the browser (`lint/lint-config.js`, exported as `/lint`), so the demo lints live
 ### Demo and Site
 
 `demo/src/main.js` creates the modeler with the extension source, the moddle descriptor and the
-bundled lint configuration; `converter-panel.js`, `converter-result.js` and `gmf-graph.js` run the
-converter in the browser and show its result as a graph, as JSON and as messages.
+bundled lint configuration; `converter-panel.js` and `gmf-graph.js` run the converter in the
+browser and show its result as a graph, as JSON and as messages, and `converter-status.js` counts
+its problems in the toolbar. The markers on the canvas are part of the library (`/converter-feedback`).
 `tools/build-site.mjs` builds the documentation site, the demo (under `/modeler/`) and the converter
 result for the lung cancer pathway (under `/modules/`, `tools/build-converter-site.mjs`) into one
 directory and checks it with `tools/check-pages-build.mjs`; the Pages workflow on `main` deploys it

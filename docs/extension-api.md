@@ -15,6 +15,7 @@ The package is `bpmn-js-synthea-extension`. Its entry points (the `exports` in `
 | `bpmn-js-synthea-extension/xsd` | The XML schema for the structure of the extension data (`extension/model/synthea.xsd`). |
 | `bpmn-js-synthea-extension/lint` | The lint rules as a ready configuration for `bpmn-js-bpmnlint`, including the converter's own checks. |
 | `bpmn-js-synthea-extension/converter` | The converter as a function (`extension/src/converter/convert.mjs`). The command line is the binary `bpmn2gmf`. |
+| `bpmn-js-synthea-extension/converter-feedback` | A second bpmn-js module, optional: shows the result of a conversion on the canvas (see [The Result of a Conversion on the Canvas](#the-result-of-a-conversion-on-the-canvas)). Its styles are `bpmn-js-synthea-extension/converter-feedback.css`. |
 
 The package is not on npm yet. Use it as a file dependency (`"bpmn-js-synthea-extension": "file:../.."`, see [examples/consumer](../examples/consumer/)) or install a tarball made with `npm pack`. CI checks both (`npm run test:consumer`).
 
@@ -95,6 +96,29 @@ modeler.get('syntheaDiagnostics').setConverterMessages(diagnostics.items);
 - **Elsewhere:** every update fires `synthea.diagnostics.changed` with the selected element and its messages (`{ element, messages }`, each message with `source`, `severity`, `code` and `message`), for a host that wants to show them in its own place.
 
 Which message goes under which field is the table `FIELD` in `extension/src/SyntheaDiagnostics.js`; a test checks that every field in it exists in the panel.
+
+## The Result of a Conversion on the Canvas
+
+The module `bpmn-js-synthea-extension/converter-feedback` marks the elements the converter has an error or a warning for: a dashed outline and a "C" badge with the number of messages (red for an error, orange for a warning, the messages on hover). It is not part of the main module, because the host decides when a conversion runs. Register it next to the main module, import its styles, and hand over the result of `convert`:
+
+```js
+import 'bpmn-js-synthea-extension/converter-feedback.css';
+import converterFeedbackModule from 'bpmn-js-synthea-extension/converter-feedback';
+import { convert, fileBaseFor } from 'bpmn-js-synthea-extension/converter';
+
+// new BpmnModeler({ additionalModules: [..., syntheaModule, converterFeedbackModule] })
+
+const { xml } = await modeler.saveXML();
+const { diagnostics } = await convert([{ path: 'diagram.bpmn', xml }]);
+modeler.get('syntheaConverterFeedback').show(diagnostics, { module: fileBaseFor('diagram.bpmn') });
+```
+
+- `show(diagnostics, { module })` replaces the last result and returns `{ errors, warnings }`. `diagnostics` is the `diagnostics` of `convert` or its `items`. With `module`, the module name of the open diagram, only its messages are shown (and those of the modules made from its sub-processes); this is what a conversion of several files needs. With the main module registered, `show` also hands the messages to the properties panel (`setConverterMessages`, see above), so one call does both.
+- `clear()` removes the result, for example when a conversion failed.
+- The next change of the diagram and the next diagram remove the result by themselves, so an old result is never taken for the current diagram.
+- `synthea.converterFeedback.changed` is fired with `{ reason, shown, errors, warnings }` whenever the result is set or removed; `reason` is `shown`, `cleared`, `diagram.changed` or `diagram.imported`. A host shows the counts in its own place with it. `synthea.converterFeedback.clicked` is fired with `{ element, messages }` when a badge is clicked. Both names are exported as `CONVERTER_FEEDBACK_CHANGED_EVENT` and `CONVERTER_FEEDBACK_CLICKED_EVENT`.
+
+The service does not touch the page outside the canvas. The styles use the classes `synthea-converter-error` and `synthea-converter-warning` (markers on the element) and `synthea-issue-badge`.
 
 ## What the XML Looks Like
 
