@@ -67,6 +67,13 @@ export default [
     }
   },
 
+  // bpm-plus-diagnostics is an optional dependency that needs Node.js 24: on Node.js 22 npm leaves it
+  // out, and demo/vite.config.js then takes src/no-diagnostics.js in place of this file.
+  {
+    files: [ 'demo/src/diagnostics.js' ],
+    rules: { 'import-x/no-unresolved': [ 'error', { ignore: [ '^@forschungsgruppe-digital-health/bpm-plus-diagnostics/' ] } ] }
+  },
+
   // The consumer example imports the package by its name, which resolves once it is installed
   // there (npm run test:consumer).
   {
