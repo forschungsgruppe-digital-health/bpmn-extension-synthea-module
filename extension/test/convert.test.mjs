@@ -22,8 +22,20 @@ test('linear flow: Initial -> SetAttribute -> Terminal', async () => {
       Initial: { type: 'Initial', direct_transition: 'Set smoker' },
       'Set smoker': { type: 'SetAttribute', attribute: 'smoker', value: true, direct_transition: 'Terminal' },
       Terminal: { type: 'Terminal' }
-    }
+    },
+    gmf_version: 2
   });
+});
+
+// Synthea keeps a patient's history by module name, and `Process_1` is the id of every new diagram.
+test('a process without a name gives the module the name of its file, not the process id', async () => {
+  const unnamed = wrap(start() + end() + flow('f1', 'S', 'E')).replace('id="P" name="Test Module"', 'id="Process_1"');
+  const { modules, diagnostics } = await convert([
+    { path: 'pathways/my-asthma.bpmn', xml: unnamed },
+    { path: 'pathways/my-copd.bpmn', xml: unnamed }
+  ]);
+  assert.equal(diagnostics.errorCount, 0, diagnostics.format().join('\n'));
+  assert.deepEqual(modules.map((m) => m.json.name), ['my_asthma', 'my_copd']);
 });
 
 test('the start state is always called "Initial", even with another label', async () => {
@@ -1119,6 +1131,13 @@ test('the content of a sub-process becomes a module of its own, called by the su
   assert.equal(child.json.name, 'Anemia check');
   assert.deepEqual(Object.keys(child.json.states).sort(), ['Initial', 'Terminal', 'inside']);
   assert.ok(diagnostics.items.some((i) => i.code === 'SUBPROCESS_EXTRACTED'));
+});
+
+test('a sub-process without a name gives its module the generated module name', async () => {
+  const { modules } = await convert([{ path: 'test.bpmn', xml: wrap(
+    start() + `<bpmn2:subProcess id="A">${inner()}</bpmn2:subProcess>` + end() + flow('f1', 'S', 'A') + flow('f2', 'A', 'E')
+  ) }]);
+  assert.deepEqual(modules.map((m) => m.json.name), ['Test Module', 'test_a']);
 });
 
 test('sub-processes inside sub-processes become modules of their own, one inside the other', async () => {

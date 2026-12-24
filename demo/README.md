@@ -45,6 +45,13 @@ it. The two are shown apart:
   diagram. Unlike the lint this is the plain conversion together with the other opened files, so it
   also sees a missing sub-module.
 
+Below the canvas, the list **Findings** holds what the lint reports on all elements, and the warnings
+of the import; click a row to go to its element. It starts collapsed and comes from
+[bpm-plus-diagnostics](https://github.com/forschungsgruppe-digital-health/bpm-plus-diagnostics), a
+release candidate that only the demo uses (`src/diagnostics.js`). That package needs Node.js 24. On
+Node.js 22 npm leaves it out, and the demo runs without the list. The messages of the converter are
+not in it.
+
 Both also show in the properties panel: the list **Problems** at the top of the group "Synthea"
 lists what the lint and the last conversion found on the selected element, and a message that belongs
 to one field appears under that field too (`extension/src/SyntheaDiagnostics.js`).

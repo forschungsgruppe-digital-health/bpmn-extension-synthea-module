@@ -3,7 +3,7 @@
 This directory is the **single source** for the repository's agent skills: each
 `skills/<name>/SKILL.md` has YAML frontmatter (`name`, `description`) and Markdown instructions.
 An agent loads a skill when the task matches its `description`. The same layout is used in the
-sister repositories `bpmn-extension-medical-terminology` and `bpmn-js-clinical-semantics`.
+sister repositories `bpmn-extension-medical-terminology` and `bpmn-extension-fhir-mapping`.
 
 | Skill | When it applies | Gate |
 |---|---|---|

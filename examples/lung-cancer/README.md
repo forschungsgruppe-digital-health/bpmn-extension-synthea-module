@@ -56,8 +56,10 @@ never returns.
 
 The comparison with the hand-written lung cancer module of the Synthea project
 and the result of the runs (equal stay length, medication category, care plan
-activities, symptom behavior; what is left over) are in section 12 of the
-concept.
+activities, symptom behavior; what is left over) are in sections 9 and 10 of the
+concept. Two values that look like mistakes are taken from Synthea's own module
+on purpose: nine of the ten symptom states set `Cough`, and the default
+probabilities of lung cancer (0.0645 and 0.93355) do not add up to 1.
 
 ## Clinical Codes
 

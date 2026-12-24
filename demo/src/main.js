@@ -21,6 +21,8 @@ import { showDecision } from './dmn-viewer.js';
 import bpmnlintConfig from '../../extension/lint/lint-config.js';
 import syntheaModule from '../../extension/src/index.js';
 import syntheaModdle from '../../extension/model/synthea.json';
+// src/diagnostics.js, or src/no-diagnostics.js without bpm-plus-diagnostics (vite.config.js).
+import { diagnosticsConfig, diagnosticsModules, mountFindingsList } from 'virtual:diagnostics';
 
 // The version of Synthea this build targets (injected by vite.config.js from tools/synthea-version.json).
 for (const el of document.querySelectorAll('.synthea-version')) el.textContent = __SYNTHEA_VERSION__;
@@ -34,12 +36,16 @@ const modeler = new BpmnModeler({
     BpmnPropertiesPanelModule,
     BpmnPropertiesProviderModule,
     syntheaModule,
-    lintModule
+    lintModule,
+    ...diagnosticsModules
   ],
+  bpmPlusDiagnostics: diagnosticsConfig,
   moddleExtensions: {
     synthea: syntheaModdle
   }
 });
+
+mountFindingsList(modeler, document.querySelector('#findings'));
 
 // ---------------------------------------------------------------------------------------------
 // Files. The modeler ships no diagrams: people open their own (files, a folder, drag and drop).
@@ -142,9 +148,10 @@ async function fitViewport() {
 
 // Writes the diagram on the canvas back into its entry (before switching away or saving).
 async function syncCurrent() {
-  if (!current) return;
+  const entry = current;
+  if (!entry) return;
   const { xml } = await modeler.saveXML();
-  current.xml = xml;
+  entry.xml = xml;
 }
 
 const baseName = (path) => path.split('/').pop();
@@ -250,13 +257,15 @@ function persistSoon() {
 const historyPosition = () => modeler.get('commandStack')._stackIdx;
 
 async function showEntry(entry) {
+  // From here on the canvas no longer shows the previous entry. If the import fails, syncCurrent() must
+  // not write into that entry what is on the canvas then.
+  current = null;
   try {
     await modeler.importXML(entry.xml);
   } catch (err) {
     console.error('failed to import diagram', err);
     toast(`${entry.file} could not be opened: ${err.message}`, 'error');
     files.splice(files.indexOf(entry), 1);
-    current = null;
     return false;
   }
   current = entry;
@@ -266,11 +275,21 @@ async function showEntry(entry) {
   return true;
 }
 
+// Shows an entry. If it cannot be opened, shows the previous one again (or another open file), so that
+// what is drawn on the canvas always belongs to a file.
+async function showEntryOrPrevious(entry) {
+  const previous = current;
+  if (await showEntry(entry)) return true;
+  const other = files.includes(previous) ? previous : files[0];
+  if (other) await showEntry(other);
+  return false;
+}
+
 function switchTo(entry) {
   if (entry === current) return opening;
   enqueue(async () => {
     await syncCurrent();
-    if (!(await showEntry(entry)) && files.length) await showEntry(files[0]);
+    await showEntryOrPrevious(entry);
     renderChrome();
     persistSoon();
   });
@@ -361,9 +380,10 @@ function addFiles(items) {
         first ??= entry;
       }
     }
-    if (first) await showEntry(first);
+    const failed = first && !(await showEntryOrPrevious(first));
     renderChrome();
     persistSoon();
+    if (failed) return; // showEntry has said why
     const parts = [];
     if (added) parts.push(`opened ${added} file${added === 1 ? '' : 's'}`);
     if (replaced) parts.push(`reloaded ${replaced}`);
@@ -406,6 +426,7 @@ function newDiagram() {
     const file = n === 1 ? 'new-diagram.bpmn' : `new-diagram-${n}.bpmn`;
     try {
       const entry = { file, xml: NEW_DIAGRAM_XML, dirty: true };
+      current = null; // as in showEntry
       await modeler.importXML(entry.xml);
       files.push(entry);
       current = entry;
@@ -415,6 +436,7 @@ function newDiagram() {
     } catch (err) {
       console.error('failed to create new diagram', err);
       toast(`Could not create a new diagram: ${err.message}`, 'error');
+      renderChrome();
     }
   });
 }
@@ -591,9 +613,9 @@ try {
     decisionFiles.push(...(saved.decisionFiles ?? []));
     enqueue(async () => {
       const start = files.find((f) => f.file === saved.current) || files[0];
-      await showEntry(start);
+      const restored = await showEntryOrPrevious(start);
       renderChrome();
-      toast(`Restored ${files.length} file${files.length === 1 ? '' : 's'} from your last visit.`);
+      if (restored) toast(`Restored ${files.length} file${files.length === 1 ? '' : 's'} from your last visit.`);
     });
   }
 } catch { /* nothing to restore */ }
