@@ -3,14 +3,12 @@
  */
 import { first } from './ir.mjs';
 import { enumValues } from '../core/enums.mjs';
-import { stateTypesOn, inferredStateType } from '../core/state-types.mjs';
+import { CLOSED_KINDS, stateTypesOn, inferredStateType } from '../core/state-types.mjs';
 
 const STATE_TYPES = new Set(enumValues('StateType'));
 
 // Kinds that only allow a fixed set of state types (core/state-types.mjs, `elements`).
-const ALLOWED_BY_KIND = Object.fromEntries(
-  ['start', 'end', 'gateway', 'call', 'subprocess'].map((kind) => [kind, new Set(stateTypesOn(kind))])
-);
+const ALLOWED_BY_KIND = Object.fromEntries(CLOSED_KINDS.map((kind) => [kind, new Set(stateTypesOn(kind))]));
 
 // The state type of a node that names none (core/state-types.mjs, `inferredOn`). A gateway is a
 // Guard when it carries a guard configuration, a Simple state otherwise.

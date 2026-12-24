@@ -1,5 +1,6 @@
 const { is } = require('../lib/utils');
 const { lists, nearestReportableId, isSet } = require('../lib/values');
+const { conditionType } = require('../lib/state-types');
 
 /**
  * SYN-39 — condition-values-valid.
@@ -19,24 +20,8 @@ const { lists, nearestReportableId, isSet } = require('../lib/values');
  * Operator and the names are free text in the model, so "=" or "male" are valid XML and would only
  * fail when Synthea loads the module.
  */
-const COMPARISON = lists.comparisonOperators;
-const WITH_NIL = lists.allOperators;
-
-const OPERATORS = {
-  Age: COMPARISON,
-  Date: COMPARISON,
-  Symptom: COMPARISON,
-  'Vital Sign': COMPARISON,
-  Attribute: WITH_NIL,
-  Observation: WITH_NIL
-};
-
-const ENUMS = {
-  Gender: { field: 'gender', label: 'gender', values: lists.gender },
-  Race: { field: 'race', label: 'race', values: lists.race },
-  'Socioeconomic Status': { field: 'category', label: 'socioeconomic status', values: lists.socioeconomicStatus }
-};
-
+// Which list the operator of a condition type comes from, which field has a fixed list of values
+// and which one counts sub-conditions: extension/src/core/condition-types.mjs.
 module.exports = function() {
 
   function check(node, reporter) {
@@ -49,24 +34,25 @@ module.exports = function() {
     const id = nearestReportableId(node);
     const report = (message) => reporter.report(id, `${type} condition: ${message}`);
 
-    const operators = OPERATORS[type];
+    const entry = conditionType(type) || {};
+    const operators = entry.operators && lists[entry.operators];
 
     if (operators && isSet(node.operator) && !operators.includes(node.operator)) {
       report(`operator "${node.operator}" is not valid. Use one of: ${operators.join(', ')}.`);
     }
 
-    const en = ENUMS[type];
+    const en = entry.oneOf;
 
-    if (en && isSet(node[en.field]) && !en.values.includes(node[en.field])) {
-      report(`${en.label} "${node[en.field]}" is not valid. Use one of: ${en.values.join(', ')}.`);
+    if (en && isSet(node[en.field]) && !lists[en.list].includes(node[en.field])) {
+      report(`${en.label} "${node[en.field]}" is not valid. Use one of: ${lists[en.list].join(', ')}.`);
     }
 
-    if (type === 'At Least' || type === 'At Most') {
-      const bound = type === 'At Least' ? node.minimum : node.maximum;
+    if (entry.bound) {
+      const bound = node[entry.bound];
       const count = (node.conditions || []).length;
 
       if (isSet(bound) && (bound < 1 || bound > count)) {
-        report(`${type === 'At Least' ? 'minimum' : 'maximum'} is ${bound}, but it has to be between 1 and the number of sub-conditions (${count}).`);
+        report(`${entry.bound} is ${bound}, but it has to be between 1 and the number of sub-conditions (${count}).`);
       }
     }
 

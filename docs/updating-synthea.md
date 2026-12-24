@@ -21,17 +21,31 @@ AI agents can follow the skill [`synthea-update`](../skills/synthea-update/SKILL
 |---|---|
 | state type | the value in the enumeration `StateType` of `extension/model/synthea.json`, one entry in `extension/src/core/state-types.mjs`, an emitter in `extension/src/converter/emit.mjs`, and its fields in `extension/src/SyntheaPropertiesProvider.js` |
 | field of a state | `extension/model/synthea.json`, `extension/src/converter/emit.mjs`, `extension/src/SyntheaPropertiesProvider.js`; if Synthea requires it, `required` of the state type in `extension/src/core/state-types.mjs` |
-| value of a fixed choice (encounter class, observation category, …) | the enumeration in `extension/model/synthea.json` |
+| value of a fixed choice | the enumeration in `extension/model/synthea.json`; for some enumerations also a table in the code ([One Place per Value](#one-place-per-value)) |
 | transition | `extension/src/converter/transitions.mjs` |
-| condition | `extension/model/synthea.json`, `extension/src/converter/conditions.mjs` |
+| condition type | the value in the enumeration `ConditionType` of `extension/model/synthea.json`, one entry in `extension/src/core/condition-types.mjs` (its fields in the panel, what the lint rule `condition-values-valid` checks) and one in the table of `extension/src/converter/conditions.mjs`; a new field also in `extension/src/SyntheaPropertiesProvider.js` (`buildConditionFieldEntries`) |
 | allowed values (time units, gender, race, …) | `extension/model/synthea.values.json` |
 | coverage notes (what is not converted, and why) | `extension/test/coverage.test.mjs` |
 
 ### One Entry per State Type
 
-`extension/src/core/state-types.mjs` says what each state type is: which BPMN elements take it, which `synthea:` types it reads, which code systems its code may come from, which fields Synthea requires, whether it needs an encounter, and which state an end state ends. The properties panel, the converter (`resolve.mjs`, `emit.mjs`, `codes.mjs`, `required-fields.mjs`, `encounters.mjs`, `verify-flow.mjs`) and the lint rules take their lists from this entry, so a new or changed state type is not repeated in each of them. The module fails to load when its entries and the enumeration `StateType` differ.
+`extension/src/core/state-types.mjs` says what each state type is: which BPMN elements take it, which `synthea:` types it reads, which code systems its code may come from, which fields Synthea requires, whether it needs an encounter, whether it waits or sets an attribute, and which state an end state ends. The properties panel, the converter (`resolve.mjs`, `emit.mjs`, `codes.mjs`, `required-fields.mjs`, `encounters.mjs`, `verify-flow.mjs`) and the lint rules take their lists from this entry, so a new or changed state type is not repeated in each of them. The module fails to load when its entries and the enumeration `StateType` differ, and so does `emit.mjs` when a state type has no emitter.
 
-The values of an enumeration are written once, in the descriptor: the panel reads them through `extension/src/core/enums.mjs`, and the XSD and the type reference are generated from it. `extension/test/single-source.test.mjs` fails when a list of enumeration values is typed again in `extension/src/` or in the lint plugin, and checks the registry against the fields of the states in `tools/synthea-version.json`.
+### One Place per Value
+
+The values of an enumeration are in the descriptor: the panel reads its choices through `extension/src/core/enums.mjs`, and the XSD and the type reference are generated from it. What a new value needs besides depends on the enumeration:
+
+| Enumeration | A new value needs |
+|---|---|
+| `EncounterClass`, `TelemedicinePossibility`, `CounterAction`, `ObservationCategory`, `AllergyType`, `AllergyCategory` | nothing else: the value is offered in the panel and written to the module as it is |
+| `StateType` | its entry in `extension/src/core/state-types.mjs` and an emitter in `extension/src/converter/emit.mjs` |
+| `ConditionType` | its entry in `extension/src/core/condition-types.mjs` and in the table of `extension/src/converter/conditions.mjs` |
+| `ProbabilityKind`, `SetAttributeValueKind`, `DistributionKind` | its entry in `extension/src/core/choices.mjs` (label, fields, parameters), and the code that reads the fields: `transitions.mjs` and `emit.mjs` in the converter, the group in the panel |
+| `DelayShape`, `ValueShape` | code in `emit.mjs`, the lint rules about ranges and the panel: they only ask whether the shape is `RANGE` |
+
+Where the code keeps something per value, it is a table of `byValue()` (`enums.mjs`) with one entry per value. The table is compared with the descriptor when the module loads, so a value that is only added to the descriptor stops the tests, the converter and the panel with a message that names the enumeration and the value, instead of being offered and then handled like another value.
+
+`extension/test/single-source.test.mjs` parses `extension/src/` and the lint plugin and fails when two or more values of one enumeration are named together outside such a table: as a list, as the keys of an object, as the cases of a `switch` or in a chain of comparisons. A single value in a condition (`shape === 'RANGE'`, `stateType === 'Death'`) is allowed; it is how the code says what is special about that value. The test also checks the registries against the descriptor, `synthea.values.json` and the fields of the states in `tools/synthea-version.json`, says for every enumeration which row of the table above it belongs to, and loads the modules with a changed descriptor to see them fail.
 
 The values in `synthea.values.json` come from the Synthea wiki (Generic Module Framework: Basics, Logic), not from the jar, so the comparison does not check them. The date they were taken from the wiki was not recorded; compare them with the wiki at the next update.
 

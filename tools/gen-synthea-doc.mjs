@@ -17,11 +17,12 @@ import {
   readBy,
   referencing,
   targetingEncounter,
+  waiting,
   withCodeSystem
 } from '../extension/src/core/state-types.mjs';
 
 // The functions of the registry a lint rule can ask for a group of state types.
-const GROUPS = { assigning, needingEncounter, readBy, referencing, targetingEncounter, withCodeSystem };
+const GROUPS = { assigning, needingEncounter, readBy, referencing, targetingEncounter, waiting, withCodeSystem };
 
 const here = (p) => new URL(p, import.meta.url);
 const PAGE = fileURLToPath(here('../docs/updating-synthea.md'));

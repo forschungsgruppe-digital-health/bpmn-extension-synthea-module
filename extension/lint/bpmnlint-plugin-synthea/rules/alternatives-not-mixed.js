@@ -1,4 +1,5 @@
 const { is, getExtension } = require('../lib/utils');
+const { SET_ATTRIBUTE_VALUE_KINDS } = require('../lib/state-types');
 
 /**
  * SYN-32 — alternatives are not mixed.
@@ -16,10 +17,9 @@ const { is, getExtension } = require('../lib/utils');
  *  - an element with a code and a referencedByAttributeConfig (an end state or Death names the
  *    ended entity in one way only; the attribute wins)
  */
-const DISTRIBUTION_FIELDS = [
-  'distribution', 'distributionRound', 'distributionValue', 'distributionMean',
-  'distributionStandardDeviation', 'distributionMin', 'distributionMax', 'distributionLow', 'distributionHigh'
-];
+// The fields of each way to set the value (extension/src/core/choices.mjs, which the properties
+// panel asks as well).
+const FIELDS_BY_VALUE_KIND = Object.entries(SET_ATTRIBUTE_VALUE_KINDS).map(([kind, choice]) => [kind, choice.fields]);
 
 const isSet = (v) => v !== undefined && v !== null && v !== '' && v !== false;
 
@@ -32,12 +32,7 @@ module.exports = function() {
     }
 
     if (is(node, 'synthea:SetAttributeConfig')) {
-      const present = {
-        VALUE: isSet(node.value),
-        ATTRIBUTE: isSet(node.valueAttribute),
-        DISTRIBUTION: DISTRIBUTION_FIELDS.some((f) => isSet(node[f]))
-      };
-      const kinds = Object.keys(present).filter((k) => present[k]);
+      const kinds = FIELDS_BY_VALUE_KIND.filter(([, fields]) => fields.some((f) => isSet(node[f]))).map(([kind]) => kind);
       const others = node.valueKind ? kinds.filter((k) => k !== node.valueKind) : kinds.length > 1 ? kinds : [];
       if (others.length) {
         report(reporter, node, `sets its value in more than one way (${kinds.join(', ')}) — keep only the one chosen as "Value as".`);

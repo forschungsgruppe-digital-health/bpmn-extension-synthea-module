@@ -1,4 +1,8 @@
 const { is, getExtension, getStateType } = require('../lib/utils');
+const { waiting } = require('../lib/state-types');
+
+// Delay and Guard (extension/src/core/state-types.mjs, `waits`)
+const WAITING = waiting();
 
 /**
  * SYN-42 — no-delay-after-death.
@@ -17,7 +21,7 @@ module.exports = function() {
   function isWait(node) {
     const type = getStateType(node);
 
-    return type === 'Delay' || type === 'Guard' || !!getExtension(node, 'synthea:DelayConfig') || !!getExtension(node, 'synthea:GuardConfig');
+    return WAITING.includes(type) || !!getExtension(node, 'synthea:DelayConfig') || !!getExtension(node, 'synthea:GuardConfig');
   }
 
   function check(node, reporter) {

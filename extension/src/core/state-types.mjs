@@ -31,6 +31,11 @@
  *                    without one Synthea records it in the current encounter
  *   closesEncounter  an open encounter ends before this state
  *   passThrough      the state takes no time and records nothing
+ *   waits            the state holds the patient until a time has passed or a condition is true
+ *   leavesModule     nothing of this module follows at once: the module ends, or another one goes on
+ *   setsAttribute    the state writes the attribute its `attribute` field names
+ *   timeValue        the value of the state (`synthea:ValueConfig`) is a span of time, with a unit of
+ *                    time; the text is what the messages call it
  *   endOf            for an end state: the state type it ends (`start`) and the field of the GMF
  *                    state that names that state (`field`)
  *
@@ -51,12 +56,25 @@
  * Vaccine is not on the wiki page; the engine reads codes[0], so codes is required.
  * Physiology is not converted (PHYSIOLOGY_UNSUPPORTED).
  */
-import { enumValues, typeName, typeNames } from './enums.mjs';
+import { byValue, typeName, typeNames } from './enums.mjs';
 
 const SNOMED = 'SNOMED-CT';
 const LOINC = 'LOINC';
 const RXNORM = 'RxNorm';
 const CVX = 'CVX';
+
+/**
+ * The code systems a state can take its code from: Synthea's name of each, and the URI a diagram
+ * names it by (`codeSystem`).
+ *
+ * @type {Readonly<Record<string, string>>}
+ */
+export const CODE_SYSTEM_URIS = Object.freeze({
+  [SNOMED]: 'http://snomed.info/sct',
+  [LOINC]: 'http://loinc.org',
+  [RXNORM]: 'http://www.nlm.nih.gov/research/umls/rxnorm',
+  [CVX]: 'http://hl7.org/fhir/sid/cvx'
+});
 
 /**
  * The kinds of BPMN element the registry tells apart (the `kind` of a node in converter/ir.mjs, and
@@ -66,8 +84,12 @@ const CVX = 'CVX';
  */
 export const ELEMENT_KINDS = Object.freeze(['start', 'end', 'gateway', 'call', 'subprocess', 'task', 'event', 'timer']);
 
-// The kinds of element that take only the state types that name them in `elements`.
-const CLOSED_KINDS = ['start', 'end', 'gateway', 'call', 'subprocess'];
+/**
+ * The kinds of element that take only the state types that name them in `elements`.
+ *
+ * @type {readonly string[]}
+ */
+export const CLOSED_KINDS = Object.freeze(['start', 'end', 'gateway', 'call', 'subprocess']);
 
 /**
  * @typedef {object} StateTypeEntry
@@ -82,29 +104,36 @@ const CLOSED_KINDS = ['start', 'end', 'gateway', 'call', 'subprocess'];
  * @property {boolean} [targetEncounter] it can name the encounter it is recorded in
  * @property {boolean} [closesEncounter] an open encounter ends before it
  * @property {boolean} [passThrough] it takes no time and records nothing
+ * @property {boolean} [waits] it holds the patient until a time has passed or a condition is true
+ * @property {boolean} [leavesModule] the module ends there, or another module goes on
+ * @property {boolean} [setsAttribute] it writes the attribute its `attribute` field names
+ * @property {string} [timeValue] its value is a span of time; how the messages call it
  * @property {{start: string, field: string}} [endOf] the state type it ends, and the field that names that state
  */
 
 /**
- * The registry: one entry per state type, in the order of the descriptor.
+ * The registry: one entry per state type, in the order of the descriptor. `byValue` compares it
+ * with the enumeration `StateType` when the module loads: a state type that is only in the
+ * descriptor, or only here, fails there and not later as a state type nobody handles.
  *
  * @type {Readonly<Record<string, StateTypeEntry>>}
  */
-export const STATE_TYPES = Object.freeze({
+export const STATE_TYPES = byValue('StateType', /** @type {Record<string, StateTypeEntry>} */ ({
   Initial: { elements: ['start'], ownElement: true, inferredOn: ['start'] },
-  Terminal: { elements: ['end'], ownElement: true, inferredOn: ['end'], closesEncounter: true },
+  Terminal: { elements: ['end'], ownElement: true, inferredOn: ['end'], closesEncounter: true, leavesModule: true },
   Simple: { elements: ['gateway'], passThrough: true },
-  Guard: { elements: ['gateway'], ownElement: true, configs: ['GuardConfig'], required: ['allow'] },
-  Delay: { ownElement: true, inferredOn: ['timer'], configs: ['DelayConfig'], required: [['exact', 'range', 'distribution']] },
-  SetAttribute: { configs: ['SetAttributeConfig'], required: ['attribute'], passThrough: true },
-  Counter: { configs: ['CounterConfig'], required: ['attribute', 'action'], passThrough: true },
+  Guard: { elements: ['gateway'], ownElement: true, configs: ['GuardConfig'], required: ['allow'], waits: true },
+  Delay: { ownElement: true, inferredOn: ['timer'], configs: ['DelayConfig'], required: [['exact', 'range', 'distribution']], waits: true },
+  SetAttribute: { configs: ['SetAttributeConfig'], required: ['attribute'], passThrough: true, setsAttribute: true },
+  Counter: { configs: ['CounterConfig'], required: ['attribute', 'action'], passThrough: true, setsAttribute: true },
   CallSubmodule: {
     elements: ['call', 'subprocess'],
     ownElement: true,
     inferredOn: ['call', 'subprocess'],
     configs: ['SubmoduleConfig'],
     required: ['submodule'],
-    closesEncounter: true
+    closesEncounter: true,
+    leavesModule: true
   },
   ConditionOnset: { configs: ['AssignToAttributeConfig'], codeSystems: [SNOMED], required: ['codes'], targetEncounter: true },
   ConditionEnd: {
@@ -149,7 +178,7 @@ export const STATE_TYPES = Object.freeze({
     required: [['careplan', 'referenced_by_attribute', 'codes']],
     endOf: { start: 'CarePlanStart', field: 'careplan' }
   },
-  Procedure: { configs: ['ValueConfig'], codeSystems: [SNOMED], required: ['codes'], needsEncounter: true },
+  Procedure: { configs: ['ValueConfig'], codeSystems: [SNOMED], required: ['codes'], needsEncounter: true, timeValue: 'procedure duration' },
   ImagingStudy: { configs: ['ImagingStudySeries'], codeSystems: [SNOMED], required: ['procedure_code', 'series'], needsEncounter: true },
   Device: { configs: ['AssignToAttributeConfig'], codeSystems: [SNOMED], required: ['code'], needsEncounter: true },
   DeviceEnd: {
@@ -174,21 +203,16 @@ export const STATE_TYPES = Object.freeze({
   },
   DiagnosticReport: { configs: ['ReportObservation'], codeSystems: [LOINC], required: ['codes', 'observations'], needsEncounter: true },
   Symptom: { configs: ['SymptomConfig', 'ValueConfig'], required: ['symptom', ['exact', 'range', 'distribution']] },
-  Death: { elements: ['end'], configs: ['ReferencedByAttributeConfig', 'ValueConfig'], codeSystems: [SNOMED], closesEncounter: true },
+  Death: {
+    elements: ['end'],
+    configs: ['ReferencedByAttributeConfig', 'ValueConfig'],
+    codeSystems: [SNOMED],
+    closesEncounter: true,
+    timeValue: 'time until death'
+  },
   Physiology: { offered: false },
   Vaccine: { configs: ['VaccineConfig'], codeSystems: [CVX], required: ['codes'], needsEncounter: true }
-});
-
-// The registry and the descriptor name the same state types: a value added to one of them only
-// fails here, when the module loads, and not later as a state type nobody handles.
-{
-  const registered = Object.keys(STATE_TYPES);
-  const described = enumValues('StateType');
-  const difference = [...described.filter((t) => !registered.includes(t)), ...registered.filter((t) => !described.includes(t))];
-  if (difference.length) {
-    throw new Error(`extension/src/core/state-types.mjs and the enumeration StateType of the descriptor differ: ${difference.join(', ')}.`);
-  }
-}
+}));
 
 const where = (test) => Object.keys(STATE_TYPES).filter((name) => test(STATE_TYPES[name], name));
 
@@ -254,6 +278,28 @@ export const closingEncounter = () => where((entry) => entry.closesEncounter);
 export const passingThrough = () => where((entry) => entry.passThrough);
 
 /**
+ * The state types that hold the patient until a time has passed or a condition is true.
+ *
+ * @returns {string[]} the state types
+ */
+export const waiting = () => where((entry) => entry.waits);
+
+/**
+ * The state types after which nothing of the module follows at once: the module ends, or another
+ * module goes on.
+ *
+ * @returns {string[]} the state types
+ */
+export const leavingModule = () => where((entry) => entry.leavesModule);
+
+/**
+ * The state types that write the attribute their `attribute` field names.
+ *
+ * @returns {string[]} the state types
+ */
+export const settingAttribute = () => where((entry) => entry.setsAttribute);
+
+/**
  * The state types whose code may come from a code system.
  *
  * @param {string} system the code system in Synthea's naming, e.g. `LOINC`
@@ -307,6 +353,13 @@ const pick = (key) => Object.freeze(Object.fromEntries(
  * @type {Readonly<Record<string, {start: string, field: string}>>}
  */
 export const END_STATES = pick('endOf');
+
+/**
+ * For each state type whose value is a span of time: how the messages call that value.
+ *
+ * @type {Readonly<Record<string, string>>}
+ */
+export const TIME_VALUES = pick('timeValue');
 
 /**
  * Which code systems each state type accepts, in Synthea's naming. A state type that is not listed

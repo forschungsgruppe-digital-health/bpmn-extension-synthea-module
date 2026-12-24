@@ -2,15 +2,10 @@
  * Code system URIs (as used by synthea:stateTypeConfig codeSystem, and synthea:Condition.codeSystem)
  * -> the names Synthea's GMF expects in `codes`.
  */
-import { CODE_SYSTEMS_BY_STATE_TYPE } from '../core/state-types.mjs';
+import { CODE_SYSTEMS_BY_STATE_TYPE, CODE_SYSTEM_URIS } from '../core/state-types.mjs';
 
-// Code system URI -> Synthea's name.
-const SYSTEMS = {
-  'http://snomed.info/sct': 'SNOMED-CT',
-  'http://loinc.org': 'LOINC',
-  'http://www.nlm.nih.gov/research/umls/rxnorm': 'RxNorm',
-  'http://hl7.org/fhir/sid/cvx': 'CVX'
-};
+// Code system URI -> Synthea's name (core/state-types.mjs).
+const SYSTEMS = Object.fromEntries(Object.entries(CODE_SYSTEM_URIS).map(([name, uri]) => [uri, name]));
 
 /**
  * The name Synthea uses for a code system.

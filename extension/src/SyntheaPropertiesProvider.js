@@ -21,9 +21,11 @@ import { describe } from './descriptions.js';
 import { numberError, fieldCheck, codeError, patternError, attributeNameError } from './fieldValidation.js';
 import { fieldDependencies } from './core/ranges.mjs';
 import { enumValues, typeName } from './core/enums.mjs';
-import { isCombinator } from './core/condition-types.mjs';
+import { conditionFields, isCombinator } from './core/condition-types.mjs';
+import { DISTRIBUTIONS, PROBABILITY_KINDS, SET_ATTRIBUTE_VALUE_KINDS, fieldsByChoice } from './core/choices.mjs';
 import {
   CODE_SYSTEMS_BY_STATE_TYPE,
+  TIME_VALUES,
   assigning,
   inferredStateType,
   readBy,
@@ -65,7 +67,8 @@ const ASSIGN_TO_ATTRIBUTE_TYPE = typeName('AssignToAttributeConfig');
 const REFERENCED_BY_ATTRIBUTE_TYPE = typeName('ReferencedByAttributeConfig');
 
 // The values of the fields with a fixed choice are the enumerations of the descriptor
-// (core/enums.mjs); none of them is typed here a second time.
+// (core/enums.mjs). What belongs to each value of a choice (its label, its fields) is in
+// core/choices.mjs and core/condition-types.mjs, in tables that are compared with the descriptor.
 const ALLERGY_TYPE_VALUES = enumValues('AllergyType');
 const ALLERGY_CATEGORY_VALUES = enumValues('AllergyCategory');
 const DELAY_SHAPE_VALUES = enumValues('DelayShape');
@@ -86,27 +89,16 @@ const SET_ATTRIBUTE_STATE_TYPES = readBy('SetAttributeConfig');
 const ASSIGN_STATE_TYPES = assigning();
 const REFERENCED_STATE_TYPES = referencing();
 
-// Distributions of a SetAttribute and the parameters each needs (States wiki, Delay "distribution")
+// Distributions of a SetAttribute and the parameters each has (core/choices.mjs)
 const DISTRIBUTION_KINDS = enumValues('DistributionKind');
-const DISTRIBUTION_PARAMETERS_BY_KIND = {
-  EXACT: ['value'],
-  UNIFORM: ['low', 'high'],
-  GAUSSIAN: ['mean', 'standardDeviation', 'min', 'max'],
-  EXPONENTIAL: ['mean']
-};
+const distributionParameters = (kind) => (kind && Object.hasOwn(DISTRIBUTIONS, kind) ? [...DISTRIBUTIONS[kind].need, ...DISTRIBUTIONS[kind].optional] : []);
 
 // Alternatives that exclude each other ("Value as", "Probability as"): the fields that belong
-// to each choice. The choice is read from the stored kind, or from the fields that are set.
-const SET_ATTRIBUTE_KIND_FIELDS = {
-  VALUE: ['value'],
-  ATTRIBUTE: ['valueAttribute'],
-  DISTRIBUTION: ['distribution', 'distributionRound', 'distributionValue', 'distributionMean',
-    'distributionStandardDeviation', 'distributionMin', 'distributionMax', 'distributionLow', 'distributionHigh']
-};
-const PROBABILITY_KIND_FIELDS = {
-  FIXED: ['probability'],
-  ATTRIBUTE: ['probabilityAttribute', 'probabilityDefault']
-};
+// to each choice (core/choices.mjs). The choice is read from the stored kind, or from the fields
+// that are set.
+const SET_ATTRIBUTE_KIND_FIELDS = fieldsByChoice(SET_ATTRIBUTE_VALUE_KINDS);
+const PROBABILITY_KIND_FIELDS = fieldsByChoice(PROBABILITY_KINDS);
+const choiceOptions = (choices) => Object.entries(choices).map(([value, choice]) => ({ value, label: choice.label }));
 
 // Combinator types (core/condition-types.mjs) hold their sub-conditions in `conditions` instead of
 // flat fields — see MAX_NESTED_CONDITIONS below for the panel's (schema-unlimited, UI-limited)
@@ -118,38 +110,9 @@ const PROBABILITY_KIND_FIELDS = {
 // of the two, not both. Code systems the converter knows are listed in
 // CODE_SYSTEM_OPTIONS below.
 //
-// Which Condition fields are meaningful for each conditionType — drives which
-// entries the Condition/Guard groups actually show. operator/value are the
-// Attribute-only pair; other types reuse operator (Age/Date/Symptom/
-// Observation/Vital Sign) or value (Symptom/Observation/Vital Sign) alongside
-// their own field, per the Synthea wiki's per-type field list. And/Or take no
-// flat field at all (just `conditions`); At Least/At Most add minimum/maximum
-// alongside `conditions`.
-const CONDITION_FIELDS_BY_TYPE = {
-  'Attribute': ['attribute', 'operator', 'value'],
-  'Gender': ['gender'],
-  'Race': ['race'],
-  'Socioeconomic Status': ['category'],
-  'Age': ['quantity', 'unit', 'operator'],
-  'Date': ['year', 'month', 'operator'],
-  'Symptom': ['symptom', 'operator', 'value'],
-  'Observation': ['referencedAttribute', 'codeSystem', 'code', 'codeDisplay', 'operator', 'value'],
-  'Vital Sign': ['vitalSign', 'operator', 'value'],
-  'Active Condition': ['referencedAttribute', 'codeSystem', 'code', 'codeDisplay'],
-  'Active Medication': ['referencedAttribute', 'codeSystem', 'code', 'codeDisplay'],
-  'Active Allergy': ['referencedAttribute', 'codeSystem', 'code', 'codeDisplay'],
-  'Active CarePlan': ['referencedAttribute', 'codeSystem', 'code', 'codeDisplay'],
-  // Synthea's `within` is a {quantity, unit} object, not free text — reuses
-  // the same quantity/unit fields Age uses (different meaning, same shape;
-  // extension/src/converter nests them under "within" for PriorState, flat for Age).
-  'PriorState': ['priorStateName', 'since', 'quantity', 'unit'],
-  'True': [],
-  'False': [],
-  'And': [],
-  'Or': [],
-  'At Least': ['minimum'],
-  'At Most': ['maximum']
-};
+// Which Condition fields are meaningful for each conditionType is in
+// core/condition-types.mjs (`fields`); it drives which entries the Condition/Guard
+// groups actually show.
 
 // The moddle schema allows conditions to nest arbitrarily deep (`conditions`
 // is self-referencing), but the properties panel only offers editing for one
@@ -164,9 +127,7 @@ function translateDescription(translate, label) {
   return text ? translate(text) : undefined;
 }
 
-function getRelevantConditionFields(conditionType) {
-  return CONDITION_FIELDS_BY_TYPE[conditionType] || CONDITION_FIELDS_BY_TYPE['Attribute'];
-}
+const getRelevantConditionFields = conditionFields;
 
 const isCombinatorConditionType = isCombinator;
 
@@ -747,7 +708,7 @@ function createSetAttributeGroup(element) {
       { id: 'synthea-distribution-kind', element, component: DistributionKindEntry },
       { id: 'synthea-distribution-round', element, component: DistributionRoundEntry }
     );
-    for (const parameter of DISTRIBUTION_PARAMETERS_BY_KIND[config.get('distribution')] ?? []) {
+    for (const parameter of distributionParameters(config.get('distribution'))) {
       entries.push({ id: `synthea-distribution-${parameter}`, element, component: DISTRIBUTION_PARAMETER_ENTRIES[parameter], isEdited: isTextFieldEntryEdited });
     }
   }
@@ -978,10 +939,7 @@ function StateTypeEntry(props) {
 
 const DecisionRefEntry = makeTextEntry(DECISION_TYPE, 'decisionRef', 'Decision id');
 
-const ProbabilityKindEntry = makeKindSelectEntry(PROBABILITY_TYPE, 'probabilityKind', 'Probability as', [
-  { value: 'FIXED', label: 'Fixed number' },
-  { value: 'ATTRIBUTE', label: 'Value of a patient attribute' }
-], PROBABILITY_KIND_FIELDS, 'FIXED');
+const ProbabilityKindEntry = makeKindSelectEntry(PROBABILITY_TYPE, 'probabilityKind', 'Probability as', choiceOptions(PROBABILITY_KINDS), PROBABILITY_KIND_FIELDS, 'FIXED');
 const ProbabilityEntry = makeTextEntry(PROBABILITY_TYPE, 'probability', 'Probability (0.0 - 1.0)', { parse: parseFloat, ...limited(PROBABILITY_TYPE, 'probability') });
 const ProbabilityAttributeEntry = makeTextEntry(PROBABILITY_TYPE, 'probabilityAttribute', 'Attribute that holds the probability', { check: attributeNameError });
 const ProbabilityDefaultEntry = makeTextEntry(PROBABILITY_TYPE, 'probabilityDefault', 'Default probability (used when the attribute is not set; required)', { parse: parseFloat, ...limited(PROBABILITY_TYPE, 'probabilityDefault') });
@@ -1386,11 +1344,7 @@ const ReactionModerateEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityMode
 const ReactionSevereEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severitySevere', 'Probability: severe', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severitySevere') });
 const SeriesEntry = makeTextEntry(VACCINE_TYPE, 'series', 'Series (dose number, optional)', { parse: parseInt });
 const CounterAmountEntry = makeTextEntry(COUNTER_TYPE, 'amount', 'Amount (default 1)', { parse: parseFloat });
-const SetAttributeKindEntry = makeKindSelectEntry(SET_ATTRIBUTE_TYPE, 'valueKind', 'Value as', [
-  { value: 'VALUE', label: 'Fixed value' },
-  { value: 'ATTRIBUTE', label: 'Copy of another attribute' },
-  { value: 'DISTRIBUTION', label: 'Drawn from a distribution' }
-], SET_ATTRIBUTE_KIND_FIELDS, 'VALUE');
+const SetAttributeKindEntry = makeKindSelectEntry(SET_ATTRIBUTE_TYPE, 'valueKind', 'Value as', choiceOptions(SET_ATTRIBUTE_VALUE_KINDS), SET_ATTRIBUTE_KIND_FIELDS, 'VALUE');
 const SetAttributeEntry = makeTextEntry(SET_ATTRIBUTE_TYPE, 'attribute', 'Attribute name', { check: attributeNameError, required: requiredFor('SetAttribute') });
 const SetAttributeValueEntry = makeTextEntry(SET_ATTRIBUTE_TYPE, 'value', 'Value (number, true/false or text)');
 const SetAttributeValueAttributeEntry = makeTextEntry(SET_ATTRIBUTE_TYPE, 'valueAttribute', 'Attribute to copy the value from');
@@ -1545,7 +1499,8 @@ function createValueGroup(element, type) {
     entries.push({ id: 'synthea-value-unit', element, component: ValueUnitObservationEntry, isEdited: isTextFieldEntryEdited });
     entries.push({ id: 'synthea-value-decimals', element, component: ValueDecimalsEntry, isEdited: isTextFieldEntryEdited });
   }
-  if (type === 'Death' || type === 'Procedure') {
+  // the value is a span of time (core/state-types.mjs, `timeValue`)
+  if (Object.hasOwn(TIME_VALUES, type ?? '')) {
     entries.push({ id: 'synthea-value-unit', element, component: ValueUnitTimeEntry, isEdited: isTextFieldEntryEdited });
   }
 
