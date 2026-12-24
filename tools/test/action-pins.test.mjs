@@ -27,7 +27,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const GITHUB_DIR = join(root, '.github');
+const DOT_GITHUB = join(root, '.github');
 
 // Workflows and any local composite actions: every YAML file under .github/.
 function yamlFiles(dir) {
@@ -94,13 +94,13 @@ function pinProblem({ ref, comment }) {
   return null;
 }
 
-const files = yamlFiles(GITHUB_DIR);
+const files = yamlFiles(DOT_GITHUB);
 const uses = usesLines(files);
 const where = (u) => `${u.file}:${u.line}`;
 
 test('.github/ has workflows that use actions', () => {
   assert.ok(
-    files.some((f) => relative(GITHUB_DIR, f).startsWith('workflows')),
+    files.some((f) => relative(DOT_GITHUB, f).startsWith('workflows')),
     'no workflow files under .github/workflows/'
   );
   assert.ok(

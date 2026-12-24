@@ -20,7 +20,8 @@ publish:
 1. `verify` runs all checks on the commit.
 2. `release-please` creates the tag and the GitHub Release. `release-pr` updates
    the next release pull request.
-3. `pack` packs each package once. It cannot write anything.
+3. `pack` packs each package once. It cannot write anything, and it fails if the
+   tag of the release does not fit the version it packs.
 4. `attest` signs these files.
 5. `publish-npm` and `publish-github-packages` check that they have the files of
    `pack`, and upload them. They run no code of the repository.
@@ -34,7 +35,9 @@ publish:
 - **Secrets:** `RELEASE_PLEASE_TOKEN` goes only to the jobs `release-please` and
   `release-pr`, `NPM_TOKEN` only to `publish-npm`, and none to `validate.yml`.
 - **Names:** only `validate.yml` may have a job called `validate`. Keep its
-  `if: always()`, because GitHub counts a skipped job as passed.
+  `if: always()`, because GitHub counts a skipped job as passed. Never start the
+  name of a variable, secret or environment variable of your own with `GITHUB_`:
+  GitHub reserves the prefix and refuses such a variable or secret.
 
 ## What a copy may change
 

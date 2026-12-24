@@ -43,7 +43,7 @@ description: Check npm packaging and naming conventions before publishing the sy
 **Before publishing is turned on**
 
 - Publishing is off until `NPM_PUBLISH` is `true` or `stage`, or
-  `GITHUB_PACKAGES_PUBLISH` is `true`. Recommend a value only after the publish check
+  `GH_PACKAGES_PUBLISH` is `true`. Recommend a value only after the publish check
   passes with it. Never set a variable, a secret or an environment without an explicit
   request.
 - `NPM_TOKEN` belongs into the environment `npm`, never into the secrets of the

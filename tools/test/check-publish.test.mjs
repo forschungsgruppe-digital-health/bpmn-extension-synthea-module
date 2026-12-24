@@ -13,7 +13,8 @@
 //   - fail on a repository.url of another repository, on npmjs.com in a
 //     private repository, on the template's placeholders and on a script
 //     npm would run at pack time (the release packs with --ignore-scripts);
-//   - with --pack, write one tarball per package and a plan that names them.
+//   - with --pack, write one tarball per package and a plan that names them;
+//   - with --release-tag, fail unless the tag is the one of the version it packs.
 //
 // The command-line cases run in copies of the package files, with names of
 // their own set explicitly (as tools/test/check-package-conventions.test.mjs
@@ -29,7 +30,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { distTag, normalizeRepositoryUrl, publishPlan, readSettings } from '../lib/publish.mjs';
+import { distTag, normalizeRepositoryUrl, publishPlan, readSettings, tagFitsVersion } from '../lib/publish.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const cli = join(ROOT, 'tools', 'check-publish.mjs');
@@ -66,7 +67,7 @@ describe('readSettings', () => {
       const s = readSettings({ npm: value, githubPackages: value });
       assert.equal(s.errors.length, 2, value);
       assert.match(s.errors[0], /^NPM_PUBLISH is ".*", but it must be "true" .* "stage"/);
-      assert.match(s.errors[1], /^GITHUB_PACKAGES_PUBLISH is ".*", but it must be "true"/);
+      assert.match(s.errors[1], /^GH_PACKAGES_PUBLISH is ".*", but it must be "true"/);
     }
   });
 });
@@ -91,6 +92,19 @@ describe('distTag', () => {
       assert.match(distTag(version).error, /cannot be its dist-tag/, version);
     }
   });
+});
+
+test('tagFitsVersion takes v<version> and <component>-v<version>, nothing else', () => {
+  for (const tag of ['v1.2.3', 'bpmn-js-acme-v1.2.3', '@acme-org/bpmn-js-acme-flow-v1.2.3']) {
+    assert.equal(tagFitsVersion(tag, '1.2.3'), true, tag);
+  }
+  assert.equal(tagFitsVersion('v1.0.0-rc.1', '1.0.0-rc.1'), true);
+  for (const tag of ['', '1.2.3', 'v1.2.4', 'v1.2.30', 'v11.2.3', 'bpmn-js-acme-v11.2.3', 'xv1.2.3', 'v1.2.3-rc.1',
+    'bpmn-js-acme-v1.3.0', 'V1.2.3', ' v1.2.3', undefined]) {
+    assert.equal(tagFitsVersion(tag, '1.2.3'), false, String(tag));
+  }
+  assert.equal(tagFitsVersion('v', ''), false);
+  assert.equal(tagFitsVersion('vundefined', undefined), false);
 });
 
 test('normalizeRepositoryUrl drops git+ and .git, keeps the case', () => {
@@ -246,7 +260,7 @@ describe('check-publish.mjs', () => {
   let count = 0;
   // The variables the CI runners set must not leak into the cases.
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) =>
-    !['NPM_PUBLISH', 'GITHUB_PACKAGES_PUBLISH', 'GITHUB_REPOSITORY', 'REPO_PRIVATE', 'GITHUB_ACTIONS',
+    !['NPM_PUBLISH', 'GH_PACKAGES_PUBLISH', 'GITHUB_REPOSITORY', 'REPO_PRIVATE', 'GITHUB_ACTIONS',
       'GITHUB_SERVER_URL'].includes(k)));
   const run = (args, cwd = ROOT) => {
     const r = spawnSync(process.execPath, [cli, ...args], { cwd, env, encoding: 'utf8' });
@@ -454,6 +468,37 @@ describe('check-publish.mjs', () => {
     });
     assert.equal(r.status, 1);
     assert.match(r.stdout, /^::error title=Publish check::NPM_PUBLISH is "100%25%0D%0Ax", but/m);
+  });
+
+  test('--release-tag fails unless the tag is the one of the version, and then packs nothing', () => {
+    const dir = copy();
+    const base = ['--npm', 'true', '--repository', REPO, '--private', 'false'];
+    // A re-run of an older run that tagged a newer release, and a release
+    // without a tag.
+    for (const [tag, message] of [
+      ['bpmn-js-acme-flow-v1.3.0', /^FAIL publish: the release has the tag bpmn-js-acme-flow-v1\.3\.0, but package\.json has the version 1\.2\.3: the tag must be v1\.2\.3 or end with -v1\.2\.3\. Nothing was packed or published\. See docs\/releasing\.md#when-a-release-run-fails\.$/m],
+      ['v1.2.30', /^FAIL publish: the release has the tag v1\.2\.30, but/m],
+      ['1.2.3', /^FAIL publish: the release has the tag 1\.2\.3, but/m],
+      ['', /^FAIL publish: no release tag was given \(--release-tag is empty\)/m]
+    ]) {
+      const out = join(scratch, `tag-${++count}`);
+      const r = run([...base, '--pack', out, '--release-tag', tag], dir);
+      assert.equal(r.code, 1, `${tag}: ${r.out}`);
+      assert.match(r.out, message);
+      assert.equal(existsSync(out), false, `${tag}: something was packed`);
+    }
+    // Without --pack it is checked as well.
+    assert.equal(run([...base, '--release-tag', 'v9.9.9'], dir).code, 1);
+    assert.equal(run([...base, '--release-tag=v1.2.3'], dir).code, 0);
+    assert.equal(run([...base, '--release-tag'], dir).code, 2);
+
+    for (const tag of ['v1.2.3', 'bpmn-js-acme-flow-v1.2.3']) {
+      const out = join(scratch, `tag-${++count}`);
+      const r = run([...base, '--pack', out, '--release-tag', tag], dir);
+      assert.equal(r.code, 0, `${tag}: ${r.out}`);
+      assert.doesNotMatch(r.out, /release has the tag/);
+      assert.ok(existsSync(join(out, 'publish-plan.json')), `${tag}: no plan`);
+    }
   });
 
   test('--pack with publishing off fails', () => {

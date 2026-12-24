@@ -67,10 +67,10 @@ jobs:
       # release run this comes before the tag. Like the audit below, it runs even if a check failed,
       # so that one run reports everything.
       - name: Publish check (npm run publish:check)
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && (vars.NPM_PUBLISH != '' || vars.GITHUB_PACKAGES_PUBLISH != '') }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && (vars.NPM_PUBLISH != '' || vars.GH_PACKAGES_PUBLISH != '') }}
         env:
           NPM_PUBLISH: ${{ vars.NPM_PUBLISH }}
-          GITHUB_PACKAGES_PUBLISH: ${{ vars.GITHUB_PACKAGES_PUBLISH }}
+          GH_PACKAGES_PUBLISH: ${{ vars.GH_PACKAGES_PUBLISH }}
           REPO_PRIVATE: ${{ github.event.repository.private }}
         run: npm run publish:check
 

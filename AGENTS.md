@@ -36,6 +36,7 @@ Codex and Copilot through `.agents/skills` (both symlinks to `skills/`). See `sk
 - Change dependencies with `npm install` or `npm update` on the Node version in `.nvmrc` (npm 11), and commit `package-lock.json` with `package.json`. Never edit, delete or ignore the lockfile.
 - In `.github/workflows/`: `permissions: contents: read` for the workflow, more only on the job that needs it; `persist-credentials: false` on every `actions/checkout`; every action pinned to the full commit SHA of a release, with the release in a comment ([Pinned actions](docs/continuous-integration.md#pinned-actions) shows how to look it up; never guess it).
 - Only `validate.yml` may have a job named `validate`: the ruleset on `main` requires a check of that name. Keep its `if: always()`, because a skipped job counts as passed, and keep it failing unless every other job passed. `npm test` checks [what else a release relies on](docs/continuous-integration.md#what-a-copy-may-change).
+- Never start the name of a repository variable, a secret or an environment variable you define with `GITHUB_`: GitHub reserves the prefix and refuses such a variable or secret. `npm test` fails on one.
 - Keep the publish jobs of `release-please.yml` free of repository code: a job that can publish checks out nothing but `.nvmrc`, installs no dependencies and runs no script of the repository. It publishes only the tarball of the `pack` job. Take a change to that file from the template; `npm test` guards its layout.
 - Open pull requests against `dev`, with a title of the form `<type>[(scope)][!]: <description>` whose type fits the change: the pull request is squash-merged, and the title is the commit Release Please reads ([Pull Requests](CONTRIBUTING.md#pull-requests)).
 - Write documentation as the current state: no struck-through text, no "was wrong, now fixed", no build phases. History belongs to Git, the changelog and the ADRs.
@@ -51,7 +52,7 @@ Codex and Copilot through `.agents/skills` (both symlinks to `skills/`). See `sk
 - Never report "XSD passed" as "extension valid" — the XSD does not cover `<extensionElements>`.
 - Never hand-edit anything Release Please owns: `.release-please-manifest.json`, `CHANGELOG.md`, and the release version in `package.json`, `package-lock.json`, the lint plugin's `package.json`, `extension/model/synthea.json` and `extension/model/synthea.xsd` (the `extra-files` in `release-please-config.json`). When another file starts to carry the version, add it there. If `npm run versions` fails, report which file differs; never edit a version to make it pass.
 - Never publish by hand or outside the release workflow, and never merge a release pull request or a pull request into `main`, without an explicit request.
-- Never set the repository variables `NPM_PUBLISH` or `GITHUB_PACKAGES_PUBLISH`, add or change `NPM_TOKEN`, or create or change the environments `npm` and `github-packages` without an explicit request.
+- Never set the repository variables `NPM_PUBLISH` or `GH_PACKAGES_PUBLISH`, add or change `NPM_TOKEN`, or create or change the environments `npm` and `github-packages` without an explicit request.
 - Never use `git merge -s ours` by hand; `npm run release:sync` brings `main` back into `dev`.
 - Never put details of a vulnerability that is not public yet, or a leaked secret, into an issue, a PR or a commit message; `SECURITY.md` says where to report it.
 
@@ -82,7 +83,7 @@ and GitHub Packages only where a repository variable turns the registry on
 - What each step of `validate` covers: `docs/validator-overview.md`
 - Bundled lint rules for the package: after a change to a rule, the converter or the descriptor run `npm run lint:pack` and commit `extension/lint/lint-config.js` (a test in `npm test` fails when it is stale)
 - Conventions: `npm run conventions`
-- Publish check (not part of `validate`; CI runs it once `NPM_PUBLISH` or `GITHUB_PACKAGES_PUBLISH` is set): `npm run publish:check -- --npm <true|stage> --github-packages <true|false> --repository forschungsgruppe-digital-health/bpmn-extension-synthea-module --private false`
+- Publish check (not part of `validate`; CI runs it once `NPM_PUBLISH` or `GH_PACKAGES_PUBLISH` is set): `npm run publish:check -- --npm <true|stage> --github-packages <true|false> --repository forschungsgruppe-digital-health/bpmn-extension-synthea-module --private false`
 - Release helpers (both need `gh` and the network, and push nothing): `npm run -s release:changes` prints the commit override for the pull request from `dev` into `main`; `npm run release:sync` merges `main` back into `dev`
 - Release version: `npm run versions` (every file that carries it agrees with `.release-please-manifest.json`; it only reads: report a mismatch, never fix it by hand)
 - Changes in the template this repository was created from (needs the network, not part of `validate`): `npm run template:status` lists them and changes nothing; ask before running `npm run template:update`, and never edit `.template.json` by hand (`CONTRIBUTING.md`, *Changes in the Template*)

@@ -11,9 +11,11 @@ Variables*) decide where a release goes:
 |----------|-------|-----------|
 | `NPM_PUBLISH` | `true` | goes to npmjs.com |
 | | `stage` | waits on npmjs.com until a person approves it with 2FA |
-| `GITHUB_PACKAGES_PUBLISH` | `true` | goes to GitHub Packages |
+| `GH_PACKAGES_PUBLISH` | `true` | goes to GitHub Packages |
 
-Unset or `false` means off; any other value fails the checks.
+Unset or `false` means off; any other value fails the checks. The second name
+starts with `GH_`, because GitHub refuses a variable or secret whose name starts
+with `GITHUB_`.
 
 - **Which registry?** npmjs.com is the one for everybody. GitHub Packages asks
   every user for a token, even for a public package.
@@ -125,7 +127,7 @@ because the tag and the release on GitHub exist already.
    without a secret. Add *Required reviewers*, at least with `stage`: this job
    does not wait for the approval on npmjs.com, so without a reviewer the
    version is on GitHub Packages before anybody has looked at it.
-3. Set `GITHUB_PACKAGES_PUBLISH` to `true` and merge the next release pull
+3. Set `GH_PACKAGES_PUBLISH` to `true` and merge the next release pull
    request.
 4. Open the new package on GitHub, then its *Package settings*:
    - It must be linked to this repository. If it is not, add the repository under
