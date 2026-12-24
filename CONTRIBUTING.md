@@ -10,7 +10,7 @@ privately as described in [`SECURITY.md`](SECURITY.md), not in an issue or pull 
 ## Development Setup
 
 ```bash
-npm ci             # Node 22+ (the site build needs 22.23.4+); sets up the workspaces (lint plugin + demo)
+npm ci             # Node 22 (from 22.12) or 24 (the site build needs 22.23.4+); sets up the workspaces (lint plugin + demo)
 npm run validate   # every automated check, see docs/validator-overview.md
 npm run demo       # optional: interactive modeler playground at http://localhost:5173/modeler/
 ```
@@ -91,6 +91,14 @@ itself. A checkout sets `persist-credentials: false` unless a later step pushes 
 container image and the `Dockerfile` name the same one. `validate.yml` runs the checks on that
 version and on 24. `npm test` (`tools/test/node-versions.test.mjs`) fails when these places differ,
 so change them together.
+
+`package.json` has two limits:
+
+- **`devEngines`** lists the versions to work on this repository with, `^22.12.0 || ^24.0.0`. npm
+  stops on any other. `validate.yml` tests exactly these majors, and the same test fails if the two
+  lists differ. To work on a new version, add it to both.
+- **`engines.node`** is the oldest version, `>=22`. It is published with the package, so it stays
+  open: an application on a newer Node.js gets no warning.
 
 ### Changes in the Template
 
@@ -178,6 +186,26 @@ generated `CHANGELOG.md`. Consumers install it from git or as a file dependency
 
 Never hand-edit the version in `package.json` or the manifest — let Release
 Please own it.
+
+### Before Release 1.0.0
+
+From `1.0.0` on, a change to any of this breaks the projects that use the package and needs a major
+version. So check it first:
+
+- [ ] **Every import path in [The Extension API](docs/extension-api.md#what-the-package-provides)
+      works in an application.** `npm run test:consumer` packs the package, installs it into a copy
+      of `examples/consumer`, builds that app and runs `bpmn2gmf`. The example does not import every
+      entry, so compare `exports` in `package.json` with that table by hand.
+- [ ] **The lowest version of every peer range works.** No check does this. Install the packed
+      package in an empty project with the lowest versions of `peerDependencies`, and try it there.
+      Raise a range that does not hold.
+- [ ] **Every export, option, event and service name is documented or removed.** By hand: what is
+      not documented is still public once somebody uses it.
+- [ ] **One user action is one undo step, and what a user adds can be removed.** By hand, in
+      `npm run demo`: no test runs the properties panel in a modeler.
+- [ ] **The data format is final:** prefix, namespace URI, types, attributes and defaults. Diagrams
+      keep them for good. See
+      [Changing the Data Format After a Release](docs/concepts.md#changing-the-data-format-after-a-release).
 
 ### Release Setup and Known Limits
 

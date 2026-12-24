@@ -31,3 +31,11 @@ report "XSD passed" as "the extension is valid".
 ## On failure
 Summarise each failing stage, quote the tool's own message, and propose a
 minimal fix. Do not edit files unless asked.
+
+Two warnings of bpmn-moddle, which the lint (as `Import warning: …`) and the round trip report:
+
+- `unparsable content <…>`: bpmn-moddle dropped this element. An application that saves the diagram loses it. Report it as data loss.
+- `unknown attribute <…>`: the attribute is kept on save, but the descriptor does not define it.
+
+Both mean a typo, or a diagram from a newer version of the extension
+([Changing the Data Format After a Release](../../docs/concepts.md#changing-the-data-format-after-a-release)).

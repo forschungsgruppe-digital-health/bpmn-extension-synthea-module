@@ -3,7 +3,7 @@
 // .nvmrc names the Node.js major the repository runs on: every
 // actions/setup-node step reads it (`node-version-file: .nvmrc`), except the
 // gate matrix in validate.yml. Three places cannot read the file and name the
-// major themselves: that matrix, which also tests the `engines` floor, the
+// major themselves: that matrix, which tests every major of `devEngines`, the
 // dev container image and the Dockerfile. This test fails when they drift
 // apart, so a move to another Node version that misses one of them stops in
 // `npm run validate`:
@@ -11,9 +11,12 @@
 // - .nvmrc holds a bare major version (`22`);
 // - every setup-node step reads .nvmrc, except in validate.yml, where a step
 //   may take `${{ matrix.node }}` instead;
-// - the `node:` matrix in validate.yml holds the .nvmrc major and the major
-//   of the `engines.node` floor in package.json (`>=22.12` -> 22), and no
-//   major below that floor;
+// - `devEngines.runtime` in package.json lists the majors to work with, one
+//   caret range each (`^22.12.0 || ^24.0.0`), with `onFail: error`, and the
+//   .nvmrc major is one of them;
+// - `engines.node`, which is published, is the open floor of that list
+//   (`>=22`);
+// - the `node:` matrix in validate.yml holds exactly these majors;
 // - the dev container image is javascript-node:<the .nvmrc major>, and the
 //   Dockerfile builds on node:<the .nvmrc major>.
 //
@@ -40,10 +43,12 @@ function nvmrcMajor(text) {
   return m ? Number(m[1]) : null;
 }
 
-// The major of an `engines.node` floor (">=22.12" -> 22), or null.
-function enginesFloorMajor(range) {
-  const m = /^>=\s*v?(\d+)(?:\.\d+){0,2}$/.exec(String(range ?? '').trim());
-  return m ? Number(m[1]) : null;
+// The majors of a `devEngines` list ("^22.12.0 || ^24.0.0" -> [22, 24]), or
+// null for any other form: an open range such as ">=22" would allow a Node.js
+// that no check runs on.
+function enginesMajors(range) {
+  const parts = String(range ?? '').split('||').map((p) => /^\s*\^(\d+)(?:\.\d+){0,2}\s*$/.exec(p)?.[1]);
+  return parts.every(Boolean) ? parts.map(Number) : null;
 }
 
 const indentOf = (line) => line.length - line.trimStart().length;
@@ -103,7 +108,9 @@ function dockerMajors(text) {
 }
 
 const nvmrc = nvmrcMajor(read('.nvmrc'));
-const floor = enginesFloorMajor(JSON.parse(read('package.json')).engines?.node);
+const manifest = JSON.parse(read('package.json'));
+const runtime = manifest.devEngines?.runtime;
+const supported = enginesMajors(runtime?.version);
 const workflows = readdirSync(join(root, WORKFLOWS))
   .filter((f) => /\.ya?ml$/.test(f))
   .sort()
@@ -113,9 +120,21 @@ test('.nvmrc holds a bare Node.js major version', () => {
   assert.ok(nvmrc, `.nvmrc must hold a major version such as 22, found "${read('.nvmrc').trim()}"`);
 });
 
-test('package.json engines.node is a ">=" floor', () => {
-  assert.ok(floor, 'engines.node in package.json must read ">=<major>[.<minor>]", e.g. ">=22.12"');
-  assert.ok(!nvmrc || nvmrc >= floor, `.nvmrc (${nvmrc}) is below the engines floor (${floor})`);
+test('package.json devEngines lists the majors to work with, .nvmrc among them', () => {
+  assert.ok(supported, 'devEngines.runtime.version in package.json must list one caret range per major, e.g. "^22.12.0 || ^24.0.0"');
+  assert.deepEqual([runtime.name, runtime.onFail], ['node', 'error'], 'devEngines.runtime must be { name: "node", onFail: "error" }: npm then stops on another Node.js');
+  assert.ok(!nvmrc || supported.includes(nvmrc), `.nvmrc (${nvmrc}) is not in devEngines (${supported.join(', ')})`);
+});
+
+test('package.json engines.node is the open floor of devEngines', () => {
+  const floor = /^>=(\d+(?:\.\d+){0,2})$/.exec(manifest.engines?.node ?? '')?.[1];
+  assert.ok(floor, 'engines.node must read ">=<version>", e.g. ">=22": it is published, and a list would warn applications on a newer Node.js');
+  const lowest = runtime.version.split('||')[0].trim().slice(1);
+  assert.ok(`${lowest}.`.startsWith(`${floor}.`), `engines.node (>=${floor}) and the first range of devEngines (^${lowest}) must start at the same version`);
+});
+
+test('.npmrc makes engines.node binding', () => {
+  assert.match(read('.npmrc'), /^engine-strict\s*=\s*true\s*$/m, '.npmrc must set engine-strict=true');
 });
 
 test('every setup-node step reads .nvmrc, except the gate matrix in validate.yml', () => {
@@ -141,13 +160,11 @@ test('every setup-node step reads .nvmrc, except the gate matrix in validate.yml
   assert.ok(matrixSteps > 0, `${MATRIX_WORKFLOW} has no setup-node step with \`node-version: ${MATRIX_VALUE}\``);
 });
 
-test('the gate matrix in validate.yml covers .nvmrc and the engines floor', () => {
+test('the gate matrix in validate.yml tests exactly the majors of devEngines', () => {
   const majors = matrixMajors(read(MATRIX_WORKFLOW));
   assert.ok(majors, `${MATRIX_WORKFLOW}: write the matrix on one line, \`node: ['22', '24']\` (bare majors)`);
   assert.ok(majors.includes(nvmrc), `${MATRIX_WORKFLOW}: the matrix (${majors.join(', ')}) lacks the .nvmrc major ${nvmrc}`);
-  assert.ok(majors.includes(floor), `${MATRIX_WORKFLOW}: the matrix (${majors.join(', ')}) lacks the engines floor's major ${floor}`);
-  const below = majors.filter((m) => m < floor);
-  assert.deepEqual(below, [], `${MATRIX_WORKFLOW}: the matrix tests majors below the engines floor (${floor})`);
+  assert.deepEqual([...majors].sort(), [...supported].sort(), `${MATRIX_WORKFLOW}: the matrix and devEngines in package.json must name the same majors`);
 });
 
 test('the dev container image uses the .nvmrc major', () => {
@@ -169,10 +186,11 @@ test('the readers accept the documented forms and reject others', () => {
   assert.equal(nvmrcMajor('24.11.0'), null);
   assert.equal(nvmrcMajor('lts/*'), null);
 
-  assert.equal(enginesFloorMajor('>=22.12'), 22);
-  assert.equal(enginesFloorMajor('>=24'), 24);
-  assert.equal(enginesFloorMajor('^22.12 || >=24'), null);
-  assert.equal(enginesFloorMajor(undefined), null);
+  assert.deepEqual(enginesMajors('^22.12.0 || ^24.0.0'), [22, 24]);
+  assert.deepEqual(enginesMajors('^24'), [24]);
+  assert.equal(enginesMajors('>=22.12'), null);
+  assert.equal(enginesMajors('^22.12 || >=24'), null);
+  assert.equal(enginesMajors(undefined), null);
 
   assert.deepEqual(matrixMajors("        node: ['22', '24']\n"), [22, 24]);
   assert.deepEqual(matrixMajors('        node: [22, "24"]  # comment\n'), [22, 24]);
