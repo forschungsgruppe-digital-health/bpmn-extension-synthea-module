@@ -338,24 +338,7 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
 .toolbar .live-status.has-warnings { background: #ef6c00; border-color: #ef6c00; }
 .toolbar .live-status.has-errors { background: #c62828; border-color: #c62828; }
 
-.synthea-converter-error:not(.djs-connection) .djs-visual > :nth-child(1) { stroke: #c62828 !important; stroke-width: 3px !important; stroke-dasharray: 7 4 !important; }
-.synthea-converter-warning:not(.djs-connection) .djs-visual > :nth-child(1) { stroke: #ef6c00 !important; stroke-width: 3px !important; stroke-dasharray: 7 4 !important; }
-.synthea-converter-error.djs-connection .djs-visual > path { stroke: #c62828 !important; }
-.synthea-converter-warning.djs-connection .djs-visual > path { stroke: #ef6c00 !important; }
-
-.synthea-issue-badge {
-  min-width: 24px;
-  height: 18px;
-  padding: 0 4px;
-  box-sizing: border-box;
-  border-radius: 9px;
-  color: #fff;
-  font: 600 11px/18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  text-align: center;
-  cursor: pointer;
-}
-.synthea-issue-badge.error { background: #c62828; }
-.synthea-issue-badge.warning { background: #ef6c00; }
+/* The markers and the "C" badge on the canvas: extension/src/converter-feedback.css (see main.js). */
 
 /* ---- Narrow screens: the file list becomes a toggle; the site links are dropped ---- */
 @media (max-width: 1000px) {

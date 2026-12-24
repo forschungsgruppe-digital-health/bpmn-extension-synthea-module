@@ -19,6 +19,8 @@
     "./model": "./extension/model/synthea.json",
     "./xsd": "./extension/model/synthea.xsd",
     "./converter": "./extension/src/converter/convert.mjs",
+    "./converter-feedback": "./extension/src/converter-feedback.js",
+    "./converter-feedback.css": "./extension/src/converter-feedback.css",
     "./lint": "./extension/lint/lint-config.js",
     "./package.json": "./package.json"
   },

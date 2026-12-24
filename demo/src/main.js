@@ -4,6 +4,7 @@ import 'bpmn-js/dist/assets/bpmn-js.css';
 import 'bpmn-js/dist/assets/bpmn-font/css/bpmn.css';
 import '@bpmn-io/properties-panel/dist/assets/properties-panel.css';
 import 'bpmn-js-bpmnlint/dist/assets/css/bpmn-js-bpmnlint.css';
+import '../../extension/src/converter-feedback.css';
 
 import BpmnModeler from 'bpmn-js/lib/Modeler';
 import {
@@ -14,12 +15,14 @@ import {
 import lintModule from 'bpmn-js-bpmnlint';
 
 import { initConverterPanel } from './converter-panel.js';
-import { initConverterResult } from './converter-result.js';
+import { initConverterStatus } from './converter-status.js';
 import { NEW_DIAGRAM_XML } from './new-diagram.js';
 import { showDecision } from './dmn-viewer.js';
 // The file the package ships as /lint: generated from .bpmnlintrc and the lint plugin by tools/pack-lint-config.mjs (npm run dev / build).
 import bpmnlintConfig from '../../extension/lint/lint-config.js';
 import syntheaModule from '../../extension/src/index.js';
+// The result of a conversion on the canvas (the package's /converter-feedback).
+import converterFeedbackModule from '../../extension/src/converter-feedback.js';
 import syntheaModdle from '../../extension/model/synthea.json';
 // src/diagnostics.js, or src/no-diagnostics.js without bpm-plus-diagnostics (vite.config.js).
 import { diagnosticsConfig, diagnosticsModules, mountFindingsList } from 'virtual:diagnostics';
@@ -36,6 +39,7 @@ const modeler = new BpmnModeler({
     BpmnPropertiesPanelModule,
     BpmnPropertiesProviderModule,
     syntheaModule,
+    converterFeedbackModule,
     lintModule,
     ...diagnosticsModules
   ],
@@ -592,7 +596,7 @@ if (import.meta.env.DEV) {
 }
 
 // The conversion runs only when asked for; its result stays on the canvas until the next change.
-const converterResult = initConverterResult({
+const converterResult = initConverterStatus({
   modeler,
   getCurrent: () => current,
   showMessages: () => converterPanel.show('messages')
