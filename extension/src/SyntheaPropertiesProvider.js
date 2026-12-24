@@ -250,8 +250,8 @@ function rememberToggles(injector) {
 export default function SyntheaMiniPropertiesProvider(propertiesPanel, injector) {
   rememberToggles(injector);
 
-  this.getGroups = function (element) {
-    return function (groups) {
+  this.getGroups = function(element) {
+    return function(groups) {
       const firstOwn = groups.length;
 
       // A documentation-only element stays in the diagram but gets no state: it has no other Synthea

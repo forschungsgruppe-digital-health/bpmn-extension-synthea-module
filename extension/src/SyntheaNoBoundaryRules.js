@@ -26,7 +26,7 @@ function shapesOf(context) {
  */
 export default function SyntheaNoBoundaryRules(eventBus) {
   ACTIONS.forEach((action) => {
-    eventBus.on(`commandStack.${action}.canExecute`, HIGH_PRIORITY, function (event) {
+    eventBus.on(`commandStack.${action}.canExecute`, HIGH_PRIORITY, function(event) {
       const context = event.context;
       if (isHost(context.target) && shapesOf(context).some(isEvent)) {
         return false;

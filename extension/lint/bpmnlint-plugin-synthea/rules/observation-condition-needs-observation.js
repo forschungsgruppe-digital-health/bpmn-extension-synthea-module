@@ -14,8 +14,8 @@ const { nearestReportableId, isSet } = require('../lib/values');
  * inside a MultiObservation or DiagnosticReport; a condition that names an attribute instead of a
  * code is not checked.
  */
-const OBSERVATION_STATES = [ 'Observation', 'MultiObservation', 'DiagnosticReport' ];
-const NIL = [ 'is nil', 'is not nil' ];
+const OBSERVATION_STATES = ['Observation', 'MultiObservation', 'DiagnosticReport'];
+const NIL = ['is nil', 'is not nil'];
 
 module.exports = function() {
 
@@ -27,7 +27,7 @@ module.exports = function() {
 
     const recorded = new Set();
     const conditions = [];
-    const stack = [ ...(node.rootElements || []) ];
+    const stack = [...(node.rootElements || [])];
 
     while (stack.length) {
       const el = stack.pop();
@@ -62,7 +62,7 @@ module.exports = function() {
         if (key === '$parent' || !value) {
           continue;
         }
-        (Array.isArray(value) ? value : [ value ]).forEach((child) => {
+        (Array.isArray(value) ? value : [value]).forEach((child) => {
           if (child && child.$type && !is(child, 'bpmn:Definitions') && child.$parent === obj) {
             walk(child);
           }

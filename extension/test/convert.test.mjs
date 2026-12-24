@@ -514,7 +514,7 @@ test('all real pathway files convert completely, even with --strict', async () =
     'examples/lung-cancer/bpmn/anemia-submodule.bpmn',
     'examples/lung-cancer/bpmn/lung-cancer-treatment-submodule.bpmn',
     'examples/lung-cancer/bpmn/symptom-check-submodule.bpmn',
-     'examples/lung-cancer/dmn/lung-cancer-probability.dmn', 'examples/lung-cancer/dmn/severe-anemia-probability.dmn', 'examples/lung-cancer/dmn/transfusion-needed.dmn'
+    'examples/lung-cancer/dmn/lung-cancer-probability.dmn', 'examples/lung-cancer/dmn/severe-anemia-probability.dmn', 'examples/lung-cancer/dmn/transfusion-needed.dmn'
   ];
   const { modules, diagnostics } = await convert(files.map((path) => ({ path, xml: readFileSync(path, 'utf8') })), { strict: true });
   assert.equal(diagnostics.errorCount, 0, diagnostics.format().join('\n'));
@@ -1015,7 +1015,7 @@ test('--fuse-gateways keeps every non-gateway state and what each one leads to',
   const files = [
     'examples/lung-cancer/bpmn/synthea-lung-cancer.bpmn', 'examples/lung-cancer/bpmn/anemia-submodule.bpmn', 'examples/lung-cancer/bpmn/lung-cancer-treatment-submodule.bpmn',
     'examples/lung-cancer/bpmn/symptom-check-submodule.bpmn',
-     'examples/lung-cancer/dmn/lung-cancer-probability.dmn', 'examples/lung-cancer/dmn/severe-anemia-probability.dmn', 'examples/lung-cancer/dmn/transfusion-needed.dmn'
+    'examples/lung-cancer/dmn/lung-cancer-probability.dmn', 'examples/lung-cancer/dmn/severe-anemia-probability.dmn', 'examples/lung-cancer/dmn/transfusion-needed.dmn'
   ];
   const inputs = files.map((path) => ({ path, xml: readFileSync(path, 'utf8') }));
   const a = await convert(inputs, { strict: true });

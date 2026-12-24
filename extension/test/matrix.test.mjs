@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { convert } from '../src/converter/convert.mjs';
-import { wrap, start, end, task, timer, call, flow, gateway, stateType, prob, cond, attrCond, enc, coding, SNOMED, LOINC, RXNORM } from './helpers.mjs';
+import { wrap, start, end, task, timer, call, flow, stateType, prob, cond, attrCond, enc, SNOMED, LOINC, RXNORM } from './helpers.mjs';
 
 const ext = (inner) => `<bpmn2:extensionElements>${inner}</bpmn2:extensionElements>`;
 const withCode = (type, system, code, extra = '') =>
