@@ -206,7 +206,7 @@ Cheap structural checks that run on every conversion:
 5. each state carries all required fields from a table derived from the wiki (§5) — missing ones are reported as *"unmodeled field"* notes (warning by default, error with `--strict`);
 6. `CallSubmodule` targets exist in the run.
 
-These are our own checks (a small required-fields table in `required-fields.mjs`), not a replacement for loading the module in Synthea.
+These are our own checks (the required fields of each state type in `extension/src/core/state-types.mjs`, checked by `required-fields.mjs`), not a replacement for loading the module in Synthea.
 
 ---
 

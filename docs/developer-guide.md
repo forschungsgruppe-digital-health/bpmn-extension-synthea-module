@@ -27,9 +27,11 @@ Without Node: `docker compose up` serves the modeler. The test data script and D
 | I want to … | Change | Then run |
 |---|---|---|
 | add a field or a type | `extension/model/synthea.json` | `npm run xsd:gen`, `npm run roundtrip` |
+| add a value to a fixed choice | the enumeration in `extension/model/synthea.json`; the panel reads it from there (`extension/src/core/enums.mjs`) | `npm run xsd:gen`, `npm run api:gen`, `npm run lint:pack` |
+| add a state type, or change what one needs | its entry in `extension/src/core/state-types.mjs` (elements, `synthea:` types, code systems, required fields, encounter); panel, converter and lint read it ([Updating Synthea](updating-synthea.md#one-entry-per-state-type)) | `npm test`, `npm run schema:gen`, `npm run lint:pack` |
 | show it in the panel | `extension/src/SyntheaPropertiesProvider.js` (`getGroups`, a `create…Group` function, an entry from `makeTextEntry` / `makeSelectEntry` / `makeCheckboxEntry`) | `npm run demo` |
 | add a lint rule | a file in `extension/lint/bpmnlint-plugin-synthea/rules/`, an entry in its `index.js` (in `rules` **and** `configs.all.rules`), a fixture in `examples/valid/` and `examples/invalid/` | `npm run lint:valid`, `npm run lint:invalid`, `npm run lint:pack` |
-| write the field into the JSON | `extension/src/converter/emit.mjs` (per state type), `required-fields.mjs`, a test in `extension/test/convert.test.mjs` | `npm test`, `npm run convert:check` |
+| write the field into the JSON | `extension/src/converter/emit.mjs` (per state type), `required` in `extension/src/core/state-types.mjs` if Synthea requires it, a test in `extension/test/convert.test.mjs` | `npm test`, `npm run convert:check` |
 | change how a BPMN element maps to a state | [Conversion Rules](implicit-rules.md), `extension/src/converter/resolve.mjs`, `transitions.mjs` | `npm test` |
 | support another DMN construct | `extension/src/converter/dmn.mjs`, [Conversion Rules](implicit-rules.md#decision-tables-dmn) | `npm test` |
 | offer another example in the demo | the `.bpmn` file in `examples/lung-cancer/bpmn/` (the **Examples** menu lists every file there), its menu name in `EXAMPLE_LABELS` in `demo/src/main.js` | `npm run demo` |

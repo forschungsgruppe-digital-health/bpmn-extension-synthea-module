@@ -1,6 +1,9 @@
 const { is } = require('../lib/utils');
+const { referencing } = require('../lib/state-types');
 
-const VALID_STATE_TYPES = ['ConditionEnd', 'AllergyEnd', 'MedicationEnd', 'CarePlanEnd', 'DeviceEnd', 'Death'];
+// ConditionEnd, AllergyEnd, MedicationEnd, CarePlanEnd, DeviceEnd and Death
+// (extension/src/core/state-types.mjs: the state types that read ReferencedByAttributeConfig)
+const VALID_STATE_TYPES = referencing();
 
 /**
  * SYN-33 — ReferencedByAttributeConfig.attribute is only meaningful on

@@ -1,5 +1,6 @@
 const { is, getStateType } = require('../lib/utils');
 const { nearestReportableId, isSet } = require('../lib/values');
+const { withCodeSystem } = require('../lib/state-types');
 
 /**
  * SYN-43 — observation-condition-needs-observation.
@@ -14,7 +15,9 @@ const { nearestReportableId, isSet } = require('../lib/values');
  * inside a MultiObservation or DiagnosticReport; a condition that names an attribute instead of a
  * code is not checked.
  */
-const OBSERVATION_STATES = ['Observation', 'MultiObservation', 'DiagnosticReport'];
+// Observation, MultiObservation and DiagnosticReport: the states with a LOINC code
+// (extension/src/core/state-types.mjs, `codeSystems`)
+const OBSERVATION_STATES = withCodeSystem('LOINC');
 const NIL = ['is nil', 'is not nil'];
 
 module.exports = function() {

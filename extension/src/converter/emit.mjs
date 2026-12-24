@@ -4,6 +4,10 @@
 import { first } from './ir.mjs';
 import { conditionToGmf, typedValue, num } from './conditions.mjs';
 import { codesForState, systemName } from './codes.mjs';
+import * as stateTypes from '../core/state-types.mjs';
+
+const { END_STATES } = stateTypes;
+const TARGETS_ENCOUNTER = stateTypes.targetingEncounter();
 
 const compact = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 
@@ -49,7 +53,7 @@ function upstream(node, module, onsetType) {
 // Ends the entity an earlier state started. In order of preference: the attribute
 // the start state assigned (referencedByAttributeConfig), the code, the single
 // matching start state found upstream.
-const endState = (onsetType, pairField) => (node, ctx) => {
+const endState = (type, { start: onsetType, field: pairField } = END_STATES[type]) => (node, ctx) => {
   const referenced = first(node.ext, 'synthea:ReferencedByAttributeConfig')?.attribute;
   if (referenced) {
     warnCodeNotUsed(node, ctx);
@@ -330,11 +334,11 @@ const EMITTERS = {
 
   // Start states: code + optional assign_to_attribute; target_encounter on
   // ConditionOnset/AllergyOnset is resolved against the synthesized encounters.
-  ConditionOnset: onsetEmitter(true),
+  ConditionOnset: onsetEmitter(),
   // allergy_type and category come from synthea:AllergyConfig (Synthea requires both); each
   // synthea:AllergyReaction becomes one entry of `reactions` with the probabilities of its severities.
   AllergyOnset(node, ctx) {
-    const fields = onsetEmitter(true)(node, ctx);
+    const fields = onsetEmitter()(node, ctx);
     if (!fields) return fields;
     const config = first(node.ext, 'synthea:AllergyConfig');
     const reactions = readReactions(node, ctx);
@@ -350,7 +354,7 @@ const EMITTERS = {
   // more often (seen: 1252 instead of 889 in a run of 20 patients; the wiki says it also reissues the
   // prescription, which was not seen). prescription: dosage, duration, refills and instructions (all optional).
   MedicationOrder(node, ctx) {
-    const fields = onsetEmitter(false)(node, ctx);
+    const fields = onsetEmitter()(node, ctx);
     if (!fields) return fields;
     const config = first(node.ext, 'synthea:MedicationConfig');
     const prescription = readPrescription(node, ctx);
@@ -364,7 +368,7 @@ const EMITTERS = {
   },
   // activities: SNOMED codes that describe the care plan (the code system is fixed).
   CarePlanStart(node, ctx) {
-    const fields = onsetEmitter(false)(node, ctx);
+    const fields = onsetEmitter()(node, ctx);
     if (!fields) return fields;
     const activities = (node.ext['synthea:CarePlanActivity'] ?? []).map((a) =>
       a.code && a.codeDisplay
@@ -474,11 +478,8 @@ const EMITTERS = {
     return supplies.length ? { supplies } : {};
   },
 
-  ConditionEnd: endState('ConditionOnset', 'condition_onset'),
-  AllergyEnd: endState('AllergyOnset', 'allergy_onset'),
-  MedicationEnd: endState('MedicationOrder', 'medication_order'),
-  CarePlanEnd: endState('CarePlanStart', 'careplan'),
-  DeviceEnd: endState('Device', 'device'),
+  // Each end state ends the start state core/state-types.mjs names for it (`endOf`).
+  ...Object.fromEntries(Object.keys(END_STATES).map((type) => [type, endState(type)])),
 
   // The cause of death is optional in Synthea: attribute, else code, else none.
   // A time span (valueConfig) schedules the death in the future; the module goes on.
@@ -508,15 +509,16 @@ function imagingSeries(s, ctx) {
   });
 }
 
-// `target_encounter` (ConditionOnset/AllergyOnset only): the modeler writes the
-// encounterId of the group; here it becomes the name of that group's Encounter
-// state. Only well-defined when the group has exactly one (decision 3).
-function onsetEmitter(allowsTarget) {
+// `target_encounter` (only the state types core/state-types.mjs marks with `targetEncounter`:
+// ConditionOnset and AllergyOnset): the modeler writes the encounterId of the group; here it
+// becomes the name of that group's Encounter state. Only well-defined when the group has exactly
+// one (decision 3).
+function onsetEmitter() {
   return (node, ctx) => {
     const fields = { ...codesField(node, ctx), ...assignTo(node) };
     const target = first(node.ext, 'synthea:EncounterReference')?.targetEncounter;
     if (!target) return fields;
-    if (!allowsTarget) {
+    if (!TARGETS_ENCOUNTER.includes(node.stateType)) {
       return ctx.report('TARGET_ENCOUNTER_UNSUPPORTED', `${node.stateType} has no target_encounter in Synthea; remove synthea:encounterReference.`);
     }
     const states = ctx.module.encounters?.get(target) ?? [];
@@ -533,31 +535,13 @@ function onsetEmitter(allowsTarget) {
   };
 }
 
-const ASSIGNING = ['ConditionOnset', 'AllergyOnset', 'MedicationOrder', 'CarePlanStart', 'Device'];
-/** The state types that read each configuration; on any other state it is ignored (and said so). */
-export const CONFIG_READ_BY = {
-  'synthea:GuardConfig': ['Guard'],
-  'synthea:DelayConfig': ['Delay'],
-  'synthea:SubmoduleConfig': ['CallSubmodule'],
-  'synthea:CounterConfig': ['Counter'],
-  'synthea:SetAttributeConfig': ['SetAttribute'],
-  'synthea:AssignToAttributeConfig': ASSIGNING,
-  'synthea:ReferencedByAttributeConfig': ['ConditionEnd', 'AllergyEnd', 'MedicationEnd', 'CarePlanEnd', 'DeviceEnd', 'Death'],
-  'synthea:SymptomConfig': ['Symptom'],
-  'synthea:ObservationConfig': ['Observation', 'MultiObservation'],
-  'synthea:ValueConfig': ['Observation', 'Symptom', 'Death', 'Procedure', 'VitalSign'],
-  'synthea:VitalSignConfig': ['VitalSign'],
-  'synthea:MedicationConfig': ['MedicationOrder'],
-  'synthea:PrescriptionConfig': ['MedicationOrder'],
-  'synthea:PrescriptionInstruction': ['MedicationOrder'],
-  'synthea:VaccineConfig': ['Vaccine'],
-  'synthea:SupplyItem': ['SupplyList'],
-  'synthea:AllergyConfig': ['AllergyOnset'],
-  'synthea:AllergyReaction': ['AllergyOnset'],
-  'synthea:CarePlanActivity': ['CarePlanStart'],
-  'synthea:ImagingStudySeries': ['ImagingStudy'],
-  'synthea:ReportObservation': ['DiagnosticReport', 'MultiObservation']
-};
+/**
+ * The state types that read each configuration; on any other state it is ignored (and said so).
+ * The list is in extension/src/core/state-types.mjs (`configs`).
+ *
+ * @type {Readonly<Record<string, string[]>>}
+ */
+export const CONFIG_READ_BY = stateTypes.CONFIG_READ_BY;
 
 /**
  * Stage 5: turns one IR node into its GMF state object, without the transition (transitions.mjs adds
