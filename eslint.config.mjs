@@ -78,7 +78,7 @@ export default [
   // there (npm run test:consumer).
   {
     files: [ 'examples/consumer/src/**' ],
-    rules: { 'import-x/no-unresolved': [ 'error', { ignore: [ '^bpmn-js-synthea-extension(/|$)' ] } ] }
+    rules: { 'import-x/no-unresolved': [ 'error', { ignore: [ '^@forschungsgruppe-digital-health/bpmn-extension-synthea-module(/|$)' ] } ] }
   },
 
   // bpmnlint and its resolver are CommonJS without an export map; these files load them with

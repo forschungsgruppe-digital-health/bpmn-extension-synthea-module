@@ -7,10 +7,13 @@ const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const errors = [];
 
 // Naming: bpmn-js-* for modules, bpmnlint-plugin-* for lint plugins
-// (scoped names like @org/bpmn-js-foo are allowed).
+// (scoped names like @org/bpmn-js-foo are allowed), or any name in the scope of
+// the repository's owner, as GitHub Packages requires.
 const NAME_RE = /^(@[^/]+\/)?(bpmn-js-|bpmnlint-plugin-)/;
-if (!NAME_RE.test(pkg.name || '')) {
-  errors.push(`name "${pkg.name}" should start with "bpmn-js-" or "bpmnlint-plugin-"`);
+const repositoryUrl = typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url || '';
+const owner = /github\.com[/:]([^/]+)\//.exec(repositoryUrl)?.[1];
+if (!NAME_RE.test(pkg.name || '') && !(owner && (pkg.name || '').startsWith(`@${owner}/`))) {
+  errors.push(`name "${pkg.name}" should start with "bpmn-js-" or "bpmnlint-plugin-", or be in the scope of the repository owner`);
 }
 
 if (!pkg.license) {

@@ -64,7 +64,7 @@ Because of the first two rows, the diagram shows less than the module does. Put 
 ## 5. Working on the Code
 
 - **Node.js for the site.** `npm run site` and `npm run check:pages` need Node.js 22.23.4 or newer; on an older 22 release npm stops with `EBADENGINE`. The other commands are not affected by this.
-- **Not on npm.** Use the package as a file dependency ([Extension API](extension-api.md)).
+- **Not on a registry yet.** Until a version is published, use the package as a file dependency ([Extension API](extension-api.md)).
 - **Bundled lint rules.** The package ships the rules as one generated file for the browser. After a change to a rule, the converter or the descriptor, run `npm run lint:pack` and commit the result; a test fails when it is stale.
 - **Generated files.** The XSD, the type reference, the module schema and part of [Updating Synthea](updating-synthea.md) are generated; `validate` fails when they are stale.
 - **Docker.** A container made before a dependency change needs `docker compose up --build --renew-anon-volumes`.

@@ -1,7 +1,7 @@
 {
   "name": "Anemia Submodule",
   "remarks": [
-    "Converted from BPMN by bpmn-js-synthea-extension; built against Synthea v4.0.0."
+    "Converted from BPMN by @forschungsgruppe-digital-health/bpmn-extension-synthea-module; built against Synthea v4.0.0."
   ],
   "states": {
     "Initial": {

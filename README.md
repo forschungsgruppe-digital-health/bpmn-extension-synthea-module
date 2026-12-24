@@ -123,9 +123,11 @@ know the extension keep the model unchanged:
 ```
 
 A larger example, and how to register the extension in your own bpmn-js modeler or read the data in
-Node, is in [docs/extension-api.md](docs/extension-api.md). The package is not on npm; use it as a file
-dependency (`"bpmn-js-synthea-extension": "file:../bpmn-extension-synthea-module"`), as
-[`examples/consumer/`](examples/consumer/) does.
+Node, is in [docs/extension-api.md](docs/extension-api.md). The package is
+`@forschungsgruppe-digital-health/bpmn-extension-synthea-module`. No version of it is on a registry yet; until
+the first one is, use it as a file dependency
+(`"@forschungsgruppe-digital-health/bpmn-extension-synthea-module": "file:../bpmn-extension-synthea-module"`),
+as [`examples/consumer/`](examples/consumer/) does.
 
 ## From BPMN to Synthea
 

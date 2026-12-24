@@ -17,7 +17,7 @@ test('linear flow: Initial -> SetAttribute -> Terminal', async () => {
   assert.equal(diagnostics.errorCount, 0);
   assert.deepEqual(module.json, {
     name: 'Test Module',
-    remarks: [`Converted from BPMN by bpmn-js-synthea-extension; built against Synthea ${syntheaVersion}.`],
+    remarks: [`Converted from BPMN by @forschungsgruppe-digital-health/bpmn-extension-synthea-module; built against Synthea ${syntheaVersion}.`],
     states: {
       Initial: { type: 'Initial', direct_transition: 'Set smoker' },
       'Set smoker': { type: 'SetAttribute', attribute: 'smoker', value: true, direct_transition: 'Terminal' },

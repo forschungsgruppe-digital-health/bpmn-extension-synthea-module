@@ -22,7 +22,7 @@ into Synthea modules. The parts:
   (`SyntheaLabelBreaks.js`, display only), and the switch "Show text annotations" in the panel of
   the process, which hides the annotations on the canvas (`SyntheaAnnotationVisibility.js`, display only). Try it with the [`demo/`](../demo/) modeler (`npm run demo`).
 - `src/converter/` — the converter from BPMN to Synthea modules (`convert.mjs`, exported as
-  `bpmn-js-synthea-extension/converter`) and its command line `bpmn2gmf` (`cli.mjs`). See
+  `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter`) and its command line `bpmn2gmf` (`cli.mjs`). See
   [`docs/converter-overview.md`](../docs/converter-overview.md).
 - `test/` — the tests (`npm test`): converter, lint rules, properties panel, and the golden files of
   the lung cancer pathway in [`../examples/lung-cancer/`](../examples/lung-cancer/README.md).

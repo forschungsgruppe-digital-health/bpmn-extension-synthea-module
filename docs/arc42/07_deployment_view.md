@@ -66,7 +66,7 @@ Deployment branches*, admin only) would let `pages-build` deploy directly and re
 | Documentation site | GitHub Pages, root `/` | `docs-site/` (Starlight) with the guides copied from `docs/` |
 | Modeler | GitHub Pages, `/modeler/` | `demo/` built by Vite, with the extension, the bundled lint configuration and the converter |
 | Converter result | GitHub Pages, `/modules/` | `tools/build-converter-site.mjs` converts `examples/lung-cancer/` and lists each module as JSON, with the report |
-| Package | git tag / tarball | Not on npm (`"private": true`). Consumers install it from git or as a file dependency; `npm run test:consumer` proves that this works. |
+| Package | git tag / tarball | No version is on a registry yet. Until then consumers install it from git or as a file dependency; `npm run test:consumer` proves that this works. |
 | Release | GitHub Releases | Tag `v‹version›` and the generated `CHANGELOG.md` |
 
 ## Release

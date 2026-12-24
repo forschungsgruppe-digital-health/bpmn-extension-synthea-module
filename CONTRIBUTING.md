@@ -181,10 +181,10 @@ release PR only after its own checks have passed.
 After merging a release PR, run the checks again and update `docs/status.md` (date, version,
 checked commit, open points) in a `docs:` commit. It belongs to the open issue "Project Status and Handover".
 
-The package is **not published to npm** (`"private": true` in `package.json`; the
-release workflow has no publish step). A release is a tag and a GitHub Release with the
-generated `CHANGELOG.md`. Consumers install it from git or as a file dependency
-(`npm run test:consumer` packs and installs it; `private` does not block that).
+The package `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` is **not on a registry
+yet**: the release workflow has no publish step. A release is a tag and a GitHub Release with the
+generated `CHANGELOG.md`. Until a version is published, consumers install the package from git or
+as a file dependency (`npm run test:consumer` packs and installs it).
 
 Never hand-edit the version in `package.json` or the manifest — let Release
 Please own it.

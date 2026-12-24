@@ -22,7 +22,7 @@ try {
 
   const pkgPath = join(app, 'package.json');
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
-  pkg.dependencies['bpmn-js-synthea-extension'] = `file:../${tarball}`;
+  pkg.dependencies['@forschungsgruppe-digital-health/bpmn-extension-synthea-module'] = `file:../${tarball}`;
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
 
   run('npm', ['install', '--no-audit', '--no-fund'], app);

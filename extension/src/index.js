@@ -4,7 +4,7 @@
  * `Initial` default of start events, the modeling rule that forbids boundary events, the lint and
  * converter messages in the panel (SyntheaDiagnostics) and line breaks after underscores in the
  * drawn names (SyntheaLabelBreaks) and the switch that hides the text annotations
- * (SyntheaAnnotationVisibility)). The moddle descriptor is a separate entry point (`bpmn-js-synthea-extension/model`).
+ * (SyntheaAnnotationVisibility)). The moddle descriptor is a separate entry point (`@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model`).
  */
 import SyntheaPropertiesProvider from './SyntheaPropertiesProvider.js';
 import SyntheaReplaceMenuFilter from './SyntheaReplaceMenuFilter.js';

@@ -6,18 +6,18 @@ How to use the `synthea:` extension in your own project: register it in bpmn-js,
 
 ## What the Package Provides
 
-The package is `bpmn-js-synthea-extension`. Its entry points (the `exports` in `package.json`):
+The package is `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`. Its entry points (the `exports` in `package.json`):
 
 | Import | What it is |
 |---|---|
-| `bpmn-js-synthea-extension` | The bpmn-js editor module (properties panel groups, replace menu and palette filter, `Initial` default for start events, modeling rules, the lint and converter messages in the panel, line breaks after underscores in the drawn names, a switch that hides the text annotations). Goes into `additionalModules`. |
-| `bpmn-js-synthea-extension/model` | The moddle descriptor (`extension/model/synthea.json`). Goes into `moddleExtensions` under the key `synthea`. |
-| `bpmn-js-synthea-extension/xsd` | The XML schema for the structure of the extension data (`extension/model/synthea.xsd`). |
-| `bpmn-js-synthea-extension/lint` | The lint rules as a ready configuration for `bpmn-js-bpmnlint`, including the converter's own checks. |
-| `bpmn-js-synthea-extension/converter` | The converter as a function (`extension/src/converter/convert.mjs`). The command line is the binary `bpmn2gmf`. |
-| `bpmn-js-synthea-extension/converter-feedback` | A second bpmn-js module, optional: shows the result of a conversion on the canvas (see [The Result of a Conversion on the Canvas](#the-result-of-a-conversion-on-the-canvas)). Its styles are `bpmn-js-synthea-extension/converter-feedback.css`. |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` | The bpmn-js editor module (properties panel groups, replace menu and palette filter, `Initial` default for start events, modeling rules, the lint and converter messages in the panel, line breaks after underscores in the drawn names, a switch that hides the text annotations). Goes into `additionalModules`. |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model` | The moddle descriptor (`extension/model/synthea.json`). Goes into `moddleExtensions` under the key `synthea`. |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/xsd` | The XML schema for the structure of the extension data (`extension/model/synthea.xsd`). |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/lint` | The lint rules as a ready configuration for `bpmn-js-bpmnlint`, including the converter's own checks. |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter` | The converter as a function (`extension/src/converter/convert.mjs`). The command line is the binary `bpmn2gmf`. |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback` | A second bpmn-js module, optional: shows the result of a conversion on the canvas (see [The Result of a Conversion on the Canvas](#the-result-of-a-conversion-on-the-canvas)). Its styles are `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback.css`. |
 
-The package is not on npm yet. Use it as a file dependency (`"bpmn-js-synthea-extension": "file:../.."`, see [examples/consumer](../examples/consumer/)) or install a tarball made with `npm pack`. CI checks both (`npm run test:consumer`).
+No version of the package is on a registry yet. Until the first one is, use it as a file dependency (`"@forschungsgruppe-digital-health/bpmn-extension-synthea-module": "file:../.."`, see [examples/consumer](../examples/consumer/)) or install a tarball made with `npm pack`. CI checks both (`npm run test:consumer`).
 
 ## Register It in bpmn-js
 
@@ -40,16 +40,16 @@ import {
 import lintModule from 'bpmn-js-bpmnlint';
 
 // Optional: the lint rules, live. Needs the package bpmn-js-bpmnlint.
-import lintConfig from 'bpmn-js-synthea-extension/lint';
+import lintConfig from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/lint';
 
-// Both entries resolve through the "exports" of bpmn-js-synthea-extension.
-import syntheaModule from 'bpmn-js-synthea-extension';
-import syntheaModdle from 'bpmn-js-synthea-extension/model';
+// Both entries resolve through the "exports" of @forschungsgruppe-digital-health/bpmn-extension-synthea-module.
+import syntheaModule from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module';
+import syntheaModdle from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model';
 
 // Optional: the result of a conversion on the canvas, with the converter itself.
-import 'bpmn-js-synthea-extension/converter-feedback.css';
-import converterFeedbackModule from 'bpmn-js-synthea-extension/converter-feedback';
-import { convert, fileBaseFor } from 'bpmn-js-synthea-extension/converter';
+import '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback.css';
+import converterFeedbackModule from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback';
+import { convert, fileBaseFor } from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter';
 
 const modeler = new BpmnModeler({
   container: '#canvas',
@@ -79,7 +79,7 @@ The moddle descriptor works with `bpmn-moddle` in Node, without bpmn-js:
 // tested in extension/test/extension-api-doc.test.mjs
 import { readFileSync } from 'node:fs';
 import { BpmnModdle } from 'bpmn-moddle';
-import syntheaDescriptor from 'bpmn-js-synthea-extension/model' with { type: 'json' };
+import syntheaDescriptor from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model' with { type: 'json' };
 
 const moddle = new BpmnModdle({ synthea: syntheaDescriptor });
 const { rootElement } = await moddle.fromXML(readFileSync('diagram.bpmn', 'utf8'));
@@ -94,11 +94,11 @@ for (const element of rootElement.rootElements[0].flowElements) {
 
 The module shows in the panel what the lint and the converter found on the selected element: all of it in a list **Problems** at the top of the group "Synthea" (red for an error, orange for a warning), and the message again under the field to change, where it clearly belongs to one field (a missing code under **Code**, a duplicate name under **Name**). It uses the panel's own mechanism for this (`propertiesPanel.setDiagnostics`), so the panel also marks the group. This needs a version of `@bpmn-io/properties-panel` that has that event (tested with 3.56 and 3.60).
 
-- **Lint:** taken over by itself when the host registers `bpmn-js-bpmnlint` (its event `linting.completed`). The package ships the rules as `bpmn-js-synthea-extension/lint` (see above); without `bpmn-js-bpmnlint` the panel still checks the values in the fields.
+- **Lint:** taken over by itself when the host registers `bpmn-js-bpmnlint` (its event `linting.completed`). The package ships the rules as `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/lint` (see above); without `bpmn-js-bpmnlint` the panel still checks the values in the fields.
 - **Converter:** the host hands over the messages of a conversion. They are dropped at the next change of the diagram:
 
 ```js
-import { convert } from 'bpmn-js-synthea-extension/converter';
+import { convert } from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter';
 
 const { xml } = await modeler.saveXML();
 const { diagnostics } = await convert([{ path: 'diagram.bpmn', xml }]);
@@ -111,12 +111,12 @@ Which message goes under which field is the table `FIELD` in `extension/src/Synt
 
 ## The Result of a Conversion on the Canvas
 
-The module `bpmn-js-synthea-extension/converter-feedback` marks the elements the converter has an error or a warning for: a dashed outline and a "C" badge with the number of messages (red for an error, orange for a warning, the messages on hover). It is not part of the main module, because the host decides when a conversion runs. Register it next to the main module, import its styles, and hand over the result of `convert`:
+The module `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback` marks the elements the converter has an error or a warning for: a dashed outline and a "C" badge with the number of messages (red for an error, orange for a warning, the messages on hover). It is not part of the main module, because the host decides when a conversion runs. Register it next to the main module, import its styles, and hand over the result of `convert`:
 
 ```js
-import 'bpmn-js-synthea-extension/converter-feedback.css';
-import converterFeedbackModule from 'bpmn-js-synthea-extension/converter-feedback';
-import { convert, fileBaseFor } from 'bpmn-js-synthea-extension/converter';
+import '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback.css';
+import converterFeedbackModule from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback';
+import { convert, fileBaseFor } from '@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter';
 
 // new BpmnModeler({ additionalModules: [..., syntheaModule, converterFeedbackModule] })
 

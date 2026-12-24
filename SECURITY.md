@@ -21,7 +21,7 @@ will be revised when `1.0.0` is released.
 
 In scope:
 
-- The package `bpmn-js-synthea-extension`: the moddle descriptor and the generated XSD, the bpmn-js
+- The package `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`: the moddle descriptor and the generated XSD, the bpmn-js
   modules, the bundled lint configuration and the converter with its command line `bpmn2gmf`.
 - The modeler in `demo/` and the documentation site on GitHub Pages.
 - The workflows under `.github/workflows/`, the dev container, the Docker setup and the scripts in

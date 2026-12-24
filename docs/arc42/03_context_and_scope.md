@@ -68,8 +68,8 @@ does it only for tests and test data (see [chapter 7](07_deployment_view.md)).
 - **Executing BPMN:** the diagrams are not run by a process engine; Synthea runs the converted
   module.
 - **Real patient data:** the project works with synthetic data only.
-- **Publishing to npm:** the package is private and installed from git or as a file
-  ([chapter 7](07_deployment_view.md)).
+- **A registry, for now:** no version of the package is published yet; it is installed from git
+  or as a file ([chapter 7](07_deployment_view.md)).
 
 ## External Interfaces
 
