@@ -42,6 +42,6 @@ export default function SyntheaPaletteFilter(palette) {
 
 SyntheaPaletteFilter.$inject = ['palette'];
 
-SyntheaPaletteFilter.prototype.getPaletteEntries = function () {
+SyntheaPaletteFilter.prototype.getPaletteEntries = function() {
   return (entries) => withoutEntries(entries, UNSUPPORTED_PALETTE_ENTRIES);
 };

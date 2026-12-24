@@ -18,7 +18,7 @@ const { nearestReportableId, isSet } = require('../lib/values');
 const { patterns } = require('../../../model/synthea.values.json');
 
 const SYSTEMS = Object.fromEntries(
-  Object.entries(patterns.codeSystems).map(([ uri, { name, pattern, shape } ]) => [ uri, { name, pattern: new RegExp(pattern), shape } ])
+  Object.entries(patterns.codeSystems).map(([uri, { name, pattern, shape }]) => [uri, { name, pattern: new RegExp(pattern), shape }])
 );
 const MODALITY = patterns.dicomModality;
 const SOP_CLASS = patterns.sopClass;

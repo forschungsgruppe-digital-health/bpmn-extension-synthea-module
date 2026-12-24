@@ -61,8 +61,8 @@ export default function SyntheaReplaceMenuFilter(popupMenu) {
 
 SyntheaReplaceMenuFilter.$inject = ['popupMenu'];
 
-SyntheaReplaceMenuFilter.prototype.getPopupMenuEntries = function () {
-  return function (entries) {
+SyntheaReplaceMenuFilter.prototype.getPopupMenuEntries = function() {
+  return function(entries) {
     for (const id of UNSUPPORTED_ENTRIES) {
       delete entries[id];
     }
@@ -71,8 +71,8 @@ SyntheaReplaceMenuFilter.prototype.getPopupMenuEntries = function () {
   };
 };
 
-SyntheaReplaceMenuFilter.prototype.getPopupMenuHeaderEntries = function () {
-  return function (entries) {
+SyntheaReplaceMenuFilter.prototype.getPopupMenuHeaderEntries = function() {
+  return function(entries) {
     for (const id of UNSUPPORTED_HEADER_ENTRIES) {
       delete entries[id];
     }

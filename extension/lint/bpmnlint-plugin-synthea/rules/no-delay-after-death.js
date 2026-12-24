@@ -31,13 +31,13 @@ module.exports = function() {
 
     for (const el of elements) {
       if (is(el, 'bpmn:SequenceFlow') && el.sourceRef && el.targetRef) {
-        outgoing.set(el.sourceRef.id, [ ...(outgoing.get(el.sourceRef.id) || []), el.targetRef ]);
+        outgoing.set(el.sourceRef.id, [...(outgoing.get(el.sourceRef.id) || []), el.targetRef]);
       }
     }
 
     for (const death of elements.filter((el) => getStateType(el) === 'Death')) {
-      const seen = new Set([ death.id ]);
-      const queue = [ ...(outgoing.get(death.id) || []) ];
+      const seen = new Set([death.id]);
+      const queue = [...(outgoing.get(death.id) || [])];
 
       while (queue.length) {
         const next = queue.shift();

@@ -249,7 +249,7 @@ export function synthesizeEncounters(module, diag) {
     }
     // keep only the tail states from which a state that uses the open encounter is still reachable through the tail
     const keep = new Set([...group.tail].filter(usesEncounter));
-    for (let grew = true; grew; ) {
+    for (let grew = true; grew;) {
       grew = false;
       for (const n of group.tail) {
         if (!keep.has(n) && successors(n).some((m) => keep.has(m))) {

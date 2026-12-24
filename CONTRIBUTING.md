@@ -30,6 +30,8 @@ engine run (`synthea:smoke`) run on their own. The commands you will use most:
 | `npm run xsd:gen` / `xsd:ext` | regenerate the extension XSD after a change to the descriptor; validate the examples and `examples/lung-cancer/` against BPMN core + that XSD (both checked in `validate`) |
 | `npm run api:gen` | regenerate `docs/extension-api-types.md` after a change to the descriptor (checked in `validate`) |
 | `npm run jsdoc:check` | every source file and exported symbol in `extension/src/` has JSDoc |
+| `npm run lint:js` | ESLint over the JavaScript of the repository (`eslint.config.mjs`, the rules of bpmn.io): no unused import or variable, no undefined name, every import resolves, one formatting. `npm run lint:js -- --fix` corrects the formatting |
+| `npm run types:check` | the JSDoc types in `extension/src/` fit the code (`tsc` with `checkJs`, `tsconfig.json`); nothing is compiled |
 | `npm run conventions` | `package.json` follows the bpmn.io conventions (name, `type: module`, `bpmn-js` only as a peer dependency) |
 | `npm run versions` | every file that carries the release version agrees with `.release-please-manifest.json`; it only reads |
 | `npm test` | all tests: `extension/test/` (converter, lint rules, panel, golden files) and `tools/test/` (repository setup and tools; `npm run test:tools` runs only these) |

@@ -123,6 +123,7 @@ function reportObservation(o, ctx, index) {
     return ctx.report('REPORT_OBSERVATION_VALUE', `${at} needs exactly one of: a value (exact or range), a coded value, or a vitalSign.`);
   }
 
+  /** @type {Record<string, any>} */
   const out = { category: o.category, ...(vital ? { vital_sign: o.vitalSign } : {}), codes: [{ system: 'LOINC', code: o.code, display: o.codeDisplay }], unit: o.unit };
   if (numeric) {
     const low = num(o.value);

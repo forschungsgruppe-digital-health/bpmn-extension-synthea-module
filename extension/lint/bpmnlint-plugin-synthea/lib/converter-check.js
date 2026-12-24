@@ -81,7 +81,7 @@ function reportAll(level) {
 
 // Is there a flow element, sequence flow or process with this id?
 function exists(definitions, id) {
-  const stack = [ ...(definitions.rootElements || []) ];
+  const stack = [...(definitions.rootElements || [])];
 
   while (stack.length) {
     const el = stack.pop();

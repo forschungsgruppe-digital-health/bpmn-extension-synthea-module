@@ -156,6 +156,7 @@ export function fieldOf(message, element) {
  * @returns {Object<string, {severity: string, message: string}[]>} diagnostics keyed by entry id
  */
 export function toPanelDiagnostics(messages, element) {
+  /** @type {Object<string, {severity: string, message: string}[]>} */
   const diagnostics = {};
   const sorted = [...messages].sort((a, b) => RANK[b.severity] - RANK[a.severity]);
   for (const m of sorted) {
