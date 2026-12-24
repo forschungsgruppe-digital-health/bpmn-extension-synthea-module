@@ -187,6 +187,26 @@ generated `CHANGELOG.md`. Consumers install it from git or as a file dependency
 Never hand-edit the version in `package.json` or the manifest — let Release
 Please own it.
 
+### Before Release 1.0.0
+
+From `1.0.0` on, a change to any of this breaks the projects that use the package and needs a major
+version. So check it first:
+
+- [ ] **Every import path in [The Extension API](docs/extension-api.md#what-the-package-provides)
+      works in an application.** `npm run test:consumer` packs the package, installs it into a copy
+      of `examples/consumer`, builds that app and runs `bpmn2gmf`. The example does not import every
+      entry, so compare `exports` in `package.json` with that table by hand.
+- [ ] **The lowest version of every peer range works.** No check does this. Install the packed
+      package in an empty project with the lowest versions of `peerDependencies`, and try it there.
+      Raise a range that does not hold.
+- [ ] **Every export, option, event and service name is documented or removed.** By hand: what is
+      not documented is still public once somebody uses it.
+- [ ] **One user action is one undo step, and what a user adds can be removed.** By hand, in
+      `npm run demo`: no test runs the properties panel in a modeler.
+- [ ] **The data format is final:** prefix, namespace URI, types, attributes and defaults. Diagrams
+      keep them for good. See
+      [Changing the Data Format After a Release](docs/concepts.md#changing-the-data-format-after-a-release).
+
 ### Release Setup and Known Limits
 
 - **Branch:** Release Please runs on a push to `dev` (`.github/workflows/release-please.yml`)

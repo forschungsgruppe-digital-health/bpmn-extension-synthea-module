@@ -7,7 +7,10 @@ into Synthea modules. The parts:
   the BPMN XML. This is the core and the single source of truth. `synthea.values.json` holds the fixed
   value lists the Synthea wiki gives (time units, operators, gender, race). `synthea.xsd` is
   *generated* from both by `npm run xsd:gen`, for XSD-native validation of structure and fixed
-  choices — never hand-edit it.
+  choices — never hand-edit it. The descriptor is released: a new child element, a new type, a
+  renamed or removed type or property and another default are unsafe for diagrams and installations
+  that exist, see
+  [Changing the Data Format After a Release](../docs/concepts.md#changing-the-data-format-after-a-release).
 - `lint/bpmnlint-plugin-synthea/` — the bpmnlint rules that check the meaning of the `synthea:` data,
   including the converter's own checks before the conversion (SYN-36, SYN-37). See
   [`docs/lint-rules.md`](../docs/lint-rules.md).
