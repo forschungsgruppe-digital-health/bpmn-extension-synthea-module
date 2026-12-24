@@ -1,0 +1,127 @@
+---
+title: Draw a Patient Pathway. Get a Synthea Module.
+description: An extension for bpmn.io that turns BPMN patient pathways into Synthea modules for synthetic patient populations.
+---
+
+import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
+
+An extension for [bpmn.io](https://bpmn.io) that lets you model clinical patient pathways in BPMN
+and convert them into [Synthea](https://github.com/synthetichealth/synthea) modules, so you can
+simulate synthetic patient populations that follow your pathway.
+
+Built against Synthea v4.0.0 (<a href={`${import.meta.env.BASE_URL}convert/updating-synthea/`}>what that means</a>).
+
+<LinkButton href={`${import.meta.env.BASE_URL}start/basics/`} icon="right-arrow">Start with the basics</LinkButton>{' '}
+<LinkButton href={`${import.meta.env.BASE_URL}modeler/`} variant="secondary">Open the modeler</LinkButton>
+
+## Read in This Order
+
+No prior knowledge of BPMN or Synthea is needed. The sidebar follows the same order, and every page ends with a link to the next one.
+
+<ol>
+  <li><strong><a href={`${import.meta.env.BASE_URL}start/basics/`}>Basics</a></strong>: what BPMN and Synthea are, in five minutes.</li>
+  <li><strong><a href={`${import.meta.env.BASE_URL}start/quickstart/`}>Quickstart</a></strong>: convert an example and draw a tiny pathway of your own, in the browser.</li>
+  <li><strong><a href={`${import.meta.env.BASE_URL}modeling/modeling-guide/`}>Modeling Guide</a></strong>: how to draw each kind of step. Use it as a manual from here on.</li>
+  <li><strong><a href={`${import.meta.env.BASE_URL}convert/converter-overview/`}>Check and Convert</a></strong>: what the checks and the converter do, and what their messages mean.</li>
+  <li><strong><a href={`${import.meta.env.BASE_URL}background/synthea/`}>Background</a></strong> and <strong><a href={`${import.meta.env.BASE_URL}developers/concepts/`}>For Developers</a></strong>: Synthea in depth, and how a BPMN extension works if you want to build your own.</li>
+</ol>
+
+Stuck on a word? The [glossary](/start/glossary/) explains them all.
+
+## What It Is
+
+Synthea describes a disease course as a JSON state machine. That is precise, but hard for clinicians
+to read and review. Here the diagram stays the source: you model the pathway in BPMN, attach the
+Synthea settings to each element, and the converter produces the JSON. The settings live only in
+`extensionElements` under their own `synthea:` namespace, so the BPMN itself stays standard.
+
+In the BPMN file:
+
+```xml
+<bpmn:task id="Task_Wait" name="Wait until age 45–65">
+  <bpmn:extensionElements>
+    <synthea:stateTypeConfig stateType="Delay" />
+    <synthea:delayConfig delayShape="RANGE"
+      delayValue="45" delayValueHigh="65"
+      delayUnit="years" />
+  </bpmn:extensionElements>
+</bpmn:task>
+```
+
+It becomes this Synthea state:
+
+```json
+"Wait until age 45–65": {
+  "type": "Delay",
+  "range": { "low": 45, "high": 65, "unit": "years" }
+}
+```
+
+## How It Works
+
+Four steps, each with a tool that checks the result.
+
+1. **Model.** Draw the pathway in the bpmn-js modeler and fill in the `synthea:` properties panel.
+2. **Validate.** bpmnlint rules check the Synthea semantics that the BPMN schema cannot express
+   ([lint rules](/convert/lint-rules/)).
+3. **Convert.** The converter writes Synthea modules. It runs in the browser or on the command line
+   ([converter overview](/convert/converter-overview/)).
+4. **Simulate.** Run the modules in Synthea to generate synthetic patients.
+
+## What You Can Use It For
+
+<CardGrid>
+  <Card title="Synthetic Cohorts Along a Pathway" icon="seti:json">
+    Generate patient populations that follow a modeled clinical pathway, such as lung cancer, for tests
+    and demos without real patient data.
+  </Card>
+  <Card title="Reviewable Pathway Models" icon="open-book">
+    Let clinicians read and discuss the pathway as a diagram, while the JSON is produced from it
+    instead of written by hand.
+  </Card>
+  <Card title="Automatic Model Checks" icon="approve-check">
+    Find missing fields, broken branches and unsupported constructs before Synthea runs, with an
+    explanation for each message.
+  </Card>
+  <Card title="Building Your Own Extension?" icon="puzzle">
+    Start from the [extension template](https://forschungsgruppe-digital-health.github.io/bpmn-extension-template/):
+    model descriptor, lint plugin, editor module and checks. How this extension uses them is in
+    [Concepts for Developers](/developers/concepts/).
+  </Card>
+</CardGrid>
+
+## Is It a Good Fit?
+
+| You want to… | Fit |
+|---|---|
+| Create Synthea modules from a BPMN pathway | **Yes**, this is the core use case |
+| Edit Synthea settings in a bpmn-js properties panel | **Yes** |
+| Check a pathway model before running Synthea | **Yes** |
+| Convert a Synthea module back into BPMN | Not included |
+| Execute or simulate the BPMN process itself | No, Synthea does the simulation |
+| Produce data about real patients | No, the output is synthetic |
+
+This is research software under active development. Check the
+[issues](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues) before
+you depend on it.
+
+## Try It with Real Examples
+
+In the modeler you open your own files, and they never leave your browser. To try it without a file of your own, use its **Examples** menu: it opens the real lung cancer pathway, one main module, three submodules and three decision tables. **Convert to Synthea** then shows the module each one becomes. The same files are here to download:
+
+- [Lung Cancer (Main Pathway)](/examples/synthea-lung-cancer.bpmn), which calls the three submodules
+- [Probabilities (decision table)](/examples/lung-cancer-probability.dmn)
+- [Severe anemia (decision table)](/examples/severe-anemia-probability.dmn)
+- [Transfusion (decision table)](/examples/transfusion-needed.dmn)
+- [Treatment Cycle](/examples/lung-cancer-treatment-submodule.bpmn)
+- [Symptom Check](/examples/symptom-check-submodule.bpmn)
+- [Anemia](/examples/anemia-submodule.bpmn)
+- [Converter Result](/modules/): the JSON modules and the report built from these pathways at the latest merge
+
+## Part of a Family of Extensions
+
+Other bpmn.io extensions from the Forschungsgruppe Digital Health:
+
+- [Medical terminology](https://forschungsgruppe-digital-health.github.io/bpmn-extension-medical-terminology/): annotate BPMN elements with codes such as SNOMED CT and LOINC
+- [FHIR mapping](https://forschungsgruppe-digital-health.github.io/bpmn-extension-fhir-mapping/): map BPMN elements to HL7 FHIR resources
+- [Extension template](https://forschungsgruppe-digital-health.github.io/bpmn-extension-template/): template repository for custom BPMN extensions

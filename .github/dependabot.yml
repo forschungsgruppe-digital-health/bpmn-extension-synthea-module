@@ -1,8 +1,8 @@
 # Dependabot version updates: a weekly round of pull requests against dev, for every lockfile and for
-# the actions in .github/workflows/ (CONTRIBUTING.md, Dependencies and Actions).
+# the actions in .github/workflows/ (docs/continuous-integration.md#dependabot).
 #
-# GitHub reads this file from the default branch only. That is main, which otherwise holds the Pages
-# deploy: a change here takes effect once the copy of this file on main has it too.
+# GitHub reads this file from the default branch only: a change here takes effect once main has it,
+# with the next pull request from dev into main.
 #
 # Dependabot *security* updates are a repository setting, not part of this file. They ignore
 # `target-branch` and open against main: set the base branch of such a pull request to dev.

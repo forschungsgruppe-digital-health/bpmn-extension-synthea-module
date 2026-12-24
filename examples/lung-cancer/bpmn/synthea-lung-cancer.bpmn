@@ -1,0 +1,1889 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:synthea="https://forschungsgruppe-digital-health.github.io/schema/synthea/1.0" xmlns:i18n="http://www.omg.org/spec/BPMN/non-normative/extensions/i18n/1.0" xmlns:cp="http://www.helict.de/bpmn4cp" id="sample-diagram" targetNamespace="http://bpmn.io/schema/bpmn" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
+  <bpmn2:process id="Process_1" isExecutable="false">
+    <bpmn2:extensionElements>
+      <cp:bibliographyItem id="BibliographyItem_203p1sh" refLabel="1" text="Symptom Check" link="https://modeler.helict.eu/modeler/6a5905ad99ae3e21509fa6de" />
+      <cp:bibliographyItem id="BibliographyItem_1o2vo9v" refLabel="2" text="Lung Cancer Probabilities" link="https://modeler.helict.eu/modeler/6a5905ad99ae3e21509fa6de" />
+      <cp:bibliographyItem id="BibliographyItem_1b4m2el" refLabel="3" text="Anemia Submodule" link="https://modeler.helict.eu/modeler/6a5905ad99ae3e21509fa6de" />
+      <cp:bibliographyItem id="BibliographyItem_0gk3f7q" refLabel="4" text="Lung Cancer Treatment Cycle" link="https://modeler.helict.eu/modeler/6a5905ad99ae3e21509fa6de" />
+    </bpmn2:extensionElements>
+    <bpmn2:startEvent id="Event_0ugbe77" name="Initial">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Initial</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:outgoing>Flow_0qd5uyu</bpmn2:outgoing>
+    </bpmn2:startEvent>
+    <bpmn2:intermediateCatchEvent id="Event_0pks5ou" name="Ages_45_65">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Ages_45_65</i18n:translation>
+        <synthea:stateTypeConfig stateType="Delay" />
+        <synthea:delayConfig delayShape="RANGE" delayValue="45" delayValueHigh="65" delayUnit="years" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0qd5uyu</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0s3bbsw</bpmn2:outgoing>
+      <bpmn2:timerEventDefinition id="TimerEventDefinition_004abny">
+        <bpmn2:timeDate xsi:type="bpmn2:tFormalExpression" />
+      </bpmn2:timerEventDefinition>
+    </bpmn2:intermediateCatchEvent>
+    <bpmn2:sequenceFlow id="Flow_0qd5uyu" sourceRef="Event_0ugbe77" targetRef="Event_0pks5ou" />
+    <bpmn2:businessRuleTask id="Activity_1vm601n" name="Lung Cancer Probabilities">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Lung Cancer Probabilities</i18n:translation>
+        <cp:reference bibItemRef="BibliographyItem_1o2vo9v" />
+        <synthea:decisionConfig decisionRef="Decision_LungCancerProbability" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0s3bbsw</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_04ovtgp</bpmn2:outgoing>
+    </bpmn2:businessRuleTask>
+    <bpmn2:sequenceFlow id="Flow_0s3bbsw" sourceRef="Event_0pks5ou" targetRef="Activity_1vm601n" />
+    <bpmn2:exclusiveGateway id="Gateway_0qihhud" default="Flow_04qqbk6">
+      <bpmn2:incoming>Flow_04ovtgp</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_04qqbk6</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_00o4kfe</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:sequenceFlow id="Flow_04ovtgp" sourceRef="Activity_1vm601n" targetRef="Gateway_0qihhud" />
+    <bpmn2:endEvent id="Event_0blllxp" name="Terminal">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Terminal</i18n:translation>
+        <synthea:stateTypeConfig stateType="Terminal" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_04qqbk6</bpmn2:incoming>
+    </bpmn2:endEvent>
+    <bpmn2:sequenceFlow id="Flow_00o4kfe" name="default_probability_of_lung_cancer = 0.0645" sourceRef="Gateway_0qihhud" targetRef="Activity_0zyiii6">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">default_probability_of_lung_cancer = 0.0645</i18n:translation>
+        <synthea:probabilityConfig probabilityAttribute="probability_of_lung_cancer" probabilityDefault="0.0645" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_04qqbk6" name="default_probability_of_no_lung_cancer = 0.93355" sourceRef="Gateway_0qihhud" targetRef="Event_0blllxp">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">default_probability_of_no_lung_cancer = 0.93355</i18n:translation>
+        <synthea:probabilityConfig probabilityAttribute="probability_of_no_lung_cancer" probabilityDefault="0.93355" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:scriptTask id="Activity_0zyiii6" name="Onset_Lung_Cancer: Set lung_cancer = true">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Onset_Lung_Cancer: Set lung_cancer = true</i18n:translation>
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="lung_cancer" value="true" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_00o4kfe</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_03s8klv</bpmn2:outgoing>
+    </bpmn2:scriptTask>
+    <bpmn2:scriptTask id="Activity_075kjdy" name="Init_Lung_Cancer_Counter: Set lung_cancer_nondiagnosis_counter = 0">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Init_Lung_Cancer_Counter: Set lung_cancer_nondiagnosis_counter = 0</i18n:translation>
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="lung_cancer_nondiagnosis_counter" value="0" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_03s8klv</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0yftkmm</bpmn2:outgoing>
+    </bpmn2:scriptTask>
+    <bpmn2:sequenceFlow id="Flow_03s8klv" sourceRef="Activity_0zyiii6" targetRef="Activity_075kjdy" />
+    <bpmn2:intermediateCatchEvent id="Event_1n1dk9c" name="Undiagnosed_Lung_Cancer (Delay: 1 month)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Undiagnosed_Lung_Cancer (Delay: 1 month)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Delay" />
+        <synthea:delayConfig delayShape="EXACT" delayValue="1" delayUnit="months" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0yftkmm</bpmn2:incoming>
+      <bpmn2:incoming>Flow_165jfdh</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_084mcpx</bpmn2:outgoing>
+      <bpmn2:timerEventDefinition id="TimerEventDefinition_070q1c4">
+        <bpmn2:timeDuration xsi:type="bpmn2:tFormalExpression">1 month</bpmn2:timeDuration>
+      </bpmn2:timerEventDefinition>
+    </bpmn2:intermediateCatchEvent>
+    <bpmn2:sequenceFlow id="Flow_0yftkmm" sourceRef="Activity_075kjdy" targetRef="Event_1n1dk9c" />
+    <bpmn2:exclusiveGateway id="Gateway_18bs6oo" default="Flow_13y58hr">
+      <bpmn2:incoming>Flow_084mcpx</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_17yiro0</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_13y58hr</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:sequenceFlow id="Flow_084mcpx" sourceRef="Event_1n1dk9c" targetRef="Gateway_18bs6oo" />
+    <bpmn2:scriptTask id="Activity_15ih3fq" name="Increment_Counter: increment value of lung_cancer_nondiagnosis by 1">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Increment_Counter: increment value of lung_cancer_nondiagnosis by 1</i18n:translation>
+        <synthea:stateTypeConfig stateType="Counter" />
+        <synthea:counterConfig attribute="lung_cancer_nondiagnosis_counter" action="increment" amount="1" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_17yiro0</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_165jfdh</bpmn2:outgoing>
+    </bpmn2:scriptTask>
+    <bpmn2:sequenceFlow id="Flow_13y58hr" name="20%" sourceRef="Gateway_18bs6oo" targetRef="Activity_0910q2u">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">20%</i18n:translation>
+        <synthea:probabilityConfig probabilityAttribute="probability_of_lung_cancer_treatment" probabilityDefault="0.2" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_17yiro0" name="80%" sourceRef="Gateway_18bs6oo" targetRef="Activity_15ih3fq">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">80%</i18n:translation>
+        <synthea:probabilityConfig probabilityAttribute="probability_of_no_lung_cancer_treatment" probabilityDefault="0.8" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_165jfdh" sourceRef="Activity_15ih3fq" targetRef="Event_1n1dk9c" />
+    <bpmn2:callActivity id="Activity_0910q2u" name="Symptom Check" calledElement="Process_SymptomCheck" cp:selectionBehavior="any">
+      <bpmn2:extensionElements>
+        <cp:reference bibItemRef="BibliographyItem_203p1sh" />
+        <i18n:translation lang="de">Symptom Check</i18n:translation>
+        <synthea:stateTypeConfig stateType="CallSubmodule" />
+        <synthea:submoduleConfig submodule="symptom_check_submodule" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_13y58hr</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_19enx2d</bpmn2:outgoing>
+    </bpmn2:callActivity>
+    <bpmn2:task id="Activity_07bpac5" name="ConditionOnset: Suspected Lung Cancer">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">ConditionOnset: Suspected Lung Cancer</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="162573006" codeDisplay="Suspected lung cancer (situation)" />
+        <synthea:assignToAttributeConfig attribute="suspected_lung_cancer" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_I" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_19enx2d</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0179hmu</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_16ao22e" name="Measurement: Pain_Vital">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Measurement: Pain_Vital</i18n:translation>
+        <synthea:stateTypeConfig stateType="Observation" codeSystem="http://loinc.org" code="72514-3" codeDisplay="Pain severity - 0-10 verbal numeric rating [Score] - Reported" />
+        <synthea:observationConfig category="vital-signs" />
+        <synthea:valueConfig valueShape="RANGE" value="4" valueHigh="8" unit="{score}" decimals="0" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Diagnosis_Encounter_I" encounterClass="emergency" encounterCodeSystem="http://snomed.info/sct" encounterCode="50849002" encounterCodeDisplay="Emergency room admission (procedure)" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0179hmu</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_01tcpcf</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_0c1wieb" name="Procedure: Chest X-Ray">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Procedure: Chest X-Ray</i18n:translation>
+        <synthea:stateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="399208008" codeDisplay="Plain X-ray of chest (procedure)" />
+        <synthea:valueConfig valueShape="RANGE" value="10" valueHigh="25" unit="minutes" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Diagnosis_Encounter_I" encounterClass="emergency" encounterCodeSystem="http://snomed.info/sct" encounterCode="50849002" encounterCodeDisplay="Emergency room admission (procedure)" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_01tcpcf</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0yuj6ia</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:intermediateCatchEvent id="Event_0wxtrc5" name="Schedule Follow-Up I (Delay: 2-9 days)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Schedule Follow-Up I (Delay: 2-9 days)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Delay" />
+        <synthea:delayConfig delayShape="RANGE" delayValue="2" delayValueHigh="9" delayUnit="days" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0yuj6ia</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0b7k95z</bpmn2:outgoing>
+      <bpmn2:timerEventDefinition id="TimerEventDefinition_07w2cgd">
+        <bpmn2:timeDuration xsi:type="bpmn2:tFormalExpression">2-9 days</bpmn2:timeDuration>
+      </bpmn2:timerEventDefinition>
+    </bpmn2:intermediateCatchEvent>
+    <bpmn2:task id="Activity_09sgw64" name="Procedure: Chest CT Scan">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Procedure: Chest CT Scan</i18n:translation>
+        <synthea:stateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="418891003" codeDisplay="Computed tomography of chest and abdomen (procedure)" />
+        <synthea:valueConfig valueShape="RANGE" value="20" valueHigh="60" unit="minutes" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Diagnosis_Encounter_II" encounterClass="outpatient" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0b7k95z</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0y33dne</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:intermediateCatchEvent id="Event_0m00tgy" name="Schedule Follow-Up II (Delay: 1-9 days)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Schedule Follow-Up II (Delay: 1-9 days)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Delay" />
+        <synthea:delayConfig delayShape="RANGE" delayValue="1" delayValueHigh="9" delayUnit="days" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0y33dne</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1jh6teb</bpmn2:outgoing>
+      <bpmn2:timerEventDefinition id="TimerEventDefinition_1xv1jhw">
+        <bpmn2:timeDuration xsi:type="bpmn2:tFormalExpression">1-9 days</bpmn2:timeDuration>
+      </bpmn2:timerEventDefinition>
+    </bpmn2:intermediateCatchEvent>
+    <bpmn2:exclusiveGateway id="Gateway_1f7964q" default="Flow_14hmhmz">
+      <bpmn2:incoming>Flow_1jh6teb</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_02tnxkc</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_14hmhmz</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:scriptTask id="Activity_0202dhb" name="Non-Small Cell Lung Cancer Set Lung Cancer Type = NSCLC">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Non-Small Cell Lung Cancer Set Lung Cancer Type = NSCLC</i18n:translation>
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="lung_cancer_type" value="NSCLC" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_02tnxkc</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1ka1k56</bpmn2:outgoing>
+    </bpmn2:scriptTask>
+    <bpmn2:scriptTask id="Activity_16mbqlv" name="Small Cell Lung Cancer Set Lung Cancer Type = SCLC">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Small Cell Lung Cancer Set Lung Cancer Type = SCLC</i18n:translation>
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="lung_cancer_type" value="SCLC" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_14hmhmz</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0w7qcbe</bpmn2:outgoing>
+    </bpmn2:scriptTask>
+    <bpmn2:task id="Activity_0635bzj" name="Diagnosis: NSCLC">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Diagnosis: NSCLC</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="254637007" codeDisplay="Non-small cell lung cancer (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_diagnosis" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_III" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1ka1k56</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1v6kn4g</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_1jeg2gt" name="Diagnosis: SCLC">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Diagnosis: SCLC</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="254632001" codeDisplay="Small cell carcinoma of lung (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_diagnosis" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_III" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0w7qcbe</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1vkepxs</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:exclusiveGateway id="Gateway_128lqmu" default="Flow_0xltu63">
+      <bpmn2:incoming>Flow_092d7h1</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_12hxynv</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_1qe74a4</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_089g81c</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_0xltu63</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:task id="Activity_0sogsbw" name="Procedure: Sputum Cytology (Phlegm)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Procedure: Sputum Cytology (Phlegm)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="167995008" codeDisplay="Sputum microscopy (procedure)" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Diagnosis_Encounter_III" encounterClass="outpatient" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_12hxynv</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0jljd1p</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_1f1l903" name="Procedure: Thoracentesis (Fluid)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Procedure: Thoracentesis (Fluid)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="91602002" codeDisplay="Thoracentesis (procedure)" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Diagnosis_Encounter_III" encounterClass="outpatient" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1qe74a4</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0fei3qc</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_0j8mqtr" name="Procedure: Needle Biopsy (Cells)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Procedure: Needle Biopsy (Cells)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="432231006" codeDisplay="Fine needle aspiration biopsy of lung (procedure)" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Diagnosis_Encounter_III" encounterClass="outpatient" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_089g81c</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1qw95h4</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_0ekwe33" name="Procedure: Bronchoscopy (Tube)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Procedure: Bronchoscopy (Tube)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="85765000" codeDisplay="Fiberoptic bronchoscopy (procedure)" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Diagnosis_Encounter_III" encounterClass="outpatient" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0xltu63</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1jhzgwo</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:callActivity id="Activity_137ao8g" name="Anemia Submodule" calledElement="Process_AnemiaSubmodule" cp:selectionBehavior="any">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Anemia Submodule</i18n:translation>
+        <cp:reference bibItemRef="BibliographyItem_1b4m2el" />
+        <synthea:stateTypeConfig stateType="CallSubmodule" />
+        <synthea:submoduleConfig submodule="anemia_submodule" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1hknp91</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1e9afg2</bpmn2:outgoing>
+    </bpmn2:callActivity>
+    <bpmn2:scriptTask id="Activity_0zs1urs" name="Will Use Hospice Set hospice = true">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Will Use Hospice Set hospice = true</i18n:translation>
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="hospice" value="true" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1x5iac6</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0p5pfn9</bpmn2:outgoing>
+    </bpmn2:scriptTask>
+    <bpmn2:intermediateCatchEvent id="Event_0qdxgjk" name="Schedule Follow-Up III (Delay: 1-3 days)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Schedule Follow-Up III (Delay: 1-3 days)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Delay" />
+        <synthea:delayConfig delayShape="RANGE" delayValue="1" delayValueHigh="3" delayUnit="days" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0dqfmqh</bpmn2:incoming>
+      <bpmn2:incoming>Flow_05c2s62</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1t8fdo3</bpmn2:outgoing>
+      <bpmn2:timerEventDefinition id="TimerEventDefinition_1bxmf1s">
+        <bpmn2:timeDate xsi:type="bpmn2:tFormalExpression">1-3 days</bpmn2:timeDate>
+      </bpmn2:timerEventDefinition>
+    </bpmn2:intermediateCatchEvent>
+    <bpmn2:exclusiveGateway id="Gateway_1nqy9eu" default="Flow_0dqfmqh">
+      <bpmn2:incoming>Flow_08nnzyn</bpmn2:incoming>
+      <bpmn2:incoming>Flow_0zpyryl</bpmn2:incoming>
+      <bpmn2:incoming>Flow_1e9afg2</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1x5iac6</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_0dqfmqh</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:scriptTask id="Activity_1t5alaz" name="Hospice Reason Set hospice_reason = [lung_cancer_diagnosis]">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Hospice Reason Set hospice_reason = [lung_cancer_diagnosis]</i18n:translation>
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="hospice_reason" valueAttribute="lung_cancer_diagnosis" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0p5pfn9</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_05c2s62</bpmn2:outgoing>
+    </bpmn2:scriptTask>
+    <bpmn2:sequenceFlow id="Flow_19enx2d" sourceRef="Activity_0910q2u" targetRef="Activity_07bpac5" />
+    <bpmn2:sequenceFlow id="Flow_0179hmu" sourceRef="Activity_07bpac5" targetRef="Activity_16ao22e" />
+    <bpmn2:sequenceFlow id="Flow_01tcpcf" sourceRef="Activity_16ao22e" targetRef="Activity_0c1wieb" />
+    <bpmn2:sequenceFlow id="Flow_0yuj6ia" sourceRef="Activity_0c1wieb" targetRef="Event_0wxtrc5" />
+    <bpmn2:sequenceFlow id="Flow_0b7k95z" sourceRef="Event_0wxtrc5" targetRef="Activity_09sgw64" />
+    <bpmn2:sequenceFlow id="Flow_0y33dne" sourceRef="Activity_09sgw64" targetRef="Event_0m00tgy" />
+    <bpmn2:sequenceFlow id="Flow_1jh6teb" sourceRef="Event_0m00tgy" targetRef="Gateway_1f7964q" />
+    <bpmn2:sequenceFlow id="Flow_02tnxkc" name="85%" sourceRef="Gateway_1f7964q" targetRef="Activity_0202dhb">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">85%</i18n:translation>
+        <synthea:probabilityConfig probability="0.85" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_14hmhmz" name="15%" sourceRef="Gateway_1f7964q" targetRef="Activity_16mbqlv">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">15%</i18n:translation>
+        <synthea:probabilityConfig probability="0.15" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_0w7qcbe" sourceRef="Activity_16mbqlv" targetRef="Activity_1jeg2gt" />
+    <bpmn2:sequenceFlow id="Flow_1ka1k56" sourceRef="Activity_0202dhb" targetRef="Activity_0635bzj" />
+    <bpmn2:sequenceFlow id="Flow_1v6kn4g" sourceRef="Activity_0635bzj" targetRef="Gateway_14o5s0b" />
+    <bpmn2:sequenceFlow id="Flow_12hxynv" name="25%" sourceRef="Gateway_128lqmu" targetRef="Activity_0sogsbw">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">25%</i18n:translation>
+        <synthea:probabilityConfig probability="0.25" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_1qe74a4" name="25%" sourceRef="Gateway_128lqmu" targetRef="Activity_1f1l903">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">25%</i18n:translation>
+        <synthea:probabilityConfig probability="0.25" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_089g81c" name="25%" sourceRef="Gateway_128lqmu" targetRef="Activity_0j8mqtr">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">25%</i18n:translation>
+        <synthea:probabilityConfig probability="0.25" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_0xltu63" name="25%" sourceRef="Gateway_128lqmu" targetRef="Activity_0ekwe33">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">25%</i18n:translation>
+        <synthea:probabilityConfig probability="0.25" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_0fei3qc" sourceRef="Activity_1f1l903" targetRef="Gateway_0bp5mqd" />
+    <bpmn2:sequenceFlow id="Flow_0jljd1p" sourceRef="Activity_0sogsbw" targetRef="Gateway_0bp5mqd" />
+    <bpmn2:sequenceFlow id="Flow_1qw95h4" sourceRef="Activity_0j8mqtr" targetRef="Gateway_0bp5mqd" />
+    <bpmn2:sequenceFlow id="Flow_1jhzgwo" sourceRef="Activity_0ekwe33" targetRef="Gateway_0bp5mqd" />
+    <bpmn2:sequenceFlow id="Flow_1x5iac6" name="30%" sourceRef="Gateway_1nqy9eu" targetRef="Activity_0zs1urs">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">30%</i18n:translation>
+        <synthea:probabilityConfig probability="0.3" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_0dqfmqh" name="70%" sourceRef="Gateway_1nqy9eu" targetRef="Event_0qdxgjk">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">70%</i18n:translation>
+        <synthea:probabilityConfig probability="0.7" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:exclusiveGateway id="Gateway_1uozeaa" default="Flow_1rua19d">
+      <bpmn2:incoming>Flow_1t8fdo3</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0n3qqyo</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_06yt4kg</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_1euvzab</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_1rua19d</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:sequenceFlow id="Flow_1t8fdo3" sourceRef="Event_0qdxgjk" targetRef="Gateway_1uozeaa" />
+    <bpmn2:sequenceFlow id="Flow_0p5pfn9" sourceRef="Activity_0zs1urs" targetRef="Activity_1t5alaz" />
+    <bpmn2:sequenceFlow id="Flow_05c2s62" sourceRef="Activity_1t5alaz" targetRef="Event_0qdxgjk" />
+    <bpmn2:sequenceFlow id="Flow_0n3qqyo" name="lung_cancer_nondiagnosis_counter &#60;= 36" sourceRef="Gateway_1uozeaa" targetRef="Event_1jrrxax">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">lung_cancer_nondiagnosis_counter &lt;= 36</i18n:translation>
+        <synthea:conditionConfig>
+          <synthea:condition conditionType="Attribute" attribute="lung_cancer_nondiagnosis_counter" operator="&#60;=" value="36" />
+        </synthea:conditionConfig>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_06yt4kg" name="lung_cancer_nondiagnosis_counter &#60;= 72" sourceRef="Gateway_1uozeaa" targetRef="Event_1fde72t">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">lung_cancer_nondiagnosis_counter &lt;= 72</i18n:translation>
+        <synthea:conditionConfig>
+          <synthea:condition conditionType="Attribute" attribute="lung_cancer_nondiagnosis_counter" operator="&#60;=" value="72" />
+        </synthea:conditionConfig>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_1euvzab" name="lung_cancer_nondiagnosis_counter &#60;= 108" sourceRef="Gateway_1uozeaa" targetRef="Event_1f3gqqv">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">lung_cancer_nondiagnosis_counter &lt;= 108</i18n:translation>
+        <synthea:conditionConfig>
+          <synthea:condition conditionType="Attribute" attribute="lung_cancer_nondiagnosis_counter" operator="&#60;=" value="108" />
+        </synthea:conditionConfig>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_1rua19d" name="else" sourceRef="Gateway_1uozeaa" targetRef="Event_1jfcv2y">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">else</i18n:translation>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:exclusiveGateway id="Gateway_07j08mi" name="Survival (stage I)" default="Flow_1i8q7mi">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Survival (stage I)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1jrrxax_07j08mi</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1i8q7mi</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_1inpm6t</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:exclusiveGateway id="Gateway_04i7102" name="Survival (stage II)" default="Flow_02a5pgf">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Survival (stage II)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1fde72t_04i7102</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0lw2jfp</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_02a5pgf</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:exclusiveGateway id="Gateway_06fku0u" default="Flow_0yraog6">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1f3gqqv_06fku0u</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1hv4tpx</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_0yraog6</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:exclusiveGateway id="Gateway_194erkw" name="Survival (stage IV)" default="Flow_1c3az9j">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Survival (stage IV)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1jfcv2y_194erkw</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0zp0b6p</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_1c3az9j</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:task id="Activity_0ttj8dz" name="Diagnosis: SCLC I">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Diagnosis: SCLC I</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="67811000119102" codeDisplay="Primary small cell malignant neoplasm of lung, TNM stage 1 (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_condition" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_IV" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1inpm6t</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0jx5cpp</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_0icv8wf" name="Diagnosis: NSCLC I">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Diagnosis: NSCLC I</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="424132000" codeDisplay="Non-small cell carcinoma of lung, TNM stage 1 (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_condition" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_IV" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1i8q7mi</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1g0illq</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_1vbbewj" name="Diagnosis: SCLC II">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Diagnosis: SCLC II</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="67821000119109" codeDisplay="Primary small cell malignant neoplasm of lung, TNM stage 2 (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_condition" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_IV" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0lw2jfp</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_12sguin</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_0hmnan5" name="Diagnosis: NSCLC II">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Diagnosis: NSCLC II</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="425048006" codeDisplay="Non-small cell carcinoma of lung, TNM stage 2 (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_condition" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_IV" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_02a5pgf</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0v68h31</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_1rrsgkg" name="Diagnosis: SCLC III">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Diagnosis: SCLC III</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="67831000119107" codeDisplay="Primary small cell malignant neoplasm of lung, TNM stage 3 (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_condition" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_IV" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1hv4tpx</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1fjnwa2</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_1jv64d0" name="Diagnosis: NSCLC III">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Diagnosis: NSCLC III</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="422968005" codeDisplay="Non-small cell carcinoma of lung, TNM stage 3 (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_condition" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_IV" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0yraog6</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0w2eggb</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_1hn012p" name="Diagnosis: SCLC IV">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Diagnosis: SCLC IV</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="67841000119103" codeDisplay="Primary small cell malignant neoplasm of lung, TNM stage 4 (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_condition" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_IV" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0zp0b6p</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0lbpxt4</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_01lw1we" name="Diagnosis: NSCLC IV">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Diagnosis: NSCLC IV</i18n:translation>
+        <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="423121009" codeDisplay="Non-small cell carcinoma of lung, TNM stage 4 (disorder)" />
+        <synthea:assignToAttributeConfig attribute="lung_cancer_condition" />
+        <synthea:encounterReference targetEncounter="Diagnosis_Encounter_IV" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1c3az9j</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0wwqo9f</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:sequenceFlow id="Flow_1i8q7mi" name="Lung Cancer Type == NSCLC" sourceRef="Gateway_07j08mi" targetRef="Activity_0icv8wf">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Lung Cancer Type == NSCLC</i18n:translation>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_0lw2jfp" name="Lung Cancer Type == SCLC" sourceRef="Gateway_04i7102" targetRef="Activity_1vbbewj">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Lung Cancer Type == SCLC</i18n:translation>
+        <synthea:conditionConfig>
+          <synthea:condition conditionType="Attribute" attribute="lung_cancer_type" operator="==" value="SCLC" />
+        </synthea:conditionConfig>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_02a5pgf" name="Lung Cancer Type == NSCLC" sourceRef="Gateway_04i7102" targetRef="Activity_0hmnan5">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Lung Cancer Type == NSCLC</i18n:translation>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_1hv4tpx" name="Lung Cancer Type == SCLC" sourceRef="Gateway_06fku0u" targetRef="Activity_1rrsgkg">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Lung Cancer Type == SCLC</i18n:translation>
+        <synthea:conditionConfig>
+          <synthea:condition conditionType="Attribute" attribute="lung_cancer_type" operator="==" value="SCLC" />
+        </synthea:conditionConfig>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_0yraog6" name="Lung Cancer Type == NSCLC" sourceRef="Gateway_06fku0u" targetRef="Activity_1jv64d0">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Lung Cancer Type == NSCLC</i18n:translation>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_0zp0b6p" name="Lung Cancer Type == SCLC" sourceRef="Gateway_194erkw" targetRef="Activity_1hn012p">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Lung Cancer Type == SCLC</i18n:translation>
+        <synthea:conditionConfig>
+          <synthea:condition conditionType="Attribute" attribute="lung_cancer_type" operator="==" value="SCLC" />
+        </synthea:conditionConfig>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_1c3az9j" name="Lung Cancer Type == NSCLC" sourceRef="Gateway_194erkw" targetRef="Activity_01lw1we">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Lung Cancer Type == NSCLC</i18n:translation>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_0jx5cpp" sourceRef="Activity_0ttj8dz" targetRef="Gateway_0t93mpq" />
+    <bpmn2:sequenceFlow id="Flow_1g0illq" sourceRef="Activity_0icv8wf" targetRef="Gateway_0t93mpq" />
+    <bpmn2:sequenceFlow id="Flow_0lbpxt4" sourceRef="Activity_1hn012p" targetRef="Gateway_0t93mpq" />
+    <bpmn2:sequenceFlow id="Flow_0wwqo9f" sourceRef="Activity_01lw1we" targetRef="Gateway_0t93mpq" />
+    <bpmn2:sequenceFlow id="Flow_1inpm6t" name="Lung Cancer Type == SCLC" sourceRef="Gateway_07j08mi" targetRef="Activity_0ttj8dz">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Lung Cancer Type == SCLC</i18n:translation>
+        <synthea:conditionConfig>
+          <synthea:condition conditionType="Attribute" attribute="lung_cancer_type" operator="==" value="SCLC" />
+        </synthea:conditionConfig>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:intermediateThrowEvent id="Event_1jrrxax" name="Stage I (Survival Time: 2-6 years)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Stage I (Survival Time: 2-6 years)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Death" />
+        <synthea:valueConfig valueShape="RANGE" value="2" valueHigh="6" unit="years" />
+        <synthea:referencedByAttributeConfig attribute="lung_cancer_diagnosis" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_0n3qqyo</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1jrrxax_07j08mi</bpmn2:outgoing>
+    </bpmn2:intermediateThrowEvent>
+    <bpmn2:intermediateThrowEvent id="Event_1fde72t" name="Stage II (Survival Time: 16-28 months)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Stage II (Survival Time: 16-28 months)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Death" />
+        <synthea:valueConfig valueShape="RANGE" value="16" valueHigh="28" unit="months" />
+        <synthea:referencedByAttributeConfig attribute="lung_cancer_diagnosis" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_06yt4kg</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1fde72t_04i7102</bpmn2:outgoing>
+    </bpmn2:intermediateThrowEvent>
+    <bpmn2:intermediateThrowEvent id="Event_1f3gqqv" name="Stage III (Survival Time: 9-18 months)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Stage III (Survival Time: 9-18 months)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Death" />
+        <synthea:valueConfig valueShape="RANGE" value="9" valueHigh="18" unit="months" />
+        <synthea:referencedByAttributeConfig attribute="lung_cancer_diagnosis" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1euvzab</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1f3gqqv_06fku0u</bpmn2:outgoing>
+    </bpmn2:intermediateThrowEvent>
+    <bpmn2:intermediateThrowEvent id="Event_1jfcv2y" name="Stage IV (Survival Time: 6-10 months)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Stage IV (Survival Time: 6-10 months)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Death" />
+        <synthea:valueConfig valueShape="RANGE" value="6" valueHigh="10" unit="months" />
+        <synthea:referencedByAttributeConfig attribute="lung_cancer_diagnosis" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1rua19d</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1jfcv2y_194erkw</bpmn2:outgoing>
+    </bpmn2:intermediateThrowEvent>
+    <bpmn2:sequenceFlow id="Flow_1vkepxs" sourceRef="Activity_1jeg2gt" targetRef="Gateway_14o5s0b" />
+    <bpmn2:exclusiveGateway id="Gateway_0bp5mqd">
+      <bpmn2:incoming>Flow_0jljd1p</bpmn2:incoming>
+      <bpmn2:incoming>Flow_1qw95h4</bpmn2:incoming>
+      <bpmn2:incoming>Flow_1jhzgwo</bpmn2:incoming>
+      <bpmn2:incoming>Flow_0fei3qc</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1ekbixz</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:sequenceFlow id="Flow_1ekbixz" sourceRef="Gateway_0bp5mqd" targetRef="Gateway_0fqthje" />
+    <bpmn2:sequenceFlow id="Flow_0w2eggb" sourceRef="Activity_1jv64d0" targetRef="Gateway_0t93mpq" />
+    <bpmn2:sequenceFlow id="Flow_1fjnwa2" sourceRef="Activity_1rrsgkg" targetRef="Gateway_0t93mpq" />
+    <bpmn2:sequenceFlow id="Flow_0v68h31" sourceRef="Activity_0hmnan5" targetRef="Gateway_0t93mpq" />
+    <bpmn2:sequenceFlow id="Flow_12sguin" sourceRef="Activity_1vbbewj" targetRef="Gateway_0t93mpq" />
+    <bpmn2:exclusiveGateway id="Gateway_0t93mpq">
+      <bpmn2:incoming>Flow_1g0illq</bpmn2:incoming>
+      <bpmn2:incoming>Flow_0jx5cpp</bpmn2:incoming>
+      <bpmn2:incoming>Flow_0wwqo9f</bpmn2:incoming>
+      <bpmn2:incoming>Flow_0lbpxt4</bpmn2:incoming>
+      <bpmn2:incoming>Flow_0w2eggb</bpmn2:incoming>
+      <bpmn2:incoming>Flow_12sguin</bpmn2:incoming>
+      <bpmn2:incoming>Flow_1fjnwa2</bpmn2:incoming>
+      <bpmn2:incoming>Flow_0v68h31</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1260oh2</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:sequenceFlow id="Flow_1260oh2" sourceRef="Gateway_0t93mpq" targetRef="Activity_CarePlan_Lung" />
+    <bpmn2:sequenceFlow id="Flow_careplan_to_MRI" sourceRef="Activity_CarePlan_Lung" targetRef="Activity_MRIBrain" />
+    <bpmn2:exclusiveGateway id="Gateway_14o5s0b">
+      <bpmn2:incoming>Flow_1vkepxs</bpmn2:incoming>
+      <bpmn2:incoming>Flow_1v6kn4g</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_092d7h1</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:sequenceFlow id="Flow_092d7h1" sourceRef="Gateway_14o5s0b" targetRef="Gateway_128lqmu" />
+    <bpmn2:exclusiveGateway id="Gateway_11iwyj4" default="Flow_0zpyryl">
+      <bpmn2:incoming>Flow_15hulox</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1hknp91</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_0zpyryl</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:sequenceFlow id="Flow_1hknp91" name="anemia is nil" sourceRef="Gateway_11iwyj4" targetRef="Activity_137ao8g">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">anemia is nil</i18n:translation>
+        <synthea:conditionConfig>
+          <synthea:condition conditionType="Attribute" attribute="anemia" operator="is nil" />
+        </synthea:conditionConfig>
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:exclusiveGateway id="Gateway_0fqthje" default="Flow_08nnzyn">
+      <bpmn2:incoming>Flow_1ekbixz</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_15hulox</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_08nnzyn</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:sequenceFlow id="Flow_15hulox" name="77%" sourceRef="Gateway_0fqthje" targetRef="Gateway_11iwyj4">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">77%</i18n:translation>
+        <synthea:probabilityConfig probability="0.77" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_08nnzyn" name="23%" sourceRef="Gateway_0fqthje" targetRef="Gateway_1nqy9eu">
+      <bpmn2:extensionElements>
+        <synthea:probabilityConfig probability="0.23" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_0zpyryl" name="else" sourceRef="Gateway_11iwyj4" targetRef="Gateway_1nqy9eu" />
+    <bpmn2:sequenceFlow id="Flow_1e9afg2" sourceRef="Activity_137ao8g" targetRef="Gateway_1nqy9eu" />
+    <bpmn2:callActivity id="Activity_LungCancerTreatmentCycle" name="Lung Cancer Treatment Cycle" calledElement="Process_LungCancerTreatmentCycle" cp:selectionBehavior="any">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Lung Cancer Treatment Cycle</i18n:translation>
+        <cp:reference bibItemRef="BibliographyItem_0gk3f7q" />
+        <synthea:stateTypeConfig stateType="CallSubmodule" />
+        <synthea:submoduleConfig submodule="lung_cancer_treatment_submodule" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_StemGateway_99</bpmn2:incoming>
+      <bpmn2:incoming>Flow_StemCells_to_Cycle</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_TreatmentCycle_End</bpmn2:outgoing>
+    </bpmn2:callActivity>
+    <bpmn2:sequenceFlow id="Flow_1jrrxax_07j08mi" sourceRef="Event_1jrrxax" targetRef="Gateway_07j08mi" />
+    <bpmn2:sequenceFlow id="Flow_1fde72t_04i7102" sourceRef="Event_1fde72t" targetRef="Gateway_04i7102" />
+    <bpmn2:sequenceFlow id="Flow_1f3gqqv_06fku0u" sourceRef="Event_1f3gqqv" targetRef="Gateway_06fku0u" />
+    <bpmn2:sequenceFlow id="Flow_1jfcv2y_194erkw" sourceRef="Event_1jfcv2y" targetRef="Gateway_194erkw" />
+    <bpmn2:endEvent id="Event_TreatmentCycle_End" name="Terminal (after treatment cycle)">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Terminal (after treatment cycle)</i18n:translation>
+        <synthea:stateTypeConfig stateType="Terminal" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_TreatmentCycle_End</bpmn2:incoming>
+    </bpmn2:endEvent>
+    <bpmn2:sequenceFlow id="Flow_TreatmentCycle_End" sourceRef="Activity_LungCancerTreatmentCycle" targetRef="Event_TreatmentCycle_End" />
+    <bpmn2:task id="Activity_CarePlan_Lung" name="CarePlanStart: Lung_Cancer_CarePlan">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">CarePlanStart: Lung_Cancer_CarePlan</i18n:translation>
+        <synthea:stateTypeConfig stateType="CarePlanStart" codeSystem="http://snomed.info/sct" code="182964004" codeDisplay="Terminal care (regime/therapy)" />
+        <synthea:carePlanActivity code="133918004" codeDisplay="Comfort measures (regime/therapy)" />
+        <synthea:carePlanActivity code="408957008" codeDisplay="Chronic pain control management (procedure)" />
+        <synthea:carePlanActivity code="243072006" codeDisplay="Cancer education (procedure)" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Diagnosis_Encounter_IV" encounterClass="outpatient" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_1260oh2</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_careplan_to_MRI</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Activity_MRIBrain" name="Procedure: MRI Brain">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Procedure: MRI Brain</i18n:translation>
+        <synthea:stateTypeConfig stateType="Procedure" codeSystem="http://snomed.info/sct" code="698354004" codeDisplay="Magnetic resonance imaging for measurement of brain volume (procedure)" />
+        <synthea:valueConfig valueShape="RANGE" value="30" valueHigh="120" unit="minutes" />
+        <synthea:encounterContext requiresEncounterContext="true" encounterId="Diagnosis_Encounter_IV" encounterClass="outpatient" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_careplan_to_MRI</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_MRIBrain_to_StemGateway</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:sequenceFlow id="Flow_MRIBrain_to_StemGateway" sourceRef="Activity_MRIBrain" targetRef="Gateway_StemCells" />
+    <bpmn2:exclusiveGateway id="Gateway_StemCells" default="Flow_StemGateway_99">
+      <bpmn2:incoming>Flow_MRIBrain_to_StemGateway</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_StemGateway_1</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_StemGateway_99</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:scriptTask id="Activity_StemCells" name="Stem Cells Set bone_marrow = True">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">Stem Cells Set bone_marrow = True</i18n:translation>
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="bone_marrow" value="true" />
+        <synthea:encounterContext requiresEncounterContext="false" encounterId="Diagnosis_Encounter_IV" encounterClass="outpatient" encounterCodeSystem="http://snomed.info/sct" encounterCode="185347001" encounterCodeDisplay="Encounter for problem (procedure)" />
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_StemGateway_1</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_StemCells_to_Cycle</bpmn2:outgoing>
+    </bpmn2:scriptTask>
+    <bpmn2:sequenceFlow id="Flow_StemGateway_1" name="1%" sourceRef="Gateway_StemCells" targetRef="Activity_StemCells">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">1%</i18n:translation>
+        <synthea:probabilityConfig probability="0.01" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_StemGateway_99" name="99%" sourceRef="Gateway_StemCells" targetRef="Activity_LungCancerTreatmentCycle">
+      <bpmn2:extensionElements>
+        <i18n:translation lang="de">99%</i18n:translation>
+        <synthea:probabilityConfig probability="0.99" />
+      </bpmn2:extensionElements>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_StemCells_to_Cycle" sourceRef="Activity_StemCells" targetRef="Activity_LungCancerTreatmentCycle" />
+    <bpmn2:textAnnotation id="TextAnnotation_EndEncounterIV">
+      <bpmn2:text>End Encounter: End_Diagnosis_Encounter_IV</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_EndEncounterIV" associationDirection="None" sourceRef="Flow_StemGateway_99" targetRef="TextAnnotation_EndEncounterIV" />
+    <bpmn2:textAnnotation id="TextAnnotation_1h8ai1n">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 162573006
+- Suspected lung cancer (situation)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 162573006
+- Suspected lung cancer (situation)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:textAnnotation id="TextAnnotation_MRIBrain">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 698354004 - Magnetic resonance imaging for measurement of brain volume (procedure)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 698354004 - Magnetic resonance imaging for measurement of brain volume (procedure)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_MRIBrain" associationDirection="None" sourceRef="Activity_MRIBrain" targetRef="TextAnnotation_MRIBrain" />
+    <bpmn2:association id="Association_1nisonf" associationDirection="None" sourceRef="Activity_07bpac5" targetRef="TextAnnotation_1h8ai1n" />
+    <bpmn2:textAnnotation id="TextAnnotation_0h7z40g">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">LOINC: 72514-3
+- Pain severity - 0-10 verbal numeric rating
+- Reported</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>LOINC: 72514-3
+- Pain severity - 0-10 verbal numeric rating
+- Reported</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_0saeztw" associationDirection="None" sourceRef="Activity_16ao22e" targetRef="TextAnnotation_0h7z40g" />
+    <bpmn2:textAnnotation id="TextAnnotation_127icdd">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 399208008
+- Plain X-ray of chest (procedure)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 399208008
+- Plain X-ray of chest (procedure)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_1acb2uj" associationDirection="None" sourceRef="Activity_0c1wieb" targetRef="TextAnnotation_127icdd" />
+    <bpmn2:textAnnotation id="TextAnnotation_0uxrpft">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 254637007
+- Non-small cell lung cancer (disorder)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 254637007
+- Non-small cell lung cancer (disorder)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_1c3q53s" associationDirection="None" sourceRef="Activity_0635bzj" targetRef="TextAnnotation_0uxrpft" />
+    <bpmn2:textAnnotation id="TextAnnotation_0w3cjkd">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 254632001
+- Small cell carcinoma of lung (disorder)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 254632001
+- Small cell carcinoma of lung (disorder)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_0hi7d1l" associationDirection="None" sourceRef="Activity_1jeg2gt" targetRef="TextAnnotation_0w3cjkd" />
+    <bpmn2:textAnnotation id="TextAnnotation_16ps3m8">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 167995008
+- Sputum microscopy
+(procedure)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 167995008
+- Sputum microscopy
+(procedure)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_0o8x1l8" associationDirection="None" sourceRef="Activity_0sogsbw" targetRef="TextAnnotation_16ps3m8" />
+    <bpmn2:textAnnotation id="TextAnnotation_1c4x943">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 91602002
+- Thoracentesis (procedure)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 91602002
+- Thoracentesis (procedure)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_0mymir2" associationDirection="None" sourceRef="Activity_1f1l903" targetRef="TextAnnotation_1c4x943" />
+    <bpmn2:textAnnotation id="TextAnnotation_13wsibe">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 432231006
+- Fine needle aspiration
+biopsy of lung (procedure)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 432231006
+- Fine needle aspiration
+biopsy of lung (procedure)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_1lpj6m9" associationDirection="None" sourceRef="Activity_0j8mqtr" targetRef="TextAnnotation_13wsibe" />
+    <bpmn2:textAnnotation id="TextAnnotation_1s9kbsx">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 85765000
+- Fiberoptic bronchoscopy (procedure)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 85765000
+- Fiberoptic bronchoscopy (procedure)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_02fjqqz" associationDirection="None" sourceRef="Activity_0ekwe33" targetRef="TextAnnotation_1s9kbsx" />
+    <bpmn2:textAnnotation id="TextAnnotation_0nhtcoz">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 67811000119102 - Primary small cell malignant neoplasm of lung, TNM stage 1 (disorder)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 67811000119102 - Primary small cell malignant neoplasm of lung, TNM stage 1 (disorder)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_0ew956p" associationDirection="None" sourceRef="Activity_0ttj8dz" targetRef="TextAnnotation_0nhtcoz" />
+    <bpmn2:textAnnotation id="TextAnnotation_1rkwpk7">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 424132000 - Non-small cell carcinoma of lung, TNM stage 1 (disorder)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 424132000 - Non-small cell carcinoma of lung, TNM stage 1 (disorder)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_0azzkqw" associationDirection="None" sourceRef="Activity_0icv8wf" targetRef="TextAnnotation_1rkwpk7" />
+    <bpmn2:textAnnotation id="TextAnnotation_01vk3t0">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 67821000119109 - Primary small cell malignant neoplasm of lung, TNM stage 2 (disorder)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 67821000119109 - Primary small cell malignant neoplasm of lung, TNM stage 2 (disorder)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_0l3ik1a" associationDirection="None" sourceRef="Activity_1vbbewj" targetRef="TextAnnotation_01vk3t0" />
+    <bpmn2:textAnnotation id="TextAnnotation_1d8jml8">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 425048006 - Non-small cell carcinoma of lung, TNM stage 2 (disorder)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 425048006 - Non-small cell carcinoma of lung, TNM stage 2 (disorder)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_1uswja7" associationDirection="None" sourceRef="Activity_0hmnan5" targetRef="TextAnnotation_1d8jml8" />
+    <bpmn2:textAnnotation id="TextAnnotation_1xlft2l">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 67831000119107 - Primary small cell malignant neoplasm of lung, TNM stage 3 (disorder)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 67831000119107 - Primary small cell malignant neoplasm of lung, TNM stage 3 (disorder)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_15fx210" associationDirection="None" sourceRef="Activity_1rrsgkg" targetRef="TextAnnotation_1xlft2l" />
+    <bpmn2:textAnnotation id="TextAnnotation_07e26io">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 422968005 - Non-small cell carcinoma of lung, TNM stage 3 (disorder)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 422968005 - Non-small cell carcinoma of lung, TNM stage 3 (disorder)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_0hvfh9y" associationDirection="None" sourceRef="Activity_1jv64d0" targetRef="TextAnnotation_07e26io" />
+    <bpmn2:textAnnotation id="TextAnnotation_0vzkgk1">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 67841000119103 - Primary small cell malignant neoplasm of lung, TNM stage 4 (disorder)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 67841000119103 - Primary small cell malignant neoplasm of lung, TNM stage 4 (disorder)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_02rtudz" associationDirection="None" sourceRef="Activity_1hn012p" targetRef="TextAnnotation_0vzkgk1" />
+    <bpmn2:textAnnotation id="TextAnnotation_1wdhayx">
+      <bpmn2:extensionElements>
+        <i18n:translation target="@text" lang="de">SNOMED-CT: 423121009 - Non-small cell carcinoma of lung, TNM stage 4 (disorder)</i18n:translation>
+      </bpmn2:extensionElements>
+      <bpmn2:text>SNOMED-CT: 423121009 - Non-small cell carcinoma of lung, TNM stage 4 (disorder)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_1r60qal" associationDirection="None" sourceRef="Activity_01lw1we" targetRef="TextAnnotation_1wdhayx" />
+    <bpmn2:textAnnotation id="TextAnnotation_1o6g3ne">
+      <bpmn2:text>End Encounter: End_Diagnosis_Encounter_III</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_1i376f7" associationDirection="None" sourceRef="Flow_1ekbixz" targetRef="TextAnnotation_1o6g3ne" />
+    <bpmn2:textAnnotation id="TextAnnotation_06m4r3t">
+      <bpmn2:text>Encounter: Diagnosis Encounter III (outpatient)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_0owquhk" associationDirection="None" sourceRef="Flow_092d7h1" targetRef="TextAnnotation_06m4r3t" />
+    <bpmn2:textAnnotation id="TextAnnotation_0qyntk6">
+      <bpmn2:text>Encounter: Diagnosis Encounter II (outpatient)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_09v0m0i" associationDirection="None" sourceRef="Flow_0b7k95z" targetRef="TextAnnotation_0qyntk6" />
+    <bpmn2:textAnnotation id="TextAnnotation_1nn07hi">
+      <bpmn2:text>End Encounter: End_Diagnosis_Encounter_II</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_1qrsjco" associationDirection="None" sourceRef="Flow_0y33dne" targetRef="TextAnnotation_1nn07hi" />
+    <bpmn2:textAnnotation id="TextAnnotation_0fv3j1h">
+      <bpmn2:text>End Encounter: End_Diagnosis_Encounter_I</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_05pmghd" associationDirection="None" sourceRef="Flow_0yuj6ia" targetRef="TextAnnotation_0fv3j1h" />
+    <bpmn2:textAnnotation id="TextAnnotation_1oxu99w">
+      <bpmn2:text>Encounter: Diagnosis Encounter I (emergency)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_12kljmh" associationDirection="None" sourceRef="Flow_0179hmu" targetRef="TextAnnotation_1oxu99w" />
+    <bpmn2:textAnnotation id="TextAnnotation_09jpaas">
+      <bpmn2:text>Encounter: Diagnosis IV (outpatient)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_0uknex9" associationDirection="None" sourceRef="Flow_1260oh2" targetRef="TextAnnotation_09jpaas" />
+    <bpmn2:textAnnotation id="TextAnnotation_1eqwjjf">
+      <bpmn2:text>SNOMED-CT: 418891003
+- Computed tomography of chest and abdomen (procedure)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Association_1j7l9vz" associationDirection="None" sourceRef="Activity_09sgw64" targetRef="TextAnnotation_1eqwjjf" />
+  </bpmn2:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="Event_0ugbe77_di" bpmnElement="Event_0ugbe77">
+        <dc:Bounds x="212" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="217" y="205" width="26" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0pks5ou_di" bpmnElement="Event_0pks5ou">
+        <dc:Bounds x="372" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="359" y="205" width="62" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1vm601n_di" bpmnElement="Activity_1vm601n">
+        <dc:Bounds x="540" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0qihhud_di" bpmnElement="Gateway_0qihhud" isMarkerVisible="true">
+        <dc:Bounds x="805" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0blllxp_di" bpmnElement="Event_0blllxp">
+        <dc:Bounds x="1022" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1019" y="325" width="42" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0zyiii6_di" bpmnElement="Activity_0zyiii6">
+        <dc:Bounds x="1060" y="140" width="140" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_075kjdy_di" bpmnElement="Activity_075kjdy">
+        <dc:Bounds x="1260" y="125" width="140" height="110" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1n1dk9c_di" bpmnElement="Event_1n1dk9c">
+        <dc:Bounds x="1532" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1505" y="112" width="90" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_18bs6oo_di" bpmnElement="Gateway_18bs6oo" isMarkerVisible="true">
+        <dc:Bounds x="1785" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_15ih3fq_di" bpmnElement="Activity_15ih3fq">
+        <dc:Bounds x="1740" y="315" width="140" height="110" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0910q2u_di" bpmnElement="Activity_0910q2u">
+        <dc:Bounds x="2020" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_07bpac5_di" bpmnElement="Activity_07bpac5">
+        <dc:Bounds x="2180" y="140" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_16ao22e_di" bpmnElement="Activity_16ao22e">
+        <dc:Bounds x="2550" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0c1wieb_di" bpmnElement="Activity_0c1wieb">
+        <dc:Bounds x="2778" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0wxtrc5_di" bpmnElement="Event_0wxtrc5">
+        <dc:Bounds x="3122" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3098" y="205" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_09sgw64_di" bpmnElement="Activity_09sgw64">
+        <dc:Bounds x="3570" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0m00tgy_di" bpmnElement="Event_0m00tgy">
+        <dc:Bounds x="3982" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3958" y="205" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1f7964q_di" bpmnElement="Gateway_1f7964q" isMarkerVisible="true">
+        <dc:Bounds x="4235" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0202dhb_di" bpmnElement="Activity_0202dhb">
+        <dc:Bounds x="4380" y="21" width="140" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_16mbqlv_di" bpmnElement="Activity_16mbqlv">
+        <dc:Bounds x="4380" y="255" width="140" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0635bzj_di" bpmnElement="Activity_0635bzj">
+        <dc:Bounds x="4640" y="26" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1jeg2gt_di" bpmnElement="Activity_1jeg2gt">
+        <dc:Bounds x="4640" y="260" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_128lqmu_di" bpmnElement="Gateway_128lqmu" isMarkerVisible="true">
+        <dc:Bounds x="5025" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0sogsbw_di" bpmnElement="Activity_0sogsbw">
+        <dc:Bounds x="5330" y="-100" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1f1l903_di" bpmnElement="Activity_1f1l903">
+        <dc:Bounds x="5330" y="40" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0j8mqtr_di" bpmnElement="Activity_0j8mqtr">
+        <dc:Bounds x="5330" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ekwe33_di" bpmnElement="Activity_0ekwe33">
+        <dc:Bounds x="5330" y="370" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_137ao8g_di" bpmnElement="Activity_137ao8g">
+        <dc:Bounds x="6260" y="120" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0zs1urs_di" bpmnElement="Activity_0zs1urs">
+        <dc:Bounds x="6540" y="150" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0qdxgjk_di" bpmnElement="Event_0qdxgjk">
+        <dc:Bounds x="6942" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6917" y="315" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1nqy9eu_di" bpmnElement="Gateway_1nqy9eu" isMarkerVisible="true">
+        <dc:Bounds x="6415" y="265" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1t5alaz_di" bpmnElement="Activity_1t5alaz">
+        <dc:Bounds x="6740" y="130" width="120" height="120" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1uozeaa_di" bpmnElement="Gateway_1uozeaa" isMarkerVisible="true">
+        <dc:Bounds x="7065" y="265" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_07j08mi_di" bpmnElement="Gateway_07j08mi" isMarkerVisible="true">
+        <dc:Bounds x="7645" y="15" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7700" y="33" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_04i7102_di" bpmnElement="Gateway_04i7102" isMarkerVisible="true">
+        <dc:Bounds x="7645" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7700" y="193" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_06fku0u_di" bpmnElement="Gateway_06fku0u" isMarkerVisible="true">
+        <dc:Bounds x="7645" y="355" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7650" y="332" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_194erkw_di" bpmnElement="Gateway_194erkw" isMarkerVisible="true">
+        <dc:Bounds x="7645" y="545" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7650" y="515" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ttj8dz_di" bpmnElement="Activity_0ttj8dz">
+        <dc:Bounds x="7840" y="-60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0icv8wf_di" bpmnElement="Activity_0icv8wf">
+        <dc:Bounds x="7840" y="60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1vbbewj_di" bpmnElement="Activity_1vbbewj">
+        <dc:Bounds x="7840" y="150" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0hmnan5_di" bpmnElement="Activity_0hmnan5">
+        <dc:Bounds x="7840" y="250" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1rrsgkg_di" bpmnElement="Activity_1rrsgkg">
+        <dc:Bounds x="7840" y="400" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1jv64d0_di" bpmnElement="Activity_1jv64d0">
+        <dc:Bounds x="7840" y="510" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1hn012p_di" bpmnElement="Activity_1hn012p">
+        <dc:Bounds x="7840" y="620" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_01lw1we_di" bpmnElement="Activity_01lw1we">
+        <dc:Bounds x="7840" y="820" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1jrrxax_di" bpmnElement="Event_1jrrxax">
+        <dc:Bounds x="7252" y="22" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7230" y="65" width="81" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1fde72t_di" bpmnElement="Event_1fde72t">
+        <dc:Bounds x="7252" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7228" y="132" width="84" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1f3gqqv_di" bpmnElement="Event_1f3gqqv">
+        <dc:Bounds x="7252" y="362" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7234" y="405" width="73" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1jfcv2y_di" bpmnElement="Event_1jfcv2y">
+        <dc:Bounds x="7252" y="552" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7234" y="595" width="73" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0bp5mqd_di" bpmnElement="Gateway_0bp5mqd" isMarkerVisible="true">
+        <dc:Bounds x="5695" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0t93mpq_di" bpmnElement="Gateway_0t93mpq" isMarkerVisible="true">
+        <dc:Bounds x="8555" y="288" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_14o5s0b_di" bpmnElement="Gateway_14o5s0b" isMarkerVisible="true">
+        <dc:Bounds x="4790" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_11iwyj4_di" bpmnElement="Gateway_11iwyj4" isMarkerVisible="true">
+        <dc:Bounds x="6105" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0fqthje_di" bpmnElement="Gateway_0fqthje" isMarkerVisible="true">
+        <dc:Bounds x="5885" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_LungCancerTreatmentCycle_di" bpmnElement="Activity_LungCancerTreatmentCycle">
+        <dc:Bounds x="9380" y="273" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_MRIBrain_di" bpmnElement="TextAnnotation_MRIBrain">
+        <dc:Bounds x="8960" y="160" width="140" height="92" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_MRIBrain_di" bpmnElement="Association_MRIBrain">
+        <di:waypoint x="9010" y="273" />
+        <di:waypoint x="9010" y="252" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0hi7d1l_di" bpmnElement="Association_0hi7d1l">
+        <di:waypoint x="4708" y="340" />
+        <di:waypoint x="4724" y="374" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TextAnnotation_1h8ai1n_di" bpmnElement="TextAnnotation_1h8ai1n">
+        <dc:Bounds x="2240" y="30" width="150" height="72" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0h7z40g_di" bpmnElement="TextAnnotation_0h7z40g">
+        <dc:Bounds x="2580" y="30" width="170" height="72" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_127icdd_di" bpmnElement="TextAnnotation_127icdd">
+        <dc:Bounds x="2790" y="4" width="140" height="72" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0uxrpft_di" bpmnElement="TextAnnotation_0uxrpft">
+        <dc:Bounds x="4760" y="-40" width="130" height="72" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_16ps3m8_di" bpmnElement="TextAnnotation_16ps3m8">
+        <dc:Bounds x="5470" y="-190" width="160" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1c4x943_di" bpmnElement="TextAnnotation_1c4x943">
+        <dc:Bounds x="5482" y="-20" width="168" height="43" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_13wsibe_di" bpmnElement="TextAnnotation_13wsibe">
+        <dc:Bounds x="5482" y="310" width="168" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1s9kbsx_di" bpmnElement="TextAnnotation_1s9kbsx">
+        <dc:Bounds x="5485" y="440" width="165" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0nhtcoz_di" bpmnElement="TextAnnotation_0nhtcoz">
+        <dc:Bounds x="7950" y="-130" width="230" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1rkwpk7_di" bpmnElement="TextAnnotation_1rkwpk7">
+        <dc:Bounds x="7955" y="14" width="235" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_01vk3t0_di" bpmnElement="TextAnnotation_01vk3t0">
+        <dc:Bounds x="7965" y="121" width="230" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1d8jml8_di" bpmnElement="TextAnnotation_1d8jml8">
+        <dc:Bounds x="7957" y="241" width="175" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1xlft2l_di" bpmnElement="TextAnnotation_1xlft2l">
+        <dc:Bounds x="7950" y="341" width="230" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_07e26io_di" bpmnElement="TextAnnotation_07e26io">
+        <dc:Bounds x="7960" y="480" width="210" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0vzkgk1_di" bpmnElement="TextAnnotation_0vzkgk1">
+        <dc:Bounds x="7975" y="680" width="230" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1wdhayx_di" bpmnElement="TextAnnotation_1wdhayx">
+        <dc:Bounds x="7940" y="780" width="210" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1o6g3ne_di" bpmnElement="TextAnnotation_1o6g3ne">
+        <dc:Bounds x="5765" y="71" width="105" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_06m4r3t_di" bpmnElement="TextAnnotation_06m4r3t">
+        <dc:Bounds x="4900" y="74" width="102.69062078272606" height="72" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0qyntk6_di" bpmnElement="TextAnnotation_0qyntk6">
+        <dc:Bounds x="3390" y="94" width="105.38967611336031" height="72" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1nn07hi_di" bpmnElement="TextAnnotation_1nn07hi">
+        <dc:Bounds x="3810" y="101" width="105.38967611336031" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0fv3j1h_di" bpmnElement="TextAnnotation_0fv3j1h">
+        <dc:Bounds x="2970" y="101" width="105.38967611336031" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1oxu99w_di" bpmnElement="TextAnnotation_1oxu99w">
+        <dc:Bounds x="2430" y="94" width="105.38967611336031" height="72" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_09jpaas_di" bpmnElement="TextAnnotation_09jpaas">
+        <dc:Bounds x="8750" y="210" width="103" height="57" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1eqwjjf_di" bpmnElement="TextAnnotation_1eqwjjf">
+        <dc:Bounds x="3630" y="23" width="150" height="86" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0qd5uyu_di" bpmnElement="Flow_0qd5uyu">
+        <di:waypoint x="248" y="180" />
+        <di:waypoint x="372" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0s3bbsw_di" bpmnElement="Flow_0s3bbsw">
+        <di:waypoint x="408" y="180" />
+        <di:waypoint x="540" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04ovtgp_di" bpmnElement="Flow_04ovtgp">
+        <di:waypoint x="640" y="180" />
+        <di:waypoint x="805" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04qqbk6_di" bpmnElement="Flow_04qqbk6">
+        <di:waypoint x="830" y="205" />
+        <di:waypoint x="830" y="300" />
+        <di:waypoint x="1022" y="300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="857" y="260" width="87" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_00o4kfe_di" bpmnElement="Flow_00o4kfe">
+        <di:waypoint x="855" y="180" />
+        <di:waypoint x="1060" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="913" y="140" width="90" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03s8klv_di" bpmnElement="Flow_03s8klv">
+        <di:waypoint x="1200" y="180" />
+        <di:waypoint x="1260" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0yftkmm_di" bpmnElement="Flow_0yftkmm">
+        <di:waypoint x="1400" y="180" />
+        <di:waypoint x="1532" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_084mcpx_di" bpmnElement="Flow_084mcpx">
+        <di:waypoint x="1568" y="180" />
+        <di:waypoint x="1785" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17yiro0_di" bpmnElement="Flow_17yiro0">
+        <di:waypoint x="1810" y="205" />
+        <di:waypoint x="1810" y="315" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1814" y="257" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_165jfdh_di" bpmnElement="Flow_165jfdh">
+        <di:waypoint x="1740" y="370" />
+        <di:waypoint x="1550" y="370" />
+        <di:waypoint x="1550" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13y58hr_di" bpmnElement="Flow_13y58hr">
+        <di:waypoint x="1835" y="180" />
+        <di:waypoint x="2020" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1916" y="162" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19enx2d_di" bpmnElement="Flow_19enx2d">
+        <di:waypoint x="2120" y="180" />
+        <di:waypoint x="2180" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0179hmu_di" bpmnElement="Flow_0179hmu">
+        <di:waypoint x="2300" y="180" />
+        <di:waypoint x="2550" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01tcpcf_di" bpmnElement="Flow_01tcpcf">
+        <di:waypoint x="2650" y="180" />
+        <di:waypoint x="2778" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0yuj6ia_di" bpmnElement="Flow_0yuj6ia">
+        <di:waypoint x="2878" y="180" />
+        <di:waypoint x="3122" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0b7k95z_di" bpmnElement="Flow_0b7k95z">
+        <di:waypoint x="3158" y="180" />
+        <di:waypoint x="3570" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0y33dne_di" bpmnElement="Flow_0y33dne">
+        <di:waypoint x="3670" y="180" />
+        <di:waypoint x="3982" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1jh6teb_di" bpmnElement="Flow_1jh6teb">
+        <di:waypoint x="4018" y="180" />
+        <di:waypoint x="4235" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02tnxkc_di" bpmnElement="Flow_02tnxkc">
+        <di:waypoint x="4260" y="155" />
+        <di:waypoint x="4260" y="66" />
+        <di:waypoint x="4380" y="66" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4264" y="110" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14hmhmz_di" bpmnElement="Flow_14hmhmz">
+        <di:waypoint x="4260" y="205" />
+        <di:waypoint x="4260" y="300" />
+        <di:waypoint x="4380" y="300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4264" y="250" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0w7qcbe_di" bpmnElement="Flow_0w7qcbe">
+        <di:waypoint x="4520" y="300" />
+        <di:waypoint x="4640" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ka1k56_di" bpmnElement="Flow_1ka1k56">
+        <di:waypoint x="4520" y="66" />
+        <di:waypoint x="4640" y="66" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1v6kn4g_di" bpmnElement="Flow_1v6kn4g">
+        <di:waypoint x="4740" y="66" />
+        <di:waypoint x="4815" y="66" />
+        <di:waypoint x="4815" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12hxynv_di" bpmnElement="Flow_12hxynv">
+        <di:waypoint x="5050" y="155" />
+        <di:waypoint x="5050" y="-60" />
+        <di:waypoint x="5330" y="-60" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5185" y="-47" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1qe74a4_di" bpmnElement="Flow_1qe74a4">
+        <di:waypoint x="5050" y="155" />
+        <di:waypoint x="5050" y="80" />
+        <di:waypoint x="5330" y="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5185" y="93" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_089g81c_di" bpmnElement="Flow_089g81c">
+        <di:waypoint x="5050" y="205" />
+        <di:waypoint x="5050" y="270" />
+        <di:waypoint x="5330" y="270" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5185" y="250" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0xltu63_di" bpmnElement="Flow_0xltu63">
+        <di:waypoint x="5050" y="205" />
+        <di:waypoint x="5050" y="410" />
+        <di:waypoint x="5330" y="410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5185" y="390" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0fei3qc_di" bpmnElement="Flow_0fei3qc">
+        <di:waypoint x="5430" y="80" />
+        <di:waypoint x="5570" y="80" />
+        <di:waypoint x="5570" y="160" />
+        <di:waypoint x="5695" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0jljd1p_di" bpmnElement="Flow_0jljd1p">
+        <di:waypoint x="5430" y="-60" />
+        <di:waypoint x="5650" y="-60" />
+        <di:waypoint x="5650" y="160" />
+        <di:waypoint x="5695" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1qw95h4_di" bpmnElement="Flow_1qw95h4">
+        <di:waypoint x="5430" y="270" />
+        <di:waypoint x="5570" y="270" />
+        <di:waypoint x="5570" y="160" />
+        <di:waypoint x="5695" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1jhzgwo_di" bpmnElement="Flow_1jhzgwo">
+        <di:waypoint x="5430" y="410" />
+        <di:waypoint x="5650" y="410" />
+        <di:waypoint x="5650" y="160" />
+        <di:waypoint x="5695" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1x5iac6_di" bpmnElement="Flow_1x5iac6">
+        <di:waypoint x="6440" y="265" />
+        <di:waypoint x="6440" y="190" />
+        <di:waypoint x="6540" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6474" y="199" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0dqfmqh_di" bpmnElement="Flow_0dqfmqh">
+        <di:waypoint x="6465" y="290" />
+        <di:waypoint x="6942" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6723" y="267" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1t8fdo3_di" bpmnElement="Flow_1t8fdo3">
+        <di:waypoint x="6978" y="290" />
+        <di:waypoint x="7065" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0p5pfn9_di" bpmnElement="Flow_0p5pfn9">
+        <di:waypoint x="6640" y="190" />
+        <di:waypoint x="6740" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05c2s62_di" bpmnElement="Flow_05c2s62">
+        <di:waypoint x="6860" y="190" />
+        <di:waypoint x="6960" y="190" />
+        <di:waypoint x="6960" y="272" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0n3qqyo_di" bpmnElement="Flow_0n3qqyo">
+        <di:waypoint x="7090" y="265" />
+        <di:waypoint x="7090" y="40" />
+        <di:waypoint x="7250" y="40" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7121" y="-7" width="86" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06yt4kg_di" bpmnElement="Flow_06yt4kg">
+        <di:waypoint x="7115" y="290" />
+        <di:waypoint x="7270" y="290" />
+        <di:waypoint x="7270" y="218" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7147" y="240" width="86" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1euvzab_di" bpmnElement="Flow_1euvzab">
+        <di:waypoint x="7115" y="290" />
+        <di:waypoint x="7270" y="290" />
+        <di:waypoint x="7270" y="362" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7147" y="312" width="86" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1rua19d_di" bpmnElement="Flow_1rua19d">
+        <di:waypoint x="7090" y="315" />
+        <di:waypoint x="7090" y="570" />
+        <di:waypoint x="7250" y="570" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7153" y="554" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1i8q7mi_di" bpmnElement="Flow_1i8q7mi">
+        <di:waypoint x="7670" y="65" />
+        <di:waypoint x="7670" y="100" />
+        <di:waypoint x="7840" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7703" y="71" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0lw2jfp_di" bpmnElement="Flow_0lw2jfp">
+        <di:waypoint x="7670" y="175" />
+        <di:waypoint x="7670" y="130" />
+        <di:waypoint x="7790" y="130" />
+        <di:waypoint x="7790" y="190" />
+        <di:waypoint x="7840" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7697" y="100" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02a5pgf_di" bpmnElement="Flow_02a5pgf">
+        <di:waypoint x="7670" y="225" />
+        <di:waypoint x="7670" y="290" />
+        <di:waypoint x="7840" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7703" y="256" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1hv4tpx_di" bpmnElement="Flow_1hv4tpx">
+        <di:waypoint x="7695" y="380" />
+        <di:waypoint x="7773" y="380" />
+        <di:waypoint x="7773" y="440" />
+        <di:waypoint x="7840" y="440" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7697" y="350" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0yraog6_di" bpmnElement="Flow_0yraog6">
+        <di:waypoint x="7670" y="405" />
+        <di:waypoint x="7670" y="490" />
+        <di:waypoint x="7840" y="547" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7714" y="476" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0zp0b6p_di" bpmnElement="Flow_0zp0b6p">
+        <di:waypoint x="7670" y="595" />
+        <di:waypoint x="7670" y="660" />
+        <di:waypoint x="7840" y="660" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7707" y="626" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1c3az9j_di" bpmnElement="Flow_1c3az9j">
+        <di:waypoint x="7670" y="595" />
+        <di:waypoint x="7670" y="860" />
+        <di:waypoint x="7840" y="860" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7714" y="826" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0jx5cpp_di" bpmnElement="Flow_0jx5cpp">
+        <di:waypoint x="7940" y="-20" />
+        <di:waypoint x="8580" y="-20" />
+        <di:waypoint x="8580" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1g0illq_di" bpmnElement="Flow_1g0illq">
+        <di:waypoint x="7940" y="100" />
+        <di:waypoint x="8580" y="100" />
+        <di:waypoint x="8580" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0lbpxt4_di" bpmnElement="Flow_0lbpxt4">
+        <di:waypoint x="7940" y="660" />
+        <di:waypoint x="8580" y="660" />
+        <di:waypoint x="8580" y="338" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0wwqo9f_di" bpmnElement="Flow_0wwqo9f">
+        <di:waypoint x="7940" y="860" />
+        <di:waypoint x="8580" y="860" />
+        <di:waypoint x="8580" y="338" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1inpm6t_di" bpmnElement="Flow_1inpm6t">
+        <di:waypoint x="7670" y="15" />
+        <di:waypoint x="7670" y="-20" />
+        <di:waypoint x="7840" y="-20" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7707" y="-12" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1vkepxs_di" bpmnElement="Flow_1vkepxs">
+        <di:waypoint x="4740" y="300" />
+        <di:waypoint x="4815" y="300" />
+        <di:waypoint x="4815" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ekbixz_di" bpmnElement="Flow_1ekbixz">
+        <di:waypoint x="5745" y="160" />
+        <di:waypoint x="5885" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0w2eggb_di" bpmnElement="Flow_0w2eggb">
+        <di:waypoint x="7940" y="550" />
+        <di:waypoint x="8180" y="550" />
+        <di:waypoint x="8180" y="313" />
+        <di:waypoint x="8555" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1fjnwa2_di" bpmnElement="Flow_1fjnwa2">
+        <di:waypoint x="7940" y="440" />
+        <di:waypoint x="8180" y="440" />
+        <di:waypoint x="8180" y="313" />
+        <di:waypoint x="8555" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0v68h31_di" bpmnElement="Flow_0v68h31">
+        <di:waypoint x="7940" y="313" />
+        <di:waypoint x="8555" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12sguin_di" bpmnElement="Flow_12sguin">
+        <di:waypoint x="7940" y="190" />
+        <di:waypoint x="8180" y="190" />
+        <di:waypoint x="8180" y="313" />
+        <di:waypoint x="8555" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1260oh2_di" bpmnElement="Flow_1260oh2">
+        <di:waypoint x="8605" y="313" />
+        <di:waypoint x="8820" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_careplan_to_MRI_di" bpmnElement="Flow_careplan_to_MRI">
+        <di:waypoint x="8920" y="313" />
+        <di:waypoint x="8960" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Activity_CarePlan_Lung_di" bpmnElement="Activity_CarePlan_Lung">
+        <dc:Bounds x="8820" y="273" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_MRIBrain_di" bpmnElement="Activity_MRIBrain">
+        <dc:Bounds x="8960" y="273" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_MRIBrain_to_StemGateway_di" bpmnElement="Flow_MRIBrain_to_StemGateway">
+        <di:waypoint x="9060" y="313" />
+        <di:waypoint x="9100" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Gateway_StemCells_di" bpmnElement="Gateway_StemCells" isMarkerVisible="true">
+        <dc:Bounds x="9100" y="288" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_StemCells_di" bpmnElement="Activity_StemCells">
+        <dc:Bounds x="9190" y="165" width="120" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_EndEncounterIV_di" bpmnElement="TextAnnotation_EndEncounterIV">
+        <dc:Bounds x="9215" y="335" width="102" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_StemGateway_1_di" bpmnElement="Flow_StemGateway_1">
+        <di:waypoint x="9125" y="288" />
+        <di:waypoint x="9125" y="210" />
+        <di:waypoint x="9190" y="210" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="9132" y="246" width="16" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_StemGateway_99_di" bpmnElement="Flow_StemGateway_99">
+        <di:waypoint x="9150" y="313" />
+        <di:waypoint x="9380" y="313" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="9250" y="293" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_StemCells_to_Cycle_di" bpmnElement="Flow_StemCells_to_Cycle">
+        <di:waypoint x="9310" y="210" />
+        <di:waypoint x="9430" y="210" />
+        <di:waypoint x="9430" y="273" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_EndEncounterIV_di" bpmnElement="Association_EndEncounterIV">
+        <di:waypoint x="9265" y="313" />
+        <di:waypoint x="9266" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_092d7h1_di" bpmnElement="Flow_092d7h1">
+        <di:waypoint x="4840" y="180" />
+        <di:waypoint x="5025" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1hknp91_di" bpmnElement="Flow_1hknp91">
+        <di:waypoint x="6155" y="160" />
+        <di:waypoint x="6260" y="160" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6177" y="142" width="62" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15hulox_di" bpmnElement="Flow_15hulox">
+        <di:waypoint x="5910" y="135" />
+        <di:waypoint x="5910" y="40" />
+        <di:waypoint x="6130" y="40" />
+        <di:waypoint x="6130" y="135" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5914" y="85" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08nnzyn_di" bpmnElement="Flow_08nnzyn">
+        <di:waypoint x="5910" y="185" />
+        <di:waypoint x="5910" y="290" />
+        <di:waypoint x="6415" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5914" y="234.5" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0zpyryl_di" bpmnElement="Flow_0zpyryl">
+        <di:waypoint x="6130" y="185" />
+        <di:waypoint x="6130" y="290" />
+        <di:waypoint x="6415" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6135" y="234.5" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1e9afg2_di" bpmnElement="Flow_1e9afg2">
+        <di:waypoint x="6310" y="200" />
+        <di:waypoint x="6310" y="290" />
+        <di:waypoint x="6415" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1jrrxax_07j08mi_di" bpmnElement="Flow_1jrrxax_07j08mi">
+        <di:waypoint x="7288" y="40" />
+        <di:waypoint x="7645" y="40" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1fde72t_04i7102_di" bpmnElement="Flow_1fde72t_04i7102">
+        <di:waypoint x="7288" y="200" />
+        <di:waypoint x="7645" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1f3gqqv_06fku0u_di" bpmnElement="Flow_1f3gqqv_06fku0u">
+        <di:waypoint x="7288" y="380" />
+        <di:waypoint x="7645" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1jfcv2y_194erkw_di" bpmnElement="Flow_1jfcv2y_194erkw">
+        <di:waypoint x="7288" y="570" />
+        <di:waypoint x="7645" y="570" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Event_TreatmentCycle_End_di" bpmnElement="Event_TreatmentCycle_End">
+        <dc:Bounds x="9522" y="295" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="9515" y="338" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_TreatmentCycle_End_di" bpmnElement="Flow_TreatmentCycle_End">
+        <di:waypoint x="9480" y="313" />
+        <di:waypoint x="9522" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1nisonf_di" bpmnElement="Association_1nisonf">
+        <di:waypoint x="2255" y="140" />
+        <di:waypoint x="2270" y="102" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0saeztw_di" bpmnElement="Association_0saeztw">
+        <di:waypoint x="2607" y="140" />
+        <di:waypoint x="2615" y="102" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1acb2uj_di" bpmnElement="Association_1acb2uj">
+        <di:waypoint x="2828" y="140" />
+        <di:waypoint x="2828" y="76" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1c3q53s_di" bpmnElement="Association_1c3q53s">
+        <di:waypoint x="4739" y="31" />
+        <di:waypoint x="4760" y="16" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0o8x1l8_di" bpmnElement="Association_0o8x1l8">
+        <di:waypoint x="5427" y="-96" />
+        <di:waypoint x="5475" y="-133" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0mymir2_di" bpmnElement="Association_0mymir2">
+        <di:waypoint x="5430" y="52" />
+        <di:waypoint x="5482" y="23" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1lpj6m9_di" bpmnElement="Association_1lpj6m9">
+        <di:waypoint x="5430" y="291" />
+        <di:waypoint x="5482" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_02fjqqz_di" bpmnElement="Association_02fjqqz">
+        <di:waypoint x="5430" y="427" />
+        <di:waypoint x="5485" y="446" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0ew956p_di" bpmnElement="Association_0ew956p">
+        <di:waypoint x="7938" y="-56" />
+        <di:waypoint x="7961" y="-73" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0azzkqw_di" bpmnElement="Association_0azzkqw">
+        <di:waypoint x="7940" y="74" />
+        <di:waypoint x="7955" y="67" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0l3ik1a_di" bpmnElement="Association_0l3ik1a">
+        <di:waypoint x="7940" y="171" />
+        <di:waypoint x="7965" y="161" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1uswja7_di" bpmnElement="Association_1uswja7">
+        <di:waypoint x="7940" y="272" />
+        <di:waypoint x="7957" y="268" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_15fx210_di" bpmnElement="Association_15fx210">
+        <di:waypoint x="7939" y="408" />
+        <di:waypoint x="7956" y="398" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0hvfh9y_di" bpmnElement="Association_0hvfh9y">
+        <di:waypoint x="7940" y="526" />
+        <di:waypoint x="7960" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_02rtudz_di" bpmnElement="Association_02rtudz">
+        <di:waypoint x="7940" y="661" />
+        <di:waypoint x="8090" y="669" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1r60qal_di" bpmnElement="Association_1r60qal">
+        <di:waypoint x="7940" y="829" />
+        <di:waypoint x="7940" y="829" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1i376f7_di" bpmnElement="Association_1i376f7">
+        <di:waypoint x="5815" y="160" />
+        <di:waypoint x="5815" y="128" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0owquhk_di" bpmnElement="Association_0owquhk">
+        <di:waypoint x="4933" y="180" />
+        <di:waypoint x="4940" y="146" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_09v0m0i_di" bpmnElement="Association_09v0m0i">
+        <di:waypoint x="3364" y="180" />
+        <di:waypoint x="3390" y="157" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1qrsjco_di" bpmnElement="Association_1qrsjco">
+        <di:waypoint x="3826" y="180" />
+        <di:waypoint x="3839" y="158" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_05pmghd_di" bpmnElement="Association_05pmghd">
+        <di:waypoint x="3000" y="180" />
+        <di:waypoint x="2996" y="158" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_12kljmh_di" bpmnElement="Association_12kljmh">
+        <di:waypoint x="2425" y="180" />
+        <di:waypoint x="2433" y="166" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0uknex9_di" bpmnElement="Association_0uknex9">
+        <di:waypoint x="8713" y="313" />
+        <di:waypoint x="8762" y="267" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1j7l9vz_di" bpmnElement="Association_1j7l9vz">
+        <di:waypoint x="3638" y="140" />
+        <di:waypoint x="3651" y="109" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TextAnnotation_0w3cjkd_di" bpmnElement="TextAnnotation_0w3cjkd">
+        <dc:Bounds x="4670" y="374" width="140" height="72" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn2:definitions>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" id="Definitions_SevereAnemiaProbability" name="Severe Anemia Probability" namespace="http://bpmn.io/schema/dmn">
+  <decision id="Decision_SevereAnemiaProbability" name="Probability of Severe Anemia">
+    <decisionTable id="DecisionTable_1" hitPolicy="FIRST">
+      <input id="Input_1" label="Gender">
+        <inputExpression id="InputExpression_1" typeRef="string"><text>gender</text></inputExpression>
+      </input>
+      <input id="Input_2" label="Pregnant">
+        <inputExpression id="InputExpression_2" typeRef="boolean"><text>pregnant</text></inputExpression>
+      </input>
+      <output id="Output_1" label="Probability of severe anemia" name="severe_anemia_probability" typeRef="number" />
+      <rule id="Rule_1">
+        <inputEntry id="Rule_1_in1"><text>"F"</text></inputEntry>
+        <inputEntry id="Rule_1_in2"><text>true</text></inputEntry>
+        <outputEntry id="Rule_1_out"><text>0.28</text></outputEntry>
+      </rule>
+      <rule id="Rule_2">
+        <inputEntry id="Rule_2_in1"><text>"F"</text></inputEntry>
+        <inputEntry id="Rule_2_in2"><text>-</text></inputEntry>
+        <outputEntry id="Rule_2_out"><text>0.07</text></outputEntry>
+      </rule>
+      <rule id="Rule_3">
+        <inputEntry id="Rule_3_in1"><text>"M"</text></inputEntry>
+        <inputEntry id="Rule_3_in2"><text>-</text></inputEntry>
+        <outputEntry id="Rule_3_out"><text>0.07</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_1">
+      <dmndi:DMNShape id="DMNShape_1" dmnElementRef="Decision_SevereAnemiaProbability">
+        <dc:Bounds x="160" y="100" width="180" height="80" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

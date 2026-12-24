@@ -1,16 +1,13 @@
 name: template-status
 
-# Tells when the template this repository was once created from has changes to take over: it compares
-# the two (tools/template-status.mjs) and keeps one issue about it (tools/template-issue.mjs). It
-# changes no files. To take the changes over, run `npm run template:update` locally (CONTRIBUTING.md,
-# Changes in the Template).
+# Compares this repository with the template it was created from once a week and
+# keeps one issue about later changes (CONTRIBUTING.md#changes-in-the-template).
+# It changes no files; a workflow may not change .github/workflows/.
 #
-# It runs on every push to dev. The schedule and the manual start belong to the default branch: GitHub
-# offers them only for a copy of this file on main.
+# You do not want it? Delete this file, or turn the workflow off under Actions.
+# In a public repository without activity, GitHub turns it off after 60 days.
 
 on:
-  push:
-    branches: [dev]
   schedule:
     - cron: '17 4 * * 1'
   workflow_dispatch:
@@ -24,26 +21,34 @@ concurrency:
 
 jobs:
   template-status:
-    # Not in a fork: it would open the issue there.
-    if: github.repository == 'forschungsgruppe-digital-health/bpmn-extension-synthea-module'
+    # The template itself has nothing to compare with.
+    if: github.repository != 'forschungsgruppe-digital-health/bpmn-extension-template'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # These replace the workflow-level permissions. The job installs no dependencies: only the scripts
-    # of this repository run here.
     permissions:
-      contents: read # check out the repository
-      issues: write # open, update and close the issue
+      contents: read   # check out the repository
+      issues: write    # open, update and close the issue
     steps:
-      # dev, also when the run starts on main: that is where updates arrive.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: dev
+          # The first commit shows from which commit of the template the copy
+          # was made.
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+
+      # Compare dev, where updates arrive first, unless it is older than this
+      # check or shares no history with main.
+      - name: Switch to dev, if there is one
+        run: |
+          if git cat-file -e origin/dev:tools/template-status.mjs 2> /dev/null &&
+             git merge-base HEAD origin/dev > /dev/null; then
+            git checkout --quiet --detach refs/remotes/origin/dev
+          fi
 
       - name: Compare with the template
         run: |

@@ -1,330 +1,210 @@
-# BPMN Extension Template
+# BPMN Extension Synthea Module
 
-A GitHub template repository for building, validating, and publishing your own
-**custom BPMN 2.0 / [bpmn.io](https://bpmn.io) extension**. It ships a working
-example extension, positive and negative validation fixtures, deterministic
-check tools, agent skills, and CI workflows so that conformance is enforced
-automatically from the first commit.
+[![CI](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/actions/workflows/validate.yml/badge.svg?branch=dev)](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/actions/workflows/validate.yml)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 
-> Use this repo as a GitHub template (green **Use this template** button), then
-> rename the placeholder extension (`myext` / `MyExtension`) to your own.
->
-> **New to bpmn.io?** Read [`docs/concepts.md`](docs/concepts.md) first — it
-> explains what a BPMN extension *is*, what each library (bpmn-js, bpmn-moddle,
-> bpmnlint, diagram-js) does, and how the XSD and the moddle descriptor divide
-> the work. The rest of this README assumes those terms.
+**Model a patient pathway in BPMN and turn it into a runnable [Synthea](https://github.com/synthetichealth/synthea) module.**
 
-**Where to start:** [`docs/concepts.md`](docs/concepts.md) (what a BPMN extension
-*is* & how the libraries fit) → [Using the template](#using-the-template) (how to
-build one) → [Modeling playground](#modeling-playground-demo) (see it run) →
-[`extension/`](extension/) (where your code goes).
+BPMN has no probabilities, no Synthea state types and no encounter groups. This repository adds
+them as a [bpmn.io](https://bpmn.io) extension in the namespace `synthea:`, without changing the BPMN
+standard, and ships a converter that writes the result as Synthea Generic Module Framework (GMF)
+JSON. A pathway stays readable for people; the extension carries what the machine needs.
 
----
+> **Status: under development — research prototype.**
+> The moddle schema, the properties panel and the converter may change without notice.
+> Use it with **synthetic data only**; it is not meant to process real patient data.
 
-## Anatomy of a BPMN extension
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](docs/updating-synthea.md).
 
-A bpmn.io extension is made of a few independent parts. Only the first is
-strictly required; the rest are added as your use case needs them.
+> **Live preview:** <https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/>
+> (the modeler with the extension and the converter result for the lung cancer pathway).
 
-| Part | Required? | Location | What it does |
-|------|-----------|----------|--------------|
-| **Moddle model descriptor** | Yes | `extension/model/*.json` | Declares the data your extension stores in the BPMN XML (a namespace, prefix, and typed properties). This is what makes your custom data readable and writable. |
-| **Lint plugin** | Recommended | `extension/lint/bpmnlint-plugin-myext/` | Custom [bpmnlint](https://github.com/bpmn-io/bpmnlint) rules that enforce the *semantics* of your data — constraints the XSD cannot express. |
-| **bpmn-js modules** | Optional | `extension/src/` | Editor/viewer behaviour: custom renderer, palette entries, context-pad actions, modeling rules, properties-panel groups. Injected via `additionalModules`. Ships a sample properties-panel provider you can run in the [demo](#modeling-playground-demo). |
-| **Examples** | Recommended | `examples/` | Abstract diagrams that exercise the extension, used as test fixtures. |
+## Start Here
 
-### How the pieces fit together
+| I want to … | Go to |
+|---|---|
+| try it in the browser | the [live preview](https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/) or [Quick Start](#quick-start) |
+| model my first pathway | [docs/quickstart.md](docs/quickstart.md), then [docs/modeling-guide.md](docs/modeling-guide.md) |
+| know what does not work | [docs/limitations.md](docs/limitations.md) |
+| change the code | [docs/developer-guide.md](docs/developer-guide.md) |
 
-Your three authored parts each teach a different layer of the toolchain about
-your data, and the validation tools each cover a different slice of the file.
-The crux: the **moddle descriptor** defines the *shape* of your data, the
-**lint plugin** enforces its *semantics*, and the **BPMN20.xsd never touches it
-at all** (it validates the `bpmn:` core only). For the per-library background
-behind this picture, see [`docs/concepts.md`](docs/concepts.md).
+## Funding
 
-```mermaid
-flowchart TB
-  subgraph AUTHOR["What you author — extension/"]
-    M["Moddle descriptor<br/>model/*.json (required)"]
-    L["bpmnlint plugin<br/>lint/ (recommended)"]
-    S["bpmn-js modules<br/>src/ (optional)"]
-  end
+This work is part of **MiHUB – Medical Informatics Hub**, a Digital Progress Hub
+(Digitaler FortschrittsHub Gesundheit) of the German Medical Informatics
+Initiative (MII).
 
-  subgraph FILE["A .bpmn diagram"]
-    C["BPMN core elements<br/>bpmn: namespace"]
-    E["Your data under extensionElements<br/>myext: namespace"]
-  end
+MiHUB is funded by the German Federal Ministry of Research, Technology and Space
+(Bundesministerium für Forschung, Technologie und Raumfahrt, BMFTR) under grant
+number **01ZZ2506A** (01/2026 – 12/2029). The responsibility for the content of
+this publication lies with the authors.
 
-  M -->|"defines the shape of"| E
-  L -->|"validates semantics of"| E
-  S -->|"renders / edits"| E
+- Project: <https://mihubx.de/mihub/>
+- Funding record: [Förderkatalog des Bundes, FKZ 01ZZ2506A](https://foerderportal.bund.de/foekat/jsp/SucheAction.do?actionMode=view&fkz=01ZZ2506A)
+- Funder: BMFTR ([ROR 04pz7b180](https://ror.org/04pz7b180))
 
-  C -->|"checked by"| XSD["BPMN20.xsd<br/>(core only)"]
-  E -.->|"NOT covered — processContents=lax"| XSD
-  E -->|"checked by"| RT["moddle round-trip"]
+<details>
+<summary>Förderhinweis (deutsch)</summary>
+
+Das diesem Repository zugrunde liegende Vorhaben wurde mit Mitteln des
+Bundesministeriums für Forschung, Technologie und Raumfahrt (BMFTR) unter dem
+Förderkennzeichen 01ZZ2506A gefördert. Die Verantwortung für den Inhalt dieser
+Veröffentlichung liegt bei den Autor:innen.
+
+</details>
+
+## Table of Contents
+
+- [Start Here](#start-here)
+- [Funding](#funding)
+- [What Is in the Repository](#what-is-in-the-repository)
+- [Quick Start](#quick-start)
+- [What the XML Looks Like](#what-the-xml-looks-like)
+- [From BPMN to Synthea](#from-bpmn-to-synthea)
+- [What Is Supported and What Is Not](#what-is-supported-and-what-is-not)
+- [For Developers](#for-developers)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Citation](#citation)
+- [License](#license)
+
+## What Is in the Repository
+
+| Part | Where | What it does |
+|---|---|---|
+| **Moddle descriptor** | `extension/model/synthea.json` | The 29 `synthea:` types (and 13 enums): state type, clinical code, probability, condition, delay, guard, encounter, attribute links, … The XSD in `extension/model/synthea.xsd` is generated from it. |
+| **Properties panel** | `extension/src/` | One group "Synthea" in the bpmn-js properties panel, one collapsible section per type, showing only what fits the chosen State Type and what the converter accepts. |
+| **Lint plugin** | `extension/lint/bpmnlint-plugin-synthea/` | 34 [bpmnlint](https://github.com/bpmn-io/bpmnlint) rules that catch mistakes while modeling: probability sums over 1, inconsistent encounter groups, missing fields. See [docs/lint-rules.md](docs/lint-rules.md). |
+| **Converter** | `extension/src/converter/` | Turns the BPMN files into Synthea GMF JSON and checks the result. |
+| **Example pathway** | `examples/lung-cancer/` | The Synthea lung cancer pathway: a main module, three submodules called through call activities, and three DMN decision tables. |
+| **Tests** | `extension/test/`, `tools/test/` | `npm test`: converter, lint rules, properties panel, and the golden files of the example pathway; setup of the repository and its tools. |
+| **Checks and build scripts** | `tools/` | What `npm run validate` runs besides the tests (round trip, XSD, conventions), the generators of the XSD and the module schema, the site build. |
+| **Drafts** | `examples/drafts/` | The first draft diagrams (v0.1), kept to show where the models started. |
+| **Demo** | `demo/` | A bpmn-js modeler with the extension, for trying it by hand. Not published. |
+| **Documentation** | `docs/`, `docs-site/` | Modeling guide, mapping rules, converter concept, extension matrix, architecture decisions; `docs-site/` builds the GitHub Pages site from them. |
+
+## Quick Start
+
+Requires Node.js 22 (from 22.12) or 24; `npm ci` stops on any other version, because no check runs on it. Building the site (`npm run site`, `npm run check:pages`) needs 22.23.4 or newer.
+
+```bash
+git clone -b dev https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git
+cd bpmn-extension-synthea-module
+npm ci
+
+npm run demo        # the modeler with the extension, in the browser
+npm run validate    # all checks (lint, round trip, XSD, tests, converter)
 ```
 
-### How the data lives in the XML
+Or with Docker: `docker compose up` serves the modeler on <http://localhost:5173/>.
 
-Custom data is attached under the standard `bpmn:extensionElements` of any
-element, in **your own namespace** — never the `bpmn:` namespace. The example
-descriptor defines an `Annotation` element with a `category` attribute and
-nested `note` children:
+The modeler opens your own `.bpmn` files or a whole folder; the **Examples** menu opens the lung cancer
+pathway. Everything stays in the browser. **Convert to Synthea** shows the Synthea module as a graph, as
+JSON and as messages that explain what to fix.
+
+**First steps:** the [Quickstart](docs/quickstart.md) (with screenshots) walks through an example, a
+change, a conversion and a tiny pathway of your own, in about ten minutes. On the
+[live preview](https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/) the same
+guides sit next to the modeler.
+
+## What the XML Looks Like
+
+Everything is stored as standard BPMN `extensionElements` in the namespace `synthea:`; tools that do not
+know the extension keep the model unchanged:
 
 ```xml
-<bpmn:task id="Task_1" name="Reviewed task">
+<bpmn:task id="Task_1" name="Diagnosis: Anemia">
   <bpmn:extensionElements>
-    <myext:annotation category="quality" reviewed="true">
-      <myext:note author="example">Looks good.</myext:note>
-    </myext:annotation>
+    <synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct"
+                             code="271737000" codeDisplay="Anemia (disorder)" />
   </bpmn:extensionElements>
 </bpmn:task>
 ```
 
-The matching moddle descriptor (`extension/model/myExtension.json`):
+A larger example, and how to register the extension in your own bpmn-js modeler or read the data in
+Node, is in [docs/extension-api.md](docs/extension-api.md). The package is
+`@forschungsgruppe-digital-health/bpmn-extension-synthea-module`;
+[Install](docs/extension-api.md#install) says how to get it.
 
-```json
-{
-  "name": "MyExtension",
-  "uri": "http://example.com/schema/my-extension/1.0",
-  "prefix": "myext",
-  "types": [
-    {
-      "name": "Annotation",
-      "superClass": ["Element"],
-      "properties": [
-        { "name": "category", "type": "String", "isAttr": true },
-        { "name": "reviewed", "type": "Boolean", "isAttr": true, "default": false },
-        { "name": "note", "type": "Note", "isMany": true }
-      ]
-    }
-  ]
-}
-```
-
-Key descriptor conventions: types that hang off `extensionElements` use
-`"superClass": ["Element"]`; XML attributes use `"isAttr": true`; repeatable
-children use `"isMany": true`; element text uses `"isBody": true`.
-
----
-
-## Repository layout
-
-```
-.
-├── AGENTS.md                  # canonical agent context (read by 30+ tools)
-├── CLAUDE.md                  # imports AGENTS.md
-├── CONTRIBUTING.md            # dev workflow + Conventional Commits + releases
-├── LICENSE                    # MIT
-├── .bpmnlintrc                # lint config: recommended + your plugin + moddle ext
-├── package.json               # validation scripts + conventions
-├── release-please-config.json # SemVer release automation (Release Please v4)
-├── .release-please-manifest.json
-├── docs/
-│   ├── concepts.md            # primer: what an extension is + how the libs fit
-│   └── adr/                   # architecture decision records (TEMPLATE.md)
-├── extension/                 # >>> YOUR extension goes here <<<
-│   ├── model/
-│   │   ├── myExtension.json    # moddle descriptor (rename me) — source of truth
-│   │   └── myExtension.xsd     # generated from the descriptor (npm run xsd:gen)
-│   ├── lint/
-│   │   └── bpmnlint-plugin-myext/
-│   │       ├── index.js
-│   │       └── rules/annotation-requires-category.js
-│   └── src/                    # optional bpmn-js modules
-│       ├── index.js            # the additionalModules entry
-│       └── MyExtPropertiesProvider.js  # sample properties-panel group
-├── demo/                       # interactive modeler playground (private, not published)
-│   ├── index.html
-│   ├── vite.config.js          # base path comes from $BASE_PATH (for Pages)
-│   └── src/main.js             # Modeler wired to the descriptor + src module
-├── examples/
-│   ├── valid/                  # positive fixtures — must pass lint
-│   └── invalid/                # negative fixtures — must fail lint
-├── tools/
-│   ├── validate-xsd.sh         # BPMN-core XSD validation (xmllint)
-│   ├── moddle-roundtrip.mjs    # fromXML -> toXML with extension registered
-│   ├── moddle-to-xsd.mjs       # generate extension XSD from the descriptor
-│   ├── validate-xsd-ext.mjs    # validate examples vs BPMN core + extension XSD
-│   └── check-package-conventions.mjs
-├── skills/                     # agent skills (vendor-neutral)
-│   ├── bpmn-conformance/
-│   ├── moddle-extension-review/
-│   ├── bpmn-naming-publishing/
-│   └── architecture-review/
-├── .devcontainer/             # reproducible dev env / Codespaces (modeler preinstalled)
-└── .github/workflows/
-    ├── validate.yml            # runs all checks on push / PR
-    ├── pages.yml               # builds demo/ → GitHub Pages
-    └── release-please.yml      # SemVer release PR + npm publish on merge
-```
-
----
-
-## Using the template
-
-1. **Create your repo** from this template and clone it.
-2. **Install dependencies:** `npm install` (Node 22+; an `engines` field enforces
-   this). It also pulls the bpmn-js UI stack and Vite via the `demo/` workspace —
-   that is expected, not bloat (the published package ships only `extension/`).
-3. **Rename the placeholder** everywhere: `myext` → your prefix,
-   `MyExtension` → your name, and rename
-   `extension/lint/bpmnlint-plugin-myext/` accordingly. Set a stable, owned
-   `uri` in the descriptor.
-4. **Model your data** in `extension/model/<your>.json`.
-5. **Write rules** in the lint plugin for any constraint the XSD cannot check.
-6. **Add fixtures:** a positive diagram in `examples/valid/` and a deliberately
-   broken one in `examples/invalid/` for every rule you add.
-7. **Run the full check:** `npm run validate`.
-8. *(Optional)* add bpmn-js modules under `extension/src/` for editor behaviour.
-9. *(Optional)* `npm run xsd:gen` to emit `extension/model/<name>.xsd` for
-   XSD-native consumers, and `npm run xsd:ext` to validate the examples against
-   BPMN core **and** that extension XSD.
-
----
-
-## Modeling playground (demo)
-
-`demo/` is an interactive bpmn-js modeler for trying the extension **by hand**:
-open a diagram, select the task, edit the `Annotation (myext)` group in the
-properties panel, and download the XML to see your custom data. It wires the
-**real** descriptor (`moddleExtensions` — the *data* layer) and the sample
-`extension/src/` module (`additionalModules` — the *UI* layer), so it exercises
-your actual artifacts, not copies. See [`docs/concepts.md`](docs/concepts.md) for
-what each slot does.
+## From BPMN to Synthea
 
 ```bash
-npm install     # installs the demo too (it is a workspace)
-npm run demo    # vite dev server → http://localhost:5173
+npm run bpmn2gmf -- examples/lung-cancer --out-dir out/modules   # write the Synthea modules
+tools/generate-testdata.sh out                                    # convert, run Synthea v4.0.0, write FHIR patients to out/
+docker compose run --rm testdata                                  # the same in Docker
 ```
 
-Three surfaces, one `demo/` build:
+[docs/converter-overview.md](docs/converter-overview.md) has the options (`--strict`, `--check`,
+`--fuse-gateways`), the stages of the converter, how to convert your own pathway and the options of the
+test data script.
 
-| Surface | How | Good for |
-|---------|-----|----------|
-| **Local** | `npm run demo` | day-to-day authoring |
-| **Dev container / Codespaces** | open in a container — `.devcontainer/` installs deps and auto-starts the modeler on a forwarded port | zero-setup contribution / live walkthrough |
-| **GitHub Pages** | `.github/workflows/pages.yml` builds `demo/` and publishes a static site; enable **Settings → Pages → Source: GitHub Actions** | a permanent public "try it" link |
+## What Is Supported and What Is Not
 
-The playground is a **private, non-published** workspace (excluded from the npm
-package) and is **not** a pass/fail gate — the deterministic checks remain the
-source of truth. Its bundle is public when deployed, so keep only
-abstract/synthetic diagrams in `examples/`.
+Exclusive gateways with probabilities or conditions on their flows, timers, call activities, sub-processes and DMN decision tables convert directly; structured parallel and inclusive blocks are rewritten into a sequence. Boundary events, complex and event-based gateways, event and ad-hoc sub-processes, transactions, loop markers and the `Physiology` state are rejected with their own error code.
 
----
+**Read [docs/limitations.md](docs/limitations.md) before you rely on a result:** it lists what the converter refuses, what it changes, what no check covers and what you cannot model. [docs/extension-matrix.md](docs/extension-matrix.md) lists, per BPMN element, which `synthea:` type the panel offers and what the converter does with it.
 
-## Validation pipeline
+## For Developers
 
-| Stage | Command | What it proves |
-|-------|---------|----------------|
-| Lint (positive) | `npm run lint:valid` | Valid diagrams satisfy `bpmnlint:recommended` + your rules. |
-| Lint (negative) | `npm run lint:invalid` | Broken diagrams **are** rejected — proves your rules fire. CI inverts the exit code. |
-| Round-trip | `npm run roundtrip` | Custom extension data parses and serialises through `bpmn-moddle` without warnings or loss. |
-| XSD core | `npm run xsd` | The standard BPMN structure validates against the official `BPMN20.xsd`. |
-| Conventions | `npm run conventions` | `package.json` follows bpmn.io naming/publishing rules. |
-| XSD extension *(opt-in)* | `npm run xsd:ext` | Example diagrams validate against `BPMN20.xsd` **and** a generated extension XSD — the **structure** of your custom data. |
+[docs/developer-guide.md](docs/developer-guide.md) is the place to start: setup, which file to change for which goal, what `npm run validate` covers and where the design is explained. `npm run lint:invalid` is **expected to fail**; the diagrams in `examples/invalid/` prove that the rules fire.
 
-`npm run validate` chains the common subset. `xsd:ext` is **not** in that chain
-(it needs the generated XSD and only checks structure); run it on its own when
-you want XSD-level validation of the extension data.
+## Documentation
 
-> **Important scope boundary.** Out of the box the XSD step validates the **BPMN
-> core only**. Elements under `<extensionElements>` are parsed with
-> `processContents="lax"`, so a stock validator does **not** check your custom
-> data, and there is no official, freely runnable OMG conformance CLI. Your
-> extension's correctness is established by the **round-trip** and the **lint
-> plugin** — never read "XSD core passed" as "extension valid".
->
-> **Optional extension XSD.** If you (or your consumers) want XSD-native
-> validation of the custom data too, `npm run xsd:gen` derives an XSD from the
-> moddle descriptor (`extension/model/<name>.xsd`) and `npm run xsd:ext`
-> validates the examples against `BPMN20.xsd` + that XSD in one pass (via a
-> driver schema; `BPMN20.xsd` is never patched). It is **generated from the
-> descriptor** — the single source of truth — so the two cannot drift, and a
-> built-in self-check fails loudly if the `lax` wildcard ever skips your schema.
-> It still only covers **structure**; required attributes and cross-element
-> rules stay in the lint plugin. See [`docs/concepts.md`](docs/concepts.md).
+| Document | Content |
+|---|---|
+| [docs/basics.md](docs/basics.md) | BPMN and Synthea in five minutes, for readers who know neither |
+| [docs/quickstart.md](docs/quickstart.md) | The first module, step by step with screenshots |
+| [docs/glossary.md](docs/glossary.md) | The words used in this documentation |
+| [docs/modeling-guide.md](docs/modeling-guide.md) | How to model a pathway so it converts: what to draw, what to set in the panel |
+| [docs/implicit-rules.md](docs/implicit-rules.md) | The mapping rules BPMN → Synthea: nodes, edges, gateway chains |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The architecture in arc42 chapters: goals, context, building blocks, runtime, deployment |
+| [docs/bpmn2gmf-concept.md](docs/bpmn2gmf-concept.md) | The converter: pipeline, decisions, comparison with Synthea's lung cancer module |
+| [docs/converter-overview.md](docs/converter-overview.md) | What the converter does: options, the stages of the pipeline, the golden files |
+| [docs/validator-overview.md](docs/validator-overview.md) | What the validator does: the checks that `npm run validate` runs, in order |
+| [docs/lint-rules.md](docs/lint-rules.md) | The 34 lint rules in one table: ID, severity and what each one checks |
+| [docs/extension-api.md](docs/extension-api.md) | The extension API: register it in bpmn-js, read the data in Node, what the XSD checks |
+| [docs/extension-api-types.md](docs/extension-api-types.md) | The `synthea:` types, attributes and enumerations (generated from the moddle descriptor) |
+| [docs/extension-matrix.md](docs/extension-matrix.md) | Which `synthea:` type sits on which BPMN element (panel and converter) |
+| [docs/limitations.md](docs/limitations.md) | What the tool cannot do, changes or does not check |
+| [docs/developer-guide.md](docs/developer-guide.md) | Start here for developers: setup, where to change what, the checks |
+| [docs/status.md](docs/status.md) | What works, the checked commit and open points |
+| [docs/updating-synthea.md](docs/updating-synthea.md) | Moving to a new Synthea version: what to compare, what to change |
+| [docs/synthea.md](docs/synthea.md) | Background: Synthea in depth, its Generic Module Framework and where it meets BPMN |
+| [docs/concepts.md](docs/concepts.md) | Background: what a BPMN extension is and how the pieces fit |
+| [docs/adr/](docs/adr/) | Architecture decisions (versioning, encounter scope, DMN tables) |
+| [examples/lung-cancer/README.md](examples/lung-cancer/README.md) | The example pathway and how it converts |
+| [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) | Contributing, and the rules for AI coding agents |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability, and which version gets fixes |
 
-The tools are the source of truth: the pass/fail decision is deterministic and
-made by `bpmnlint`, `bpmn-moddle`, and `xmllint` — not by a language model. The
-agent skills only orchestrate and explain them, which keeps the workflow
-reliable and independent of any particular agent or model.
+## Contributing
 
----
+```bash
+npm ci
+npm run validate
+```
 
-## Continuous integration
+Run `npm run validate` before a commit or pull request. Pull requests go to `dev` and are
+squash-merged, so their title is the [Conventional Commit](https://www.conventionalcommits.org/)
+that counts: `fix:` makes a patch, `feat:` a minor version, `feat!:` a major one (a minor while below
+1.0.0). [Release Please](https://github.com/googleapis/release-please) turns them into a release pull
+request; do not change the version by hand. The namespace `uri` and `prefix` of the
+extension must not change, or diagrams already in the wild break. See [CONTRIBUTING.md](CONTRIBUTING.md)
+and [AGENTS.md](AGENTS.md).
 
-- **`validate.yml`** runs on every push to `main` and every pull request:
-  installs deps and `xmllint`, then runs the positive lint, the negative lint
-  (asserting failure), the round-trip, the XSD core check, the extension-XSD
-  drift guard (`xsd:gen:check`) and dual conformance (`xsd:ext`), and the
-  conventions check.
-- **`pages.yml`** builds the `demo/` playground (`vite build`) and deploys it to
-  GitHub Pages on every push to `main`. Enable it once under
-  **Settings → Pages → Source: GitHub Actions**; it is independent of the
-  validation and release workflows.
-- **`release-please.yml`** runs on every push to `main`: it maintains a release
-  PR from your Conventional Commits and, once that PR is merged, tags the
-  release and publishes to npm with provenance. Add an `NPM_TOKEN` secret first.
+## Citation
 
----
-
-## Versioning & publishing
-
-Versioning follows [SemVer](https://semver.org/) and is automated by
-[Release Please](https://github.com/googleapis/release-please) (manifest config
-in `release-please-config.json` + `.release-please-manifest.json`). You do not
-bump versions by hand — your **commit types** drive the next version:
-
-| Commit | Release effect |
-|--------|----------------|
-| `fix:` | PATCH |
-| `feat:` | MINOR |
-| `feat!:` / `BREAKING CHANGE:` | MAJOR (MINOR while pre-1.0) |
-
-The flow: merge Conventional Commits → Release Please opens a release PR
-(bumping `package.json` + manifest, writing `CHANGELOG.md`) → merge it → the
-release is tagged and published. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for
-the commit convention and the rationale behind in-workflow publishing.
-
-One release bumps **all** of the extension's artifacts to the same version — via
-`extra-files` in `release-please-config.json` it updates the lint-plugin
-`package.json`, the moddle descriptor's `version`, and the generated XSD,
-alongside the root `package.json`. The namespace `uri` (`…/1.0`) is **not**
-bumped: it is the *data-format contract* version, changed by hand only when you
-intentionally break the format. See
-[ADR-0001](docs/adr/0001-versioning-and-release-please.md).
-
-Follow bpmn.io naming conventions so the ecosystem can discover your package
-(enforced by `npm run conventions`):
-
-- bpmn-js modules: name starts with **`bpmn-js-`**.
-- lint plugins: name starts with **`bpmnlint-plugin-`**.
-- Declare `bpmn-js` / `diagram-js` as **`peerDependencies`**, never hard deps.
-- If `extension/src/` uses the properties panel, also declare
-  `@bpmn-io/properties-panel` and `bpmn-js-properties-panel` as **optional**
-  peers (this template's `package.json` shows the pattern).
-- Ship **ES modules** (`"type": "module"`), set a `license`.
-
----
-
-## Agent skills
-
-The `skills/` directory contains portable `SKILL.md` capabilities that work
-across compatible coding agents (Claude Code, Codex, Cursor, and others). Each
-skill wraps the deterministic tools above:
-
-- **bpmn-conformance** — run the full conformance pipeline and report per stage.
-- **moddle-extension-review** — review a model descriptor for structure and namespace hygiene.
-- **bpmn-naming-publishing** — check packaging/naming before release.
-- **architecture-review** — multi-axis code & architecture review (correctness, readability, architecture, security, performance), vendored from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT).
-
-`AGENTS.md` is the single source of project context; `CLAUDE.md` imports it (and
-other agents — Cursor, Codex — can be pointed at the same file), so you maintain
-guidance once.
-
----
+If you use this software, please cite it using the metadata in [CITATION.cff](CITATION.cff).
 
 ## License
 
-MIT. Replace the placeholder in `LICENSE` with your name and year.
+[MIT](LICENSE).
+
+The pathway models in `examples/lung-cancer/` and the files in `extension/test/golden/` are modeled after
+and generated from Synthea modules, which are Apache-2.0 licensed (Copyright The MITRE Corporation and the
+Synthea contributors); the license text and Synthea's notices on RxNorm, LOINC and SNOMED CT are in
+`LICENSE` and `NOTICE.md` in `examples/lung-cancer/`.
+
+The demo uses [bpmn-js](https://github.com/bpmn-io/bpmn-js), which is MIT licensed with one additional
+condition: the bpmn.io watermark must not be removed or hidden in any application that uses it. See
+<https://bpmn.io/license/>.

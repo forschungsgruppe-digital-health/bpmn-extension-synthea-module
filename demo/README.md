@@ -1,54 +1,96 @@
-# Modeling playground (demo)
+# Modeling Playground (Demo)
 
-An interactive [bpmn-js](https://bpmn.io) modeler for **trying your extension by
-hand** — open a diagram, select the task, edit the `Annotation (myext)` group in
-the properties panel, and download the resulting XML to see your custom data.
+An interactive [bpmn-js](https://bpmn.io) modeler for the Synthea extension — open a
+diagram, select an element, edit its `synthea:` properties groups (e.g. `State type`,
+`Encounter Context`), convert it to Synthea modules, and save the resulting `.bpmn`.
 
 This is a **private, non-published** workspace (it is not in the npm package's
 `files`). It exists to demonstrate and manually test the extension; the
 deterministic checks in the repo root (`npm run validate`, `npm run xsd:ext`)
 remain the source of truth for pass/fail.
 
-## What it wires up
+## What It Wires Up
 
 It instantiates a bpmn-js `Modeler` with the **real** repo artifacts — no copies:
 
-- `moddleExtensions: { myext: <descriptor> }` — `../extension/model/myExtension.json`
-- `additionalModules: [ …, myExtModule ]` — `../extension/src/index.js` (the sample properties-panel provider)
-- seed diagram — `../examples/valid/minimal-valid.bpmn` (imported via `?raw`)
+- `moddleExtensions: { synthea: <descriptor> }` — `../extension/model/synthea.json`
+- `additionalModules: [ …, syntheaModule ]` — `../extension/src/index.js` (the properties panel, the palette and menu filters, the modeling rules)
+- your own diagrams — the modeler opens no diagram by itself. Open `.bpmn` or `.xml` files (BPMN XML), a whole folder or drop
+  them on the page; the open files are listed on the left. Everything stays in the browser (the
+  session is kept in `localStorage`, nothing is uploaded). A main pathway whose `CallSubmodule` states
+  (`bpmn:callActivity`, `calledElement` = the submodule's process id) point to other files needs those
+  files open as well: open the folder. The **Examples** menu opens the real files of `../examples/lung-cancer/`
+  (loaded on demand); the Quickstart of the site offers them for download as well.
 
 So whatever you change in `extension/` is reflected here on the next reload.
 
+`npm run demo:build` builds the modeler as a static app. The GitHub Pages workflow builds it the same way, as one part of the whole site (`tools/build-site.mjs`, see below).
+
+## Problems While You Draw, and When You Convert
+
+The lint runs live, so a mistake shows while you model it. The conversion runs only when you ask for
+it. The two are shown apart:
+
+- **Lint** (the same rules as `npm run lint:valid`, through `bpmn-js-bpmnlint`): an icon on the
+  element and the count at the bottom of the canvas. This includes the converter's own checks, run
+  before the conversion (rule `converter-errors`), and the checks of the values in the fields (time
+  units, operators, ranges, code shapes). The rules are bundled for the browser from `.bpmnlintrc`
+  into `extension/lint/lint-config.js` by `tools/pack-lint-config.mjs`, which `npm run dev` and `build` run first; after changing a rule,
+  restart the dev server.
+- **Converter** (`src/converter-result.js`): runs when you press **Convert to Synthea** (or the
+  converter status in the toolbar). A problem gets a dashed outline and a **C** badge on the element
+  (the message on hover), and the toolbar shows the count; a click opens the Messages tab with an
+  explanation of each code. The next change removes the result and the toolbar says
+  "Converter: not run since the last change", so an old result is never taken for the current
+  diagram. Unlike the lint this is the plain conversion together with the other opened files, so it
+  also sees a missing sub-module.
+
+Below the canvas, the list **Findings** holds what the lint reports on all elements, and the warnings
+of the import; click a row to go to its element. It starts collapsed and comes from
+[bpm-plus-diagnostics](https://github.com/forschungsgruppe-digital-health/bpm-plus-diagnostics), a
+release candidate that only the demo uses (`src/diagnostics.js`). That package needs Node.js 24. On
+Node.js 22 npm leaves it out, and the demo runs without the list. The messages of the converter are
+not in it.
+
+Both also show in the properties panel: the list **Problems** at the top of the group "Synthea"
+lists what the lint and the last conversion found on the selected element, and a message that belongs
+to one field appears under that field too (`extension/src/SyntheaDiagnostics.js`).
+
+Red is an error, orange a warning. The decision is still the one from `npm run validate`.
+
 The two slots are the whole mental model: **`moddleExtensions` is the data layer**
-(parse/serialise — required, or your `myext:` data is dropped on save) and
+(parse/serialise — required, or your `synthea:` data is dropped on save) and
 **`additionalModules` is the UI layer** (the editing controls — optional). See
 [`../docs/concepts.md`](../docs/concepts.md).
 
-> The sample panel edits `category` and `reviewed` only. The descriptor's `note`
-> child is present in the seed XML as a richer example but has no panel entry yet
-> — adding one is a good first exercise.
+> Which `synthea:` group appears on which BPMN element is decided in
+> `../extension/src/SyntheaPropertiesProvider.js`; [`../docs/extension-matrix.md`](../docs/extension-matrix.md)
+> lists it per state type.
 
-## Run it
+## Run It
 
 From the repo root (deps are installed once via the workspace):
 
 ```bash
-npm install        # installs this demo too (it is an npm workspace)
-npm run demo       # vite dev server → http://localhost:5173
+npm ci             # installs this demo too (it is an npm workspace)
+npm run demo       # vite dev server → http://localhost:5173/modeler/
 ```
 
 Or from here: `npm run dev` / `npm run build` / `npm run preview`.
 
-## Where it can run
+## Where It Can Run
 
 - **Locally** — `npm run demo`.
 - **Dev container / GitHub Codespaces** — `.devcontainer/` installs everything
   and auto-starts this server on a forwarded port (zero local setup). The preview
-  opens on port 5173 once `npm install` finishes; on a cold first boot it may be
+  opens on port 5173 once `npm ci` finishes; on a cold first boot it may be
   briefly unavailable while dependencies install.
-- **GitHub Pages** — `.github/workflows/pages.yml` builds this app
-  (`vite build`) and publishes it as a static site. Enable it under
-  **Settings → Pages → Source: GitHub Actions**.
+- **Docker** — `docker compose up` in the repo root runs this dev server in a
+  container; `http://localhost:5173/` leads to the modeler.
+- **GitHub Pages** — `tools/build-site.mjs` builds the whole site: the overview and guides
+  (`docs-site/`) at the root, this modeler under `modeler/` and the converter result under
+  `modules/`. `.github/workflows/pages.yml` builds and checks it for every pull request, and
+  publishes it on every push to `main`.
 
 > Static hosting is enough because bpmn-js runs entirely in the browser. The
 > published bundle is public, so keep only abstract/synthetic diagrams here —

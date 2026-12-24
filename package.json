@@ -1,44 +1,127 @@
 {
-  "name": "bpmn-js-my-extension",
-  "version": "0.1.0",
-  "description": "Template for a custom BPMN 2.0 / bpmn.io extension with automated conformance checks.",
+  "name": "@forschungsgruppe-digital-health/bpmn-extension-synthea-module",
+  "version": "0.2.2",
+  "description": "bpmn.io extension and converter to model patient pathways in BPMN and generate Synthea modules",
+  "author": "Forschungsgruppe Digital Health",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git"
+  },
+  "homepage": "https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module#readme",
+  "bugs": {
+    "url": "https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues"
+  },
   "type": "module",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./extension/src/index.js",
+  "exports": {
+    ".": "./extension/src/index.js",
+    "./model": "./extension/model/synthea.json",
+    "./xsd": "./extension/model/synthea.xsd",
+    "./converter": "./extension/src/converter/convert.mjs",
+    "./converter-feedback": "./extension/src/converter-feedback.js",
+    "./converter-feedback.css": "./extension/src/converter-feedback.css",
+    "./lint": "./extension/lint/lint-config.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "bpmn2gmf": "./extension/src/converter/cli.mjs"
+  },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^22.12.0 || ^24.0.0",
+      "onFail": "error"
+    }
   },
   "workspaces": [
-    "extension/lint/bpmnlint-plugin-myext",
+    "extension/lint/bpmnlint-plugin-synthea",
     "demo"
   ],
   "files": [
-    "extension"
+    "extension/src",
+    "extension/model",
+    "extension/lint/lint-config.js",
+    "extension/README.md"
   ],
   "scripts": {
-    "lint:valid": "bpmnlint \"examples/valid/**/*.bpmn\"",
+    "site": "node tools/build-site.mjs / site",
+    "lint:valid": "node tools/lint.mjs examples/valid examples/lung-cancer",
     "lint:invalid": "bpmnlint \"examples/invalid/**/*.bpmn\"",
     "roundtrip": "node tools/moddle-roundtrip.mjs",
     "xsd": "bash tools/validate-xsd.sh",
     "xsd:gen": "node tools/moddle-to-xsd.mjs",
-    "xsd:gen:check": "node tools/moddle-to-xsd.mjs --check",
+    "xsd:gen:check": "node tools/moddle-to-xsd.mjs --check --strict",
+    "api:gen": "node tools/gen-extension-api.mjs",
+    "api:gen:check": "node tools/gen-extension-api.mjs --check",
     "xsd:ext": "node tools/validate-xsd-ext.mjs",
+    "versions": "node tools/check-versions.mjs",
+    "release:changes": "node tools/release-changes.mjs",
+    "release:sync": "node tools/release-sync.mjs",
     "conventions": "node tools/check-package-conventions.mjs",
-    "validate": "npm run lint:valid && npm run roundtrip && npm run xsd && npm run conventions",
-    "demo": "npm --prefix demo run dev",
-    "demo:build": "npm --prefix demo run build"
+    "publish:check": "node tools/check-publish.mjs",
+    "jsdoc:check": "node tools/check-jsdoc.mjs",
+    "lint:js": "eslint . --max-warnings 0",
+    "types:check": "tsc -p tsconfig.json",
+    "test:consumer": "node tools/test-consumer.mjs",
+    "check:attributes": "node tools/check-attribute-usage.mjs",
+    "bpmn2gmf": "node extension/src/converter/cli.mjs",
+    "test": "node --test \"extension/test/*.test.mjs\" \"tools/test/*.test.mjs\"",
+    "test:tools": "node --test \"tools/test/*.test.mjs\"",
+    "convert:site": "node tools/build-converter-site.mjs examples/lung-cancer --out-dir demo/dist/modules",
+    "convert:check": "node extension/src/converter/cli.mjs examples/lung-cancer --check --strict",
+    "synthea:smoke": "node tools/synthea-smoke.mjs",
+    "synthea:check": "node tools/check-synthea-version.mjs",
+    "synthea:doc": "node tools/gen-synthea-doc.mjs",
+    "schema:gen": "node tools/gen-module-schema.mjs",
+    "schema:gen:check": "node tools/gen-module-schema.mjs --check",
+    "validate:diagram": "npm run lint:valid && npm run roundtrip && npm run xsd && npm run xsd:gen:check && npm run xsd:ext && npm run api:gen:check",
+    "validate:convert": "npm run schema:gen:check && npm test && npm run convert:check",
+    "validate": "npm run validate:diagram && npm run conventions && npm run versions && npm run jsdoc:check && npm run lint:js && npm run types:check && npm run validate:convert",
+    "demo": "npm --prefix demo run dev --",
+    "check:pages": "node tools/build-site.mjs /bpmn-extension-synthea-module/ site",
+    "demo:build": "npm --prefix demo run build --",
+    "lint:pack": "node tools/pack-lint-config.mjs",
+    "template:status": "node tools/template-status.mjs",
+    "template:update": "node tools/template-update.mjs"
   },
   "peerDependencies": {
-    "bpmn-js": ">=17",
-    "diagram-js": ">=14",
     "@bpmn-io/properties-panel": ">=3",
-    "bpmn-js-properties-panel": ">=5"
+    "bpmn-js": ">=17",
+    "bpmn-js-bpmnlint": ">=0.25",
+    "bpmn-js-properties-panel": ">=5",
+    "diagram-js": ">=14"
   },
   "peerDependenciesMeta": {
-    "@bpmn-io/properties-panel": { "optional": true },
-    "bpmn-js-properties-panel": { "optional": true }
+    "@bpmn-io/properties-panel": {
+      "optional": true
+    },
+    "bpmn-js-properties-panel": {
+      "optional": true
+    },
+    "bpmn-js-bpmnlint": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "bpmn-moddle": "^9.0.1",
-    "bpmnlint": "^11.0.0"
+    "@types/node": "^22.20.8",
+    "ajv": "^8.20.0",
+    "bpmn-js-properties-panel": "^5.30.0",
+    "bpmnlint": "^12.2.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-bpmn-io": "^2.5.0",
+    "globals": "^17.15.1",
+    "typescript": "~5.9"
+  },
+  "dependencies": {
+    "bpmn-moddle": "^10.4.0",
+    "dmn-moddle": "^12.3.0"
   }
 }

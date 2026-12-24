@@ -1,0 +1,10 @@
+{
+  "json.schemas": [
+    {
+      "fileMatch": [
+        "extension/test/golden/*.json"
+      ],
+      "url": "./extension/src/converter/module.schema.json"
+    }
+  ]
+}

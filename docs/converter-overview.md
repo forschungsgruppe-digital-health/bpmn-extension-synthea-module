@@ -1,0 +1,140 @@
+# What the Converter Does
+
+> **Synthea version:** built against Synthea v4.0.0. Other versions can behave differently; see [Updating Synthea](updating-synthea.md).
+
+An overview of `extension/src/converter/`. The full design, the build order and the decisions are in [bpmn2gmf-concept.md](bpmn2gmf-concept.md); the mapping rules are in [implicit-rules.md](implicit-rules.md); what a modeler has to draw is in [modeling-guide.md](modeling-guide.md).
+
+**What it does:** turns BPMN pathway models that use the `synthea:` extension into Synthea Generic Module Framework (GMF) `.json` modules. The diagram stays the readable source; the JSON is the format the Synthea engine runs.
+
+```bash
+npm run bpmn2gmf -- examples/lung-cancer          # write the JSON modules to out/modules
+npm run bpmn2gmf -- examples/lung-cancer --check  # convert and report, write nothing
+```
+
+| Option | Effect |
+|---|---|
+| `--out-dir <dir>` | where the JSON modules are written (default `out/modules`) |
+| `--check` | run the whole conversion and report errors, warnings and notes, but write nothing |
+| `--strict` | a required field that is missing is an error and the module is not written |
+| `--fuse-gateways` | merge `Simple` states that exist only because of a gateway (output closer to hand-written modules) |
+
+The input is one or more `.bpmn` files or a folder. Every process in a file, and every sub-process inside it, becomes a module of its own.
+
+## Pipeline
+
+`cli.mjs` is the command-line entry point and calls `convert.mjs`, which runs the stages in this order. Each stage is one file. Stages 3 to 5 run while `ir.mjs` builds the intermediate form (stage 2), so they happen before the state types are resolved.
+
+| # | Stage | File | What it does |
+|---|---|---|---|
+| 1 | Read | `parse.mjs` | loads the file with `bpmn-moddle` and the `synthea:` descriptor. `i18n:` and `cp:` (BPMN4CP) have no descriptor on purpose, moddle keeps them as generic elements. A file that cannot be parsed is `PARSE_FAILED`; parser warnings are reported as errors so nothing is lost silently. So is a boolean or number that `bpmn-moddle` reads as another value than the file says, such as `negate="1"` (read as false) or `probability="0,3"` (read as 0): `VALUE_MISREAD` |
+| 2 | Intermediate form | `ir.mjs` | builds an intermediate representation (IR) of nodes, sequence flows and `synthea:` configuration, and drops what GMF does not need: layout, annotations, associations, i18n, BPMN4CP, data objects. Constructs GMF cannot express are errors with their own code that say what to draw instead (a boundary event is `BOUNDARY_EVENT_UNSUPPORTED`; the others are listed in the [extension matrix](extension-matrix.md), section 3), any other unknown element is `UNSUPPORTED_ELEMENT`; a file without a process is `NO_PROCESS`. A sub-process becomes a module of its own, called through `CallSubmodule` |
+| 3 | Documentation-only | `documentation.mjs` | an element with `synthea:DocumentationOnly` stays in the diagram but gets no state; its incoming flows are joined to its outgoing flow. Only tasks, gateways and intermediate events qualify, with at least one incoming and exactly one outgoing flow |
+| 4 | Link events | `links.mjs` | a link throw event and the catch event with the same name are one jump drawn in two pieces. The pair is removed and the flows go straight to what follows the catch event. Paired by name, ignoring case and blanks; a missing name or two catches with one name are errors |
+| 5 | Parallel / inclusive gateways | `gateways.mjs` | GMF has neither parallelism nor "any of these", so a split and its join are rewritten into a sequence. Parallel: the branches run one after the other in the order of the flows. Inclusive: a `Simple` state per branch decides with the condition or probability of its flow. Structured blocks only (one way in and out per branch, one join of the same kind), nested blocks are rewritten from the inside out |
+| 6 | State type and name | `resolve.mjs` | the state type is explicit on `synthea:stateTypeConfig` or derived: start → `Initial`, end → `Terminal`, timer → `Delay`, gateway → `Simple` (with a `GuardConfig` → `Guard`), call activity and sub-process → `CallSubmodule`. Each kind of element allows a fixed set only (a start event only `Initial`, an end event `Terminal` or `Death`). A task without a type (`STATE_TYPE_REQUIRED`) or with an unknown one (`STATE_TYPE_UNKNOWN`) is an error, there is no guessing. A duplicate state name is renamed with a warning (`STATE_NAME_DUPLICATE`); the lint rule `unique-element-names` prevents it before |
+| 7 | Encounters | `encounters.mjs` | the diagram has no `Encounter` states, only `encounterId` tags on clinical states ([ADR-0003](adr/0003-encounter-context-implicit-scoping.md)). The stage derives `Encounter` and `EncounterEnd`: the tagged states and all nodes between them are the span, untagged states then keep the encounter open until a boundary (long `Delay`, `Terminal`, `Death`, `CallSubmodule`, another encounter), and it ends right after the last state that uses it. A delay of a week or more between two tagged states, or of a day or more after the last one, ends it. Errors: incomplete code, missing `encounterId`, wellness together with a class, contradicting values in a group, an encounter that spans a sub-process boundary |
+| 8 | Transitions | `transitions.mjs` | the outgoing flows become `direct_transition`, `distributed_transition` (probabilities, the last flow without a value takes the remainder) or `conditional_transition` (conditions; the flow without one is the fallback and should be the gateway's default flow, otherwise a warning `TRANSITION_FALLBACK_NOT_DEFAULT`), see table C in [implicit-rules.md](implicit-rules.md). Errors: more than one flow without probability or condition, probability and attribute together, an attribute without default, an invalid condition |
+| 9 | Conditions and codes | `conditions.mjs`, `codes.mjs` | `synthea:Condition` becomes the GMF condition object: numbers become numbers, `true` and `false` booleans, the rest stays text. Entities are named by an attribute or by a code, never both, and a code is always system, code and display. `codes.mjs` maps code-system URIs (SNOMED, LOINC, RxNorm, CVX, …) to the names Synthea expects and defines which systems each state type accepts |
+| 10 | Emit states | `emit.mjs` | builds the JSON of each state without its transition. An end state (`ConditionEnd`, `MedicationEnd`, …) is matched with its start: an explicit attribute link wins, otherwise the nearest matching start upstream. A `Death` state drawn as an end event gets a transition to the module's `Terminal` state; if there is none, one is added (note `TERMINAL_SYNTHESIZED`) |
+| 11 | Fuse gateways | `fuse.mjs` | only with `--fuse-gateways`. Removes `Simple` states that exist only for a gateway: pass-through gateways (joins) and gateways entered from one state, whose branching moves onto that state. A conditional state whose branches lead into probability gateways becomes one `complex_transition`. Kept as drawn: `Simple` tasks, gateways with several predecessors, gateways a `PriorState` condition refers to |
+| 12 | Verify and write | `verify.mjs`, `required-fields.mjs`, `layout.mjs`, `write.mjs` | `verify.mjs` checks the JSON: `Terminal` has no transition, every other state has one, targets exist, distributions sum to 1 and states are reachable from `Initial` (warnings), called sub-modules exist, no cycles between them. `verify-flow.mjs` adds the order checks on the JSON (a wait after `Initial`, encounter scope, start before end, Guard attributes); [validator-overview.md](validator-overview.md) lists them with the check of Kramer et al. 2025 each one comes from and how often they fire on Synthea's own modules. `required-fields.mjs` holds the required fields per state type from the Synthea wiki (a JSON Schema is generated from it, see [validator-overview.md](validator-overview.md)); a missing one is reported, never guessed (without `--strict` the state gets a remark `bpmn2gmf: not complete, …`). `layout.mjs` decides the file locations: a module that nobody calls goes to `<name>.json` and runs for every patient, a called module to `<root>/<name>.json`, and every `CallSubmodule` gets that path. `write.mjs` writes; a module with an error is not written |
+
+Problems are collected by `diagnostics.mjs` on three levels: **errors** stop a module from being written, **warnings** and **notes** are only reported. Every message has a code, the module and the element: its id, or the name of the state it became (the checks of stage 12 work on the JSON).
+
+Before the stages run, `convert.mjs` checks the numbers and the units of time of the diagram against `extension/src/core/ranges.mjs`, the limits the properties panel and the lint use as well. A value Synthea cannot use is an error with the element and the field in the message: `VALUE_OUT_OF_RANGE` (a probability, a probability default or a reaction severity outside 0 to 1, a negative delay, a negative age in an Age condition or time of "within" in a PriorState condition, a delay or value range whose low value is above the high value) and `TIME_UNIT_UNKNOWN` (a unit that is not one of years, months, weeks, days, hours, minutes, seconds; checked for a Delay, a prescription, an Age condition, "within" of a PriorState condition and the value of a Death or Procedure state). A number that is only implausible is the warning `VALUE_IMPLAUSIBLE` (a negative number of refills, a dosage of 0, a standard deviation below 0). A negative time until death and a negative duration of a procedure are among these warnings on purpose: the Synthea wiki does not say that Synthea rejects them, so the module is written, also with `--strict`.
+
+A number is a finite decimal number (`3`, `0.25`, `1e3`). Other text in a number field is an error and never becomes a number in the module: `Infinity`, `1e999` and `0x10` as the value of a delay are `DELAY_CONFIG_INVALID`, and a number attribute the parser reads as another value is `VALUE_MISREAD`. "within" of a PriorState condition needs its quantity and its unit together (`CONDITION_INVALID` otherwise).
+
+The properties panel checks the same limits while typing, field by field: the limits of a number, a range that runs backwards and a unit of time. The values in the cells of a DMN decision table are not checked against these limits. That the probabilities of a gateway sum to 1 stays a warning (`DISTRIBUTION_SUM`): Synthea's own lung cancer module has a sum of 0.99805.
+
+Business rule tasks with a DMN decision are expanded right after the intermediate form (`dmn.mjs`, [Conversion Rules](implicit-rules.md#decision-tables-dmn)).
+
+## File Names and Wrong Calls
+
+The name of a file is the name of its module: without folders and extension, `-` written as `_` (`anemia-submodule.bpmn` gives `anemia_submodule`). It is the file name of the JSON and what a `CallSubmodule` refers to, so it has to mean the same on every system. This holds for `bpmn2gmf` and for `convert` of `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter` alike:
+
+- **A name that is no module name** is the error `MODULE_NAME_INVALID`, and no module of that file is written. A module name has the letters a to z and A to Z, digits, `_` and `.`, and does not start with `.`. A file name with a space, an umlaut or a colon (`My pathway.bpmn`, `Übersicht.bpmn`) has to be renamed; this also applies to a diagram opened in the demo.
+- **Two files that give the same module name** are the error `MODULE_NAME_DUPLICATE`, which names both files; none of the modules is written. `a/m.bpmn` and `b/m.bpmn` are such a pair, also `Asthma.bpmn` and `asthma.bpmn` (upper and lower case are not told apart, as on Windows and macOS), and a file named like the module of a sub-process of another file (`main-check.bpmn` next to a sub-process "Check" in `main.bpmn`).
+- **The same file given twice** to `bpmn2gmf` (`bpmn2gmf a/m.bpmn a/m.bpmn`, or a directory and a file inside it) is read once. `convert` itself does not compare paths: two inputs with the same `path` are two files with one module name, so a caller passes each file once.
+- **A wrong call of `convert`** throws a `TypeError` instead of returning a message, because it is a mistake of the calling program and not of a diagram: `inputs` that are not an array of `{ path, xml }` with two strings, and an option other than `strict` and `fuse` (a typo such as `{ strikt: true }` would otherwise switch the check off without a word).
+
+Each module in the result of `convert` has `fileBase` (its name), `source` (the module name of the file it was made from, different from `fileBase` for a second pool and a sub-process), `path`, `ok` and `json`.
+
+## Golden Files
+
+The files in `examples/lung-cancer/` are converted together and strictly, and each module must equal its file in `extension/test/golden/` (`golden.test.mjs`, part of `validate`). A change that alters a module fails there; if it is intended, `UPDATE_GOLDEN=1 npm test` rewrites the files and the diff shows what changed.
+
+The comparison with Synthea's own lung cancer modules (by content and state by state) is kept on the branch `upstream-comparison`; it is not part of `dev`.
+
+## Your Own Pathway
+
+Put the `.bpmn` files of one pathway into a folder of their own; the files in it may call each other. Then:
+
+```bash
+npm run bpmn2gmf -- my-pathway --strict --out-dir out/modules
+```
+
+An error names the element and says what to do, and a module with an error is not written. A warning is a hint: for a `ConditionOnset` right after `Initial` it says that every patient gets the condition at birth, which is fine for a submodule that another module calls. Which element needs which fields is in the [modeling guide](modeling-guide.md).
+
+A module that nobody calls is written to `<name>.json`, the modules it calls to the folder `<name>/` next to it, because Synthea runs every file directly in its modules directory for every patient and treats only files in a subfolder as submodules (stage 12 above).
+
+## Run the Modules in Synthea
+
+To generate synthetic FHIR patients from a pathway folder, run the script. It needs Java and Node; it downloads the pinned Synthea v4.0.0 jar (about 200 MB) once into `~/.cache/bpmn-extension-synthea` (or `SYNTHEA_CACHE_DIR`) and checks its SHA-256:
+
+```bash
+tools/generate-testdata.sh out                                   # examples/lung-cancer/, 1000 patients, seed 7, ages 45-65
+tools/generate-testdata.sh out --dir my-pathway --population 1000 --seed 3 --age 45-65
+tools/generate-testdata.sh out --force-diagnosis                 # only for the lung cancer module: every patient is diagnosed
+docker compose run --rm testdata                                 # the same in Docker, writes to ./out
+```
+
+The FHIR bundles are in `out/out/fhir`, the converted modules in `out/modules`. `SYNTHEA_JAR=<path>` uses a jar you already have (no download and no hash check). With the same options it produces the same patients on every machine and in Docker (the script fixes the time zone to UTC; without that, the host time zone shifts the simulated dates); the file contents differ only in time stamps.
+
+The script is a thin wrapper around `tools/synthea-smoke.mjs`, which it calls with `--keep`. That lower-level command checks that Synthea loads the modules and finds the submodules, and can show which submodules were entered:
+
+```bash
+npm run synthea:smoke -- <path to synthea-with-dependencies.jar>
+npm run synthea:smoke -- <path to the jar> --force-diagnosis                      # every patient takes the disease and treatment path
+npm run synthea:smoke -- <path to the jar> --force-diagnosis --trace-submodules   # shows which submodules were entered
+```
+
+Neither is part of `validate`.
+
+## Try It Without a Checkout
+
+- **Convert to Synthea** in the modeler (`npm run demo`, `docker compose up`, or the published site)
+  runs this converter in the browser on the open diagram: graph of the states and transitions, JSON, and
+  the messages grouped by kind with an explanation (`extension/src/converter/explanations.mjs`). The
+  messages also appear on the element (a **C** badge) and in the properties panel, in the list
+  **Problems** and under the field to change. It is the same code as the command line;
+  `extension/test/browser-parity.test.mjs` bundles the converter for the browser and checks that it
+  gives the same modules and messages, which also fails on any Node-only import in the core.
+- **Converter Result** (`modules/` on the published site, `npm run convert:site` locally) lists the
+  JSON modules and the report that `tools/build-converter-site.mjs` made from `examples/lung-cancer/`,
+  with `build.json` (the commit it was built from). `tools/build-site.mjs` runs it while it builds the
+  site and checks the site with `tools/check-pages-build.mjs`; the site is published on every push
+  to `main`.
+
+## The Version in the Output
+
+Every module the converter writes carries a `remarks` entry that names the Synthea version it was built against ("... built against Synthea v4.0.0."). A file that is passed on therefore says which Synthea it was made for. The version comes from `extension/src/converter/synthea-target.json`; [Updating Synthea](updating-synthea.md) lists where to change it.
+
+Every module also carries `gmf_version: 2`, the highest version of the Generic Module Framework that Synthea v4.0.0 accepts. The engine only uses it to refuse newer modules.
+
+## Opening the Modules in the Synthea Module Builder
+
+The [Synthea Module Builder](https://synthetichealth.github.io/module-builder/) opens the converted modules: **Open Module**, then drop the `.json` file or use **Paste JSON**. Checked by hand on 2026-12-23 with the four modules of the lung cancer example: no warning, and what **Download** would save is the text the converter wrote. This is not part of `validate` or CI.
+
+- **One file at a time.** A `CallSubmodule` state shows the path of its submodule, but the builder does not open the submodule from there, and the column "Module" of its list "Related Modules" stays empty for it (for Synthea's own modules too). Open each file of the pathway separately.
+- **Rename a downloaded submodule.** The builder names the file after the module's `name`, not after the file you opened: `symptom_check_submodule.json` ("Symptom Check") is saved as `symptom_check.json`. Give it its old name and folder back, or the `CallSubmodule` path no longer finds it.
+- **Changes do not come back.** There is no import from Synthea to BPMN ([Limitations](limitations.md#4-cannot-be-modeled)). Use the builder to look at a module; change the diagram and convert again.
+
+## Related
+
+- [validator-overview.md](validator-overview.md): the checks that `npm run validate` runs, including `npm test` with the golden files and `convert:check`.
+- [lint-rules.md](lint-rules.md): the lint rules that check the `synthea:` data before it reaches the converter.
+
+## Limits
+
+What the converter refuses, changes or does not check is in [Limitations](limitations.md).

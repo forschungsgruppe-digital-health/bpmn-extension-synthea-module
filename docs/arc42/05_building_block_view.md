@@ -1,0 +1,174 @@
+# 5. Building Block View
+
+_Shows the static decomposition into packages, modules and their main parts._
+
+## Level 1: Repository Building Blocks
+
+```mermaid
+flowchart TB
+    EXT["<b>Extension</b><br/>extension/<br/>moddle · editor · converter"]
+    EX["<b>Examples</b><br/>examples/<br/>valid · invalid · lung cancer"]
+
+    LINT["<b>Lint Plugin</b><br/>extension/lint/<br/>34 rules"]
+    TEST["<b>Tests</b><br/>extension/test/<br/>npm test · golden files"]
+    TOOLS["<b>Tools</b><br/>tools/<br/>checks · generators · build"]
+
+    DEMO["<b>Modeler Demo</b><br/>demo/<br/>served at /modeler/"]
+    SITE["<b>Documentation Site</b><br/>docs-site/<br/>served at /"]
+
+    EXT -- converter --> LINT
+    EXT -- tested by --> TEST
+    EX -- fixtures --> TEST
+    EX -- checked by --> TOOLS
+    EXT -- bpmn-js module --> DEMO
+    LINT -- live lint --> DEMO
+    TOOLS -- builds --> SITE
+    DEMO -- part of --> SITE
+
+    classDef pkg fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#0b1f44
+    classDef repo fill:#f1f5f9,stroke:#64748b,color:#1e293b
+    classDef pages fill:#dcfce7,stroke:#15803d,color:#0f2f1a
+    class EXT pkg
+    class EX,LINT,TEST,TOOLS repo
+    class DEMO,SITE pages
+```
+
+Blue: the package that is published. Grey: parts that stay in the repository. Green: what
+GitHub Pages serves.
+
+| Building block | Where | Responsibility |
+|---|---|---|
+| Extension package | `extension/` | The moddle descriptor of `synthea:`, the bpmn-js editor module and the converter. The root `package.json` describes the package, `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`. |
+| Lint plugin | `extension/lint/bpmnlint-plugin-synthea/` | 34 bpmnlint rules for the `synthea:` data. Two of them run the converter's own checks on the diagram, through `lib/converter-check.js`. The package ships them bundled as `lint/lint-config.js`. |
+| Modeler demo | `demo/` | A bpmn-js modeler with the extension, the live lint and the converter panel. Built into `/modeler/` of the site. Not a pass/fail gate. |
+| Documentation site | `docs-site/` | Starlight site; `scripts/sync-docs.mjs` turns the guides in `docs/` into its pages. |
+| Examples | `examples/` | `valid/` and `invalid/` fixtures for the lint, the real lung cancer pathway in `lung-cancer/` (checked against golden files), the first drafts in `drafts/`, and `consumer/`, a minimal project that installs the packed package. |
+| Tests | `extension/test/` | `npm test`: converter, lint rules, panel, diagnostics, label breaks, annotation switch, golden files of the lung cancer modules. `tools/test/` (also `npm test`): setup of the repository and its tools. |
+| Tools | `tools/` | Deterministic checks and generators run by `npm run validate`, the site build, the test data script, the Synthea smoke run and the comparison with the template this repository was created from. |
+
+## Level 2: The Extension Package
+
+```text
+extension/
+├── model/
+│   ├── synthea.json                     moddle descriptor (29 types, prefix synthea)
+│   ├── synthea.values.json              fixed value lists from the Synthea wiki (units, operators, …)
+│   └── synthea.xsd                      generated from both by npm run xsd:gen
+├── src/
+│   ├── index.js                         the bpmn-js module (additionalModules)
+│   ├── SyntheaPropertiesProvider.js     group "Synthea" in the properties panel
+│   ├── descriptions.js                  short explanations under the fields
+│   ├── fieldValidation.js               checks of the values while typing
+│   ├── core/ranges.mjs                  limits of numbers, units of time and what text is a number, for panel, lint and converter
+│   ├── SyntheaReplaceMenuFilter.js      offers only element kinds the converter accepts
+│   ├── SyntheaPaletteFilter.js          the same for the palette and the context pad
+│   ├── SyntheaNoBoundaryRules.js        no events attached to tasks (no boundary events)
+│   ├── SyntheaStartEventDefaults.js     a new start event is the state Initial
+│   ├── SyntheaDiagnostics.js            lint and converter messages in the panel
+│   ├── SyntheaLabelBreaks.js            line breaks after underscores in drawn names
+│   ├── SyntheaAnnotationVisibility.js   switch that hides the text annotations
+│   ├── converter-feedback.js            a module of its own: the result of a conversion on the canvas
+│   │                                    (SyntheaConverterFeedback.js, converter-feedback.css)
+│   └── converter/                       BPMN -> Synthea GMF JSON (see below)
+└── lint/bpmnlint-plugin-synthea/        the lint plugin
+└── lint/lint-config.js                  the rules bundled for the browser (generated, in the package)
+```
+
+The package entry points (`exports` in `package.json`):
+
+| Import | Building block |
+|---|---|
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` | `extension/src/index.js`, the bpmn-js module |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model` | `extension/model/synthea.json` |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/xsd` | `extension/model/synthea.xsd` |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/lint` | `extension/lint/lint-config.js`, the lint rules for `bpmn-js-bpmnlint` |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter` | `extension/src/converter/convert.mjs` |
+| `npx bpmn2gmf` | `extension/src/converter/cli.mjs` |
+
+### `synthea:` Moddle Building Block
+
+`extension/model/synthea.json` declares 29 types in the namespace
+`https://forschungsgruppe-digital-health.github.io/schema/synthea/1.0`. All of them are `Element`
+types that sit in `bpmn:extensionElements`; the XML uses lower-case tag names
+(`StateTypeConfig` is written `<synthea:stateTypeConfig>`). The main groups:
+
+- the state of an element: `StateTypeConfig` (state type and clinical code), plus the details per
+  state type (`DelayConfig`, `GuardConfig`, `SubmoduleConfig`, `SetAttributeConfig`, `CounterConfig`,
+  medication, observation, care plan, imaging and others);
+- the branching on sequence flows: `ProbabilityConfig`, `ConditionConfig` with nested `Condition`;
+- visits: `EncounterContext` (an `encounterId` groups states into one encounter, ADR-0003) and
+  `EncounterReference`;
+- links between states: `AssignToAttributeConfig` and `ReferencedByAttributeConfig`;
+- `DocumentationOnly`, for elements that stay in the diagram but become no state.
+
+The descriptor and `synthea.values.json` are the only source: the XSD and the type reference
+(`docs/extension-api-types.md`) are generated from them and checked for drift in `validate`. Which
+type belongs on which BPMN element is in the [extension matrix](../extension-matrix.md).
+
+### Editor Building Block
+
+`index.js` wires the editor modules into bpmn-js. `SyntheaPropertiesProvider` registers at low
+priority and adds one group "Synthea" with a collapsible section per `synthea:` type that fits the
+element and the chosen state type; it offers only what the converter accepts. When nothing is
+selected, the group shows the section "Display" with the switch of `SyntheaAnnotationVisibility`.
+The filters and rules keep the palette and the menus to the element kinds the converter accepts.
+`SyntheaDiagnostics` collects the lint issues (`linting.completed`) and the messages of a conversion
+and puts them into the panel through `propertiesPanel.setDiagnostics`: a list "Problems" and, where
+a message belongs to one field, a message under that field. `SyntheaLabelBreaks` changes only how
+names are drawn.
+
+### Converter Building Block
+
+`extension/src/converter/` turns BPMN files with `synthea:` data into GMF modules. `convert.mjs` is
+pure (strings in, module objects and messages out), so the same code runs on the command line
+(`cli.mjs`, `write.mjs`), in the browser (demo) and inside the lint (`checkDefinitions`).
+
+```mermaid
+graph TB
+    subgraph READ["Read and Prepare"]
+        direction LR
+        P["parse.mjs<br/>XML to moddle tree"] --> IR["ir.mjs<br/>intermediate form"]
+        IR --> DOC["documentation.mjs<br/>links.mjs<br/>gateways.mjs<br/>dmn.mjs"]
+        DOC --> R["resolve.mjs<br/>state type and name"]
+        R --> EN["encounters.mjs<br/>Encounter / EncounterEnd"]
+    end
+    subgraph WRITE["Build and Check"]
+        direction LR
+        T["transitions.mjs<br/>conditions.mjs, codes.mjs"] --> E["emit.mjs<br/>state JSON"]
+        E --> F["fuse.mjs<br/>optional"]
+        F --> V["verify.mjs, verify-flow.mjs<br/>required-fields.mjs"]
+        V --> L["layout.mjs<br/>module paths"]
+    end
+    READ --> WRITE
+```
+
+`diagnostics.mjs` collects errors, warnings and notes along the way; `explanations.mjs` holds the
+explanation shown for each message code; `module.schema.json` is the JSON Schema of a module,
+generated from `required-fields.mjs`. Each stage is described in
+[What the Converter Does](../converter-overview.md); the design and the decisions are in the
+[converter concept](../bpmn2gmf-concept.md).
+
+### Lint Plugin
+
+`extension/lint/bpmnlint-plugin-synthea/` holds 34 rules in `rules/`, shared helpers in `lib/utils.js`
+and `lib/values.js` (the fixed value lists of `synthea.values.json` and the limits of `core/ranges.mjs`, for the value
+checks SYN-38 to SYN-41 and SYN-44), and `lib/converter-check.js`, the bridge to
+the converter that the rules `converter-errors` and `converter-warnings` use. `.bpmnlintrc` in the
+repository root enables all rules; `tools/pack-lint-config.mjs` bundles the same configuration for
+the browser (`lint/lint-config.js`, exported as `/lint`), so the demo lints live with the same rules as `npm run lint:valid`. The
+[lint rules](../lint-rules.md) page lists them.
+
+### Demo and Site
+
+`demo/src/main.js` creates the modeler with the extension source, the moddle descriptor and the
+bundled lint configuration; `converter-panel.js` and `gmf-graph.js` run the converter in the
+browser and show its result as a graph, as JSON and as messages, and `converter-status.js` counts
+its problems in the toolbar. The markers on the canvas are part of the library (`/converter-feedback`).
+`tools/build-site.mjs` builds the documentation site, the demo (under `/modeler/`) and the converter
+result for the lung cancer pathway (under `/modules/`, `tools/build-converter-site.mjs`) into one
+directory and checks it with `tools/check-pages-build.mjs`; the Pages workflow publishes it on every
+push to `main`.
+
+---
+
+[← Architecture index](../ARCHITECTURE.md)

@@ -1,0 +1,20 @@
+/* Styles of @forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter-feedback: the elements the converter has a message
+   for (dashed outline; red = error, orange = warning) and the "C" badge on them. */
+.synthea-converter-error:not(.djs-connection) .djs-visual > :nth-child(1) { stroke: #c62828 !important; stroke-width: 3px !important; stroke-dasharray: 7 4 !important; }
+.synthea-converter-warning:not(.djs-connection) .djs-visual > :nth-child(1) { stroke: #ef6c00 !important; stroke-width: 3px !important; stroke-dasharray: 7 4 !important; }
+.synthea-converter-error.djs-connection .djs-visual > path { stroke: #c62828 !important; }
+.synthea-converter-warning.djs-connection .djs-visual > path { stroke: #ef6c00 !important; }
+
+.synthea-issue-badge {
+  min-width: 24px;
+  height: 18px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  color: #fff;
+  font: 600 11px/18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+.synthea-issue-badge.error { background: #c62828; }
+.synthea-issue-badge.warning { background: #ef6c00; }

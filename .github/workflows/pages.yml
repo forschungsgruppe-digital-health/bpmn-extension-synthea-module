@@ -1,52 +1,39 @@
 name: deploy-pages
 
-# Publishes the state of the dev branch on GitHub Pages: the overview and guides at the root, the
-# modeler under modeler/, the converter result under modules/ (built by tools/build-site.mjs on dev).
+# Builds the whole GitHub Pages site (docs-site/ guides at the root, the demo/ modeler at /modeler/,
+# the converter result at /modules/) and checks it. On a push to main it then publishes the site; a
+# pull request only builds it, so a broken site is found before the merge.
 #
-# Why this file lives on main: the github-pages environment only allows deployments that run from
-# main. A workflow_run workflow always runs from the default branch (main), so this one may deploy,
-# and it checks out exactly the dev commit that the validate workflow has just passed. It starts by
-# itself after every green validate run on dev, and by hand ("Run workflow", then it takes the tip
-# of dev).
+# The site shows main: a change on dev reaches it with the next pull request from dev into main
+# (docs/releasing.md).
 
 on:
-  workflow_run:
-    workflows: [validate]
-    types: [completed]
-    branches: [dev]
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
-# Least-privilege token scopes required by actions/deploy-pages.
+# Only the job `deploy` can publish, and it runs no code of the repository or its dependencies.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Never run two Pages deploys at once; let an in-progress run finish.
+# Let a running deploy finish. A newer push to a pull request cancels the older build.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    # only after a green validate run of a push to dev (not of a pull request), or by hand
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || 'dev' }}
+          # No later step can read the token from the disk.
+          persist-credentials: false
 
-      - name: Name the checked-out commit dev
-        # the result page records the branch it was built from; a checked-out SHA has none, and
-        # GITHUB_REF_NAME would say main
-        run: git checkout -B dev
-
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version-file: .nvmrc
 
       - name: Install dependencies (workspaces incl. demo)
         run: npm ci --no-audit --no-fund
@@ -56,16 +43,22 @@ jobs:
         # check fails the job on a wrong path, a missing page, a dead link or a conversion error.
         run: node tools/build-site.mjs /${{ github.event.repository.name }}/ site
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         with:
           path: site
 
+  # Only for main: the environment github-pages accepts no other branch.
   deploy:
     needs: build
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    permissions:
+      pages: write      # create the Pages deployment
+      id-token: write   # OIDC token that proves where the deployment comes from
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

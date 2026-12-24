@@ -1,20 +1,28 @@
 {
-  "name": "bpmn-js-my-extension-demo",
+  "name": "bpmn-extension-synthea-module-demo",
   "private": true,
   "version": "0.0.0",
-  "description": "Interactive modeling playground for the MyExtension bpmn.io extension. Not published.",
+  "description": "Interactive modeling playground for the Synthea bpmn.io extension. Not published.",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "predev": "node ../tools/pack-lint-config.mjs",
+    "prebuild": "node ../tools/pack-lint-config.mjs"
   },
   "dependencies": {
-    "@bpmn-io/properties-panel": "^3.24.1",
-    "bpmn-js": "^18.0.0",
-    "bpmn-js-properties-panel": "^5.30.0"
+    "@bpmn-io/properties-panel": "^3.62.0",
+    "@dagrejs/dagre": "^3.1.5",
+    "bpmn-js": "^18.33.1",
+    "bpmn-js-bpmnlint": "^0.25.0",
+    "bpmn-js-properties-panel": "^5.30.0",
+    "dmn-js": "^18.2.0"
   },
   "devDependencies": {
-    "vite": "^6.0.0"
+    "vite": "^8.4.5"
+  },
+  "optionalDependencies": {
+    "@forschungsgruppe-digital-health/bpm-plus-diagnostics": "0.1.0-rc.2"
   }
 }
