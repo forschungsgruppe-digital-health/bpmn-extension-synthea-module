@@ -17,7 +17,7 @@ The contract between the two is the first stage: a diagram that passes it conver
 
 ## The Steps
 
-`npm run validate` runs these in order. Steps 1 to 5 are stage one (the extension and the diagrams, and the generated type reference), steps 6 and 7 check the package and its source (conventions, JSDoc), steps 8 to 10 are stage two (the Synthea modules the converter generates).
+`npm run validate` runs these in order. Steps 1 to 5 are stage one (the extension and the diagrams, and the generated type reference), steps 6 and 7 check the package and its source (conventions, JSDoc, ESLint and the type check of the JSDoc), steps 8 to 10 are stage two (the Synthea modules the converter generates).
 
 ### Extension and Diagrams
 
@@ -29,7 +29,7 @@ The contract between the two is the first stage: a diagram that passes it conver
 | 4 | XSD, extension | `xsd:gen:check`: `tools/moddle-to-xsd.mjs --check --strict` (generates `extension/model/synthea.xsd`); `xsd:ext`: `tools/validate-xsd-ext.mjs` | a schema generated from the moddle descriptor and the value lists in `extension/model/synthea.values.json` (the single sources); `--check` fails if the stored schema has drifted or does not compile, `--strict` if the generator cannot express a part of the descriptor. The structure (a nested condition under the tag the modeler writes, `synthea:condition`, or under the name of the field), every element under the tag of its type (`synthea:delayConfig`), the enumerations of the model (state type, condition type, encounter class, ...) and the fixed value lists (time units, operators, gender, race), booleans and numbers that are read as written. In `examples/invalid/` a value outside those lists is accepted, because the lint has to find it; the output names it. The lint covers meaning and everything that depends on another field |
 | 5 | Type reference | `api:gen:check`: `tools/gen-extension-api.mjs --check` | `docs/extension-api-types.md` is generated from the moddle descriptor; fails if the page has drifted from it |
 | 6 | Conventions and versions | `conventions`: `tools/check-package-conventions.mjs`; `versions`: `tools/check-versions.mjs` | package names (`bpmn-js-*`, `bpmnlint-plugin-*`), `bpmn-js` only as a peer dependency; every file that carries the release version agrees with the Release Please manifest, and Release Please bumps all of them |
-| 7 | JSDoc | `jsdoc:check`: `tools/check-jsdoc.mjs` | every file in `extension/src/` and `extension/src/converter/` (no tests) starts with a JSDoc block that says what it is for, and every exported symbol has one with a description (a function also an `@param` per parameter) |
+| 7 | JSDoc and static checks | `jsdoc:check`: `tools/check-jsdoc.mjs`; `lint:js`: `eslint`; `types:check`: `tsc` | every file in `extension/src/` and `extension/src/converter/` (no tests) starts with a JSDoc block that says what it is for, and every exported symbol has one with a description (a function also an `@param` per parameter). `lint:js`: ESLint (`eslint.config.mjs`, the rules of bpmn.io) over all JavaScript of the repository except generated files: an unused import or variable, an undefined name, an import that does not resolve, and the formatting. `types:check`: the TypeScript compiler reads `extension/src/` as JavaScript (`tsconfig.json`, `checkJs`) and fails where a JSDoc type does not fit the code |
 
 Steps 1 to 4 also run on a diagram of your own, from the repository root; a path that does not exist, or a directory without a diagram, is an error:
 

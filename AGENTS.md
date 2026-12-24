@@ -51,13 +51,14 @@ Use [Conventional Commits](https://www.conventionalcommits.org/): `fix:` → pat
 into a release PR; merging it tags a release. Nothing is published to npm. See `CONTRIBUTING.md`.
 
 ## Commands
-- Full check: `npm run validate` (two stages: `npm run validate:diagram`, then `npm run validate:convert`; `conventions`, `versions` and `jsdoc:check` run between them)
+- Full check: `npm run validate` (two stages: `npm run validate:diagram`, then `npm run validate:convert`; `conventions`, `versions`, `jsdoc:check`, `lint:js` and `types:check` run between them)
 - Lint, valid (must pass; covers `examples/valid/` and `examples/lung-cancer/`): `npm run lint:valid`
 - Lint, invalid (must fail): `npm run lint:invalid`
 - Round-trip: `npm run roundtrip`
 - XSD core: `npm run xsd`
 - Extension XSD (structure only; drift guard and validation run in `validate`): generate `npm run xsd:gen`, drift-guard `npm run xsd:gen:check`, validate `npm run xsd:ext`
 - Generated type reference: `npm run api:gen` (drift guard `npm run api:gen:check`, in `validate`); JSDoc: `npm run jsdoc:check` (in `validate`)
+- Static checks of the JavaScript (both in `validate`): ESLint `npm run lint:js` (`eslint.config.mjs`; `-- --fix` corrects the formatting), JSDoc types against the code `npm run types:check` (`tsconfig.json`, `extension/src/`). Do not switch a rule off or add `@ts-ignore` to get green; fix the code or the JSDoc
 - A diagram outside `examples/` (the commands above never read it): `node tools/lint.mjs <path>...`, `npm run roundtrip -- <path>...`, `npm run xsd -- <path>...`, `npm run xsd:ext -- <path>...`; a path is a file or a directory, and one that does not exist fails
 - What each step of `validate` covers: `docs/validator-overview.md`
 - Bundled lint rules for the package: after a change to a rule, the converter or the descriptor run `npm run lint:pack` and commit `extension/lint/lint-config.js` (a test in `npm test` fails when it is stale)

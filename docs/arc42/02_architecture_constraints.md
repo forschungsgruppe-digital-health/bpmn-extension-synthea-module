@@ -29,6 +29,7 @@ _Lists what was given before any design decision and limits the choices._
 |---|---|
 | Package names `bpmn-js-*` and `bpmnlint-plugin-*` | `npm run conventions` |
 | JSDoc on every file and exported symbol in `extension/src/` | `npm run jsdoc:check` |
+| The JSDoc types fit the code; no unused import, no undefined name, one formatting | `npm run types:check`, `npm run lint:js` |
 | Generated files (XSD, type reference, module schema) are not edited by hand | the drift checks in `npm run validate` |
 | The exit code of the tools decides pass or fail | [AGENTS.md](../../AGENTS.md) |
 | Non-obvious decisions are recorded as ADRs | [`docs/adr/`](../adr/) |

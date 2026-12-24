@@ -61,6 +61,8 @@
     "versions": "node tools/check-versions.mjs",
     "conventions": "node tools/check-package-conventions.mjs",
     "jsdoc:check": "node tools/check-jsdoc.mjs",
+    "lint:js": "eslint . --max-warnings 0",
+    "types:check": "tsc -p tsconfig.json",
     "test:consumer": "node tools/test-consumer.mjs",
     "check:attributes": "node tools/check-attribute-usage.mjs",
     "bpmn2gmf": "node extension/src/converter/cli.mjs",
@@ -75,7 +77,7 @@
     "schema:gen:check": "node tools/gen-module-schema.mjs --check",
     "validate:diagram": "npm run lint:valid && npm run roundtrip && npm run xsd && npm run xsd:gen:check && npm run xsd:ext && npm run api:gen:check",
     "validate:convert": "npm run schema:gen:check && npm test && npm run convert:check",
-    "validate": "npm run validate:diagram && npm run conventions && npm run versions && npm run jsdoc:check && npm run validate:convert",
+    "validate": "npm run validate:diagram && npm run conventions && npm run versions && npm run jsdoc:check && npm run lint:js && npm run types:check && npm run validate:convert",
     "demo": "npm --prefix demo run dev --",
     "check:pages": "node tools/build-site.mjs /bpmn-extension-synthea-module/ site",
     "demo:build": "npm --prefix demo run build --",
@@ -102,10 +104,15 @@
     }
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "ajv": "^8.20.0",
     "bpmn-js-properties-panel": "^5.30.0",
     "bpmnlint": "^12.2.0",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-bpmn-io": "^2.5.0",
+    "globals": "^17.15.1",
+    "typescript": "~5.9"
   },
   "dependencies": {
     "bpmn-moddle": "^10.4.0",
