@@ -1,5 +1,5 @@
 // The session of a tab: its open files, kept in this browser, so that a reload or the next visit gives
-// them back. Best effort: the storage can be full or blocked, then the modeler works without it.
+// them back. Best effort: the storage can be blocked, or too small, then the modeler works without it.
 //
 // Every tab has a session of its own, one entry of localStorage. The tab remembers the key of the entry
 // in sessionStorage, and it holds a Web Lock of that name for as long as it is open, which tells the
@@ -23,6 +23,7 @@ const MAX_SESSIONS = 10;
  */
 export function createSession(window, patience = 1000) {
   let key = null; // nothing is stored before open() has found the session of this tab
+  let unsaved = null; // what did not fit into the storage
 
   // Takes the lock for as long as this page lives. False: another tab holds it. Without Web Locks (a
   // page served over plain http from another computer) no tab knows of the others.
@@ -46,13 +47,34 @@ export function createSession(window, patience = 1000) {
     .sort((a, b) => b.savedAt - a.savedAt)
     .map(({ name }) => name);
 
-  /** Stores the open files of this tab, or forgets its session when there are none. */
-  function save({ current, files, decisionFiles }) {
-    if (!key) return;
+  // False: it does not fit into the storage.
+  function write({ current, files, decisionFiles }) {
     try {
       if (files.length) window.localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), current, files, decisionFiles }));
       else window.localStorage.removeItem(key);
-    } catch { /* not stored */ }
+      return true;
+    } catch { return false; }
+  }
+
+  // The storage is full: the sessions closed tabs left behind give way to the files of this tab, the
+  // oldest first. If that is not enough, they stay, and so does what this tab stored before.
+  async function makeRoom() {
+    const { held } = await window.navigator.locks.query();
+    if (!unsaved) return; // meanwhile something smaller was stored
+    const removed = [];
+    for (const name of stored().filter((name) => !held.some((lock) => lock.name === name)).reverse()) {
+      removed.push([name, window.localStorage.getItem(name)]);
+      window.localStorage.removeItem(name);
+      if (write(unsaved)) { unsaved = null; return; }
+    }
+    for (const [name, text] of removed) window.localStorage.setItem(name, text);
+  }
+
+  /** Stores the open files of this tab, or forgets its session when there are none. */
+  function save(session) {
+    if (!key) return;
+    unsaved = write(session) ? null : session;
+    if (unsaved) makeRoom().catch(() => { /* not stored */ });
   }
 
   async function find() {

@@ -38,8 +38,9 @@ the background.
 - A new tab goes on with the session that was stored last among those no open tab holds. If every
   session is open in a tab, it starts empty.
 - A duplicated tab starts with a copy.
-- The ten sessions stored last are kept, and those of open tabs. If the storage of the browser
-  is full or blocked, the modeler works without it.
+- The ten sessions stored last are kept, and those of open tabs. If the storage of the browser is full,
+  the sessions of closed tabs give way to the files of the open one, the oldest first. If that is not
+  enough, or the storage is blocked, the modeler works without it.
 
 An open tab marks its session with a [Web Lock](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).
 Browsers offer these only to pages from `https:` or `localhost`. When the modeler is opened over plain
