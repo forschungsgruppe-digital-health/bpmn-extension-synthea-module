@@ -21,7 +21,7 @@ const present = (state, field) => {
 /**
  * Checks a state against `REQUIRED_FIELDS` (and the rule for the encounter class and code).
  *
- * @param {object} state a GMF state
+ * @param {import('./emit.mjs').GmfState} state a GMF state
  * @returns {string[]} what is missing, e.g. `["category", "one of exact | range"]`; empty when the state is complete
  */
 export function missingFields(state) {

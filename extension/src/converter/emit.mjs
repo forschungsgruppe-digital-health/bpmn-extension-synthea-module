@@ -8,6 +8,40 @@ import * as stateTypes from '../core/state-types.mjs';
 import { byValue } from '../core/enums.mjs';
 import { DISTRIBUTIONS } from '../core/choices.mjs';
 
+/**
+ * A share of a `distributed_transition`: the target and its probability, or the attribute that holds it.
+ *
+ * @typedef {{ transition: string, distribution: number|{ attribute: string, default: number } }} GmfShare
+ */
+
+/**
+ * The transition of a GMF state (transitions.mjs), one of the four kinds; none for a `Terminal`.
+ *
+ * @typedef {object} GmfTransition
+ * @property {string} [direct_transition] the name of the next state
+ * @property {GmfShare[]} [distributed_transition] by probability
+ * @property {{ condition?: import('./conditions.mjs').GmfCondition, transition: string }[]} [conditional_transition] the first condition that holds; without one always
+ * @property {{ condition?: import('./conditions.mjs').GmfCondition, transition?: string, distributions?: GmfShare[] }[]} [complex_transition]
+ *   by condition, then by probability (fuse.mjs)
+ */
+
+/**
+ * The fields of a GMF state that the converter reads again after it wrote them. Which other fields
+ * a state has depends on its `type`.
+ *
+ * @typedef {object} GmfStateFields
+ * @property {string} type the state type
+ * @property {string[]} [remarks] notes in the module, which Synthea ignores
+ * @property {string} [submodule] of a `CallSubmodule`: the module it calls
+ * @property {boolean} [wellness] of an `Encounter`: a wellness visit
+ * @property {import('./conditions.mjs').GmfCondition} [allow] of a `Guard`: what it waits for
+ * @property {string} [attribute] of a `SetAttribute` or `Counter`: the attribute it sets
+ * @property {string} [assign_to_attribute] the attribute that remembers what the state started
+ * @property {string} [referenced_by_attribute] the attribute that holds what the state ends
+ */
+
+/** @typedef {GmfStateFields & GmfTransition} GmfState */
+
 const { END_STATES } = stateTypes;
 const TARGETS_ENCOUNTER = stateTypes.targetingEncounter();
 
@@ -550,10 +584,10 @@ export const CONFIG_READ_BY = stateTypes.CONFIG_READ_BY;
  * Stage 5: turns one IR node into its GMF state object, without the transition (transitions.mjs adds
  * it). Warns about configurations the state type does not read.
  *
- * @param {object} node the IR node, with its `stateType` already resolved (resolve.mjs)
- * @param {object} module the IR module the node belongs to
+ * @param {import('./ir.mjs').IrNode} node the IR node, with its `stateType` already resolved (resolve.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module the node belongs to
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
- * @returns {object|null} the GMF state, or null when it could not be built (an error is recorded)
+ * @returns {GmfState|null} the GMF state, or null when it could not be built (an error is recorded)
  */
 export function emitState(node, module, diag) {
   const where = { module: module.fileBase, element: node.id, label: node.label };

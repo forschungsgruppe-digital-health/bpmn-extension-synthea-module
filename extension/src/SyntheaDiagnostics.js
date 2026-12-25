@@ -168,7 +168,7 @@ export function fromConverterItems(items = [], resolve = (ref) => ref) {
  * The panel entry of the field a message is about, if it clearly concerns one.
  *
  * @param {{code: string, message: string}} message a lint or converter message
- * @param {object} element the diagram element it is reported on
+ * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element it is reported on
  * @returns {string|undefined} the entry id, or undefined (then it is shown in the Problems list only)
  */
 export function fieldOf(message, element) {
@@ -181,7 +181,7 @@ export function fieldOf(message, element) {
  * severe first, and every message in the Problems entry, so the panel marks the Synthea group too.
  *
  * @param {{source: string, severity: string, code: string, message: string}[]} messages the messages of one element
- * @param {object} element the diagram element
+ * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
  * @returns {Object<string, {severity: string, message: string}[]>} diagnostics keyed by entry id
  */
 export function toPanelDiagnostics(messages, element) {
@@ -200,9 +200,9 @@ export function toPanelDiagnostics(messages, element) {
  * The service `syntheaDiagnostics`: collects the lint and converter messages and puts those of the
  * selected element into the properties panel.
  *
- * @param {object} eventBus the bpmn-js event bus (injected)
- * @param {object} selection the bpmn-js selection (injected)
- * @param {object} elementRegistry the bpmn-js element registry (injected)
+ * @param {import('diagram-js/lib/core/EventBus').default} eventBus the bpmn-js event bus (injected)
+ * @param {import('diagram-js/lib/features/selection/Selection').default} selection the bpmn-js selection (injected)
+ * @param {import('diagram-js/lib/core/ElementRegistry').default} elementRegistry the bpmn-js element registry (injected)
  */
 export default function SyntheaDiagnostics(eventBus, selection, elementRegistry) {
   let lint = new Map();

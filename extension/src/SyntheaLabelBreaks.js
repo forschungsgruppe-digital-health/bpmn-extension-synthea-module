@@ -23,7 +23,7 @@ export function breakAfterUnderscores(text) {
  * Wraps the text renderer of bpmn-js, so labels, task names and annotations can break after an
  * underscore. The same text goes into the size of new external labels and annotations, so they fit.
  *
- * @param {object} textRenderer the bpmn-js text renderer (injected)
+ * @param {import('bpmn-js/lib/draw/TextRenderer').default} textRenderer the bpmn-js text renderer (injected)
  */
 export default function SyntheaLabelBreaks(textRenderer) {
   const textArgument = { createText: 0, getExternalLabelBounds: 1, getTextAnnotationBounds: 1 };

@@ -64,6 +64,7 @@ extension/
 │   ├── core/state-types.mjs             one entry per state type: elements, synthea: types, code systems, required fields, encounter
 │   ├── core/condition-types.mjs         one entry per condition type: fields, operators, fixed values, combinators
 │   ├── core/choices.mjs                 one entry per kind of probability, value and distribution: label, fields, parameters
+│   ├── core/element-types.mjs           the types of the descriptor as JSDoc types, no code
 │   ├── SyntheaReplaceMenuFilter.js      offers only element kinds the converter accepts
 │   ├── SyntheaPaletteFilter.js          the same for the palette and the context pad
 │   ├── SyntheaNoBoundaryRules.js        no events attached to tasks (no boundary events)
@@ -121,6 +122,12 @@ type and per condition type in tables of the same kind. No reader keeps a list o
 `extension/test/single-source.test.mjs` parses the sources and fails when two or more values of one
 enumeration are named together outside such a table. Single values in a condition remain
 ([One Place per Value](../updating-synthea.md#one-place-per-value)).
+
+`element-types.mjs` holds no code: it describes the types of the descriptor as JSDoc types, so that
+`npm run types:check` reports a property the extension does not have. A test compares it with the
+descriptor. The converter's own structures are described next to the code that builds them (the IR in
+`converter/ir.mjs`, the GMF state in `emit.mjs`, a condition in `conditions.mjs`, a message in
+`diagnostics.mjs`).
 
 ### Editor Building Block
 

@@ -7,8 +7,8 @@ import { missingFields } from './required-fields.mjs';
  * Stage 6: structural checks on one generated module: every target exists, every state is reachable
  * from `Initial`, probabilities sum to 1, every state has the fields Synthea requires.
  *
- * @param {object} module the IR module
- * @param {Record<string, object>} states the GMF states of the module, by name
+ * @param {import('./ir.mjs').IrModule} module the IR module
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of the module, by name
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  * @param {{strict?: boolean}} [options] `strict`: a missing required field is an error (otherwise a warning)
  */
@@ -79,7 +79,7 @@ export function verifyModule(module, states, diag, { strict = false } = {}) {
  * Stage 6a: the checks between modules. Every `CallSubmodule` names a module of the same run, and the
  * calls form no cycle.
  *
- * @param {object[]} modules all modules of one run
+ * @param {import('./ir.mjs').IrModule[]} modules all modules of one run
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages (`SUBMODULE_NOT_FOUND`, `SUBMODULE_CYCLE`)
  */
 export function verifySubmodules(modules, diag) {

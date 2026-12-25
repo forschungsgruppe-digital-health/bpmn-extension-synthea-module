@@ -26,11 +26,11 @@ const OVERLAY_TYPE = 'synthea-converter-issue';
 /**
  * The bpmn-js service `syntheaConverterFeedback`.
  *
- * @param {object} eventBus the event bus of the modeler (injected)
- * @param {object} canvas the canvas (injected)
- * @param {object} overlays the overlays (injected)
- * @param {object} elementRegistry the element registry (injected)
- * @param {object} injector the injector (injected); used to find `syntheaDiagnostics`, which is optional
+ * @param {import('diagram-js/lib/core/EventBus').default} eventBus the event bus of the modeler (injected)
+ * @param {import('diagram-js/lib/core/Canvas').default} canvas the canvas (injected)
+ * @param {import('diagram-js/lib/features/overlays/Overlays').default} overlays the overlays (injected)
+ * @param {import('diagram-js/lib/core/ElementRegistry').default} elementRegistry the element registry (injected)
+ * @param {import('didi').Injector} injector the injector (injected); used to find `syntheaDiagnostics`, which is optional
  */
 export default function SyntheaConverterFeedback(eventBus, canvas, overlays, elementRegistry, injector) {
   // the same messages in the properties panel, under the field to change (SyntheaDiagnostics.js)
@@ -56,7 +56,7 @@ export default function SyntheaConverterFeedback(eventBus, canvas, overlays, ele
    * Shows the messages of a conversion on the canvas, in place of the last ones, until the next
    * change of the diagram.
    *
-   * @param {{items: object[]}|object[]} diagnostics the `diagnostics` of `convert`, or its `items`:
+   * @param {{items: import('./converter/diagnostics.mjs').Message[]}|import('./converter/diagnostics.mjs').Message[]} diagnostics the `diagnostics` of `convert`, or its `items`:
    *   each `{ level, code, message, module?, element? }`
    * @param {{module?: string, modules?: {fileBase: string, source: string}[]}} [options] `module`: the
    *   module name of the open diagram (`fileBaseFor` of its file). Then only its messages are shown;

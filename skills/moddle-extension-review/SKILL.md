@@ -19,6 +19,6 @@ Check every `extension/model/*.json` descriptor against these rules:
 - The `prefix` is never `bpmn`, `bpmndi`, `dc`, or `di` — custom data must live in its own namespace.
 - Flag any attempt to extend top-level `bpmn:Definitions`: the stock XSD does not cleanly allow it.
 
-After a change, regenerate and commit the XSD (`npm run xsd:gen`) and the type reference (`npm run api:gen`).
+After a change, regenerate and commit the XSD (`npm run xsd:gen`) and the type reference (`npm run api:gen`), and make the same change to the JSDoc types in `extension/src/core/element-types.mjs`.
 Confirm with `npm run validate:diagram` that the descriptor still parses, that the data of the examples comes back unchanged and that the generated XSD accepts it.
 Report findings; do not edit unless asked.

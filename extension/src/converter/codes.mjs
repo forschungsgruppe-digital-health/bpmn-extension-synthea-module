@@ -5,6 +5,8 @@
 import { CODE_SYSTEMS_BY_STATE_TYPE, CODE_SYSTEM_URIS } from '../core/state-types.mjs';
 
 // Code system URI -> Synthea's name (core/state-types.mjs).
+/** @typedef {{uri: string, code: string, display: string}} Coding a code as the diagram has it */
+
 const SYSTEMS = Object.fromEntries(Object.entries(CODE_SYSTEM_URIS).map(([name, uri]) => [uri, name]));
 
 /**
@@ -28,8 +30,8 @@ export const SYSTEMS_BY_STATE_TYPE = CODE_SYSTEMS_BY_STATE_TYPE;
  * The code of a node, read from `<synthea:stateTypeConfig codeSystem= code= codeDisplay= />`.
  * A state has one code (the extension keeps no other source of codes).
  *
- * @param {{ext: Record<string, object[]>}} node an IR node (see ir.mjs)
- * @returns {{uri: string, code: string, display: string}[]} the codings that have a code, at most one per config
+ * @param {{ext: import('../core/element-types.mjs').ExtensionElements}} node an IR node (see ir.mjs)
+ * @returns {Coding[]} the codings that have a code, at most one per config
  */
 export function readCodings(node) {
   return (node.ext['synthea:StateTypeConfig'] ?? [])
@@ -41,9 +43,9 @@ export function readCodings(node) {
  * The codes of a node as Synthea wants them for a state type: only the systems the state accepts,
  * in Synthea's naming.
  *
- * @param {{ext: Record<string, object[]>}} node an IR node (see ir.mjs)
+ * @param {{ext: import('../core/element-types.mjs').ExtensionElements}} node an IR node (see ir.mjs)
  * @param {string} stateType the GMF state type, e.g. `ConditionOnset`
- * @returns {{codes: {system: string, code: string, display: string}[], ignored: object[]}} `ignored` lists the
+ * @returns {{codes: {system: string, code: string, display: string}[], ignored: Coding[]}} `ignored` lists the
  *   codings that were left out (other vocabulary on the same element, e.g. IHE codes next to a SNOMED one)
  */
 export function codesForState(node, stateType) {

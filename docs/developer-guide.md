@@ -26,7 +26,7 @@ Without Node: `docker compose up` serves the modeler. The test data script and D
 
 | I want to … | Change | Then run |
 |---|---|---|
-| add a field or a type | `extension/model/synthea.json` | `npm run xsd:gen`, `npm run roundtrip` |
+| add a field or a type | `extension/model/synthea.json`, and its JSDoc type in `extension/src/core/element-types.mjs` (a test compares the two) | `npm run xsd:gen`, `npm run api:gen`, `npm run roundtrip`, `npm test` |
 | add a value to a fixed choice | the enumeration in `extension/model/synthea.json`; the panel reads it from there (`extension/src/core/enums.mjs`). A condition type, a state type and the kinds of a probability, a value and a distribution also need their entry in a table of the code; the modules fail to load without it ([Updating Synthea](updating-synthea.md#one-place-per-value)) | `npm run xsd:gen`, `npm run api:gen`, `npm run lint:pack`, `npm test` |
 | add a state type, or change what one needs | its entry in `extension/src/core/state-types.mjs` (elements, `synthea:` types, code systems, required fields, encounter); panel, converter and lint read it ([Updating Synthea](updating-synthea.md#one-entry-per-state-type)) | `npm test`, `npm run schema:gen`, `npm run lint:pack` |
 | show it in the panel | `extension/src/SyntheaPropertiesProvider.js` (`getGroups`, a `create…Group` function, an entry from `makeTextEntry` / `makeSelectEntry` / `makeCheckboxEntry`), its row in [extension-matrix.md](extension-matrix.md), a new section also in `SECTION_OF` of `extension/test/modeler/panel-groups.test.mjs` | `npm test`, `npm run demo` |

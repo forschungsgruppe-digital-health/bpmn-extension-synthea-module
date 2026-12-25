@@ -51,7 +51,7 @@ function walkBranch(entry, split, owned) {
  * Stage 2d: rewrites each parallel or inclusive split with its matching join into a sequence. Changes
  * `module` in place. A split that is not a structured block is an error.
  *
- * @param {object} module the IR module (see ir.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
 export function linearizeGateways(module, diag) {
