@@ -58,7 +58,8 @@ extension/
 │   ├── index.js                         the bpmn-js module (additionalModules)
 │   ├── SyntheaPropertiesProvider.js     group "Synthea" in the properties panel
 │   ├── properties-panel/                what its sections share: the synthea: elements, the state type,
-│   │                                    the checks of the fields, the kinds of fields (entries/)
+│   │                                    the checks of the fields, the kinds of fields (entries/), and
+│   │                                    the editor of a condition with its sub-conditions (conditions/)
 │   ├── descriptions.js                  short explanations under the fields
 │   ├── fieldValidation.js               checks of the values while typing
 │   ├── core/ranges.mjs                  limits of numbers, units of time and what text is a number, for panel, lint and converter

@@ -6,7 +6,6 @@
 import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 import {
   CollapsibleEntry,
-  TextFieldEntry,
   TextAreaEntry,
   isTextFieldEntryEdited,
   CheckboxEntry,
@@ -18,7 +17,7 @@ import { jsx, jsxs } from '@bpmn-io/properties-panel/preact/jsx-runtime';
 import { PROBLEMS_ENTRY_ID } from './SyntheaDiagnostics.js';
 import { fieldCheck, patternError, attributeNameError } from './fieldValidation.js';
 import { enumValues, typeName } from './core/enums.mjs';
-import { conditionFields, isCombinator } from './core/condition-types.mjs';
+import { conditionFields } from './core/condition-types.mjs';
 import { DISTRIBUTIONS, PROBABILITY_KINDS, SET_ATTRIBUTE_VALUE_KINDS, fieldsByChoice } from './core/choices.mjs';
 import {
   CODE_SYSTEMS_BY_STATE_TYPE,
@@ -33,30 +32,29 @@ import { appliesTo, defaultStateTypeFor, stateTypeOf, stateTypeValuesFor } from 
 import {
   codeCompleteness,
   codeOf,
-  isNotStorable,
   limited,
-  nothingToRemove,
   requiredFor,
   requiredWhere,
   snomedCode,
-  stableValidator,
   stateCodeKey,
-  storedValue,
   systemOf
 } from './properties-panel/validation.js';
+import { CODE_SYSTEM_OPTIONS, STATE_CODE_SYSTEM_OPTIONS } from './properties-panel/code-systems.js';
 import { translateDescription } from './properties-panel/entries/description.js';
 import { makeTextEntry } from './properties-panel/entries/text.js';
 import { makeSelectEntry } from './properties-panel/entries/select.js';
 import { makeCheckboxEntry } from './properties-panel/entries/checkbox.js';
 import { choiceOptions, kindOf, makeKindSelectEntry } from './properties-panel/entries/kind-select.js';
+import { ensureFlowCondition, ensureGuardCondition, getFlowCondition, getGuardCondition } from './properties-panel/conditions/accessors.js';
+import { makeNestedConditionCheckboxEntry, makeNestedConditionSelectEntry } from './properties-panel/conditions/entries.js';
+import { buildConditionFieldEntries } from './properties-panel/conditions/fields.js';
+import { createNestedConditionGroups } from './properties-panel/conditions/nested-groups.js';
 
 const LOW_PRIORITY = 500;
 
 const PROBABILITY_TYPE = typeName('ProbabilityConfig');
-const CONDITION_CONFIG_TYPE = typeName('ConditionConfig');
 const STATE_TYPE = typeName('StateTypeConfig');
 const DELAY_TYPE = typeName('DelayConfig');
-const GUARD_TYPE = typeName('GuardConfig');
 const SUBMODULE_TYPE = typeName('SubmoduleConfig');
 const DECISION_TYPE = typeName('DecisionConfig');
 const DOCUMENTATION_ONLY_TYPE = typeName('DocumentationOnly');
@@ -112,45 +110,6 @@ const distributionParameters = (kind) => (kind && Object.hasOwn(DISTRIBUTIONS, k
 // that are set.
 const SET_ATTRIBUTE_KIND_FIELDS = fieldsByChoice(SET_ATTRIBUTE_VALUE_KINDS);
 const PROBABILITY_KIND_FIELDS = fieldsByChoice(PROBABILITY_KINDS);
-
-// Combinator types (core/condition-types.mjs) hold their sub-conditions in `conditions` instead of
-// flat fields — see MAX_NESTED_CONDITIONS below for the panel's (schema-unlimited, UI-limited)
-// nesting support.
-
-// Observation and the Active-* types match their entity either by the name of an
-// attribute (`referencedAttribute`) or by a code (`codeSystem` + `code` +
-// `codeDisplay`, all three required by Synthea whenever a code is used) — one
-// of the two, not both. Code systems the converter knows are listed in
-// CODE_SYSTEM_OPTIONS below.
-//
-// Which Condition fields are meaningful for each conditionType is in
-// core/condition-types.mjs (`fields`); it drives which entries the Condition/Guard
-// groups actually show.
-
-// The moddle schema allows conditions to nest arbitrarily deep (`conditions`
-// is self-referencing), but the properties panel only offers editing for one
-// level of sub-conditions, up to this many — a documented simplification
-// (see docs/implicit-rules.md). Deeper nesting still round-trips correctly
-// if hand-authored in the XML; the panel just won't build it for you.
-const MAX_NESTED_CONDITIONS = 3;
-
-const getRelevantConditionFields = conditionFields;
-
-const isCombinatorConditionType = isCombinator;
-
-// Systems the code of an Observation/Active-* condition can come from; the value
-// is the system URI; extension/src/converter maps it to Synthea's name.
-const CODE_SYSTEM_OPTIONS = [
-  { value: 'http://loinc.org', label: 'LOINC' },
-  { value: 'http://snomed.info/sct', label: 'SNOMED CT' },
-  { value: 'http://www.nlm.nih.gov/research/umls/rxnorm', label: 'RxNorm' }
-];
-
-// The code of a state can also be a vaccine (CVX); conditions and encounters take none.
-const STATE_CODE_SYSTEM_OPTIONS = [
-  ...CODE_SYSTEM_OPTIONS,
-  { value: 'http://hl7.org/fhir/sid/cvx', label: 'CVX (vaccines)' }
-];
 
 // Which sections of the Synthea group are open, per element (kept while the diagram is open, not
 // saved). The section id contains the element id, so every element has sections of its own and
@@ -471,7 +430,7 @@ function createProbabilityGroup(element) {
 
 function createConditionGroup(element) {
   const conditionType = getFlowCondition(element)?.get('conditionType');
-  const fields = getRelevantConditionFields(conditionType);
+  const fields = conditionFields(conditionType);
 
   const entries = [
     { id: 'synthea-condition-type', element, component: FlowConditionTypeEntry }
@@ -522,7 +481,7 @@ function createDelayGroup(element) {
 
 function createGuardGroup(element) {
   const conditionType = getGuardCondition(element)?.get('conditionType');
-  const fields = getRelevantConditionFields(conditionType);
+  const fields = conditionFields(conditionType);
 
   const entries = [
     { id: 'synthea-guard-condition-type', element, component: GuardConditionTypeEntry }
@@ -750,8 +709,6 @@ const codeRequired = requiredWhere(['codes', 'code', 'procedure_code']);
 // The value of a state is an exact one or a range; no other field can take its place for these.
 const valueRequired = requiredWhere(['exact', 'range', 'distribution'], 'ValueConfig');
 
-const CONDITION_TYPE = typeName('Condition');
-
 // --- State type entry (kept bespoke: falls back to "no selection" instead
 //     of removing the extension) ----------------------------------------
 
@@ -808,210 +765,6 @@ const ProbabilityDefaultEntry = makeTextEntry(PROBABILITY_TYPE, 'probabilityDefa
 // --- Flow condition entries (synthea:ConditionConfig on sequence flows,
 //     for conditional_transition) -----------------------------------------
 
-function getFlowCondition(element) {
-  const cfg = getExtension(element, CONDITION_CONFIG_TYPE);
-  return cfg ? cfg.get('condition') || null : null;
-}
-
-function ensureFlowCondition(element, bpmnFactory, modeling) {
-  const cfg = ensureExtension(element, CONDITION_CONFIG_TYPE, bpmnFactory, modeling);
-
-  let condition = cfg.get('condition');
-  if (!condition) {
-    condition = bpmnFactory.create('synthea:Condition', {});
-    condition.$parent = cfg;
-    modeling.updateModdleProperties(element, cfg, { condition });
-  }
-
-  return condition;
-}
-
-function makeNestedConditionTextEntry(getCondition, ensureCondition, prop, label, options = {}) {
-  const validators = new WeakMap();
-  return function Entry(props) {
-    const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
-    const translate = useService('translate');
-    const debounce = useService('debounceInput');
-
-    const getValue = () => {
-      const condition = getCondition(element);
-      const value = condition ? condition.get(prop) : undefined;
-      return value === undefined || value === null ? '' : String(value);
-    };
-
-    const validate = stableValidator(validators, element, options, () => getCondition(element));
-
-    const setValue = (value) => {
-      if (isNotStorable(options, value)) return;
-      if (nothingToRemove(options, value, getCondition(element), prop)) return;
-      const condition = ensureCondition(element, bpmnFactory, modeling);
-      modeling.updateModdleProperties(element, condition, { [prop]: storedValue(options, value) });
-    };
-
-    return TextFieldEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, validate, debounce });
-  };
-}
-
-function makeNestedConditionSelectEntry(getCondition, ensureCondition, prop, label, values, noneLabel = '<none — falls back to inferred signals>', options = {}) {
-  const validators = new WeakMap();
-  return function Entry(props) {
-    const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
-    const translate = useService('translate');
-
-    const getValue = () => {
-      const condition = getCondition(element);
-      return condition ? condition.get(prop) || '' : '';
-    };
-
-    const setValue = (value) => {
-      const condition = ensureCondition(element, bpmnFactory, modeling);
-      modeling.updateModdleProperties(element, condition, { [prop]: value || undefined });
-    };
-
-    const getOptions = () => [
-      { value: '', label: translate(noneLabel) },
-      ...values.map((v) => (typeof v === 'string' ? { value: v, label: v } : v))
-    ];
-
-    const validate = options.required ? stableValidator(validators, element, options, () => getCondition(element)) : undefined;
-
-    return SelectEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, getOptions, validate });
-  };
-}
-
-function makeNestedConditionCheckboxEntry(getCondition, ensureCondition, prop, label) {
-  return function Entry(props) {
-    const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
-    const translate = useService('translate');
-
-    const getValue = () => {
-      const condition = getCondition(element);
-      return condition ? !!condition.get(prop) : false;
-    };
-
-    const setValue = (value) => {
-      const condition = ensureCondition(element, bpmnFactory, modeling);
-      modeling.updateModdleProperties(element, condition, { [prop]: !!value });
-    };
-
-    return CheckboxEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue });
-  };
-}
-
-// Builds the full set of per-field entry components for a given condition
-// accessor pair (top-level Flow/Guard condition, or a nested slot's
-// accessor from makeNestedConditionAccessor below) — shared so the nested
-// combinator slots don't need their own hand-written field list.
-function buildConditionFieldEntries(getCondition, ensureCondition) {
-  return {
-    attribute: makeNestedConditionTextEntry(getCondition, ensureCondition, 'attribute', 'Attribute name', { check: attributeNameError }),
-    operator: makeNestedConditionTextEntry(getCondition, ensureCondition, 'operator', 'Operator (e.g. <=, ==, >)'),
-    value: makeNestedConditionTextEntry(getCondition, ensureCondition, 'value', 'Value'),
-    gender: makeNestedConditionTextEntry(getCondition, ensureCondition, 'gender', 'Gender (M/F)'),
-    race: makeNestedConditionTextEntry(getCondition, ensureCondition, 'race', 'Race'),
-    category: makeNestedConditionTextEntry(getCondition, ensureCondition, 'category', 'Category (High/Middle/Low)'),
-    quantity: makeNestedConditionTextEntry(getCondition, ensureCondition, 'quantity', 'Quantity (Age threshold, or PriorState "within" duration)', { parse: parseFloat, ...limited(CONDITION_TYPE, 'quantity') }),
-    unit: makeNestedConditionTextEntry(getCondition, ensureCondition, 'unit', 'Unit (e.g. years — Age threshold, or PriorState "within" duration)', limited(CONDITION_TYPE, 'unit')),
-    year: makeNestedConditionTextEntry(getCondition, ensureCondition, 'year', 'Year', { parse: parseInt }),
-    month: makeNestedConditionTextEntry(getCondition, ensureCondition, 'month', 'Month', { parse: parseInt }),
-    symptom: makeNestedConditionTextEntry(getCondition, ensureCondition, 'symptom', 'Symptom name'),
-    vitalSign: makeNestedConditionTextEntry(getCondition, ensureCondition, 'vitalSign', 'Vital sign name'),
-    referencedAttribute: makeNestedConditionTextEntry(getCondition, ensureCondition, 'referencedAttribute', 'Referenced attribute (entity to check)'),
-    codeSystem: makeNestedConditionSelectEntry(getCondition, ensureCondition, 'codeSystem', 'Code system (alternative to attribute)', CODE_SYSTEM_OPTIONS, '<none>'),
-    code: makeNestedConditionTextEntry(getCondition, ensureCondition, 'code', 'Code (e.g. 20570-8)', { check: codeOf('codeSystem'), dependsOn: systemOf('codeSystem') }),
-    codeDisplay: makeNestedConditionTextEntry(getCondition, ensureCondition, 'codeDisplay', 'Code display text (required with a code)'),
-    priorStateName: makeNestedConditionTextEntry(getCondition, ensureCondition, 'priorStateName', 'Prior state name'),
-    since: makeNestedConditionTextEntry(getCondition, ensureCondition, 'since', 'Since (State_Name, optional)'),
-    minimum: makeNestedConditionTextEntry(getCondition, ensureCondition, 'minimum', 'Minimum (how many sub-conditions must hold)', { parse: parseInt }),
-    maximum: makeNestedConditionTextEntry(getCondition, ensureCondition, 'maximum', 'Maximum (how many sub-conditions may hold)', { parse: parseInt })
-  };
-}
-
-// A nested sub-condition's accessor: the Nth entry of the parent condition's
-// `conditions` list. Slots are filled in order — ensuring slot N pads the
-// list up to N with empty placeholder Conditions if earlier slots were
-// skipped, so fill slot 0 before slot 1, etc.
-function makeNestedConditionAccessor(getParentCondition, ensureParentCondition, index) {
-  function getCondition(element) {
-    const parent = getParentCondition(element);
-    const list = parent ? parent.get('conditions') || [] : [];
-    return list[index] || null;
-  }
-
-  function ensureCondition(element, bpmnFactory, modeling) {
-    const parent = ensureParentCondition(element, bpmnFactory, modeling);
-    let list = parent.get('conditions') || [];
-
-    if (list.length <= index) {
-      list = list.slice();
-      while (list.length <= index) {
-        const child = bpmnFactory.create('synthea:Condition', {});
-        child.$parent = parent;
-        list.push(child);
-      }
-      modeling.updateModdleProperties(element, parent, { conditions: list });
-    }
-
-    return parent.get('conditions')[index];
-  }
-
-  return { getCondition, ensureCondition };
-}
-
-function createNestedConditionGroups(element, getRootCondition, ensureRootCondition, idPrefix) {
-  const rootType = getRootCondition(element)?.get('conditionType');
-
-  if (!isCombinatorConditionType(rootType)) {
-    return [];
-  }
-
-  const groups = [];
-
-  for (let index = 0; index < MAX_NESTED_CONDITIONS; index++) {
-    const { getCondition, ensureCondition } = makeNestedConditionAccessor(getRootCondition, ensureRootCondition, index);
-    const fieldEntries = buildConditionFieldEntries(getCondition, ensureCondition);
-    const nestedType = getCondition(element)?.get('conditionType');
-    const fields = getRelevantConditionFields(nestedType);
-
-    const entries = [
-      {
-        id: `${idPrefix}-nested-${index}-type`,
-        element,
-        component: makeNestedConditionSelectEntry(getCondition, ensureCondition, 'conditionType', 'Condition type', CONDITION_TYPE_VALUES)
-      }
-    ];
-
-    fields.forEach((field) => {
-      entries.push({
-        id: `${idPrefix}-nested-${index}-${field}`,
-        element,
-        component: fieldEntries[field],
-        isEdited: isTextFieldEntryEdited
-      });
-    });
-
-    entries.push({
-      id: `${idPrefix}-nested-${index}-negate`,
-      element,
-      component: makeNestedConditionCheckboxEntry(getCondition, ensureCondition, 'negate', 'Negate (Not)')
-    });
-
-    groups.push({
-      id: `${idPrefix}-nested-${index}`,
-      label: `Sub-condition ${index + 1}`,
-      entries
-    });
-  }
-
-  return groups;
-}
-
 const FlowConditionTypeEntry = makeNestedConditionSelectEntry(getFlowCondition, ensureFlowCondition, 'conditionType', 'Condition type', CONDITION_TYPE_VALUES);
 const FlowConditionNegateEntry = makeNestedConditionCheckboxEntry(getFlowCondition, ensureFlowCondition, 'negate', 'Negate (Not)');
 
@@ -1021,24 +774,6 @@ const DelayShapeEntry = makeSelectEntry(DELAY_TYPE, 'delayShape', 'Delay shape',
 const DelayValueEntry = makeTextEntry(DELAY_TYPE, 'delayValue', 'Delay value (exact value, or range low)', { ...limited(DELAY_TYPE, 'delayValue'), required: requiredFor('Delay') });
 const DelayValueHighEntry = makeTextEntry(DELAY_TYPE, 'delayValueHigh', 'Delay value, high (range high, only for RANGE)', { ...limited(DELAY_TYPE, 'delayValueHigh'), check: (v, config) => (!v && config && config.get('delayShape') === 'RANGE' ? { message: 'A range needs its high value.', hard: true } : fieldCheck(DELAY_TYPE, 'delayValueHigh', v, config)) });
 const DelayUnitEntry = makeTextEntry(DELAY_TYPE, 'delayUnit', 'Delay unit', limited(DELAY_TYPE, 'delayUnit'));
-
-function getGuardCondition(element) {
-  const cfg = getExtension(element, GUARD_TYPE);
-  return cfg ? cfg.get('allow') || null : null;
-}
-
-function ensureGuardCondition(element, bpmnFactory, modeling) {
-  const cfg = ensureExtension(element, GUARD_TYPE, bpmnFactory, modeling);
-
-  let allow = cfg.get('allow');
-  if (!allow) {
-    allow = bpmnFactory.create('synthea:Condition', {});
-    allow.$parent = cfg;
-    modeling.updateModdleProperties(element, cfg, { allow });
-  }
-
-  return allow;
-}
 
 const GuardConditionTypeEntry = makeNestedConditionSelectEntry(getGuardCondition, ensureGuardCondition, 'conditionType', 'Condition type', CONDITION_TYPE_VALUES, undefined, { required: requiredFor('Guard') });
 const GuardConditionNegateEntry = makeNestedConditionCheckboxEntry(getGuardCondition, ensureGuardCondition, 'negate', 'Negate (Not)');
