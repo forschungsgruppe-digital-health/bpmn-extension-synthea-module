@@ -15,7 +15,7 @@ import { translateDescription } from './description.js';
  * @param {string} prop the attribute
  * @param {string} label the label, which is also the key of the description (descriptions.js)
  * @param {import('../validation.js').FieldOptions} [options] what the field checks and stores
- * @returns {(props: { element: any, id: string }) => any} the component, for `component` of an entry
+ * @returns {import('../panel-types.js').EntryComponent} the component, for `component` of an entry
  */
 export function makeTextEntry(type, prop, label, options = {}) {
   const validators = new WeakMap();

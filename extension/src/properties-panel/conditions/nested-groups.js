@@ -26,7 +26,7 @@ const CONDITION_TYPE_VALUES = enumValues('ConditionType');
  * @param {import('./accessors.js').GetCondition} getRootCondition reads the condition
  * @param {import('./accessors.js').EnsureCondition} ensureRootCondition creates the condition
  * @param {string} idPrefix the start of the ids of the groups and their entries, e.g. `synthea-condition`
- * @returns {{ id: string, label: string, entries: object[] }[]} one group per slot; none when the condition is no combinator
+ * @returns {import('../panel-types.js').Section[]} one group per slot; none when the condition is no combinator
  */
 export function createNestedConditionGroups(element, getRootCondition, ensureRootCondition, idPrefix) {
   const rootType = getRootCondition(element)?.get('conditionType');
@@ -43,7 +43,7 @@ export function createNestedConditionGroups(element, getRootCondition, ensureRoo
     const nestedType = getCondition(element)?.get('conditionType');
     const fields = conditionFields(nestedType);
 
-    /** @type {{ id: string, element: any, component: (props: any) => any, isEdited?: (input: any) => boolean }[]} */
+    /** @type {import('../panel-types.js').Entry[]} */
     const entries = [
       {
         id: `${idPrefix}-nested-${index}-type`,

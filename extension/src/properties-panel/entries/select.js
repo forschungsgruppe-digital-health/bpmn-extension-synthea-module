@@ -17,7 +17,7 @@ import { translateDescription } from './description.js';
  * @param {Record<string, string[]>} [clears] maps a chosen value to the fields of the same element that no longer
  *   apply and are cleared with it (a high value on an exact value, for example)
  * @param {import('../validation.js').FieldOptions} [options] what the field checks
- * @returns {(props: { element: any, id: string }) => any} the component, for `component` of an entry
+ * @returns {import('../panel-types.js').EntryComponent} the component, for `component` of an entry
  */
 export function makeSelectEntry(type, prop, label, values, clears = {}, options = {}) {
   const validators = new WeakMap();

@@ -4,60 +4,38 @@
  * accepts. The short explanations under the fields are in descriptions.js.
  */
 import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
-import {
-  CollapsibleEntry,
-  TextAreaEntry,
-  isTextFieldEntryEdited,
-  CheckboxEntry,
-  SelectEntry,
-  ToggleSwitchEntry
-} from '@bpmn-io/properties-panel';
+import { CollapsibleEntry, TextAreaEntry, isTextFieldEntryEdited, SelectEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { jsx, jsxs } from '@bpmn-io/properties-panel/preact/jsx-runtime';
 import { PROBLEMS_ENTRY_ID } from './SyntheaDiagnostics.js';
-import { fieldCheck, patternError, attributeNameError } from './fieldValidation.js';
+import { patternError, attributeNameError } from './fieldValidation.js';
 import { enumValues, typeName } from './core/enums.mjs';
-import { conditionFields } from './core/condition-types.mjs';
-import { DISTRIBUTIONS, PROBABILITY_KINDS, SET_ATTRIBUTE_VALUE_KINDS, fieldsByChoice } from './core/choices.mjs';
-import {
-  CODE_SYSTEMS_BY_STATE_TYPE,
-  TIME_VALUES,
-  assigning,
-  readBy,
-  referencing,
-  targetingEncounter
-} from './core/state-types.mjs';
+import { DISTRIBUTIONS, SET_ATTRIBUTE_VALUE_KINDS, fieldsByChoice } from './core/choices.mjs';
+import { TIME_VALUES, assigning, readBy, referencing, targetingEncounter } from './core/state-types.mjs';
 import { ensureExtension, getExtension } from './properties-panel/extension-elements.js';
-import { appliesTo, defaultStateTypeFor, stateTypeOf, stateTypeValuesFor } from './properties-panel/state-type.js';
-import {
-  codeCompleteness,
-  codeOf,
-  limited,
-  requiredFor,
-  requiredWhere,
-  snomedCode,
-  stateCodeKey,
-  systemOf
-} from './properties-panel/validation.js';
-import { CODE_SYSTEM_OPTIONS, STATE_CODE_SYSTEM_OPTIONS } from './properties-panel/code-systems.js';
-import { translateDescription } from './properties-panel/entries/description.js';
+import { appliesTo, stateTypeOf } from './properties-panel/state-type.js';
+import { codeOf, limited, requiredFor, requiredWhere, snomedCode, systemOf } from './properties-panel/validation.js';
+import { CODE_SYSTEM_OPTIONS } from './properties-panel/code-systems.js';
 import { makeTextEntry } from './properties-panel/entries/text.js';
 import { makeSelectEntry } from './properties-panel/entries/select.js';
 import { makeCheckboxEntry } from './properties-panel/entries/checkbox.js';
 import { choiceOptions, kindOf, makeKindSelectEntry } from './properties-panel/entries/kind-select.js';
 import { ensureFlowCondition, ensureGuardCondition, getFlowCondition, getGuardCondition } from './properties-panel/conditions/accessors.js';
-import { makeNestedConditionCheckboxEntry, makeNestedConditionSelectEntry } from './properties-panel/conditions/entries.js';
-import { buildConditionFieldEntries } from './properties-panel/conditions/fields.js';
 import { createNestedConditionGroups } from './properties-panel/conditions/nested-groups.js';
+import { createConditionGroup } from './properties-panel/groups/condition.js';
+import { createDecisionGroup } from './properties-panel/groups/decision.js';
+import { createDelayGroup } from './properties-panel/groups/delay.js';
+import { createDisplayGroup } from './properties-panel/groups/display.js';
+import { canBeDocumentationOnly, createDocumentationOnlyGroup, isDocumentationOnly } from './properties-panel/groups/documentation-only.js';
+import { createGuardGroup } from './properties-panel/groups/guard.js';
+import { createProbabilityGroup } from './properties-panel/groups/probability.js';
+import { createStateTypeGroups } from './properties-panel/groups/state-type.js';
+import { createSubmoduleGroup } from './properties-panel/groups/submodule.js';
 
 const LOW_PRIORITY = 500;
 
-const PROBABILITY_TYPE = typeName('ProbabilityConfig');
 const STATE_TYPE = typeName('StateTypeConfig');
-const DELAY_TYPE = typeName('DelayConfig');
-const SUBMODULE_TYPE = typeName('SubmoduleConfig');
 const DECISION_TYPE = typeName('DecisionConfig');
-const DOCUMENTATION_ONLY_TYPE = typeName('DocumentationOnly');
 const ENCOUNTER_CONTEXT_TYPE = typeName('EncounterContext');
 const ENCOUNTER_REFERENCE_TYPE = typeName('EncounterReference');
 const COUNTER_TYPE = typeName('CounterConfig');
@@ -83,14 +61,12 @@ const REFERENCED_BY_ATTRIBUTE_TYPE = typeName('ReferencedByAttributeConfig');
 // core/choices.mjs and core/condition-types.mjs, in tables that are compared with the descriptor.
 const ALLERGY_TYPE_VALUES = enumValues('AllergyType');
 const ALLERGY_CATEGORY_VALUES = enumValues('AllergyCategory');
-const DELAY_SHAPE_VALUES = enumValues('DelayShape');
 const VALUE_SHAPE_VALUES = enumValues('ValueShape');
 const COUNTER_ACTION_VALUES = enumValues('CounterAction');
 // HL7 observation categories (the list the Synthea wiki points to)
 const OBSERVATION_CATEGORY_VALUES = enumValues('ObservationCategory');
 const TELEMEDICINE_VALUES = enumValues('TelemedicinePossibility');
 const ENCOUNTER_CLASS_VALUES = enumValues('EncounterClass');
-const CONDITION_TYPE_VALUES = enumValues('ConditionType');
 
 // Which state types a group applies to (core/state-types.mjs, `configs`): the converter reads a
 // configuration for these state types only, and the lint rules
@@ -105,11 +81,10 @@ const REFERENCED_STATE_TYPES = referencing();
 const DISTRIBUTION_KINDS = enumValues('DistributionKind');
 const distributionParameters = (kind) => (kind && Object.hasOwn(DISTRIBUTIONS, kind) ? [...DISTRIBUTIONS[kind].need, ...DISTRIBUTIONS[kind].optional] : []);
 
-// Alternatives that exclude each other ("Value as", "Probability as"): the fields that belong
+// Alternatives that exclude each other ("Value as"): the fields that belong
 // to each choice (core/choices.mjs). The choice is read from the stored kind, or from the fields
 // that are set.
 const SET_ATTRIBUTE_KIND_FIELDS = fieldsByChoice(SET_ATTRIBUTE_VALUE_KINDS);
-const PROBABILITY_KIND_FIELDS = fieldsByChoice(PROBABILITY_KINDS);
 
 // Which sections of the Synthea group are open, per element (kept while the diagram is open, not
 // saved). The section id contains the element id, so every element has sections of its own and
@@ -151,7 +126,7 @@ export default function SyntheaMiniPropertiesProvider(propertiesPanel, injector)
       // A documentation-only element stays in the diagram but gets no state: it has no other Synthea
       // settings (the converter rejects both together), so only the switch is shown.
       const documentable = canBeDocumentationOnly(element);
-      const documentationOnly = documentable && !!getExtension(element, DOCUMENTATION_ONLY_TYPE);
+      const documentationOnly = isDocumentationOnly(element);
 
       // The process (nothing selected): settings of the view of the whole diagram.
       if ((is(element, 'bpmn:Process') || is(element, 'bpmn:Collaboration')) && injector.get('syntheaAnnotationVisibility', false)) {
@@ -305,37 +280,6 @@ function createSyntheaGroup(sections, element) {
   };
 }
 
-// The view of the whole diagram, shown when nothing is selected.
-function createDisplayGroup(element) {
-  return {
-    id: 'synthea-display',
-    label: 'Display',
-    entries: [{ id: 'synthea-display-annotations', element, component: ShowAnnotationsEntry }]
-  };
-}
-
-// Shows or hides the text annotations on the canvas (SyntheaAnnotationVisibility.js); the file keeps them.
-// The switch reads the service when the panel draws it. Hiding changes no model data, so the panel
-// is asked to draw again (propertiesPanel.providersChanged); otherwise the switch would keep its old look.
-function ShowAnnotationsEntry(props) {
-  const { element, id } = props;
-  const translate = useService('translate');
-  const eventBus = useService('eventBus');
-  const visibility = useService('syntheaAnnotationVisibility');
-  return ToggleSwitchEntry({
-    element,
-    id,
-    label: translate('Show text annotations'),
-    description: translate('Hides the text annotations and their dotted lines on the canvas. Only the view changes: the file keeps them, and the converter ignores them anyway.'),
-    inline: true,
-    getValue: () => visibility.isVisible(),
-    setValue: (value) => {
-      visibility.setVisible(value);
-      eventBus.fire('propertiesPanel.providersChanged');
-    }
-  });
-}
-
 const SEVERITY_CLASS = { error: 'bio-properties-panel-error', warning: 'bio-properties-panel-warning', info: 'bio-properties-panel-info' };
 const SOURCE_LABEL = { lint: 'Lint', converter: 'Converter' };
 
@@ -363,205 +307,6 @@ function ProblemsEntry(props) {
       }))
     ]
   });
-}
-
-// The state types that carry a clinical code (core/state-types.mjs, `codeSystems`; the converter
-// reads the same list in extension/src/converter/codes.mjs).
-const CODED_STATE_TYPES = Object.keys(CODE_SYSTEMS_BY_STATE_TYPE);
-
-// State Type, followed by Code for the state types that carry one. A code that is already
-// set is shown whatever the state type.
-function createStateTypeGroups(element) {
-  const groups = [createStateTypeGroup(element)];
-  const config = getExtension(element, STATE_TYPE);
-
-  // An end state or Death names the ended entity by its code or by an attribute, not both:
-  // with "Attribute" chosen the Code section is hidden (unless a code is still there).
-  const namesByAttribute = REFERENCED_STATE_TYPES.includes(stateTypeOf(element)) && !!getExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE);
-  const hasCode = !!(config && config.get('code'));
-  if ((CODED_STATE_TYPES.includes(stateTypeOf(element)) && !namesByAttribute) || hasCode) {
-    groups.push(createCodeGroup(element));
-  }
-
-  return groups;
-}
-
-function createCodeGroup(element) {
-  return {
-    id: 'synthea-code',
-    label: 'Code',
-    entries: [
-      { id: 'synthea-code-system', element, component: CodeSystemEntry },
-      { id: 'synthea-code-value', element, component: CodeValueEntry, isEdited: isTextFieldEntryEdited },
-      { id: 'synthea-code-display', element, component: CodeDisplayEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
-}
-
-function createStateTypeGroup(element) {
-  return {
-    id: 'synthea-state-type',
-    label: 'State Type',
-    entries: [
-      { id: 'synthea-state-type-value', element, component: StateTypeEntry }
-    ]
-  };
-}
-
-// "Probability as" decides which fields follow; the fields of the other choice are cleared.
-function createProbabilityGroup(element) {
-  const kind = kindOf(getExtension(element, PROBABILITY_TYPE), 'probabilityKind', PROBABILITY_KIND_FIELDS, 'FIXED');
-  const entries = [{ id: 'synthea-probability-kind', element, component: ProbabilityKindEntry }];
-  if (kind === 'FIXED') {
-    entries.push({ id: 'synthea-probability-value', element, component: ProbabilityEntry, isEdited: isTextFieldEntryEdited });
-  }
-  if (kind === 'ATTRIBUTE') {
-    entries.push(
-      { id: 'synthea-probability-attribute', element, component: ProbabilityAttributeEntry, isEdited: isTextFieldEntryEdited },
-      { id: 'synthea-probability-default', element, component: ProbabilityDefaultEntry, isEdited: isTextFieldEntryEdited }
-    );
-  }
-  return {
-    id: 'synthea-probability',
-    label: 'Probability',
-    entries
-  };
-}
-
-function createConditionGroup(element) {
-  const conditionType = getFlowCondition(element)?.get('conditionType');
-  const fields = conditionFields(conditionType);
-
-  const entries = [
-    { id: 'synthea-condition-type', element, component: FlowConditionTypeEntry }
-  ];
-
-  fields.forEach((field) => {
-    entries.push({
-      id: `synthea-condition-${field}`,
-      element,
-      component: FLOW_CONDITION_FIELD_ENTRIES[field],
-      isEdited: isTextFieldEntryEdited
-    });
-  });
-
-  entries.push({ id: 'synthea-condition-negate', element, component: FlowConditionNegateEntry });
-
-  return {
-    id: 'synthea-condition',
-    label: 'Condition',
-    entries
-  };
-}
-
-function createDelayGroup(element) {
-  const config = getExtension(element, DELAY_TYPE);
-  const delayShape = config ? config.get('delayShape') : undefined;
-
-  const entries = [
-    { id: 'synthea-delay-shape', element, component: DelayShapeEntry },
-    { id: 'synthea-delay-value', element, component: DelayValueEntry, isEdited: isTextFieldEntryEdited }
-  ];
-
-  // delayValueHigh only means anything for RANGE (the low/high pair) —
-  // for EXACT there's only ever one number, so hide it instead of showing
-  // a field that would silently do nothing.
-  if (delayShape === 'RANGE') {
-    entries.push({ id: 'synthea-delay-value-high', element, component: DelayValueHighEntry, isEdited: isTextFieldEntryEdited });
-  }
-
-  entries.push({ id: 'synthea-delay-unit', element, component: DelayUnitEntry, isEdited: isTextFieldEntryEdited });
-
-  return {
-    id: 'synthea-delay',
-    label: 'Delay',
-    entries
-  };
-}
-
-function createGuardGroup(element) {
-  const conditionType = getGuardCondition(element)?.get('conditionType');
-  const fields = conditionFields(conditionType);
-
-  const entries = [
-    { id: 'synthea-guard-condition-type', element, component: GuardConditionTypeEntry }
-  ];
-
-  fields.forEach((field) => {
-    entries.push({
-      id: `synthea-guard-condition-${field}`,
-      element,
-      component: GUARD_CONDITION_FIELD_ENTRIES[field],
-      isEdited: isTextFieldEntryEdited
-    });
-  });
-
-  entries.push({ id: 'synthea-guard-condition-negate', element, component: GuardConditionNegateEntry });
-
-  return {
-    id: 'synthea-guard',
-    label: 'Guard',
-    entries
-  };
-}
-
-// Tasks, exclusive gateways and intermediate events can be marked "documentation only"
-// (extension/src/converter/documentation.mjs: DOCUMENTATION_ONLY_NOT_ALLOWED).
-function canBeDocumentationOnly(element) {
-  return is(element, 'bpmn:Task') || is(element, 'bpmn:ExclusiveGateway') ||
-    is(element, 'bpmn:IntermediateCatchEvent') || is(element, 'bpmn:IntermediateThrowEvent');
-}
-
-function DocumentationOnlyEntry(props) {
-  const { element, id } = props;
-  const modeling = useService('modeling');
-  const bpmnFactory = useService('bpmnFactory');
-  const translate = useService('translate');
-
-  const getValue = () => !!getExtension(element, DOCUMENTATION_ONLY_TYPE);
-
-  const setValue = (value) => {
-    if (value) {
-      ensureExtension(element, DOCUMENTATION_ONLY_TYPE, bpmnFactory, modeling);
-      return;
-    }
-    const extensionElements = getBusinessObject(element).get('extensionElements');
-    modeling.updateModdleProperties(element, extensionElements, {
-      values: (extensionElements.get('values') || []).filter((v) => !is(v, DOCUMENTATION_ONLY_TYPE))
-    });
-  };
-
-  return CheckboxEntry({ element, id, label: translate('No Synthea state (documentation only)'), getValue, setValue });
-}
-
-function createDocumentationOnlyGroup(element) {
-  return {
-    id: 'synthea-documentation-only',
-    label: 'Documentation Only',
-    entries: [
-      { id: 'synthea-documentation-only-switch', element, component: DocumentationOnlyEntry }
-    ]
-  };
-}
-
-function createDecisionGroup(element) {
-  return {
-    id: 'synthea-decision',
-    label: 'Decision (DMN)',
-    entries: [
-      { id: 'synthea-decision-ref', element, component: DecisionRefEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
-}
-
-function createSubmoduleGroup(element) {
-  return {
-    id: 'synthea-submodule',
-    label: 'Submodule',
-    entries: [
-      { id: 'synthea-submodule-ref', element, component: SubmoduleEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
 }
 
 function createEncounterContextGroup(element) {
@@ -704,83 +449,9 @@ function ReferencedByModeEntry(props) {
   return SelectEntry({ element, id, label: translate(death ? 'Cause of death by' : 'Names the ended entity by'), getValue, setValue, getOptions });
 }
 
-// The code of a state is `codes`, `code` (Device) or `procedure_code` (ImagingStudy) in Synthea.
-const codeRequired = requiredWhere(['codes', 'code', 'procedure_code']);
 // The value of a state is an exact one or a range; no other field can take its place for these.
 const valueRequired = requiredWhere(['exact', 'range', 'distribution'], 'ValueConfig');
 
-// --- State type entry (kept bespoke: falls back to "no selection" instead
-//     of removing the extension) ----------------------------------------
-
-function StateTypeEntry(props) {
-  const { element, id } = props;
-  const modeling = useService('modeling');
-  const bpmnFactory = useService('bpmnFactory');
-  const translate = useService('translate');
-
-  const fallback = defaultStateTypeFor(element);
-
-  const getValue = () => {
-    const config = getExtension(element, STATE_TYPE);
-    return (config ? config.get('stateType') : '') || fallback || '';
-  };
-
-  const setValue = (value) => {
-    // The default needs no entry of its own, except on a start event, which carries it explicitly.
-    if (!value || (value === fallback && !is(element, 'bpmn:StartEvent'))) {
-      const config = getExtension(element, STATE_TYPE);
-      if (config) {
-        modeling.updateModdleProperties(element, config, { stateType: undefined });
-      }
-      return;
-    }
-    const config = ensureExtension(element, STATE_TYPE, bpmnFactory, modeling);
-    modeling.updateModdleProperties(element, config, { stateType: value });
-  };
-
-  const getOptions = () => {
-    const values = stateTypeValuesFor(element);
-    const current = getValue();
-
-    // a value that is already set stays selectable, even if the converter would reject it;
-    // an element with a default has no empty choice: the default is what applies
-    return [
-      ...(fallback ? [] : [{ value: '', label: translate('<none — falls back to inferred signals>') }]),
-      ...(current && !values.includes(current) ? [current] : []).concat(values).map((v) => ({ value: v, label: v }))
-    ];
-  };
-
-  return SelectEntry({ element, id, label: translate('State Type'), description: translateDescription(translate, 'State Type'), getValue, setValue, getOptions });
-}
-
-// --- Probability entries --------------------------------------------------
-
-const DecisionRefEntry = makeTextEntry(DECISION_TYPE, 'decisionRef', 'Decision id');
-
-const ProbabilityKindEntry = makeKindSelectEntry(PROBABILITY_TYPE, 'probabilityKind', 'Probability as', choiceOptions(PROBABILITY_KINDS), PROBABILITY_KIND_FIELDS, 'FIXED');
-const ProbabilityEntry = makeTextEntry(PROBABILITY_TYPE, 'probability', 'Probability (0.0 - 1.0)', { parse: parseFloat, ...limited(PROBABILITY_TYPE, 'probability') });
-const ProbabilityAttributeEntry = makeTextEntry(PROBABILITY_TYPE, 'probabilityAttribute', 'Attribute that holds the probability', { check: attributeNameError });
-const ProbabilityDefaultEntry = makeTextEntry(PROBABILITY_TYPE, 'probabilityDefault', 'Default probability (used when the attribute is not set; required)', { parse: parseFloat, ...limited(PROBABILITY_TYPE, 'probabilityDefault') });
-
-// --- Flow condition entries (synthea:ConditionConfig on sequence flows,
-//     for conditional_transition) -----------------------------------------
-
-const FlowConditionTypeEntry = makeNestedConditionSelectEntry(getFlowCondition, ensureFlowCondition, 'conditionType', 'Condition type', CONDITION_TYPE_VALUES);
-const FlowConditionNegateEntry = makeNestedConditionCheckboxEntry(getFlowCondition, ensureFlowCondition, 'negate', 'Negate (Not)');
-
-const FLOW_CONDITION_FIELD_ENTRIES = buildConditionFieldEntries(getFlowCondition, ensureFlowCondition);
-
-const DelayShapeEntry = makeSelectEntry(DELAY_TYPE, 'delayShape', 'Delay shape', DELAY_SHAPE_VALUES, { EXACT: ['delayValueHigh'], '': ['delayValueHigh'] }, { required: requiredFor('Delay') });
-const DelayValueEntry = makeTextEntry(DELAY_TYPE, 'delayValue', 'Delay value (exact value, or range low)', { ...limited(DELAY_TYPE, 'delayValue'), required: requiredFor('Delay') });
-const DelayValueHighEntry = makeTextEntry(DELAY_TYPE, 'delayValueHigh', 'Delay value, high (range high, only for RANGE)', { ...limited(DELAY_TYPE, 'delayValueHigh'), check: (v, config) => (!v && config && config.get('delayShape') === 'RANGE' ? { message: 'A range needs its high value.', hard: true } : fieldCheck(DELAY_TYPE, 'delayValueHigh', v, config)) });
-const DelayUnitEntry = makeTextEntry(DELAY_TYPE, 'delayUnit', 'Delay unit', limited(DELAY_TYPE, 'delayUnit'));
-
-const GuardConditionTypeEntry = makeNestedConditionSelectEntry(getGuardCondition, ensureGuardCondition, 'conditionType', 'Condition type', CONDITION_TYPE_VALUES, undefined, { required: requiredFor('Guard') });
-const GuardConditionNegateEntry = makeNestedConditionCheckboxEntry(getGuardCondition, ensureGuardCondition, 'negate', 'Negate (Not)');
-
-const GUARD_CONDITION_FIELD_ENTRIES = buildConditionFieldEntries(getGuardCondition, ensureGuardCondition);
-
-const SubmoduleEntry = makeTextEntry(SUBMODULE_TYPE, 'submodule', 'Submodule reference', { required: requiredFor('CallSubmodule') });
 const EncounterContextEntry = makeCheckboxEntry(ENCOUNTER_CONTEXT_TYPE, 'requiresEncounterContext', 'Encounter context');
 const EncounterIdEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterId', 'Encounter ID (groups states into one encounter)');
 const EncounterWellnessEntry = makeCheckboxEntry(ENCOUNTER_CONTEXT_TYPE, 'wellness', 'Wellness encounter',
@@ -793,9 +464,6 @@ const EncounterReasonEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'reason', 'Re
 const EncounterReferenceEntry = makeTextEntry(ENCOUNTER_REFERENCE_TYPE, 'targetEncounter', 'Encounter reference');
 const CounterAttributeEntry = makeTextEntry(COUNTER_TYPE, 'attribute', 'Attribute name', { check: attributeNameError, required: requiredFor('Counter') });
 const CounterActionEntry = makeSelectEntry(COUNTER_TYPE, 'action', 'Action', COUNTER_ACTION_VALUES, {}, { required: requiredFor('Counter') });
-const CodeSystemEntry = makeSelectEntry(STATE_TYPE, 'codeSystem', 'Code system', STATE_CODE_SYSTEM_OPTIONS, {}, { check: codeCompleteness, dependsOn: stateCodeKey, required: codeRequired });
-const CodeValueEntry = makeTextEntry(STATE_TYPE, 'code', 'Code', { check: (v, config) => codeOf('codeSystem')(v, config) || codeCompleteness(v, config), dependsOn: stateCodeKey, required: codeRequired });
-const CodeDisplayEntry = makeTextEntry(STATE_TYPE, 'codeDisplay', 'Display text', { check: codeCompleteness, dependsOn: stateCodeKey, required: codeRequired });
 const EncounterCodeSystemEntry = makeSelectEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterCodeSystem', 'Encounter code system (e.g. SNOMED CT)', CODE_SYSTEM_OPTIONS);
 const EncounterCodeEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterCode', 'Encounter code (e.g. 185347001)', { check: codeOf('encounterCodeSystem'), dependsOn: systemOf('encounterCodeSystem') });
 const EncounterCodeDisplayEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterCodeDisplay', 'Encounter code display text');

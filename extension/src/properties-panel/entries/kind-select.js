@@ -42,7 +42,7 @@ export const choiceOptions = (choices) => Object.entries(choices).map(([value, c
  * @param {{ value: string, label: string }[]} options the kinds
  * @param {Record<string, string[]>} fieldsByKind the fields of each kind
  * @param {string} fallback the kind when nothing is set
- * @returns {(props: { element: any, id: string }) => any} the component, for `component` of an entry
+ * @returns {import('../panel-types.js').EntryComponent} the component, for `component` of an entry
  */
 export function makeKindSelectEntry(type, kindProp, label, options, fieldsByKind, fallback) {
   return function Entry(props) {

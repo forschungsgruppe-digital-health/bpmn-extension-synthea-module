@@ -13,7 +13,7 @@ import { translateDescription } from './description.js';
  * @param {string} prop the attribute
  * @param {string} label the label, which is also the key of the description (descriptions.js)
  * @param {string[]} [clearedWhenOn] fields of the same element that no longer apply once the box is ticked
- * @returns {(props: { element: any, id: string }) => any} the component, for `component` of an entry
+ * @returns {import('../panel-types.js').EntryComponent} the component, for `component` of an entry
  */
 export function makeCheckboxEntry(type, prop, label, clearedWhenOn = []) {
   return function Entry(props) {
