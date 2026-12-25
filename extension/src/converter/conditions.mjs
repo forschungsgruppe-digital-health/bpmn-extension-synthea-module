@@ -5,6 +5,19 @@ import { systemName } from './codes.mjs';
 import { readNumber } from '../core/ranges.mjs';
 import { byValue } from '../core/enums.mjs';
 
+/**
+ * A GMF condition. The fields that depend on its type are listed as far as the converter reads them
+ * again after it wrote them.
+ *
+ * @typedef {object} GmfCondition
+ * @property {string} condition_type the type, e.g. `Attribute`; `Not` for a negated one
+ * @property {GmfCondition} [condition] of a `Not`: what it negates
+ * @property {GmfCondition[]} [conditions] of a combinator (`And`, `At Least`, ...): what it combines
+ * @property {string} [attribute] of an `Attribute`: its name
+ * @property {string} [name] of a `PriorState`: the state
+ * @property {string} [since] of a `PriorState`: the state since which it counts
+ */
+
 const NUMERIC = /^-?\d+(\.\d+)?$/;
 
 /**
@@ -139,9 +152,9 @@ const CONDITION_FIELDS = byValue('ConditionType', {
 /**
  * Converts a `synthea:Condition` (nested ones included) to a GMF condition object.
  *
- * @param {object} c the condition element, with its `conditionType` and the fields of that type
+ * @param {import('../core/element-types.mjs').Condition} c the condition element, with its `conditionType` and the fields of that type
  * @param {(message: string) => void} report records an error together with the caller's context
- * @returns {object|null} the GMF condition, or null when the condition has no `conditionType` or one the descriptor does not have
+ * @returns {GmfCondition|null} the GMF condition, or null when the condition has no `conditionType` or one the descriptor does not have
  */
 export function conditionToGmf(c, report) {
   const type = c.conditionType;

@@ -8,11 +8,30 @@ import { DmnModdle } from 'dmn-moddle';
 import { first } from './ir.mjs';
 
 /**
+ * A `dmn:Decision` as dmn-moddle gives it, with the properties the converter reads.
+ *
+ * @typedef {object} DmnDecision
+ * @property {string} id its id, which `synthea:decisionConfig` names
+ * @property {DmnTable} [decisionLogic] what decides; only a `dmn:DecisionTable` can be converted
+ */
+
+/**
+ * A `dmn:DecisionTable`.
+ *
+ * @typedef {object} DmnTable
+ * @property {string} $type the kind of decision logic
+ * @property {string} [hitPolicy] which of the matching rules counts, `UNIQUE` when it is not set
+ * @property {{label?: string, inputExpression?: {text?: string}}[]} [input] the input columns
+ * @property {{name?: string}[]} [output] the output columns
+ * @property {{inputEntry?: {text?: string}[], outputEntry?: {text?: string}[]}[]} [rule] the rows
+ */
+
+/**
  * Reads the decisions of the DMN files.
  *
  * @param {{path: string, xml: string}[]} inputs the `.dmn` files
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
- * @returns {Promise<Map<string, object>>} the `dmn:Decision` elements by id
+ * @returns {Promise<Map<string, DmnDecision>>} the `dmn:Decision` elements by id
  */
 export async function readDecisions(inputs, diag) {
   const decisions = new Map();
@@ -101,8 +120,8 @@ function rulesOf(decision, report) {
  * Replaces every business rule task that has a `synthea:decisionConfig` by a deciding state and one
  * `SetAttribute` state per rule. Changes `module` in place.
  *
- * @param {object} module the IR module (see ir.mjs)
- * @param {Map<string, object>|undefined} decisions from `readDecisions`; undefined when the DMN files
+ * @param {import('./ir.mjs').IrModule} module the IR module
+ * @param {Map<string, DmnDecision>|undefined} decisions from `readDecisions`; undefined when the DMN files
  *   are not available (the lint), then the task only passes through
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */

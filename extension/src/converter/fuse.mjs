@@ -59,7 +59,7 @@ function referencedByCondition(states, name) {
  * Removes the Simple states that exist only because the diagram has a gateway, by pointing the
  * states before them to what follows. Changes `states` in place.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @param {string[]} candidates the names of the Simple states that come from BPMN gateways
  * @returns {number} how many states were removed
  */
@@ -115,7 +115,7 @@ export function fuseGateways(states, candidates) {
  * Folds a probability gateway into the conditional state before it, so that the state gets one
  * `complex_transition` (see the rules above). Changes `states` in place.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @param {string[]} candidates the names of the Simple states that come from BPMN gateways
  * @returns {number} how many gateway states were removed
  */

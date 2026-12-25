@@ -22,7 +22,7 @@ function infer(node) {
  * in `synthea:stateTypeConfig`, or else inferred from the BPMN element (start event -> `Initial`, timer
  * event -> `Delay`, ...). Sets `stateType` and `stateName` on the nodes of `module`.
  *
- * @param {object} module the IR module (see ir.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages (an unknown or missing state type, a duplicate name)
  */
 export function resolveStates(module, diag) {

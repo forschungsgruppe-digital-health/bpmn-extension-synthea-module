@@ -38,6 +38,28 @@ import { closingEncounter, needingEncounter, passingThrough, targetingEncounter 
 // before a Terminal, a Death and a CallSubmodule.
 const BOUNDARY = new Set(closingEncounter());
 
+/**
+ * The states of a module that share an `encounterId`, and what their `synthea:encounterContext` says
+ * about the encounter.
+ *
+ * @typedef {object} EncounterGroup
+ * @property {string} id the encounterId
+ * @property {boolean} wellness a wellness visit
+ * @property {string} [encounterClass] the class of any other encounter
+ * @property {string} [reason] the attribute or state that is the reason
+ * @property {string} [telemedicine] whether it can be a telemedicine encounter
+ * @property {string} [dischargeCode] the NUBC code of the discharge disposition
+ * @property {string} [dischargeDisplay] its text
+ * @property {string} [codeSystem] the system of the code: a URI in the diagram, Synthea's name after the check
+ * @property {string} [code] the code of the encounter
+ * @property {string} [codeDisplay] its text
+ * @property {Set<import('./ir.mjs').IrNode>} members the states tagged with the id
+ * @property {boolean} inconsistent its members disagree (reported once)
+ * @property {Set<import('./ir.mjs').IrNode>} [span] the members and what lies between them (see above)
+ * @property {Set<import('./ir.mjs').IrNode>} [tail] what follows them with the encounter still open (see above)
+ * @property {Set<import('./ir.mjs').IrNode>} [region] both
+ */
+
 const DAYS_PER_UNIT = { seconds: 1 / 86400, minutes: 1 / 1440, hours: 1 / 24, days: 1, weeks: 7, months: 30, years: 365 };
 /** Days of delay that follow the last tagged state of an encounter, before the encounter ends. */
 export const TAIL_DELAY_DAYS = 1;
@@ -149,7 +171,7 @@ function checkEncounterCode(group, firstMember, diag, where) {
  * groups of its states, and rewires the flow through them (ADR-0003). Changes `module` in place and
  * sets `module.encounters` (encounterId -> names of its Encounter states).
  *
- * @param {object} module the IR module (see ir.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages (an encounter without an id, a group that disagrees on its class, ...)
  */
 export function synthesizeEncounters(module, diag) {

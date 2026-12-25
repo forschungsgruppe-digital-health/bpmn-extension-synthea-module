@@ -53,7 +53,7 @@ export function rangeError(value, { min, max, above, integer = false } = {}) {
  * @param {string} type the type of the configuration element, e.g. `synthea:DelayConfig`
  * @param {string} field the property, e.g. `delayValue`
  * @param {string} value the text in the field
- * @param {object} [config] the configuration element as it is stored, for the checks that read it (the other
+ * @param {import('./core/ranges.mjs').ConfigElement} [config] the configuration element as it is stored, for the checks that read it (the other
  *   end of a range, the kind of a condition); without it only the limits that hold for every element
  * @returns {{message: string, hard: boolean}|null} the message, with `hard` when the converter rejects the
  *   value (the panel shows an error, otherwise a warning); null when the value is fine or empty
@@ -72,7 +72,7 @@ export function fieldCheck(type, field, value, config) {
  * @param {string} type the type of the configuration element
  * @param {string} field the property
  * @param {string} value the text in the field
- * @param {object} [config] the configuration element as it is stored
+ * @param {import('./core/ranges.mjs').ConfigElement} [config] the configuration element as it is stored
  * @returns {string|null} the message, or null when the value is fine or empty; a field without limits is only checked for being a number
  */
 export function fieldError(type, field, value, config) {
@@ -84,7 +84,7 @@ export function fieldError(type, field, value, config) {
  *
  * @param {string} type the type of the configuration element
  * @param {string} field the property
- * @param {object} [config] the configuration element, for the limits that depend on it
+ * @param {import('./core/ranges.mjs').ConfigElement} [config] the configuration element, for the limits that depend on it
  * @returns {boolean} true when the converter rejects such a value, so the panel shows the message as an error
  */
 export const isHardLimit = (type, field, config) => numberLimit(type, field, config)?.level === 'error';

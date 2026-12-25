@@ -12,7 +12,7 @@ const BYPASSABLE = new Set(['task', 'gateway', 'event']);
  * to their outgoing flow. Changes `module` in place. A marked element that also has other
  * `synthea:` settings, or has more than one way out, is reported instead of removed.
  *
- * @param {object} module the IR module (see ir.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
 export function bypassDocumentationNodes(module, diag) {

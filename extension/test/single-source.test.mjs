@@ -2,13 +2,15 @@
 // (extension/model/synthea.json) holds the values, extension/src/core what each state type, condition type and choice is. The
 // properties panel, the converter and the lint rules ask these and keep no list of their own. The
 // first tests parse the sources, so a group of values typed a second time fails here.
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import * as ts from 'typescript/ast';
+import { API } from 'typescript/sync';
 
 const root = resolve(import.meta.dirname, '../..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -21,13 +23,21 @@ const sources = ['extension/src', 'extension/lint/bpmnlint-plugin-synthea']
     .map((entry) => relative(root, join(entry.parentPath, entry.name)).split('\\').join('/')))
   .sort();
 
-const ts = createRequire(import.meta.url)('typescript');
+// The parser of TypeScript 7 runs in a process of its own; `parse` gives the syntax tree of a source text.
+const compiler = new API();
+after(() => compiler.close());
+const parse = (text) => compiler.createSourceFile('/source.jsx', text).sourceFile;
+
 const { SyntaxKind } = ts;
 const LOGICAL = [SyntaxKind.BarBarToken, SyntaxKind.AmpersandAmpersandToken];
 const EQUALITY = [SyntaxKind.EqualsEqualsEqualsToken, SyntaxKind.ExclamationEqualsEqualsToken, SyntaxKind.EqualsEqualsToken, SyntaxKind.ExclamationEqualsToken];
 const isText = (node) => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
 const isLogical = (node) => ts.isBinaryExpression(node) && LOGICAL.includes(node.operatorToken.kind);
-const unwrap = (node) => (ts.isParenthesizedExpression(node) ? unwrap(node.expression) : node);
+// Brackets do not hide what is in them, nor does a JSDoc cast (`/** @type {T} */ (...)`), which the
+// parser gives as brackets around an `as`: `unwrap` goes inwards, `wrapped` outwards.
+const isWrapper = (node) => ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node);
+const unwrap = (node) => (isWrapper(node) ? unwrap(node.expression) : node);
+const wrapped = (node) => (isWrapper(node.parent) ? wrapped(node.parent) : node);
 
 // The strings a chain of `||` and `&&` compares something with.
 function compared(node, out = []) {
@@ -42,9 +52,8 @@ function compared(node, out = []) {
 }
 
 // The table of byValue(name, table) is compared with the enumeration when the module loads.
-// (The table may be in brackets, for a JSDoc type.)
 function isCheckedTable(node) {
-  const argument = ts.isParenthesizedExpression(node.parent) ? node.parent : node;
+  const argument = wrapped(node);
   const call = argument.parent;
   return ts.isCallExpression(call) && ts.isIdentifier(call.expression) && call.expression.text === 'byValue' && call.arguments[1] === argument;
 }
@@ -60,7 +69,7 @@ function isCheckedTable(node) {
  * @returns {{line: number, how: string, enumeration: string, values: string[]}[]} one entry per group
  */
 function repeatedGroups(text) {
-  const source = ts.createSourceFile('source.js', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  const source = parse(text);
   const found = [];
   const add = (node, how, strings) => {
     const distinct = [...new Set(strings)];
@@ -80,13 +89,13 @@ function repeatedGroups(text) {
       add(node, 'keys', node.properties.flatMap((p) => (p.name && (ts.isIdentifier(p.name) || isText(p.name)) ? [p.name.text] : [])));
     } else if (ts.isSwitchStatement(node)) {
       add(node, 'cases', node.caseBlock.clauses.flatMap((c) => (ts.isCaseClause(c) && isText(c.expression) ? [c.expression.text] : [])));
-    } else if (isLogical(node) && !isLogical(node.parent) && !(ts.isParenthesizedExpression(node.parent) && isLogical(node.parent.parent))) {
+    } else if (isLogical(node) && !isLogical(wrapped(node).parent)) {
       add(node, 'comparisons', compared(node));
     } else if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'split' &&
       isText(node.expression.expression) && node.arguments.length && isText(node.arguments[0])) {
       add(node, 'split', node.expression.expression.text.split(node.arguments[0].text).map((part) => part.trim()));
     }
-    ts.forEachChild(node, visit);
+    node.forEachChild(visit);
   };
   visit(source);
   return found;
@@ -104,6 +113,7 @@ test('the check finds a group of enumeration values however it is written, and l
   assert.deepEqual(hits('const A = [{ value: \'FIXED\', label: \'a\' }, { value: \'ATTRIBUTE\', label: \'b\' }];'), ['1 list ProbabilityKind: FIXED, ATTRIBUTE']);
   assert.deepEqual(hits('const A = {\n  Procedure: 1,\n  \'At Least\': 2,\n  Device: 3\n};'), ['1 keys StateType: Procedure, Device']);
   assert.deepEqual(hits('if (s.type === \'Delay\' || (t !== "Guard" && \'Terminal\' === s.type)) x();'), ['1 comparisons StateType: Delay, Guard, Terminal']);
+  assert.deepEqual(hits('if (/** @type {boolean} */ (t === \'Delay\' || t === \'Guard\') || t === \'Terminal\') x();'), ['1 comparisons StateType: Delay, Guard, Terminal']);
   assert.deepEqual(hits('switch (t) {\n  case \'And\':\n  case \'Or\':\n    break;\n  default:\n}'), ['1 cases ConditionType: And, Or']);
   assert.deepEqual(hits('const A = \'Delay, Guard\'.split(\',\');'), ['1 split StateType: Delay, Guard']);
   // a table that is compared with the descriptor at load is the place where the values may be keys
@@ -368,7 +378,7 @@ test('the lint rule for the code of a state accepts the code systems of the regi
  * @returns {string[]} the strings
  */
 function decidedBy(text) {
-  const source = ts.createSourceFile('source.js', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  const source = parse(text);
   const found = new Set();
   const visit = (node) => {
     if (ts.isBinaryExpression(node) && EQUALITY.includes(node.operatorToken.kind)) {
@@ -376,7 +386,7 @@ function decidedBy(text) {
     } else if (ts.isCaseClause(node) && isText(node.expression)) {
       found.add(node.expression.text);
     }
-    ts.forEachChild(node, visit);
+    node.forEachChild(visit);
   };
   visit(source);
   return [...found];

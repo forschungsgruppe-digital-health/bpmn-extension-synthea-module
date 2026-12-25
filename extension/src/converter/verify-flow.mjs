@@ -12,7 +12,7 @@ import * as stateTypes from '../core/state-types.mjs';
 /**
  * The names of the states a state leads to, whatever kind of transition it has.
  *
- * @param {object} s a GMF state
+ * @param {import('./emit.mjs').GmfTransition} s a GMF state
  * @returns {string[]} the target state names, empty for a state without transition
  */
 export const targetsOf = (s) => {
@@ -40,7 +40,7 @@ export const END_STATES = stateTypes.END_STATES;
 /**
  * The states that can be reached from a state, the state itself included.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @param {string} from the name of the state to start from
  * @returns {Set<string>} the names of the reachable states
  */
@@ -72,7 +72,7 @@ const SETS_ATTRIBUTE = new Set(stateTypes.settingAttribute());
  * Reports a state that can run right after `Initial` without a Delay or Guard before it (see above). Adds
  * a warning to `diag`.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @param {{module: string}} where the module the messages belong to
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
@@ -107,7 +107,7 @@ export function checkInitialWait(states, where, diag) {
  * Reports a clinical state that can run when no encounter is open, and an `EncounterEnd` that can run when
  * none is (see above).
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @param {{module: string}} where the module the messages belong to
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  * @param {{entry?: 'closed'|'open'|'unknown'}} [options] whether an encounter is open when the module starts: `closed`
@@ -163,7 +163,7 @@ export function checkEncounterScope(states, where, diag, { entry = 'closed' } = 
  * Reports an end state (`ConditionEnd`, `MedicationEnd`, ...) that can run before the state it ends, or that
  * names no start state at all.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @param {{module: string}} where the module the messages belong to
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
@@ -207,7 +207,7 @@ function guardAttributes(condition, out = new Set()) {
 /**
  * The attributes that the states of a module set: `SetAttribute`, `Counter` and `assign_to_attribute`.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @returns {Set<string>} the attribute names
  */
 export const attributesSetIn = (states) => {
@@ -224,7 +224,7 @@ export const attributesSetIn = (states) => {
 /**
  * Notes a `Guard` that waits for an attribute that no module of the run sets.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @param {Set<string>} setSomewhere the attributes that any module of the run sets (see `attributesSetIn`)
  * @param {{module: string}} where the module the messages belong to
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
@@ -249,7 +249,7 @@ export function checkGuardAttributes(states, setSomewhere, where, diag) {
  * Stage 6b: runs the order checks on every module without an error, with what the whole run knows (which
  * modules are called by others, which attributes any module sets).
  *
- * @param {{fileBase: string, states?: Record<string, object>}[]} modules all modules of one run
+ * @param {{fileBase: string, states?: Record<string, import('./emit.mjs').GmfState>}[]} modules all modules of one run
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages (warnings and notes, no errors)
  */
 export function verifyFlow(modules, diag) {

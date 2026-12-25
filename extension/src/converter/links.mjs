@@ -8,7 +8,7 @@
  * Removes the pairs of link events from the IR and joins the flows around them. Changes `module` in
  * place. A throw event without a catch event of the same name (or the reverse) is an error.
  *
- * @param {object} module the IR module (see ir.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
 export function resolveLinks(module, diag) {

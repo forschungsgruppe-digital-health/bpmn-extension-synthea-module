@@ -167,7 +167,7 @@ const stateTypeValuesFor = (element) => stateTypesOn(elementKind(element));
  * `infer`): a start event is `Initial`, an end event `Terminal`, a call activity and a sub-process
  * `CallSubmodule`, a timer event `Delay`. The panel shows it as the value, so nothing has to be chosen by hand.
  *
- * @param {object} element a diagram-js element
+ * @param {import('bpmn-js/lib/model/Types').Element} element a diagram-js element
  * @returns {string|undefined} the state type, undefined when the element has no fixed default
  */
 export function defaultStateTypeFor(element) {
@@ -206,8 +206,9 @@ function rememberToggles(injector) {
  * the selected element; which sections it holds depends on the BPMN type of the element and on the
  * state type that is already set.
  *
- * @param {object} propertiesPanel the properties panel service (injected)
- * @param {object} injector the bpmn-js injector (injected); used to remember which sections are open
+ * @param {{ registerProvider: (priority: number, provider: { getGroups: (element: import('bpmn-js/lib/model/Types').Element) => (groups: object[]) => object[] }) => void }} propertiesPanel
+ *   the properties panel service (injected)
+ * @param {import('didi').Injector} injector the bpmn-js injector (injected); used to remember which sections are open
  */
 export default function SyntheaMiniPropertiesProvider(propertiesPanel, injector) {
   rememberToggles(injector);

@@ -15,7 +15,7 @@
  * Sets `path` on every module and turns every `CallSubmodule` name into that path. Changes the
  * modules in place.
  *
- * @param {{fileBase: string, states?: Record<string, object>, path?: string}[]} modules all modules of one run
+ * @param {{fileBase: string, states?: Record<string, import('./emit.mjs').GmfState>, path?: string}[]} modules all modules of one run
  */
 export function assignPaths(modules) {
   const calls = new Map(
