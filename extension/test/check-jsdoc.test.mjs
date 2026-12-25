@@ -61,12 +61,21 @@ test('a block without a description is reported', () => {
   assert.match(problems[0], /no description/);
 });
 
+/** The files below a folder of extension/src/, as paths from the root of the repository. */
+const filesBelow = (folder) => readdirSync(join(root, 'extension/src', folder), { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => relative(root, join(entry.parentPath, entry.name)).split('\\').join('/'));
+
 test('every file of the properties panel is checked, also in the folders below it', () => {
-  const panel = readdirSync(join(root, 'extension/src/properties-panel'), { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(root, join(entry.parentPath, entry.name)).split('\\').join('/'));
+  const panel = filesBelow('properties-panel');
   assert.ok(panel.includes('extension/src/properties-panel/entries/text.js'));
   const checked = sourceFiles();
   assert.deepEqual(panel.filter((file) => !checked.includes(file)), []);
   for (const file of ['extension/src/index.js', 'extension/src/converter/convert.mjs']) assert.ok(checked.includes(file), file);
+});
+
+test('every script of extension/src is checked, whatever folder it is in', () => {
+  const scripts = filesBelow('.').filter((file) => /\.m?js$/.test(file));
+  assert.ok(scripts.includes('extension/src/core/ranges.mjs'));
+  assert.deepEqual(scripts.filter((file) => !sourceFiles().includes(file)), []);
 });
