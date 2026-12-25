@@ -93,8 +93,15 @@ take the first of these that works:
 1. Merge the open Dependabot pull request.
 2. Run `npm update <package>`, or raise the range in `package.json`, in a pull
    request titled `build(deps): …`.
-3. Add an `overrides` entry to the root `package.json`, if another package holds
-   the old version.
+3. Add an `overrides` entry to the `package.json` next to the lockfile, if
+   another package holds the old version. Remove it once that package takes the
+   fixed one.
+
+CI audits the workspace only; for the documentation site run `npm audit` in
+`docs-site/`. Its `package.json` has one such entry: `svgo` 4.1.0 (through
+`astro`) asks for versions of `css-select` and `css-what` with known
+vulnerabilities. Remove it once `svgo` asks for `css-select` 7
+([svgo#2349](https://github.com/svg/svgo/issues/2349)).
 
 If there is no fixed version, open an issue before you lower `--audit-level` in
 `validate.yml`.
