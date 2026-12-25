@@ -6,13 +6,13 @@
 //
 //   node tools/check-jsdoc.mjs        # exit 1 and list what is missing
 //
-// Scope: extension/src/*.js, extension/src/properties-panel/ with its folders, and
-// extension/src/converter/*.mjs (no tests).
+// Scope: extension/src/*.js, extension/src/core/*.mjs, extension/src/properties-panel/ with its
+// folders, and extension/src/converter/*.mjs (no tests).
 import { readFileSync, globSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const SCOPE = ['extension/src/*.js', 'extension/src/properties-panel/**/*.js', 'extension/src/converter/*.mjs'];
+const SCOPE = ['extension/src/*.js', 'extension/src/core/*.mjs', 'extension/src/properties-panel/**/*.js', 'extension/src/converter/*.mjs'];
 
 /**
  * The files the check reads.
