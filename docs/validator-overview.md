@@ -104,6 +104,7 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `verify-flow.test.mjs` | the order checks of `verify-flow.mjs` on plain module JSON: one module that passes and one that is reported per rule |
 | `golden.test.mjs` | the `examples/lung-cancer/` files convert to exactly the modules in `golden/` |
 | `lung-cancer.test.mjs` | two facts about the converted pathway: the treatment cycle never returns, every call of the anemia module follows an `EncounterEnd` |
+| `demo-converter-panel.test.mjs` | the converter result in the modeler of the demo: the labels in the graph and the line with the counts |
 | `demo-open-files.test.mjs` | the modeler of the demo asks before a file that is opened again replaces unsaved changes |
 | `demo-session.test.mjs` | the modeler of the demo stores the open files per browser tab: reload, new and duplicated tab, "Close all", the number of stored sessions |
 | `modeler/panel-groups.test.mjs` | in a real modeler: every BPMN element shows the sections that [extension-matrix.md](extension-matrix.md) marks with P, a section limited to state types shows for exactly those, and the sections follow the chosen state type, a decision and the switch "Documentation Only" |
