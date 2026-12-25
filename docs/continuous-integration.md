@@ -6,7 +6,7 @@ its details.
 
 | Workflow | Runs on | Does |
 |----------|---------|------|
-| `validate.yml` | every pull request, every push to `main` or `dev` | Job `gate`, on Node 22 and 24: `npm run validate` ([what it checks](validator-overview.md)), the negative lint test (`examples/invalid/` must fail), `npm audit`, and the [publish check](publishing.md#2-run-the-publish-check) once publishing is on. Job `consumer`: packs the package and installs it into `examples/consumer/`. Job `docker`: `docker compose up`, waits for the modeler, runs the converter in the container. Its job `validate` passes only if all of them passed: this is the check the ruleset on `main` requires. |
+| `validate.yml` | every pull request, every push to `main` or `dev` | Job `gate`, on Node 22 and 24: `npm run validate` ([what it checks](validator-overview.md)), the negative lint test (`examples/invalid/` must fail), `npm audit`, and the [publish check](publishing.md#2-run-the-publish-check) once publishing is on. Job `consumer`: packs the package, installs it into `examples/consumer/`, builds that and runs the converter, on Node 24 and on 22.12.0, the oldest version the package supports. Job `docker`: `docker compose up`, waits for the modeler, runs the converter in the container. Its job `validate` passes only if all of them passed: this is the check the ruleset on `main` requires. |
 | `pr-title.yml` | every pull request | Checks the [form of the title](../CONTRIBUTING.md#pull-requests). |
 | `release-please.yml` | every push to `main` | Runs the same checks, then updates the release pull request or, after its merge, makes the [release](releasing.md). |
 | `pages.yml` | every push to `main`, every pull request, or by hand | Builds the site with `tools/build-site.mjs` (guides, modeler, converter result) and checks its paths, pages and links. On `main` it then publishes the site to GitHub Pages; a pull request only builds it. |
@@ -141,7 +141,11 @@ gh api repos/actions/checkout/git/tags/<sha from above> --jq '.object.sha'
 - **`engines.node`** is the oldest version the published package supports,
   `>=22.12`, the first one that loads an ES module with `require()`, as the lint
   rules do. It does not follow `devEngines`, because raising it is a breaking
-  change. It stays open: an application on a newer Node.js gets no warning.
+  change. It stays open: an application on a newer Node.js gets no warning. The
+  job `consumer` runs the packed package on its first version, 22.12.0. Nothing
+  else would notice a function that this version lacks: `types:check` reads the
+  types of a newer Node.js (`@types/node`), and the other jobs run on newer
+  versions.
 
 `.nvmrc` holds the version this repository runs on (24): the workflows read it,
 and the dev container image and the `Dockerfile` name the same one. To work on a
@@ -155,5 +159,6 @@ an update of a development dependency needs a newer Node.js, raise the range in
 `devEngines` first, here and on the pages that name it.
 
 Support for Node 22 ends on 2027-04-30. Then remove it from `validate.yml` and
-`devEngines`, set `engines.node` to `>=24` and correct the documentation, in one pull request with
+`devEngines`, set `engines.node` to `>=24`, run the job `consumer` on the first
+version of that range and correct the documentation, in one pull request with
 the title `feat!: require Node.js 24`. It is a breaking change for users.

@@ -10,8 +10,9 @@
 //
 // - .nvmrc holds a bare major version (`24`);
 // - every setup-node step reads .nvmrc, except in validate.yml, where a step
-//   may take a value of a one-line matrix (`${{ matrix.node }}`) or name a
-//   major itself: the gate jobs are the repository's own
+//   may take a value of a one-line matrix (`${{ matrix.node }}`), name a
+//   major itself or name the first version of `engines.node`: the gate jobs
+//   are the repository's own
 //   (docs/continuous-integration.md#what-a-copy-may-change);
 // - `devEngines.runtime` in package.json lists the majors to work with, one
 //   caret range each (`^22.22.2 || ^24.15.0`), with `onFail: error`, and the
@@ -20,9 +21,12 @@
 //   package-lock.json accepts, so `npm ci` works on it. CI runs on a current
 //   release of a major and would not notice;
 // - `engines.node`, which is published, is an open floor (`>=22.12`), in the
-//   lowest major of that list and not above its first version. Nothing runs on
-//   the floor itself, so it is a fixed version with a reason
-//   (PUBLISHED_FLOOR), and what the package installs with it accepts it;
+//   lowest major of that list and not above its first version. It is a fixed
+//   version with a reason (PUBLISHED_FLOOR), and what the package installs with
+//   it accepts it;
+// - the job `consumer` of validate.yml runs the packed package on exactly this
+//   version. The other jobs run on newer ones, and `@types/node` describes a
+//   newer one too, so nothing else finds a function that the floor lacks;
 // - the setup-node steps of validate.yml together test exactly these majors;
 // - the dev container image is javascript-node:<the .nvmrc major>, and the
 //   Dockerfile builds on node:<the .nvmrc major>.
@@ -49,6 +53,7 @@ const MATRIX_VALUE = /^\$\{\{\s*matrix\.([\w-]+)\s*\}\}$/;
 // require() without a flag, as the lint plugin does (lib/state-types.js). A higher floor is a
 // breaking change for users, independent of the versions to work on the repository with.
 const PUBLISHED_FLOOR = '22.12';
+const FLOOR_VERSION = semver.coerce(PUBLISHED_FLOOR).version;
 
 // The major in .nvmrc ("24", also "v24"), or null for anything else.
 function nvmrcMajor(text) {
@@ -141,7 +146,9 @@ function matrixMajors(text, key = 'node') {
 }
 
 // The majors the setup-node steps of the gate test: { majors, problems }. A
-// step reads .nvmrc, takes a value of a matrix, or names a major.
+// step reads .nvmrc, takes a value of a matrix, or names a major. A step on
+// the published floor adds no major: the repository's own checks cannot run
+// there (see runsPackageOnFloor).
 function gateMajors(text, nvmrcMajor) {
   const majors = new Set();
   const problems = [];
@@ -149,6 +156,7 @@ function gateMajors(text, nvmrcMajor) {
     const key = MATRIX_VALUE.exec(step.nodeVersion ?? '')?.[1];
     if (step.nodeVersion === undefined && step.nodeVersionFile === '.nvmrc') majors.add(nvmrcMajor);
     else if (step.nodeVersionFile !== undefined) problems.push(`line ${step.line}: node-version-file: ${step.nodeVersionFile} next to node-version, or another file than .nvmrc`);
+    else if (step.nodeVersion === FLOOR_VERSION) continue;
     else if (key) {
       const values = matrixMajors(text, key);
       if (values) values.forEach((major) => majors.add(major));
@@ -157,6 +165,16 @@ function gateMajors(text, nvmrcMajor) {
     else problems.push(`line ${step.line}: node-version: ${step.nodeVersion ?? '(none)'} is neither a bare major nor a value of a matrix`);
   }
   return { majors: [...majors].sort((a, b) => a - b), problems };
+}
+
+// Whether a job sets up the published floor and then runs the packed package.
+function runsPackageOnFloor(text) {
+  const jobs = text.split(/^(?= {2}[\w-]+\s*:)/m);
+  const setup = new RegExp(`^\\s*node-version\\s*:\\s*'${FLOOR_VERSION.replaceAll('.', '\\.')}'\\s*$`, 'm');
+  return jobs.some((job) => {
+    const after = job.split(setup)[1];
+    return after !== undefined && !/\bactions\/setup-node@/.test(after) && /^\s*(?:-\s+)?run\s*:\s*node tools\/test-consumer\.mjs\s*$/m.test(after);
+  });
 }
 
 // The Node major of a devcontainers javascript-node (or typescript-node)
@@ -239,6 +257,11 @@ test('the gate in validate.yml tests exactly the majors of devEngines', () => {
   assert.deepEqual(majors, [...supported].sort((a, b) => a - b), `${MATRIX_WORKFLOW}: its jobs and devEngines in package.json must name the same majors`);
 });
 
+test('validate.yml runs the packed package on the first version of engines.node', () => {
+  assert.ok(runsPackageOnFloor(read(MATRIX_WORKFLOW)),
+    `${MATRIX_WORKFLOW}: no job sets up \`node-version: '${FLOOR_VERSION}'\` and then runs \`node tools/test-consumer.mjs\`: the gate runs on newer versions and does not notice what engines.node (>=${PUBLISHED_FLOOR}) lacks`);
+});
+
 test('the dev container image uses the .nvmrc major', () => {
   const image = /^\s*"image"\s*:\s*"([^"]*)"/m.exec(read('.devcontainer/devcontainer.json'))?.[1];
   const major = imageMajor(image);
@@ -292,6 +315,16 @@ test('the readers accept the documented forms and reject others', () => {
     assert.equal(problems.length, 1, JSON.stringify(keys));
     assert.match(problems[0], message);
   }
+
+  // The published floor is no major, and only the job that runs the packed package on it counts.
+  const floor = setup(`node-version: '${FLOOR_VERSION}'`);
+  const consumer = '      - run: node tools/test-consumer.mjs';
+  assert.deepEqual(gateMajors(jobs(setup('node-version-file: .nvmrc'), floor, consumer), 24), { majors: [24], problems: [] });
+  assert.equal(runsPackageOnFloor(jobs(floor, consumer)), true);
+  assert.equal(runsPackageOnFloor(jobs(consumer, floor)), false);
+  assert.equal(runsPackageOnFloor(jobs(floor, setup('node-version-file: .nvmrc'), consumer)), false);
+  assert.equal(runsPackageOnFloor(`${jobs(floor)}\n  b:\n    steps:\n${consumer}`), false);
+  assert.equal(runsPackageOnFloor(jobs(setup("node-version: '22'"), consumer)), false);
 
   assert.equal(imageMajor('mcr.microsoft.com/devcontainers/javascript-node:24'), 24);
   assert.equal(imageMajor('mcr.microsoft.com/devcontainers/typescript-node:26-trixie'), 26);
