@@ -66,7 +66,7 @@ extension/
 │   ├── core/ranges.mjs                  limits of numbers, units of time and what text is a number, for panel, lint and converter
 │   ├── core/enums.mjs                   the enumerations and type names, read from the descriptor
 │   ├── core/state-types.mjs             one entry per state type: elements, synthea: types, code systems, required fields, encounter
-│   ├── core/condition-types.mjs         one entry per condition type: fields, operators, fixed values, combinators
+│   ├── core/condition-types.mjs         one entry per condition type: fields, required fields, operators, fixed values, combinators
 │   ├── core/choices.mjs                 one entry per kind of probability, value and distribution: label, fields, parameters
 │   ├── core/element-types.mjs           the types of the descriptor as JSDoc types, no code
 │   ├── SyntheaReplaceMenuFilter.js      offers only element kinds the converter accepts

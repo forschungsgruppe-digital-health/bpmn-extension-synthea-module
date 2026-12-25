@@ -1,6 +1,6 @@
 const { is } = require('../lib/utils');
 const { lists, nearestReportableId, isSet } = require('../lib/values');
-const { conditionType } = require('../lib/state-types');
+const { conditionType, operatorsOf } = require('../lib/state-types');
 
 /**
  * SYN-39 — condition-values-valid.
@@ -16,6 +16,8 @@ const { conditionType } = require('../lib/state-types');
  * That the age of an Age condition and the time of "within" in a PriorState condition are not
  * negative is SYN-44 (number-ranges-valid), their unit of time SYN-38 (time-unit-valid); both take
  * their limits from extension/src/core/ranges.mjs, as the converter does.
+ *
+ * That a field Synthea needs is missing is reported by the converter (converter-errors, SYN-36).
  *
  * Operator and the names are free text in the model, so "=" or "male" are valid XML and would only
  * fail when Synthea loads the module.
@@ -35,7 +37,7 @@ module.exports = function() {
     const report = (message) => reporter.report(id, `${type} condition: ${message}`);
 
     const entry = conditionType(type) || {};
-    const operators = entry.operators && lists[entry.operators];
+    const operators = operatorsOf(type);
 
     if (operators && isSet(node.operator) && !operators.includes(node.operator)) {
       report(`operator "${node.operator}" is not valid. Use one of: ${operators.join(', ')}.`);

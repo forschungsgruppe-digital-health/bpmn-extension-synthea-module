@@ -161,6 +161,7 @@ Derived from the *outgoing edges* of every emitted state:
 - `conditionType` → `condition_type` verbatim (the enum values are exactly Synthea's strings, incl. `Vital Sign`, `Socioeconomic Status`, `At Least`).
 - Per-type fields mapped one-to-one (`quantity`+`unit` for Age, `within` for PriorState, etc.).
 - `conditions[]` recurses; `At Least`/`At Most` carry `minimum`/`maximum`.
+- A field Synthea needs that is missing is an error (`CONDITION_INVALID`), in sub-conditions as well.
 - **`negate="true"` → wrap in `{ "condition_type": "Not", "condition": … }`** (mandatory, see implicit-rules Section A — otherwise the negation is silently lost).
 - **Value typing:** `value` is a string in our schema. Rule: numeric string → number, `true`/`false` → boolean, anything else → string. `is nil`/`is not nil` emit no `value`. This is a convention to be confirmed against `lung_cancer.json` (see Decision 6).
 
