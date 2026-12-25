@@ -19,7 +19,7 @@ export const DESCRIPTIONS = {
   'Attribute that holds the probability': 'Name of a patient attribute with a number between 0 and 1. Put this branch before the catch-all branch: the last branch gets what is left.',
   'Delay shape': 'EXACT waits for one fixed time. RANGE waits for a random time between two values (every value equally likely).',
   'Delay unit': 'years, months, weeks, days, hours, minutes or seconds.',
-  'Encounter context': 'Tick this on every state that happens during the same visit. Without it, the other encounter fields do nothing.',
+  'Encounter context': 'Tick this on every state that happens during a visit: a ticked state without an encounter ID is an error. The ID alone decides which visit a state belongs to, and the other encounter fields count with or without the tick.',
   'Encounter ID (groups states into one encounter)': 'Any text. Use the same one on every state of one visit, and a different one for another visit.',
   'Wellness encounter': 'A routine check-up. Synthea then waits for the next scheduled check-up, which can be years away. Leave it off for an emergency or a diagnosis visit.',
   'Decision id': 'The id of a decision in a .dmn file that is converted together with this diagram. The rules of its table set the attribute named by the output.',
