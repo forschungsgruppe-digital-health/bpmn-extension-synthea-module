@@ -346,7 +346,7 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
   body.has-files #files { display: none; }
   body.has-files.files-open #files { display: flex; position: absolute; z-index: 150; top: 0; bottom: 0; left: 0; box-shadow: 4px 0 16px rgba(0, 0, 0, 0.2); }
   .content { position: relative; }
-  .toolbar { flex-wrap: wrap; }
+  .toolbar, .cp-head { flex-wrap: wrap; }
 }
 @media (min-width: 1001px) {
   #files-toggle { display: none; }
