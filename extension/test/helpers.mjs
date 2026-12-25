@@ -1,4 +1,22 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { convert } from '../src/converter/convert.mjs';
+
+const src = resolve(import.meta.dirname, '../src');
+
+/**
+ * The source of the properties panel as one text, for the tests that look for a label, an entry id
+ * or a check in it.
+ *
+ * @returns {string} the provider and every file under `properties-panel/`
+ */
+export function panelSource() {
+  const files = readdirSync(join(src, 'properties-panel'), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.js'))
+    .map((entry) => join(entry.parentPath, entry.name))
+    .sort();
+  return [join(src, 'SyntheaPropertiesProvider.js'), ...files].map((file) => readFileSync(file, 'utf8')).join('\n');
+}
 
 const NS =
   'xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" ' +

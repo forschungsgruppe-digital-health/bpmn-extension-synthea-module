@@ -3,7 +3,7 @@
 // its own, from the properties panel. An error means the module is not written.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wrap, start, end, task, timer, flow, gateway, stateType, cond, convertOne } from './helpers.mjs';
+import { wrap, start, end, task, timer, flow, gateway, stateType, cond, convertOne, panelSource } from './helpers.mjs';
 import { BpmnModdle } from 'bpmn-moddle';
 import { descriptor } from '../src/converter/parse.mjs';
 import { lintReports, linter, rc } from './lint-helper.mjs';
@@ -142,8 +142,7 @@ test('every limit of the module is in the table of this test', () => {
 });
 
 test('the properties panel asks for every check of the module: the limits, the ranges and the units of time', async () => {
-  const { readFileSync } = await import('node:fs');
-  const provider = readFileSync(new URL('../src/SyntheaPropertiesProvider.js', import.meta.url), 'utf8');
+  const provider = panelSource();
   const TYPE_CONST = {
     'synthea:ProbabilityConfig': 'PROBABILITY_TYPE', 'synthea:AllergyReaction': 'ALLERGY_REACTION_TYPE', 'synthea:DelayConfig': 'DELAY_TYPE',
     'synthea:PrescriptionConfig': 'PRESCRIPTION_TYPE', 'synthea:ValueConfig': 'VALUE_TYPE', 'synthea:Condition': 'CONDITION_TYPE'
@@ -228,8 +227,7 @@ test('with plugin:synthea/all alone the lint still reports the numbers Synthea c
 });
 
 test('every message of the module finds its field in the properties panel, a range its high value', async () => {
-  const { readFileSync } = await import('node:fs');
-  const provider = readFileSync(new URL('../src/SyntheaPropertiesProvider.js', import.meta.url), 'utf8');
+  const provider = panelSource();
   const task = { id: 'A', businessObject: { $instanceOf: (t) => t === 'bpmn:Task' } };
   const owner = (stateTypeName) => ({ extensionElements: { values: [{ $type: 'synthea:StateTypeConfig', stateType: stateTypeName }] } });
   const entryOf = (config, code = 'VALUE_OUT_OF_RANGE') => valueProblems(config).map((p) => fieldOf({ code, message: p.message }, task));

@@ -13,13 +13,10 @@ import {
   SelectEntry,
   ToggleSwitchEntry
 } from '@bpmn-io/properties-panel';
-import * as panelApi from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { jsx, jsxs } from '@bpmn-io/properties-panel/preact/jsx-runtime';
 import { PROBLEMS_ENTRY_ID } from './SyntheaDiagnostics.js';
-import { describe } from './descriptions.js';
-import { numberError, fieldCheck, codeError, patternError, attributeNameError } from './fieldValidation.js';
-import { fieldDependencies } from './core/ranges.mjs';
+import { fieldCheck, patternError, attributeNameError } from './fieldValidation.js';
 import { enumValues, typeName } from './core/enums.mjs';
 import { conditionFields, isCombinator } from './core/condition-types.mjs';
 import { DISTRIBUTIONS, PROBABILITY_KINDS, SET_ATTRIBUTE_VALUE_KINDS, fieldsByChoice } from './core/choices.mjs';
@@ -27,16 +24,33 @@ import {
   CODE_SYSTEMS_BY_STATE_TYPE,
   TIME_VALUES,
   assigning,
-  inferredStateType,
   readBy,
   referencing,
-  requiring,
-  stateTypesOn,
   targetingEncounter
 } from './core/state-types.mjs';
+import { ensureExtension, getExtension } from './properties-panel/extension-elements.js';
+import { appliesTo, defaultStateTypeFor, stateTypeOf, stateTypeValuesFor } from './properties-panel/state-type.js';
+import {
+  codeCompleteness,
+  codeOf,
+  isNotStorable,
+  limited,
+  nothingToRemove,
+  requiredFor,
+  requiredWhere,
+  snomedCode,
+  stableValidator,
+  stateCodeKey,
+  storedValue,
+  systemOf
+} from './properties-panel/validation.js';
+import { translateDescription } from './properties-panel/entries/description.js';
+import { makeTextEntry } from './properties-panel/entries/text.js';
+import { makeSelectEntry } from './properties-panel/entries/select.js';
+import { makeCheckboxEntry } from './properties-panel/entries/checkbox.js';
+import { choiceOptions, kindOf, makeKindSelectEntry } from './properties-panel/entries/kind-select.js';
 
 const LOW_PRIORITY = 500;
-
 
 const PROBABILITY_TYPE = typeName('ProbabilityConfig');
 const CONDITION_CONFIG_TYPE = typeName('ConditionConfig');
@@ -98,7 +112,6 @@ const distributionParameters = (kind) => (kind && Object.hasOwn(DISTRIBUTIONS, k
 // that are set.
 const SET_ATTRIBUTE_KIND_FIELDS = fieldsByChoice(SET_ATTRIBUTE_VALUE_KINDS);
 const PROBABILITY_KIND_FIELDS = fieldsByChoice(PROBABILITY_KINDS);
-const choiceOptions = (choices) => Object.entries(choices).map(([value, choice]) => ({ value, label: choice.label }));
 
 // Combinator types (core/condition-types.mjs) hold their sub-conditions in `conditions` instead of
 // flat fields — see MAX_NESTED_CONDITIONS below for the panel's (schema-unlimited, UI-limited)
@@ -121,12 +134,6 @@ const choiceOptions = (choices) => Object.entries(choices).map(([value, choice])
 // if hand-authored in the XML; the panel just won't build it for you.
 const MAX_NESTED_CONDITIONS = 3;
 
-// The description of a field for the panel; undefined (no text) when there is none.
-function translateDescription(translate, label) {
-  const text = describe(label);
-  return text ? translate(text) : undefined;
-}
-
 const getRelevantConditionFields = conditionFields;
 
 const isCombinatorConditionType = isCombinator;
@@ -144,41 +151,6 @@ const STATE_CODE_SYSTEM_OPTIONS = [
   ...CODE_SYSTEM_OPTIONS,
   { value: 'http://hl7.org/fhir/sid/cvx', label: 'CVX (vaccines)' }
 ];
-
-// The kind of an element as core/state-types.mjs names it (the `kind` of converter/ir.mjs).
-function elementKind(element) {
-  if (is(element, 'bpmn:StartEvent')) return 'start';
-  if (is(element, 'bpmn:EndEvent')) return 'end';
-  if (is(element, 'bpmn:ExclusiveGateway')) return 'gateway';
-  if (is(element, 'bpmn:CallActivity')) return 'call';
-  if (is(element, 'bpmn:SubProcess')) return 'subprocess';
-  if (is(element, 'bpmn:Task')) return 'task';
-  return 'event';
-}
-
-// The state types the converter accepts per kind of element (core/state-types.mjs, which
-// extension/src/converter/resolve.mjs asks as well). Initial, Terminal, CallSubmodule, Guard and
-// Delay each have an element of their own (start event, end event, call activity, gateway, timer
-// event); a task is none of them. Other events accept every state type the panel offers.
-const stateTypeValuesFor = (element) => stateTypesOn(elementKind(element));
-
-/**
- * The state type the converter infers for an element that names none (extension/src/converter/resolve.mjs,
- * `infer`): a start event is `Initial`, an end event `Terminal`, a call activity and a sub-process
- * `CallSubmodule`, a timer event `Delay`. The panel shows it as the value, so nothing has to be chosen by hand.
- *
- * @param {import('bpmn-js/lib/model/Types').Element} element a diagram-js element
- * @returns {string|undefined} the state type, undefined when the element has no fixed default
- */
-export function defaultStateTypeFor(element) {
-  const kind = elementKind(element);
-  if (kind === 'gateway' || kind === 'task') return undefined; // a gateway is a Guard or a Simple state, by its configuration
-  if (kind !== 'event') return inferredStateType(kind);
-  const timer = is(element, 'bpmn:IntermediateCatchEvent')
-    && (getBusinessObject(element).get('eventDefinitions') || []).some((d) => is(d, 'bpmn:TimerEventDefinition'));
-  return timer ? inferredStateType('timer') : undefined;
-}
-
 
 // Which sections of the Synthea group are open, per element (kept while the diagram is open, not
 // saved). The section id contains the element id, so every element has sections of its own and
@@ -773,139 +745,12 @@ function ReferencedByModeEntry(props) {
   return SelectEntry({ element, id, label: translate(death ? 'Cause of death by' : 'Names the ended entity by'), getValue, setValue, getOptions });
 }
 
-// --- field validation ---------------------------------------------------
-// A text field with `options.parse` holds a number; text that is none is marked and not stored (it
-// would become NaN). `options.check(value, config)` adds a message for an entry that is stored but
-// looks wrong (a probability above 1, a code of the wrong shape); see fieldValidation.js.
-
-const isIntegerParser = (options) => options.parse === parseInt;
-
-function isNotStorable(options, value) {
-  return !!options.parse && value !== '' && !!numberError(value, { integer: isIntegerParser(options) });
-}
-
-// An emptied field: the panel hands it over as `undefined`. A number field that holds only spaces is
-// empty as well (fieldValidation.js reads it so and shows no message); parsed, it would be NaN.
-function isEmptied(options, value) {
-  return value === undefined || value === null || value === '' || (!!options.parse && String(value).trim() === '');
-}
-
-// What a field stores: the number of a number field, the text of a text field. An emptied field
-// removes the attribute.
-function storedValue(options, value) {
-  if (isEmptied(options, value)) return undefined;
-  return options.parse ? options.parse(value) : value;
-}
-
-// An emptied field whose attribute is not there has nothing to remove: no command runs, so no
-// element is created for it and no undo step.
-function nothingToRemove(options, value, config, prop) {
-  if (!isEmptied(options, value)) return false;
-  const current = config ? config.get(prop) : undefined;
-  return current === undefined || current === null;
-}
-
-function fieldValidator(options, getConfig, element) {
-  return (value) => {
-    if (options.parse) {
-      const notNumber = numberError(value, { integer: isIntegerParser(options) });
-      if (notNumber) return notNumber;
-    }
-    if (options.required && options.required(element) && (value === undefined || value === null || String(value).trim() === '')) {
-      return soft(`Required for the state type ${stateTypeOf(element)}.`);
-    }
-    const message = options.check && options.check(value, getConfig(), element);
-    // a check of core/ranges.mjs says itself whether the converter rejects the value
-    if (message && typeof message === 'object') return message.hard ? message.message : soft(message.message);
-    return options.hard ? message || null : soft(message);
-  };
-}
-
-// Newer versions of the panel (diagnostics) show a warning in orange and still keep the value; older ones
-// only know a message, which is shown as an error. The value is stored either way.
-const HAS_SEVERITY = typeof panelApi.useDiagnostics === 'function';
-const soft = (message) => (message ? (HAS_SEVERITY ? { severity: 'warning', message } : message) : null);
-
-// The panel runs the check again whenever `validate` is a new function, which would replace the message
-// of what was just typed (and not stored) by the one of the stored value. So the same function is handed
-// out for an element every time; it reads the current configuration when it is called.
-function stableValidator(cache, element, options, getConfig) {
-  // `dependsOn` names what else the check reads (the code system of a code); when that changes, the
-  // check is a new function on purpose, so the field is checked again.
-  const key = `${options.required ? stateTypeOf(element) : ''}|${options.dependsOn ? options.dependsOn(getConfig()) : ''}`;
-  const cached = cache.get(element);
-  if (cached && cached.key === key) return cached.validate;
-  const validate = fieldValidator(options, getConfig, element);
-  cache.set(element, { key, validate });
-  return validate;
-}
-
-// A field the converter needs for these state types (extension/src/converter/required-fields.mjs); it is marked
-// while it is empty. What is left to the converter and the lint: choices between fields, the lists
-// (series, supplies, report observations) and the encounter, whose requirements depend on the other
-// states of the same visit.
-const requiredFor = (...types) => (element) => types.includes(stateTypeOf(element));
-// The state types that need a field of the GMF state which a configuration fills
-// (core/state-types.mjs, `required`): a field that is required on its own, or a choice that only
-// the given fields satisfy.
-const requiredWhere = (fields, config) => requiredFor(...requiring(fields, config));
 // The code of a state is `codes`, `code` (Device) or `procedure_code` (ImagingStudy) in Synthea.
 const codeRequired = requiredWhere(['codes', 'code', 'procedure_code']);
 // The value of a state is an exact one or a range; no other field can take its place for these.
 const valueRequired = requiredWhere(['exact', 'range', 'distribution'], 'ValueConfig');
 
-// The code system of the owner of a code field (a state, an encounter, a condition).
-const codeOf = (systemProp) => (value, config) => codeError(value, config && config.get(systemProp));
-const systemOf = (systemProp) => (config) => (config && config.get(systemProp)) || '';
-
-// The code of a state needs its system, the code and the display text together (lint SYN-31).
-const STATE_CODE_FIELDS = ['codeSystem', 'code', 'codeDisplay'];
-const codeCompleteness = (value, config) => (
-  !value && config && STATE_CODE_FIELDS.some((field) => config.get(field))
-    ? 'A code needs its system, the code and the display text together.'
-    : null
-);
-const stateCodeKey = (config) => STATE_CODE_FIELDS.map((field) => (config && config.get(field)) || '').join('|');
-const snomedCode = (value) => codeError(value, 'http://snomed.info/sct');
-// A field with a check in core/ranges.mjs, which the lint and the converter use as well: the limits
-// of a number, a range that runs backwards, a unit of time. A value the converter rejects is shown
-// as an error, one that is only implausible as a warning. The check reads the stored element (the
-// other end of a range, the kind of a condition), so it runs again when that changes.
-const limited = (type, field) => ({
-  check: (value, config) => fieldCheck(type, field, value, config),
-  dependsOn: (config) => fieldDependencies(type, field, config)
-});
 const CONDITION_TYPE = typeName('Condition');
-
-// --- generic flat-extension entry factories -----------------------------
-
-function makeTextEntry(type, prop, label, options = {}) {
-  const validators = new WeakMap();
-  return function Entry(props) {
-    const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
-    const translate = useService('translate');
-    const debounce = useService('debounceInput');
-
-    const getValue = () => {
-      const config = getExtension(element, type);
-      const value = config ? config.get(prop) : undefined;
-      return value === undefined || value === null ? '' : String(value);
-    };
-
-    const validate = stableValidator(validators, element, options, () => getExtension(element, type));
-
-    const setValue = (value) => {
-      if (isNotStorable(options, value)) return; // not a number in a number field: the message shows, nothing is stored
-      if (nothingToRemove(options, value, getExtension(element, type), prop)) return;
-      const config = ensureExtension(element, type, bpmnFactory, modeling, options.defaults);
-      modeling.updateModdleProperties(element, config, { [prop]: storedValue(options, value) });
-    };
-
-    return TextFieldEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, validate, debounce });
-  };
-}
 
 // --- State type entry (kept bespoke: falls back to "no selection" instead
 //     of removing the extension) ----------------------------------------
@@ -1172,77 +1017,6 @@ const FlowConditionNegateEntry = makeNestedConditionCheckboxEntry(getFlowConditi
 
 const FLOW_CONDITION_FIELD_ENTRIES = buildConditionFieldEntries(getFlowCondition, ensureFlowCondition);
 
-function kindOf(config, kindProp, fieldsByKind, fallback) {
-  if (!config) return fallback;
-  const stored = config.get(kindProp);
-  if (stored) return stored;
-  const set = (name) => { const v = config.get(name); return v !== undefined && v !== null && v !== '' && v !== false; };
-  return Object.keys(fieldsByKind).find((kind) => fieldsByKind[kind].some(set)) ?? fallback;
-}
-
-function makeKindSelectEntry(type, kindProp, label, options, fieldsByKind, fallback) {
-  return function Entry(props) {
-    const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
-    const translate = useService('translate');
-
-    const getValue = () => kindOf(getExtension(element, type), kindProp, fieldsByKind, fallback);
-
-    const setValue = (value) => {
-      const config = ensureExtension(element, type, bpmnFactory, modeling);
-      const cleared = {};
-      for (const [kind, fields] of Object.entries(fieldsByKind)) {
-        if (kind !== value) for (const field of fields) cleared[field] = undefined;
-      }
-      modeling.updateModdleProperties(element, config, { ...cleared, [kindProp]: value });
-    };
-
-    const getOptions = () => options.map((o) => ({ value: o.value, label: translate(o.label) }));
-
-    return SelectEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, getOptions });
-  };
-}
-
-// `clears` maps a chosen value to the fields of the same config that no longer apply and are
-// cleared with it (a high value on an exact value, for example).
-function makeSelectEntry(type, prop, label, values, clears = {}, options = {}) {
-  const validators = new WeakMap();
-  return function Entry(props) {
-    const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
-    const translate = useService('translate');
-
-    const getValue = () => {
-      const config = getExtension(element, type);
-      return config ? config.get(prop) || '' : '';
-    };
-
-    const setValue = (value) => {
-      const cleared = Object.fromEntries((clears[value || ''] ?? []).map((field) => [field, undefined]));
-      if (!value) {
-        const config = getExtension(element, type);
-        if (config) {
-          modeling.updateModdleProperties(element, config, { [prop]: undefined, ...cleared });
-        }
-        return;
-      }
-      const config = ensureExtension(element, type, bpmnFactory, modeling);
-      modeling.updateModdleProperties(element, config, { [prop]: value, ...cleared });
-    };
-
-    const getOptions = () => [
-      { value: '', label: translate('<none>') },
-      ...values.map((v) => (typeof v === 'string' ? { value: v, label: v } : v))
-    ];
-
-    const validate = options.check || options.required ? stableValidator(validators, element, options, () => getExtension(element, type)) : undefined;
-
-    return SelectEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, getOptions, validate });
-  };
-}
-
 const DelayShapeEntry = makeSelectEntry(DELAY_TYPE, 'delayShape', 'Delay shape', DELAY_SHAPE_VALUES, { EXACT: ['delayValueHigh'], '': ['delayValueHigh'] }, { required: requiredFor('Delay') });
 const DelayValueEntry = makeTextEntry(DELAY_TYPE, 'delayValue', 'Delay value (exact value, or range low)', { ...limited(DELAY_TYPE, 'delayValue'), required: requiredFor('Delay') });
 const DelayValueHighEntry = makeTextEntry(DELAY_TYPE, 'delayValueHigh', 'Delay value, high (range high, only for RANGE)', { ...limited(DELAY_TYPE, 'delayValueHigh'), check: (v, config) => (!v && config && config.get('delayShape') === 'RANGE' ? { message: 'A range needs its high value.', hard: true } : fieldCheck(DELAY_TYPE, 'delayValueHigh', v, config)) });
@@ -1270,29 +1044,6 @@ const GuardConditionTypeEntry = makeNestedConditionSelectEntry(getGuardCondition
 const GuardConditionNegateEntry = makeNestedConditionCheckboxEntry(getGuardCondition, ensureGuardCondition, 'negate', 'Negate (Not)');
 
 const GUARD_CONDITION_FIELD_ENTRIES = buildConditionFieldEntries(getGuardCondition, ensureGuardCondition);
-
-// `clearedWhenOn`: fields of the same config that no longer apply once the box is ticked.
-function makeCheckboxEntry(type, prop, label, clearedWhenOn = []) {
-  return function Entry(props) {
-    const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
-    const translate = useService('translate');
-
-    const getValue = () => {
-      const config = getExtension(element, type);
-      return config ? !!config.get(prop) : false;
-    };
-
-    const setValue = (value) => {
-      const config = ensureExtension(element, type, bpmnFactory, modeling);
-      const cleared = value ? Object.fromEntries(clearedWhenOn.map((field) => [field, undefined])) : {};
-      modeling.updateModdleProperties(element, config, { [prop]: !!value, ...cleared });
-    };
-
-    return CheckboxEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue });
-  };
-}
 
 const SubmoduleEntry = makeTextEntry(SUBMODULE_TYPE, 'submodule', 'Submodule reference', { required: requiredFor('CallSubmodule') });
 const EncounterContextEntry = makeCheckboxEntry(ENCOUNTER_CONTEXT_TYPE, 'requiresEncounterContext', 'Encounter context');
@@ -1380,10 +1131,6 @@ const DISTRIBUTION_PARAMETER_ENTRIES = {
 };
 const AssignToAttributeEntry = makeTextEntry(ASSIGN_TO_ATTRIBUTE_TYPE, 'attribute', 'Assign result to attribute', { check: attributeNameError });
 const ReferencedByAttributeEntry = makeTextEntry(REFERENCED_BY_ATTRIBUTE_TYPE, 'attribute', 'Reference the attribute set by an earlier Assign to Attribute', { check: attributeNameError });
-
-// --- moddle helpers --------------------------------------------------------
-
-const stateTypeOf = (element) => getExtension(element, STATE_TYPE)?.get('stateType') || defaultStateTypeFor(element);
 
 // Does the state type read this configuration (core/state-types.mjs, `configs`)? The converter
 // ignores a configuration on any other state type, so the panel shows its section for these only.
@@ -1633,44 +1380,4 @@ function isConditionOrAllergyOnset(element) {
   const stateType = config ? config.get('stateType') : undefined;
 
   return TARGET_ENCOUNTER_STATE_TYPES.includes(stateType);
-}
-
-// Is a group relevant for the chosen state type? With no state type chosen nothing is hidden
-// (the type is then inferred), and a group that already holds a value is never hidden.
-function appliesTo(element, stateTypes, configType) {
-  const type = stateTypeOf(element);
-  if (!type || stateTypes.includes(type)) {
-    return true;
-  }
-  return !!getExtension(element, configType);
-}
-
-function getExtension(element, type) {
-  const extensionElements = getBusinessObject(element).get('extensionElements');
-  if (!extensionElements) {
-    return null;
-  }
-  return (extensionElements.get('values') || []).find((v) => is(v, type)) || null;
-}
-
-function ensureExtension(element, type, bpmnFactory, modeling, defaults) {
-  const businessObject = getBusinessObject(element);
-
-  let extensionElements = businessObject.get('extensionElements');
-  if (!extensionElements) {
-    extensionElements = bpmnFactory.create('bpmn:ExtensionElements', { values: [] });
-    extensionElements.$parent = businessObject;
-    modeling.updateProperties(element, { extensionElements });
-  }
-
-  let config = (extensionElements.get('values') || []).find((v) => is(v, type));
-  if (!config) {
-    config = bpmnFactory.create(type, defaults || {});
-    config.$parent = extensionElements;
-    modeling.updateModdleProperties(element, extensionElements, {
-      values: [...(extensionElements.get('values') || []), config]
-    });
-  }
-
-  return config;
 }
