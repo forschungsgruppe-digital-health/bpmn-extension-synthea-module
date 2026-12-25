@@ -19,7 +19,7 @@ const CONDITION_TYPE = typeName('Condition');
  *
  * @param {import('./accessors.js').GetCondition} getCondition reads the condition
  * @param {import('./accessors.js').EnsureCondition} ensureCondition creates the condition
- * @returns {Record<string, (props: { element: any, id: string }) => any>} the components, by the attribute of `synthea:Condition`
+ * @returns {Record<string, import('../panel-types.js').EntryComponent>} the components, by the attribute of `synthea:Condition`
  */
 export function buildConditionFieldEntries(getCondition, ensureCondition) {
   return {

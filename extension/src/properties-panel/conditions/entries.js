@@ -16,7 +16,7 @@ import { translateDescription } from '../entries/description.js';
  * @param {string} prop the attribute
  * @param {string} label the label, which is also the key of the description (descriptions.js)
  * @param {import('../validation.js').FieldOptions} [options] what the field checks and stores
- * @returns {(props: { element: any, id: string }) => any} the component, for `component` of an entry
+ * @returns {import('../panel-types.js').EntryComponent} the component, for `component` of an entry
  */
 export function makeNestedConditionTextEntry(getCondition, ensureCondition, prop, label, options = {}) {
   const validators = new WeakMap();
@@ -56,7 +56,7 @@ export function makeNestedConditionTextEntry(getCondition, ensureCondition, prop
  * @param {readonly (string|{ value: string, label: string })[]} values the choices
  * @param {string} [noneLabel] the label of the empty choice, which comes first
  * @param {import('../validation.js').FieldOptions} [options] what the field checks
- * @returns {(props: { element: any, id: string }) => any} the component, for `component` of an entry
+ * @returns {import('../panel-types.js').EntryComponent} the component, for `component` of an entry
  */
 export function makeNestedConditionSelectEntry(getCondition, ensureCondition, prop, label, values, noneLabel = '<none — falls back to inferred signals>', options = {}) {
   const validators = new WeakMap();
@@ -94,7 +94,7 @@ export function makeNestedConditionSelectEntry(getCondition, ensureCondition, pr
  * @param {import('./accessors.js').EnsureCondition} ensureCondition creates the condition
  * @param {string} prop the attribute
  * @param {string} label the label, which is also the key of the description (descriptions.js)
- * @returns {(props: { element: any, id: string }) => any} the component, for `component` of an entry
+ * @returns {import('../panel-types.js').EntryComponent} the component, for `component` of an entry
  */
 export function makeNestedConditionCheckboxEntry(getCondition, ensureCondition, prop, label) {
   return function Entry(props) {
