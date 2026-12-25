@@ -106,6 +106,7 @@ export const FIELD = {
   ENCOUNTER_DISCHARGE_INCOMPLETE: 'synthea-encounter-context-discharge-code',
   SUBMODULE_NOT_FOUND: 'synthea-submodule-ref',
   CONDITION_INVALID: (element) => (onFlow(element) ? 'synthea-condition-type' : 'synthea-guard-condition-type'),
+  CONDITION_OPERATOR_UNKNOWN: (element) => (onFlow(element) ? 'synthea-condition-type' : 'synthea-guard-condition-type'),
   VALUE_OUT_OF_RANGE: rangeField,
   VALUE_IMPLAUSIBLE: rangeField,
   TIME_UNIT_UNKNOWN: rangeField,

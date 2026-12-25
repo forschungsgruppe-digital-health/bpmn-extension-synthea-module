@@ -4,6 +4,7 @@
 import { systemName } from './codes.mjs';
 import { readNumber } from '../core/ranges.mjs';
 import { byValue } from '../core/enums.mjs';
+import { isNilOperator, missingConditionFields, operatorsOf } from '../core/condition-types.mjs';
 
 /**
  * A GMF condition. The fields that depend on its type are listed as far as the converter reads them
@@ -47,7 +48,6 @@ export function typedValue(raw) {
  */
 export const num = readNumber;
 
-const NIL_OPERATORS = new Set(['is nil', 'is not nil']);
 const isSet = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 
 const compact = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
@@ -96,7 +96,7 @@ function entityReference(c, report) {
 //   sub     converts the sub-conditions of a combinator
 const operatorAndValue = (c, report, numericValue) => ({
   operator: c.operator,
-  value: NIL_OPERATORS.has(c.operator)
+  value: isNilOperator(c.operator)
     ? undefined
     : numericValue ? numeric(c.value, 'value', report) : typedValue(c.value)
 });
@@ -149,11 +149,25 @@ const CONDITION_FIELDS = byValue('ConditionType', {
   'At Most': (c, report, sub) => ({ maximum: c.maximum, conditions: sub() })
 });
 
+// What Synthea cannot do without, for every type (core/condition-types.mjs). An operator it does not
+// know has a code of its own, because a lint rule reports it already (condition-values-valid).
+function checkFields(c, report) {
+  const missing = missingConditionFields(c);
+  if (missing.length) {
+    report(`${c.conditionType} condition is missing required field(s) Synthea needs: ${missing.join(', ')}.`);
+  }
+  const operators = operatorsOf(c.conditionType);
+  if (operators && isSet(c.operator) && !operators.includes(c.operator)) {
+    report(`${c.conditionType} condition: operator "${c.operator}" is not valid. Use one of: ${operators.join(', ')}.`, 'CONDITION_OPERATOR_UNKNOWN');
+  }
+}
+
 /**
  * Converts a `synthea:Condition` (nested ones included) to a GMF condition object.
  *
  * @param {import('../core/element-types.mjs').Condition} c the condition element, with its `conditionType` and the fields of that type
- * @param {(message: string) => void} report records an error together with the caller's context
+ * @param {(message: string, code?: string) => void} report records an error together with the caller's
+ *   context; without a `code` it is `CONDITION_INVALID`. The message about a sub-condition starts with its position
  * @returns {GmfCondition|null} the GMF condition, or null when the condition has no `conditionType` or one the descriptor does not have
  */
 export function conditionToGmf(c, report) {
@@ -166,8 +180,10 @@ export function conditionToGmf(c, report) {
     report(`Unknown conditionType "${type}".`);
     return null;
   }
-  const sub = () =>
-    (c.conditions ?? []).map((s) => conditionToGmf(s, report)).filter(Boolean);
+  checkFields(c, report);
+  const sub = () => (c.conditions ?? [])
+    .map((s, i) => conditionToGmf(s, (message, code) => report(`Sub-condition ${i + 1} of "${type}": ${message}`, code)))
+    .filter(Boolean);
   const out = { condition_type: type, ...CONDITION_FIELDS[type](c, report, sub) };
 
   // negate is a bridging construct: GMF only knows a separate Not wrapper.

@@ -104,8 +104,8 @@ export function buildTransition(node, module, diag) {
     ordered.push(...fallbacks); // fallback always last
     const out = ordered.map((e) => {
       if (!e.condition) return { transition: target(e) };
-      const condition = conditionToGmf(e.condition, (msg) =>
-        diag.error('CONDITION_INVALID', msg, { ...where, element: e.id })
+      const condition = conditionToGmf(e.condition, (msg, code = 'CONDITION_INVALID') =>
+        diag.error(code, msg, { ...where, element: e.id })
       );
       return { condition, transition: target(e) };
     });

@@ -279,12 +279,15 @@ test('the registry of condition types says what the panel shows and what the lin
   const { enumValues } = await import('../src/core/enums.mjs');
   const values = JSON.parse(read('extension/model/synthea.values.json'));
   const fields = descriptor.types.find((t) => t.name === 'Condition').properties.map((p) => p.name);
-  const KEYS = ['fields', 'operators', 'oneOf', 'combinator', 'bound'];
+  const KEYS = ['fields', 'required', 'operators', 'oneOf', 'combinator', 'bound'];
 
   assert.deepEqual(Object.keys(c.CONDITION_TYPES), enumValues('ConditionType'));
   for (const [name, entry] of Object.entries(c.CONDITION_TYPES)) {
     for (const key of Object.keys(entry)) assert.ok(KEYS.includes(key), `${name}.${key} is not a key of the registry`);
     for (const field of entry.fields) assert.ok(fields.includes(field), `${name}: synthea:Condition has no property ${field}`);
+    // what Synthea needs is a field the panel shows; the sub-conditions of a combinator have sections of their own
+    const shown = [...entry.fields, ...(entry.combinator ? ['conditions'] : [])];
+    for (const field of entry.required.flat()) assert.ok(shown.includes(field), `${name}: ${field} is required, but not one of its fields`);
     // the operator is checked exactly where the condition has one
     assert.equal(!!entry.operators, entry.fields.includes('operator'), `${name}: operators`);
     if (entry.operators) assert.ok(Array.isArray(values.lists[entry.operators]), `${name}: synthea.values.json has no list ${entry.operators}`);

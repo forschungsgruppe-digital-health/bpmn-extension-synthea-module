@@ -120,7 +120,7 @@ Several consecutive `Simple` states (from chained gateways without `GuardConfig`
 **Limits of the panel and the lint**
 
 - The panel offers at most three sub-conditions per combinator (`And`, `Or`, `At Least`, `At Most`), one level deep. The schema has no such limit, so deeper nesting written in the XML converts correctly.
-- `guard-allow-requires-condition` and `negate-requires-condition` check that `conditionType` is set and, for combinators, that `conditions` is not empty. They do not check the sub-conditions themselves: an `And` of two empty `Condition` elements passes the lint.
+- `guard-allow-requires-condition` and `negate-requires-condition` look at `conditionType` and at whether a combinator has `conditions`, not at the sub-conditions. The fields Synthea needs are checked by the converter, in sub-conditions as well, and by the lint rule that runs it (`converter-errors`, in `plugin:synthea/converter`).
 
 **Rules for edge cases**
 

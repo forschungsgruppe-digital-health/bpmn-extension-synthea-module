@@ -11,7 +11,7 @@ const {
   CODE_SYSTEMS_BY_STATE_TYPE,
   CODE_SYSTEM_URIS
 } = require('../../../src/core/state-types.mjs');
-const { isCombinator, conditionType } = require('../../../src/core/condition-types.mjs');
+const { isCombinator, conditionType, operatorsOf } = require('../../../src/core/condition-types.mjs');
 const { SET_ATTRIBUTE_VALUE_KINDS } = require('../../../src/core/choices.mjs');
 
 module.exports = {
@@ -24,5 +24,6 @@ module.exports = {
   CODE_SYSTEM_URIS,
   isCombinator,
   conditionType,
+  operatorsOf,
   SET_ATTRIBUTE_VALUE_KINDS
 };
