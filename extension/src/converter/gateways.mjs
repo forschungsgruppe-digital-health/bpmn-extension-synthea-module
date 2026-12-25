@@ -10,6 +10,8 @@
  * may contain decisions, but no end event and no flow from or to the outside) and all branches meet in
  * one join of the same kind. Nested blocks are rewritten from the inside out.
  */
+import { whereOf } from './diagnostics.mjs';
+
 const KINDS = new Set(['parallel', 'inclusive']);
 const hasConfig = (e) => !!(e.condition || e.probability);
 
@@ -55,7 +57,7 @@ function walkBranch(entry, split, owned) {
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
 export function linearizeGateways(module, diag) {
-  const where = (n) => ({ module: module.fileBase, element: n.id, label: n.label });
+  const where = (n) => whereOf(module, n);
   const node = (id) => module.nodes.get(id);
   const nameOf = (n) => n.label || n.id;
 
@@ -147,7 +149,7 @@ export function linearizeGateways(module, diag) {
         const deciders = nonEmpty.map((b, i) => ({
           b,
           state: {
-            id: `${split.id}_branch${i + 1}`, kind: 'gateway', bpmnType: split.bpmnType,
+            id: `${split.id}_branch${i + 1}`, elementId: split.id, kind: 'gateway', bpmnType: split.bpmnType,
             label: `${label}: ${nameOf(head(b))}`, ext: {}, hasTimer: false, defaultFlow: null, incoming: [], outgoing: []
           }
         }));
@@ -156,7 +158,7 @@ export function linearizeGateways(module, diag) {
         for (const e of [...split.incoming]) retarget(e, start);
         deciders.forEach(({ b, state }, i) => {
           const next = deciders[i + 1]?.state ?? successor;
-          link(state, head(b), { label: b.entry.label, condition: b.entry.condition, probability: b.entry.probability });
+          link(state, head(b), { elementId: b.entry.elementId ?? b.entry.id, label: b.entry.label, condition: b.entry.condition, probability: b.entry.probability });
           link(state, next, { isDefault: true });
           b.exits.forEach((x) => retarget(x, next));
         });

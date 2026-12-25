@@ -6,6 +6,7 @@
  */
 import { DmnModdle } from 'dmn-moddle';
 import { first } from './ir.mjs';
+import { whereOf } from './diagnostics.mjs';
 
 /**
  * A `dmn:Decision` as dmn-moddle gives it, with the properties the converter reads.
@@ -129,7 +130,7 @@ export function expandDecisions(module, decisions, diag) {
   for (const node of [...module.nodes.values()]) {
     const config = first(node.ext, 'synthea:DecisionConfig');
     if (!config || node.bpmnType !== 'bpmn:BusinessRuleTask') continue;
-    const where = { module: module.fileBase, element: node.id, label: node.label };
+    const where = whereOf(module, node);
     const report = (code, message) => {
       diag.error(code, message, where);
       return null;
@@ -161,7 +162,7 @@ export function expandDecisions(module, decisions, diag) {
     node.outgoing = [];
 
     const link = (from, to, data) => {
-      const edge = { id: `${from.id}>${to.id}`, label: '', from: from.id, to: to.id, isDefault: false, condition: null, probability: null, ...data };
+      const edge = { id: `${from.id}>${to.id}`, elementId: node.id, label: '', from: from.id, to: to.id, isDefault: false, condition: null, probability: null, ...data };
       module.edges.push(edge);
       from.outgoing.push(edge);
       to.incoming.push(edge);
@@ -174,7 +175,7 @@ export function expandDecisions(module, decisions, diag) {
         break;
       }
       const state = {
-        id: `${node.id}_rule${i + 1}`, kind: 'task', bpmnType: 'bpmn:Task',
+        id: `${node.id}_rule${i + 1}`, elementId: node.id, kind: 'task', bpmnType: 'bpmn:Task',
         label: `Rule ${i + 1}: ${rule.attribute} = ${rule.value}`,
         ext: {
           'synthea:StateTypeConfig': [{ stateType: 'SetAttribute' }],

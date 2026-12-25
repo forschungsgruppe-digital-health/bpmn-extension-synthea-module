@@ -51,13 +51,14 @@ sequenceDiagram
     C-->>CP: modules and messages
     CP-->>M: graph, JSON and messages per module
     CP->>D: setConverterMessages
-    D->>D: resolve: state name or id → element
+    D->>D: resolve: elementId or element → element of the diagram
     D-->>M: messages in the panel, "C" badges on the elements
 ```
 
-A message of the converter names an element by id or by the name of the state it became;
-`resolve` finds the element either way. A module with errors is shown with its messages but has no
-JSON to download.
+A message of the converter names an element by id. If it is about a state, `element` is the name of
+the state and `elementId` the id of the element it was made from. For a message without an id,
+`resolve` looks for the one element with that name. A module with errors is shown with its messages
+but has no JSON to download.
 
 ## Scenario 3: Converting on the Command Line and in CI
 

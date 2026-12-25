@@ -118,6 +118,8 @@ modeler.get('syntheaDiagnostics').setConverterMessages(diagnostics.items);
 
 - **Elsewhere:** every update fires `synthea.diagnostics.changed` with the selected element and its messages (`{ element, messages }`, each message with `source`, `severity`, `code` and `message`), for a host that wants to show them in its own place.
 
+A message in `diagnostics.items` is `{ level, code, message, module?, element?, elementId?, label? }`. The element of the diagram it is about is `elementId ?? element`: a message about a state has the name of the state in `element`, which is not the id, and often not the name either, of a BPMN element. A message about a whole module has neither.
+
 Which message goes under which field is the table `FIELD` in `extension/src/SyntheaDiagnostics.js`; a test checks that every field in it exists in the panel.
 
 ## The Result of a Conversion on the Canvas

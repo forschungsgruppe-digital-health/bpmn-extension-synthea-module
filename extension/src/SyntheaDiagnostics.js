@@ -145,19 +145,21 @@ export function fromLintIssues(issues = {}) {
 }
 
 /**
- * The messages of a conversion (`diagnostics.items` of `convert`), per element id. The converter names
- * an element by its id, or by the name of the state it became; `resolve` turns either into the id.
+ * The messages of a conversion (`diagnostics.items` of `convert`), per element id. A message has the id
+ * of its element as `elementId` or `element`. For one that has only the name of a state in `element`,
+ * `resolve` finds the element with that name.
  * Messages that name no element of the diagram (a whole module, a state the converter made) are left
  * out: they have no place in the panel.
  *
- * @param {{level: string, code: string, message: string, element?: string}[]} items the converter's messages
+ * @param {{level: string, code: string, message: string, element?: string, elementId?: string}[]} items the converter's messages
  * @param {(ref: string) => string|undefined} [resolve] element id for an id or state name; by default the reference itself
  * @returns {Map<string, {source: string, severity: string, code: string, message: string}[]>} the messages per element id
  */
 export function fromConverterItems(items = [], resolve = (ref) => ref) {
   const byElement = new Map();
   for (const item of items) {
-    const id = item.element && resolve(item.element);
+    const ref = item.elementId ?? item.element;
+    const id = ref && resolve(ref);
     if (!id) continue;
     const message = { source: 'converter', severity: CONVERTER_SEVERITY[item.level] || 'error', code: item.code, message: item.message };
     byElement.set(id, [...(byElement.get(id) || []), message]);
@@ -246,7 +248,7 @@ export default function SyntheaDiagnostics(eventBus, selection, elementRegistry)
   /**
    * Shows the messages of a conversion until the next change of the diagram.
    *
-   * @param {{level: string, code: string, message: string, element?: string}[]} items `diagnostics.items` of `convert`
+   * @param {{level: string, code: string, message: string, element?: string, elementId?: string}[]} items `diagnostics.items` of `convert`
    */
   this.setConverterMessages = (items) => {
     converter = fromConverterItems(items, this.resolve);

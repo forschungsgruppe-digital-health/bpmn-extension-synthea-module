@@ -4,6 +4,7 @@
 import { first } from './ir.mjs';
 import { conditionToGmf, typedValue, num } from './conditions.mjs';
 import { codesForState, systemName } from './codes.mjs';
+import { whereOf } from './diagnostics.mjs';
 import * as stateTypes from '../core/state-types.mjs';
 import { byValue } from '../core/enums.mjs';
 import { DISTRIBUTIONS } from '../core/choices.mjs';
@@ -590,7 +591,7 @@ export const CONFIG_READ_BY = stateTypes.CONFIG_READ_BY;
  * @returns {GmfState|null} the GMF state, or null when it could not be built (an error is recorded)
  */
 export function emitState(node, module, diag) {
-  const where = { module: module.fileBase, element: node.id, label: node.label };
+  const where = whereOf(module, node);
   const emitter = EMITTERS[node.stateType];
   if (!emitter) {
     diag.error('STATE_TYPE_NOT_IMPLEMENTED', `State type ${node.stateType} is not implemented yet.`, where);
