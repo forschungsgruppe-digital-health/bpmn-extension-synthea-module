@@ -4,40 +4,40 @@
  * accepts. The short explanations under the fields are in descriptions.js.
  */
 import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
-import { CollapsibleEntry, TextAreaEntry, isTextFieldEntryEdited, SelectEntry } from '@bpmn-io/properties-panel';
+import { CollapsibleEntry, TextAreaEntry, isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { jsx, jsxs } from '@bpmn-io/properties-panel/preact/jsx-runtime';
 import { PROBLEMS_ENTRY_ID } from './SyntheaDiagnostics.js';
-import { patternError, attributeNameError } from './fieldValidation.js';
+import { patternError } from './fieldValidation.js';
 import { enumValues, typeName } from './core/enums.mjs';
-import { DISTRIBUTIONS, SET_ATTRIBUTE_VALUE_KINDS, fieldsByChoice } from './core/choices.mjs';
-import { TIME_VALUES, assigning, readBy, referencing, targetingEncounter } from './core/state-types.mjs';
-import { ensureExtension, getExtension } from './properties-panel/extension-elements.js';
+import { TIME_VALUES, assigning, readBy, referencing } from './core/state-types.mjs';
+import { getExtension } from './properties-panel/extension-elements.js';
 import { appliesTo, stateTypeOf } from './properties-panel/state-type.js';
-import { codeOf, limited, requiredFor, requiredWhere, snomedCode, systemOf } from './properties-panel/validation.js';
-import { CODE_SYSTEM_OPTIONS } from './properties-panel/code-systems.js';
+import { limited, requiredFor, requiredWhere, snomedCode } from './properties-panel/validation.js';
 import { makeTextEntry } from './properties-panel/entries/text.js';
 import { makeSelectEntry } from './properties-panel/entries/select.js';
 import { makeCheckboxEntry } from './properties-panel/entries/checkbox.js';
-import { choiceOptions, kindOf, makeKindSelectEntry } from './properties-panel/entries/kind-select.js';
 import { ensureFlowCondition, ensureGuardCondition, getFlowCondition, getGuardCondition } from './properties-panel/conditions/accessors.js';
 import { createNestedConditionGroups } from './properties-panel/conditions/nested-groups.js';
+import { createAssignToAttributeGroup } from './properties-panel/groups/assign-to-attribute.js';
 import { createConditionGroup } from './properties-panel/groups/condition.js';
+import { createCounterGroup } from './properties-panel/groups/counter.js';
 import { createDecisionGroup } from './properties-panel/groups/decision.js';
 import { createDelayGroup } from './properties-panel/groups/delay.js';
 import { createDisplayGroup } from './properties-panel/groups/display.js';
 import { canBeDocumentationOnly, createDocumentationOnlyGroup, isDocumentationOnly } from './properties-panel/groups/documentation-only.js';
+import { createEncounterContextGroup } from './properties-panel/groups/encounter-context.js';
+import { createEncounterReferenceGroup, isConditionOrAllergyOnset } from './properties-panel/groups/encounter-reference.js';
 import { createGuardGroup } from './properties-panel/groups/guard.js';
 import { createProbabilityGroup } from './properties-panel/groups/probability.js';
+import { createReferencedByAttributeGroup } from './properties-panel/groups/referenced-by-attribute.js';
+import { createSetAttributeGroup } from './properties-panel/groups/set-attribute.js';
 import { createStateTypeGroups } from './properties-panel/groups/state-type.js';
 import { createSubmoduleGroup } from './properties-panel/groups/submodule.js';
 
 const LOW_PRIORITY = 500;
 
-const STATE_TYPE = typeName('StateTypeConfig');
 const DECISION_TYPE = typeName('DecisionConfig');
-const ENCOUNTER_CONTEXT_TYPE = typeName('EncounterContext');
-const ENCOUNTER_REFERENCE_TYPE = typeName('EncounterReference');
 const COUNTER_TYPE = typeName('CounterConfig');
 const SYMPTOM_TYPE = typeName('SymptomConfig');
 const OBSERVATION_TYPE = typeName('ObservationConfig');
@@ -62,11 +62,8 @@ const REFERENCED_BY_ATTRIBUTE_TYPE = typeName('ReferencedByAttributeConfig');
 const ALLERGY_TYPE_VALUES = enumValues('AllergyType');
 const ALLERGY_CATEGORY_VALUES = enumValues('AllergyCategory');
 const VALUE_SHAPE_VALUES = enumValues('ValueShape');
-const COUNTER_ACTION_VALUES = enumValues('CounterAction');
 // HL7 observation categories (the list the Synthea wiki points to)
 const OBSERVATION_CATEGORY_VALUES = enumValues('ObservationCategory');
-const TELEMEDICINE_VALUES = enumValues('TelemedicinePossibility');
-const ENCOUNTER_CLASS_VALUES = enumValues('EncounterClass');
 
 // Which state types a group applies to (core/state-types.mjs, `configs`): the converter reads a
 // configuration for these state types only, and the lint rules
@@ -76,15 +73,6 @@ const COUNTER_STATE_TYPES = readBy('CounterConfig');
 const SET_ATTRIBUTE_STATE_TYPES = readBy('SetAttributeConfig');
 const ASSIGN_STATE_TYPES = assigning();
 const REFERENCED_STATE_TYPES = referencing();
-
-// Distributions of a SetAttribute and the parameters each has (core/choices.mjs)
-const DISTRIBUTION_KINDS = enumValues('DistributionKind');
-const distributionParameters = (kind) => (kind && Object.hasOwn(DISTRIBUTIONS, kind) ? [...DISTRIBUTIONS[kind].need, ...DISTRIBUTIONS[kind].optional] : []);
-
-// Alternatives that exclude each other ("Value as"): the fields that belong
-// to each choice (core/choices.mjs). The choice is read from the stored kind, or from the fields
-// that are set.
-const SET_ATTRIBUTE_KIND_FIELDS = fieldsByChoice(SET_ATTRIBUTE_VALUE_KINDS);
 
 // Which sections of the Synthea group are open, per element (kept while the diagram is open, not
 // saved). The section id contains the element id, so every element has sections of its own and
@@ -309,164 +297,8 @@ function ProblemsEntry(props) {
   });
 }
 
-function createEncounterContextGroup(element) {
-  const config = getExtension(element, ENCOUNTER_CONTEXT_TYPE);
-  const wellness = config ? !!config.get('wellness') : false;
-
-  const entries = [
-    { id: 'synthea-encounter-context-value', element, component: EncounterContextEntry },
-    { id: 'synthea-encounter-context-id', element, component: EncounterIdEntry, isEdited: isTextFieldEntryEdited },
-    { id: 'synthea-encounter-context-wellness', element, component: EncounterWellnessEntry }
-  ];
-
-  // encounterClass is only meaningful (and, per Synthea, required) for
-  // non-wellness encounters — hide it once wellness is checked instead of
-  // showing a field with nothing to do.
-  if (!wellness) {
-    entries.push({ id: 'synthea-encounter-context-class', element, component: EncounterClassEntry });
-    // Synthea requires a code for every non-wellness encounter; all three parts
-    // go together and must be the same on every member of the group.
-    entries.push({ id: 'synthea-encounter-context-code-system', element, component: EncounterCodeSystemEntry });
-    entries.push({ id: 'synthea-encounter-context-code', element, component: EncounterCodeEntry, isEdited: isTextFieldEntryEdited });
-    entries.push({ id: 'synthea-encounter-context-code-display', element, component: EncounterCodeDisplayEntry, isEdited: isTextFieldEntryEdited });
-  }
-
-  entries.push({ id: 'synthea-encounter-context-telemedicine', element, component: EncounterTelemedicineEntry });
-  entries.push({ id: 'synthea-encounter-context-discharge-code', element, component: EncounterDischargeCodeEntry, isEdited: isTextFieldEntryEdited });
-  entries.push({ id: 'synthea-encounter-context-discharge-display', element, component: EncounterDischargeDisplayEntry, isEdited: isTextFieldEntryEdited });
-  entries.push({ id: 'synthea-encounter-context-reason', element, component: EncounterReasonEntry, isEdited: isTextFieldEntryEdited });
-
-  return {
-    id: 'synthea-encounter-context',
-    label: 'Encounter Context',
-    entries
-  };
-}
-
-function createEncounterReferenceGroup(element) {
-  return {
-    id: 'synthea-encounter-reference',
-    label: 'Encounter Reference',
-    entries: [
-      { id: 'synthea-encounter-reference-value', element, component: EncounterReferenceEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
-}
-
-function createCounterGroup(element) {
-  return {
-    id: 'synthea-counter',
-    label: 'Counter',
-    entries: [
-      { id: 'synthea-counter-attribute', element, component: CounterAttributeEntry, isEdited: isTextFieldEntryEdited },
-      { id: 'synthea-counter-action', element, component: CounterActionEntry },
-      { id: 'synthea-counter-amount', element, component: CounterAmountEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
-}
-
-// "Value as" decides which fields follow (a fixed value, a copy of another attribute or a
-// distribution); the fields of the other choices are cleared when the choice changes.
-function createSetAttributeGroup(element) {
-  const config = getExtension(element, SET_ATTRIBUTE_TYPE);
-  const kind = kindOf(config, 'valueKind', SET_ATTRIBUTE_KIND_FIELDS, 'VALUE');
-  const entries = [
-    { id: 'synthea-set-attribute-value', element, component: SetAttributeEntry, isEdited: isTextFieldEntryEdited },
-    { id: 'synthea-set-attribute-kind', element, component: SetAttributeKindEntry }
-  ];
-  if (kind === 'VALUE') {
-    entries.push({ id: 'synthea-set-attribute-assigned-value', element, component: SetAttributeValueEntry, isEdited: isTextFieldEntryEdited });
-  }
-  if (kind === 'ATTRIBUTE') {
-    entries.push({ id: 'synthea-set-attribute-value-attribute', element, component: SetAttributeValueAttributeEntry, isEdited: isTextFieldEntryEdited });
-  }
-  if (kind === 'DISTRIBUTION') {
-    entries.push(
-      { id: 'synthea-distribution-kind', element, component: DistributionKindEntry },
-      { id: 'synthea-distribution-round', element, component: DistributionRoundEntry }
-    );
-    for (const parameter of distributionParameters(config.get('distribution'))) {
-      entries.push({ id: `synthea-distribution-${parameter}`, element, component: DISTRIBUTION_PARAMETER_ENTRIES[parameter], isEdited: isTextFieldEntryEdited });
-    }
-  }
-  return { id: 'synthea-set-attribute', label: 'Set Attribute', entries };
-}
-
-function createAssignToAttributeGroup(element) {
-  return {
-    id: 'synthea-assign-to-attribute',
-    label: 'Assign to Attribute',
-    entries: [
-      { id: 'synthea-assign-to-attribute-value', element, component: AssignToAttributeEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
-}
-
-// "Names the ended entity by": its code (or, for an end state, the nearest earlier start state),
-// or an attribute that an earlier state assigned. The choice is the presence of the config; picking
-// the attribute clears the code, picking the code removes the reference.
-function createReferencedByAttributeGroup(element) {
-  const byAttribute = !!getExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE);
-  const entries = [{ id: 'synthea-referenced-by-attribute-mode', element, component: ReferencedByModeEntry }];
-  if (byAttribute) {
-    entries.push({ id: 'synthea-referenced-by-attribute-value', element, component: ReferencedByAttributeEntry, isEdited: isTextFieldEntryEdited });
-  }
-  return { id: 'synthea-referenced-by-attribute', label: 'Referenced by Attribute', entries };
-}
-
-function ReferencedByModeEntry(props) {
-  const { element, id } = props;
-  const modeling = useService('modeling');
-  const bpmnFactory = useService('bpmnFactory');
-  const translate = useService('translate');
-
-  const death = stateTypeOf(element) === 'Death';
-  const getValue = () => (getExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE) ? 'ATTRIBUTE' : 'CODE');
-
-  const setValue = (value) => {
-    if (value === 'ATTRIBUTE') {
-      ensureExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE, bpmnFactory, modeling);
-      const state = getExtension(element, STATE_TYPE);
-      if (state) {
-        modeling.updateModdleProperties(element, state, { codeSystem: undefined, code: undefined, codeDisplay: undefined });
-      }
-      return;
-    }
-    const extensionElements = getBusinessObject(element).get('extensionElements');
-    const reference = (extensionElements?.get('values') || []).find((v) => is(v, REFERENCED_BY_ATTRIBUTE_TYPE));
-    if (reference) {
-      modeling.updateModdleProperties(element, extensionElements, {
-        values: extensionElements.get('values').filter((v) => v !== reference)
-      });
-    }
-  };
-
-  const getOptions = () => [
-    { value: 'CODE', label: translate(death ? 'Code of the cause (optional)' : 'Code, or the nearest earlier start state') },
-    { value: 'ATTRIBUTE', label: translate('Attribute set by an earlier state') }
-  ];
-
-  return SelectEntry({ element, id, label: translate(death ? 'Cause of death by' : 'Names the ended entity by'), getValue, setValue, getOptions });
-}
-
 // The value of a state is an exact one or a range; no other field can take its place for these.
 const valueRequired = requiredWhere(['exact', 'range', 'distribution'], 'ValueConfig');
-
-const EncounterContextEntry = makeCheckboxEntry(ENCOUNTER_CONTEXT_TYPE, 'requiresEncounterContext', 'Encounter context');
-const EncounterIdEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterId', 'Encounter ID (groups states into one encounter)');
-const EncounterWellnessEntry = makeCheckboxEntry(ENCOUNTER_CONTEXT_TYPE, 'wellness', 'Wellness encounter',
-  ['encounterClass', 'encounterCodeSystem', 'encounterCode', 'encounterCodeDisplay']);
-const EncounterTelemedicineEntry = makeSelectEntry(ENCOUNTER_CONTEXT_TYPE, 'telemedicinePossibility', 'Telemedicine possibility (optional)', TELEMEDICINE_VALUES);
-const EncounterDischargeCodeEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'dischargeCode', 'Discharge disposition: NUBC code (optional)');
-const EncounterDischargeDisplayEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'dischargeDisplay', 'Discharge disposition: display text');
-const EncounterClassEntry = makeSelectEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterClass', 'Encounter class (required for non-wellness encounters)', ENCOUNTER_CLASS_VALUES);
-const EncounterReasonEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'reason', 'Reason (attribute name or State_Name)');
-const EncounterReferenceEntry = makeTextEntry(ENCOUNTER_REFERENCE_TYPE, 'targetEncounter', 'Encounter reference');
-const CounterAttributeEntry = makeTextEntry(COUNTER_TYPE, 'attribute', 'Attribute name', { check: attributeNameError, required: requiredFor('Counter') });
-const CounterActionEntry = makeSelectEntry(COUNTER_TYPE, 'action', 'Action', COUNTER_ACTION_VALUES, {}, { required: requiredFor('Counter') });
-const EncounterCodeSystemEntry = makeSelectEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterCodeSystem', 'Encounter code system (e.g. SNOMED CT)', CODE_SYSTEM_OPTIONS);
-const EncounterCodeEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterCode', 'Encounter code (e.g. 185347001)', { check: codeOf('encounterCodeSystem'), dependsOn: systemOf('encounterCodeSystem') });
-const EncounterCodeDisplayEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'encounterCodeDisplay', 'Encounter code display text');
 
 const SymptomNameEntry = makeTextEntry(SYMPTOM_TYPE, 'symptom', 'Symptom name (e.g. Cough)', { required: requiredFor('Symptom') });
 const ObservationCategoryEntry = makeSelectEntry(OBSERVATION_TYPE, 'category', 'Observation category', OBSERVATION_CATEGORY_VALUES, {}, { required: requiredWhere(['category'], 'ObservationConfig') });
@@ -514,27 +346,6 @@ const ReactionMildEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityMild', '
 const ReactionModerateEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityModerate', 'Probability: moderate', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severityModerate') });
 const ReactionSevereEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severitySevere', 'Probability: severe', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severitySevere') });
 const SeriesEntry = makeTextEntry(VACCINE_TYPE, 'series', 'Series (dose number, optional)', { parse: parseInt });
-const CounterAmountEntry = makeTextEntry(COUNTER_TYPE, 'amount', 'Amount (default 1)', { parse: parseFloat });
-const SetAttributeKindEntry = makeKindSelectEntry(SET_ATTRIBUTE_TYPE, 'valueKind', 'Value as', choiceOptions(SET_ATTRIBUTE_VALUE_KINDS), SET_ATTRIBUTE_KIND_FIELDS, 'VALUE');
-const SetAttributeEntry = makeTextEntry(SET_ATTRIBUTE_TYPE, 'attribute', 'Attribute name', { check: attributeNameError, required: requiredFor('SetAttribute') });
-const SetAttributeValueEntry = makeTextEntry(SET_ATTRIBUTE_TYPE, 'value', 'Value (number, true/false or text)');
-const SetAttributeValueAttributeEntry = makeTextEntry(SET_ATTRIBUTE_TYPE, 'valueAttribute', 'Attribute to copy the value from');
-
-const DistributionKindEntry = makeSelectEntry(SET_ATTRIBUTE_TYPE, 'distribution', 'Distribution', DISTRIBUTION_KINDS);
-const DistributionRoundEntry = makeCheckboxEntry(SET_ATTRIBUTE_TYPE, 'distributionRound', 'Round to a whole number');
-const distributionParameter = (prop, label) => makeTextEntry(SET_ATTRIBUTE_TYPE, prop, label, { parse: parseFloat, ...limited(SET_ATTRIBUTE_TYPE, prop) });
-const DISTRIBUTION_PARAMETER_ENTRIES = {
-  value: distributionParameter('distributionValue', 'Value'),
-  mean: distributionParameter('distributionMean', 'Mean'),
-  standardDeviation: distributionParameter('distributionStandardDeviation', 'Standard deviation'),
-  min: distributionParameter('distributionMin', 'Minimum (optional)'),
-  max: distributionParameter('distributionMax', 'Maximum (optional)'),
-  low: distributionParameter('distributionLow', 'Lowest value'),
-  high: distributionParameter('distributionHigh', 'Highest value')
-};
-const AssignToAttributeEntry = makeTextEntry(ASSIGN_TO_ATTRIBUTE_TYPE, 'attribute', 'Assign result to attribute', { check: attributeNameError });
-const ReferencedByAttributeEntry = makeTextEntry(REFERENCED_BY_ATTRIBUTE_TYPE, 'attribute', 'Reference the attribute set by an earlier Assign to Attribute', { check: attributeNameError });
-
 // Does the state type read this configuration (core/state-types.mjs, `configs`)? The converter
 // ignores a configuration on any other state type, so the panel shows its section for these only.
 const reads = (type, config) => readBy(config).includes(type);
@@ -772,15 +583,4 @@ function createImagingSeriesGroup(element) {
       { id: 'synthea-series-max', element, component: SeriesMaxInstancesEntry, isEdited: edited }
     ]
   };
-}
-
-// The state types that can name their encounter (core/state-types.mjs, `targetEncounter`), as the
-// lint rule encounter-reference-requires-condition-or-allergy-context asks them.
-const TARGET_ENCOUNTER_STATE_TYPES = targetingEncounter();
-
-function isConditionOrAllergyOnset(element) {
-  const config = getExtension(element, STATE_TYPE);
-  const stateType = config ? config.get('stateType') : undefined;
-
-  return TARGET_ENCOUNTER_STATE_TYPES.includes(stateType);
 }
