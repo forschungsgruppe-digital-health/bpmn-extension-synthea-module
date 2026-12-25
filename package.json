@@ -116,7 +116,7 @@
     "bpmn-js-properties-panel": "^5.30.0",
     "bpmnlint": "^12.2.0",
     "esbuild": "^0.28.2",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "eslint-plugin-bpmn-io": "^2.5.0",
     "globals": "^17.15.1",
     "jsdom": "^31.3.0",
