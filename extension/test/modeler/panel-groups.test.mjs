@@ -232,3 +232,30 @@ test('the switch "Documentation Only" hides every other section and brings them 
   await modeler.select('Gateway');
   assert.deepEqual(modeler.sections(), before);
 });
+
+test('a condition that combines others shows three sub-conditions, each with the fields of its type', async () => {
+  for (const [id, prefix, type, read] of [
+    ['Flow', 'synthea-condition', 'synthea:ConditionConfig', 'condition'],
+    ['Gateway', 'synthea-guard-condition', 'synthea:GuardConfig', 'allow']
+  ]) {
+    await modeler.select(id);
+    const nested = () => modeler.sections().filter((section) => section.includes('-nested-'));
+    const slots = [0, 1, 2].map((index) => `${prefix}-nested-${index}`);
+    await modeler.choose(`${prefix}-type`, 'Age');
+    assert.deepEqual(nested(), [], `${id}: a condition of its own has no sub-conditions`);
+    await modeler.choose(`${prefix}-type`, 'And');
+    assert.deepEqual(nested(), slots, id);
+    assert.deepEqual(slots.map((slot) => modeler.entry(`synthea-section-${slot}@${id}`).querySelector('.bio-properties-panel-collapsible-entry-header').textContent),
+      ['Sub-condition 1', 'Sub-condition 2', 'Sub-condition 3']);
+
+    // a slot is filled after the ones before it, which are created empty
+    await modeler.choose(`${slots[1]}-type`, 'Gender');
+    assert.equal(modeler.entry(`${slots[1]}-attribute`), null);
+    await modeler.type(`${slots[1]}-gender`, 'F');
+    const conditions = modeler.extension(id, type).get(read).get('conditions');
+    assert.deepEqual(conditions.map((condition) => [condition.get('conditionType'), condition.get('gender')]), [[undefined, undefined], ['Gender', 'F']]);
+
+    await modeler.choose(`${prefix}-type`, 'Age');
+    assert.deepEqual(nested(), [], `${id}: the sections go with the type`);
+  }
+});
