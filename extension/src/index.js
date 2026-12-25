@@ -1,12 +1,12 @@
 /**
  * Entry point of the extension: the bpmn-js module that wires the parts together (the
- * properties panel provider, the replace menu filter, the palette and context pad filter, the
- * `Initial` default of start events, the modeling rule that forbids boundary events, the lint and
- * converter messages in the panel (SyntheaDiagnostics) and line breaks after underscores in the
- * drawn names (SyntheaLabelBreaks) and the switch that hides the text annotations
- * (SyntheaAnnotationVisibility)). The moddle descriptor is a separate entry point (`@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model`).
+ * properties panel provider and the service that remembers its open sections, the replace menu
+ * filter, the palette and context pad filter, the `Initial` default of start events, the modeling
+ * rule that forbids boundary events, the lint and converter messages in the panel
+ * (SyntheaDiagnostics) and line breaks after underscores in the drawn names (SyntheaLabelBreaks)
+ * and the switch that hides the text annotations (SyntheaAnnotationVisibility)). The moddle descriptor is a separate entry point (`@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model`).
  */
-import SyntheaPropertiesProvider from './properties-panel/index.js';
+import SyntheaPropertiesProvider, { SyntheaSectionState } from './properties-panel/index.js';
 import SyntheaReplaceMenuFilter from './SyntheaReplaceMenuFilter.js';
 import SyntheaNoBoundaryRules from './SyntheaNoBoundaryRules.js';
 import SyntheaPaletteFilter from './SyntheaPaletteFilter.js';
@@ -36,6 +36,7 @@ export default {
     'syntheaAnnotationVisibility'
   ],
   syntheaPropertiesProvider: ['type', SyntheaPropertiesProvider],
+  syntheaSectionState: ['type', SyntheaSectionState],
   syntheaReplaceMenuFilter: ['type', SyntheaReplaceMenuFilter],
   syntheaNoBoundaryRules: ['type', SyntheaNoBoundaryRules],
   syntheaPaletteFilter: ['type', SyntheaPaletteFilter],
