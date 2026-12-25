@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DESCRIPTIONS } from '../src/descriptions.js';
-import { panelSource } from './helpers.mjs';
+import { end, flow, panelSource, run, start, stateType, task } from './helpers.mjs';
 
 const provider = panelSource();
 
@@ -18,4 +18,21 @@ test('descriptions are short plain sentences', () => {
     assert.ok(text.length > 20 && text.length <= 320, `description of '${label}' has ${text.length} characters`);
     assert.ok(/[.)]$/.test(text), `description of '${label}' does not end with a full stop`);
   }
+});
+
+test('"Encounter context" is described as the converter reads it: the encounter ID decides, the tick asks for one', async () => {
+  const visit = async (tick, id) => {
+    const inner = `${stateType('SetAttribute')}<synthea:setAttributeConfig attribute="x" value="1"/>` +
+      `<synthea:encounterContext${tick ? ' requiresEncounterContext="true"' : ''}${id ? ` encounterId="${id}"` : ''} encounterClass="ambulatory"/>`;
+    const { module, codes } = await run(start() + task('A', 'A', inner) + end() + flow('f1', 'S', 'A') + flow('f2', 'A', 'E'));
+    return { encounters: Object.values(module.json.states).filter((s) => s.type === 'Encounter').length, idMissing: codes.includes('ENCOUNTER_ID_MISSING') };
+  };
+  assert.deepEqual(await visit(true, 'v'), { encounters: 1, idMissing: false });
+  assert.deepEqual(await visit(false, 'v'), { encounters: 1, idMissing: false }, 'the other fields count without the tick');
+  assert.deepEqual(await visit(true, ''), { encounters: 0, idMissing: true });
+  assert.deepEqual(await visit(false, ''), { encounters: 0, idMissing: false });
+
+  const text = DESCRIPTIONS['Encounter context'];
+  assert.match(text, /without an encounter ID is an error/);
+  assert.match(text, /count with or without the tick/);
 });
