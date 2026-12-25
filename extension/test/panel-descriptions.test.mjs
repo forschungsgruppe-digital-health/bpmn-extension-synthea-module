@@ -2,10 +2,10 @@
 // label cannot leave a description behind that never shows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { DESCRIPTIONS } from '../src/descriptions.js';
+import { panelSource } from './helpers.mjs';
 
-const provider = readFileSync(new URL('../src/SyntheaPropertiesProvider.js', import.meta.url), 'utf8');
+const provider = panelSource();
 
 test('every description key is the label of a field in the panel', () => {
   for (const label of Object.keys(DESCRIPTIONS)) {

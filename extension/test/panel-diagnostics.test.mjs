@@ -13,6 +13,7 @@ import SyntheaDiagnostics, {
   fieldOf,
   toPanelDiagnostics
 } from '../src/SyntheaDiagnostics.js';
+import { panelSource } from './helpers.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const element = (type) => ({ id: 'X', businessObject: { $instanceOf: (t) => t === type } });
@@ -67,7 +68,7 @@ test('the field depends on the element where the message can concern a flow or a
 });
 
 test('every field of the table is an entry of the panel, every key a lint rule or a converter code', () => {
-  const provider = readFileSync(join(root, 'extension/src/SyntheaPropertiesProvider.js'), 'utf8');
+  const provider = panelSource();
   const rules = new Set(readdirSync(join(root, 'extension/lint/bpmnlint-plugin-synthea/rules')).map((f) => f.replace(/\.js$/, '')));
   const converterDir = join(root, 'extension/src/converter');
   const converter = readdirSync(converterDir).filter((f) => f.endsWith('.mjs')).map((f) => readFileSync(join(converterDir, f), 'utf8')).join('\n');

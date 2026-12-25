@@ -17,7 +17,7 @@ const NODE_FILES = [
   'demo/vite.config.js',
   '*.config.mjs'
 ];
-const BROWSER_FILES = [ 'extension/src/*.js', 'demo/src/**', 'examples/consumer/src/**' ];
+const BROWSER_FILES = [ 'extension/src/*.js', 'extension/src/properties-panel/**', 'demo/src/**', 'examples/consumer/src/**' ];
 const COMMONJS_FILES = [ 'extension/lint/bpmnlint-plugin-synthea/**/*.js' ];
 
 // The formatting rules of the bpmn.io configuration, to switch them off as a group.

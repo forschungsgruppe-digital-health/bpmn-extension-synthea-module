@@ -43,6 +43,13 @@ test('ESLint: the converter may use neither the globals of the browser nor those
   assert.deepEqual(await eslintRules('export const one = () => document.title;\n', 'extension/src/Probe.js'), []);
 });
 
+test('ESLint: the files of the properties panel may use the globals of the browser, but no undefined name', async () => {
+  for (const file of ['extension/src/properties-panel/probe.js', 'extension/src/properties-panel/entries/probe.js']) {
+    assert.deepEqual(await eslintRules('export const one = () => document.title;\n', file), [], file);
+    assert.deepEqual(await eslintRules('export const one = () => notDefinedAnywhere;\n', file), ['no-undef'], file);
+  }
+});
+
 test('ESLint: generated files are not checked, the sources are', async () => {
   const eslint = new ESLint({ cwd: root });
   assert.equal(await eslint.isPathIgnored(join(root, 'extension/lint/lint-config.js')), true);
