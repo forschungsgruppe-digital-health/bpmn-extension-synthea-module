@@ -289,7 +289,7 @@ const STATE_EMITTERS = byValue('StateType', {
   Guard(node, ctx) {
     const allow = first(node.ext, 'synthea:GuardConfig')?.allow;
     if (!allow) return ctx.report('GUARD_ALLOW_MISSING', 'Guard needs synthea:guardConfig with an allow condition.');
-    const condition = conditionToGmf(allow, (m) => ctx.report('CONDITION_INVALID', m));
+    const condition = conditionToGmf(allow, (m, code = 'CONDITION_INVALID') => ctx.report(code, m));
     return condition ? { allow: condition } : null;
   },
 

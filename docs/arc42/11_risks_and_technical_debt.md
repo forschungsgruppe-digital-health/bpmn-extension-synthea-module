@@ -19,7 +19,7 @@ What the tool cannot do for a user is in [Limitations](../limitations.md); this 
 | Item | Detail |
 |---|---|
 | Missing transition types | `lookup_table_transition` and `type_of_care_transition` cannot be modeled ([Conversion Rules](../implicit-rules.md)). |
-| Nested conditions in the panel | at most three sub-conditions, one level deep; the XML has no such limit. The lint does not check nested sub-conditions completely. |
+| Nested conditions in the panel | at most three sub-conditions, one level deep; the XML has no such limit. |
 | Order checks | they only warn, because the graph cannot tell that two branches exclude each other. Attribute and event order are covered in part. |
 | Bundled lint configuration | the package ships the rules as one generated file for the browser; after a change to a rule or the converter it has to be rebuilt (`npm run lint:pack`, checked by a test). It is not a `bpmnlint` plugin for a consumer's own `.bpmnlintrc`. |
 | Upstream comparison | the comparison with Synthea's own modules lives on the branch `upstream-comparison` and no longer runs on `dev`. |

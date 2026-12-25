@@ -23,7 +23,7 @@ AI agents can follow the skill [`synthea-update`](../skills/synthea-update/SKILL
 | field of a state | `extension/model/synthea.json`, `extension/src/core/element-types.mjs`, `extension/src/converter/emit.mjs`, the section in `extension/src/properties-panel/groups/`; if Synthea requires it, `required` of the state type in `extension/src/core/state-types.mjs` |
 | value of a fixed choice | the enumeration in `extension/model/synthea.json`; for some enumerations also a table in the code ([One Place per Value](#one-place-per-value)) |
 | transition | `extension/src/converter/transitions.mjs` |
-| condition type | the value in the enumeration `ConditionType` of `extension/model/synthea.json`, one entry in `extension/src/core/condition-types.mjs` (its fields in the panel, what the lint rule `condition-values-valid` checks) and one in the table of `extension/src/converter/conditions.mjs`; a new field also in `extension/src/properties-panel/conditions/fields.js` (`buildConditionFieldEntries`) |
+| condition type | the value in the enumeration `ConditionType` of `extension/model/synthea.json`, one entry in `extension/src/core/condition-types.mjs` (its fields in the panel, the ones Synthea needs, its operators, what the lint rule `condition-values-valid` checks) and one in the table of `extension/src/converter/conditions.mjs`; a new field also in `extension/src/properties-panel/conditions/fields.js` (`buildConditionFieldEntries`) |
 | allowed values (time units, gender, race, …) | `extension/model/synthea.values.json` |
 | coverage notes (what is not converted, and why) | `extension/test/coverage.test.mjs` |
 

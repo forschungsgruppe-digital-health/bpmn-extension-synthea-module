@@ -49,7 +49,8 @@ Because of the first two rows, the diagram shows less than the module does. Put 
 - **The engine run.** `npm run synthea:smoke` loads the converted modules into Synthea, but it is a sample with fixed seeds, forces the diagnosis to reach the pathway, and is not part of `validate` or CI. A module that passes every check can still fail in Synthea.
 - **Overlapping DMN rules.** `UNIQUE` tables with overlapping rules are not detected; the lint does not read `.dmn` files (the conversion does).
 - **Order of states.** The lint rules for the order of start and end states, attributes and events only warn, because the graph cannot tell that two branches exclude each other. Attribute and event order are covered in part.
-- **Nested conditions.** `guard-allow-requires-condition` and `negate-requires-condition` check that `conditionType` is set and, for combinators, that `conditions` is not empty. They do not check the sub-conditions, so an `And` of two empty conditions passes the lint.
+- **What a condition names.** The converter and the lint report a condition that lacks a field Synthea needs or has an operator Synthea does not know, sub-conditions included ([By a Structured Condition](modeling-guide.md#4b-by-a-structured-condition--condition--conditionconfig)). Nothing checks that a symptom, a vital sign or a prior state of that name exists.
+- **Fixed values of a condition in the converter.** Only the lint (`condition-values-valid`) checks the gender, the race, the socioeconomic status, the bounds of `At Least` and `At Most`, and that a Date does not have a year and a month. `bpmn2gmf` alone writes them as they are.
 - **Comparison with Synthea's own modules.** Only the lung cancer module was compared with its original; that comparison lives on the branch `upstream-comparison`.
 
 ## 4. Cannot Be Modeled

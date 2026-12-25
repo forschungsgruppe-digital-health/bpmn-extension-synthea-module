@@ -307,6 +307,13 @@ panel only shows those, not all 20 types' fields at once:
 | `PriorState` | `priorStateName`, `since`, `quantity`, `unit` | `quantity`/`unit` here mean Synthea's `within: {quantity, unit}` — the *same* fields Age uses, different meaning by context |
 | `True` / `False` | none | Constants, mainly for testing |
 
+The converter and the lint report a condition without a field Synthea needs
+(`CONDITION_INVALID`). Needed is every field in the table, except the value with
+the operators `is nil` and `is not nil`, one of the two where the table says
+**or**, one of year and month in a `Date`, and `since`, `quantity` and `unit` in
+a `PriorState`, which only limit how far back it looks. The operator is `==`,
+`!=`, `<`, `>`, `<=` or `>=`.
+
 In the XML the condition sits inside `synthea:conditionConfig` on the flow,
 for example "age 18 or older":
 
@@ -332,7 +339,8 @@ automatically below. Each is a full, independently-typed condition (same
 table as above, recursively) — e.g. `And` with Sub-condition 1 = `Age
 >= 45` and Sub-condition 2 = `Gender == F` models "age 45 or older AND
 female". `At Least`/`At Most` additionally need `minimum`/`maximum` (how
-many of the sub-conditions must/may hold). This only goes one level deep and
+many of the sub-conditions must/may hold). A message about a sub-condition starts
+with its number (`Sub-condition 2 of "And": …`). This only goes one level deep and
 up to 3 sub-conditions in the panel — the schema itself has no such limit,
 but deeper/wider nesting needs hand-edited XML.
 
