@@ -69,6 +69,7 @@ writeFileSync(join(outDir, 'build.json'), `${JSON.stringify(build, null, 2)}\n`)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const count = (level) => diagnostics.items.filter((i) => i.level === level).length;
+const counted = (level) => `${count(level)} ${level}${count(level) === 1 ? '' : 's'}`;
 const codes = [...new Set(diagnostics.items.map((i) => i.code))].filter((c) => explain(c));
 const explained = codes
   .map((c) => {
@@ -90,6 +91,7 @@ const html = `<!doctype html>
     <title>Converter Result | BPMN Extension for Synthea</title>
     <style>
       body { font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+      body { overflow-wrap: anywhere; } /* long file names, on a phone */
       code, pre { font-family: ui-monospace, monospace; font-size: 0.9em; }
       dd { margin: 0 0 0.75rem; }
       pre { background: #f4f4f4; padding: 0.75rem; overflow-x: auto; }
@@ -107,7 +109,7 @@ const html = `<!doctype html>
 ${written.map((p) => `      <li><a href="${esc(p)}.json"><code>${esc(p)}.json</code></a></li>`).join('\n')}
     </ul>
 ${failed.length ? `    <p class="error">Not written because of errors: ${failed.map((p) => `<code>${esc(p)}</code>`).join(', ')}</p>\n` : ''}    <h2>Report</h2>
-    <p>${count('error')} errors, ${count('warning')} warnings, ${count('note')} notes. Download: <a href="report.txt">report.txt</a>, <a href="report.json">report.json</a>.</p>
+    <p>${counted('error')}, ${counted('warning')}, ${counted('note')}. Download: <a href="report.txt">report.txt</a>, <a href="report.json">report.json</a>.</p>
     ${codes.length ? `<h2>What the Messages Mean</h2>\n    <dl>\n${explained}\n    </dl>\n    ` : ''}<pre>${lines.length ? esc(lines.join('\n')) : 'No messages.'}</pre>
   </body>
 </html>

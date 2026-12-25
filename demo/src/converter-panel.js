@@ -6,6 +6,19 @@ import { renderGraph } from './gmf-graph.js';
 
 const $ = (sel) => document.querySelector(sel);
 
+const counted = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/**
+ * The line in the head of the panel.
+ *
+ * @param {object} states the states of the module, by name
+ * @param {{ level: string }[]} messages
+ */
+export function summaryOf(states, messages) {
+  const ofLevel = (level) => counted(messages.filter((m) => m.level === level).length, level);
+  return [counted(Object.keys(states).length, 'state'), ofLevel('error'), ofLevel('warning'), ofLevel('note')].join(' · ');
+}
+
 /**
  * @param {object} opts
  * @param {() => Promise<string>} opts.getXml        XML of the diagram that is open now
@@ -58,10 +71,7 @@ export function initConverterPanel({ getXml, getCurrent, getFiles, onResult = ()
   function render() {
     const m = selected();
     const msgs = messagesOf(m);
-    const count = (l) => msgs.filter((i) => i.level === l).length;
-    summary.textContent = m
-      ? `${Object.keys(m.json.states).length} states · ${count('error')} errors · ${count('warning')} warnings · ${count('note')} notes`
-      : 'nothing converted';
+    summary.textContent = m ? summaryOf(m.json.states, msgs) : 'nothing converted';
     document.querySelectorAll('#cp-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     $('#cp-graph-tools').hidden = tab !== 'graph';
     body.innerHTML = '';
