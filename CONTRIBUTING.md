@@ -14,7 +14,7 @@ For maintainers: [Releasing](docs/releasing.md) has the steps of a release,
 ## Development Setup
 
 ```bash
-npm ci             # Node 24 (`nvm use`) or 22 (from 22.12; the site build needs 22.23.4+); sets up the workspaces (lint plugin + demo)
+npm ci             # Node 24 (from 24.15; `nvm install`) or 22 (from 22.22.2; the site build needs 22.23.4+); sets up the workspaces (lint plugin + demo)
 npm run validate   # every automated check, see docs/validator-overview.md
 npm run demo       # optional: interactive modeler playground at http://localhost:5173/modeler/
 ```

@@ -6,7 +6,7 @@ at it too.
 
 ## Project
 A custom BPMN 2.0 / bpmn.io extension (`synthea:`) with a converter from BPMN to
-Synthea modules (`extension/src/converter`) and automated conformance checks. Node 24 (`.nvmrc`) or 22 (from 22.12), ES modules.
+Synthea modules (`extension/src/converter`) and automated conformance checks. Node 24 (`.nvmrc`, from 24.15) or 22 (from 22.22.2) to work here, ES modules; the published package supports Node 22.12 and newer (`engines.node`).
 The package is `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`; the lint plugin `bpmnlint-plugin-synthea` is private, and its rules ship in the package as `./lint`.
 
 - `extension/` — the extension: `model/` (moddle descriptor, values, generated XSD), `lint/` (bpmnlint plugin), `src/` (bpmn-js modules; `src/converter/` is the BPMN → Synthea converter with its CLI `bpmn2gmf`), `test/` (converter and extension tests, golden files; `test/modeler/` runs the panel and the modeling modules in a real modeler).
@@ -32,7 +32,7 @@ Codex and Copilot through `.agents/skills` (both symlinks to `skills/`). See `sk
 - Run `npm run validate` before proposing a commit or PR.
 - Keep custom data in its own namespace; never reuse the `bpmn:` prefix for extension data.
 - Treat `tools/` output as the decision. Do not declare conformance from your own reading of a diagram.
-- Keep `devEngines` in `package.json` and the `node:` matrix in `validate.yml` on the same Node.js majors; `.nvmrc`, the dev container image and the `Dockerfile` name the one the repository runs on ([Node.js versions](docs/continuous-integration.md#nodejs-versions)).
+- Keep `devEngines` in `package.json` and the `node:` matrix in `validate.yml` on the same Node.js majors, and start each range of `devEngines` at a version every package in `package-lock.json` accepts; `engines.node` is published and does not follow it; `.nvmrc`, the dev container image and the `Dockerfile` name the one the repository runs on ([Node.js versions](docs/continuous-integration.md#nodejs-versions)).
 - Change dependencies with `npm install` or `npm update` on the Node version in `.nvmrc` (npm 11), and commit `package-lock.json` with `package.json`. Never edit, delete or ignore the lockfile.
 - In `.github/workflows/`: `permissions: contents: read` for the workflow, more only on the job that needs it; `persist-credentials: false` on every `actions/checkout`; every action pinned to the full commit SHA of a release, with the release in a comment ([Pinned actions](docs/continuous-integration.md#pinned-actions) shows how to look it up; never guess it).
 - Only `validate.yml` may have a job named `validate`: the ruleset on `main` requires a check of that name. Keep its `if: always()`, because a skipped job counts as passed, and keep it failing unless every other job passed. `npm test` checks [what else a release relies on](docs/continuous-integration.md#what-a-copy-may-change).
