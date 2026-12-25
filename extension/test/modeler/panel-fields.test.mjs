@@ -131,6 +131,48 @@ test('a number field of a condition that holds only spaces removes the attribute
   assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /quantity="|NaN/);
 });
 
+// Every stored value draws the panel again. A field of a sub-condition must stay the one the user types in.
+for (const [id, section, prefix] of [['Flow', 'synthea-condition', 'synthea-condition'], ['Gateway', 'synthea-guard', 'synthea-guard-condition']]) {
+  const slot = `${prefix}-nested-0`;
+
+  /**
+   * Opens the first sub-condition of the element, with a type of its own.
+   *
+   * @param {string} type - The condition type.
+   * @param {string} field - An attribute the type shows.
+   * @returns {Promise<string>} The id of the field.
+   */
+  async function openSubCondition(type, field) {
+    await modeler.select(id);
+    await modeler.open(section);
+    await modeler.choose(`${prefix}-type`, 'And');
+    await modeler.open(slot);
+    await modeler.choose(`${slot}-type`, type);
+    await waitFor(() => modeler.entry(`${slot}-${field}`), { message: `the field ${slot}-${field}` });
+    return `${slot}-${field}`;
+  }
+
+  test(`${id}: a field of a sub-condition keeps the focus while the user types`, async () => {
+    const field = await openSubCondition('Attribute', 'attribute');
+    const typedIn = input(field);
+    await modeler.type(field, 'smoker');
+    assert.ok(input(field) === typedIn, 'the field was replaced');
+    assert.ok(document.activeElement === typedIn, 'the field lost the focus');
+  });
+
+  test(`${id}: text that is not stored stays in a field of a sub-condition, with its message, when another field changes`, async () => {
+    const field = await openSubCondition('Age', 'quantity');
+    await modeler.type(field, '65');
+    await modeler.type(field, 'abc');
+    await waitFor(() => message(field), { message: `the message under ${field}` });
+    await modeler.type(`${slot}-operator`, '>=');
+    // the panel draws, and runs its effects, up to 35 ms later
+    await new Promise((done) => { setTimeout(done, 50); });
+    assert.equal(input(field).value, 'abc');
+    assert.equal(message(field)?.severity, 'error');
+  });
+}
+
 test('emptying a field that stores nothing creates no synthea: element and no undo step', async () => {
   await modeler.select('Flow');
   await modeler.type('synthea-probability-value', 'x');

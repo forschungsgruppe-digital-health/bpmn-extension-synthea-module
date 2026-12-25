@@ -35,32 +35,26 @@ export function makeNestedConditionGroups(bpmnType, getRootCondition, ensureRoot
     const { getCondition, ensureCondition } = makeNestedConditionAccessor(getRootCondition, ensureRootCondition, index);
     const id = `${idPrefix}-nested-${index}`;
 
+    // Made once, not on each drawing: the panel replaces a field whose component is another one, and
+    // the field then loses the focus and the message about the value just typed.
+    const TypeEntry = makeNestedConditionSelectEntry(getCondition, ensureCondition, 'conditionType', 'Condition type', CONDITION_TYPE_VALUES);
+    const NegateEntry = makeNestedConditionCheckboxEntry(getCondition, ensureCondition, 'negate', 'Negate (Not)');
+    const fieldEntries = buildConditionFieldEntries(getCondition, ensureCondition);
+
     return {
       id,
       label: `Sub-condition ${index + 1}`,
       appliesTo: (element) => is(element, bpmnType) && isCombinator(getRootCondition(element)?.get('conditionType')),
-      entries(element) {
-        const fieldEntries = buildConditionFieldEntries(getCondition, ensureCondition);
-
-        return [
-          {
-            id: `${id}-type`,
-            element,
-            component: makeNestedConditionSelectEntry(getCondition, ensureCondition, 'conditionType', 'Condition type', CONDITION_TYPE_VALUES)
-          },
-          ...conditionFields(getCondition(element)?.get('conditionType')).map((field) => ({
-            id: `${id}-${field}`,
-            element,
-            component: fieldEntries[field],
-            isEdited: isTextFieldEntryEdited
-          })),
-          {
-            id: `${id}-negate`,
-            element,
-            component: makeNestedConditionCheckboxEntry(getCondition, ensureCondition, 'negate', 'Negate (Not)')
-          }
-        ];
-      }
+      entries: (element) => [
+        { id: `${id}-type`, element, component: TypeEntry },
+        ...conditionFields(getCondition(element)?.get('conditionType')).map((field) => ({
+          id: `${id}-${field}`,
+          element,
+          component: fieldEntries[field],
+          isEdited: isTextFieldEntryEdited
+        })),
+        { id: `${id}-negate`, element, component: NegateEntry }
+      ]
     };
   });
 }
