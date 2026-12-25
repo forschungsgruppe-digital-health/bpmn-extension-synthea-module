@@ -134,17 +134,25 @@ gh api repos/actions/checkout/git/tags/<sha from above> --jq '.object.sha'
 `package.json` has two limits:
 
 - **`devEngines`** lists the versions to work on this repository with,
-  `^22.12.0 || ^24.0.0`. npm stops on any other. CI tests exactly these, and
-  the same test fails if the two lists differ.
-- **`engines.node`** is the oldest version, `>=22.12`. It is published with the
-  package, so it stays open: an application on a newer Node.js gets no warning.
+  `^22.22.2 || ^24.15.0`. npm stops on any other. CI tests a current release of
+  each of these majors. Each range starts where every package in
+  `package-lock.json` can be installed: a development dependency may need a newer
+  Node.js than the published package.
+- **`engines.node`** is the oldest version the published package supports,
+  `>=22.12`, the first one that loads an ES module with `require()`, as the lint
+  rules do. It does not follow `devEngines`, because raising it is a breaking
+  change. It stays open: an application on a newer Node.js gets no warning.
 
 `.nvmrc` holds the version this repository runs on (24): the workflows read it,
 and the dev container image and the `Dockerfile` name the same one. To work on a
 new version, add it to `devEngines` and to the versions in `validate.yml`. To run
 the repository on it, also change `.nvmrc`, the image in
 `.devcontainer/devcontainer.json` and the one in the `Dockerfile`.
-`npm test` (`tools/test/node-versions.test.mjs`) fails if these places differ.
+`npm test` (`tools/test/node-versions.test.mjs`) fails if these places differ, if a
+package in `package-lock.json` does not accept the first version of a range, or if
+one that is installed with the published package does not accept `engines.node`. If
+an update of a development dependency needs a newer Node.js, raise the range in
+`devEngines` first, here and on the pages that name it.
 
 Support for Node 22 ends on 2027-04-30. Then remove it from `validate.yml` and
 `devEngines`, set `engines.node` to `>=24` and correct the documentation, in one pull request with

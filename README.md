@@ -86,7 +86,7 @@ Veröffentlichung liegt bei den Autor:innen.
 
 ## Quick Start
 
-Requires Node.js 22 (from 22.12) or 24; `npm ci` stops on any other version, because no check runs on it. Building the site (`npm run site`, `npm run check:pages`) needs 22.23.4 or newer.
+Requires Node.js 22 (from 22.22.2) or 24 (from 24.15); `npm ci` stops on any other version. The package itself runs on Node.js 22.12 or newer. Building the site (`npm run site`, `npm run check:pages`) needs 22.23.4 or newer.
 
 ```bash
 git clone -b dev https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git
