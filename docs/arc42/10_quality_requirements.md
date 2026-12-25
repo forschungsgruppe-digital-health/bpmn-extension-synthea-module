@@ -24,7 +24,7 @@ _Makes the quality goals of [chapter 1](01_introduction_and_goals.md#quality-goa
 | Q6 | an invalid example is linted | the lint fails | `npm run lint:invalid` (CI) |
 | Q7 | the descriptor changes without regenerating XSD or type reference | the build fails | the drift checks in `npm run validate` |
 | Q8 | the same input is converted in the browser and on the command line | the result is the same | `browser-parity.test.mjs` |
-| Q9 | the packed package is installed into a minimal project | it builds and the converter runs | `npm run test:consumer` (CI) |
+| Q9 | the packed package is installed into a minimal project | it builds and the converter runs, also on the oldest supported Node.js | `npm run test:consumer` (CI) |
 | Q10 | a person new to the project draws a small pathway using only the documentation | it converts | not automated; open in [issue 17](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/17) |
 
 Not covered: whether a pathway is clinically right, and whether the simulated population matches

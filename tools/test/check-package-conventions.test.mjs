@@ -32,10 +32,13 @@ const PLUGIN = rootPkg.workspaces.find((w) => w.startsWith('extension/lint/'));
 const PLUGIN_RULE = `${PLUGIN}/rules/label-required.js`;
 const DESCRIPTOR = rootPkg.exports['./model'].replace(/^\.\//, '');
 const XSD = rootPkg.exports['./xsd'].replace(/^\.\//, '');
-// The editor module that imports the properties panel.
-const PANEL_PROVIDER = readdirSync(join(ROOT, 'extension/src'))
-  .map((f) => `extension/src/${f}`)
-  .find((f) => readFileSync(join(ROOT, f), 'utf8').includes("from '@bpmn-io/properties-panel'"));
+// The editor modules that import a package of the properties panel, in extension/src/ and below it.
+const importersOf = (name) => readdirSync(join(ROOT, 'extension/src'), { recursive: true })
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => `extension/src/${f.split(sep).join('/')}`)
+  .filter((f) => readFileSync(join(ROOT, f), 'utf8').includes(`from '${name}'`));
+const PANEL_IMPORTERS = importersOf('@bpmn-io/properties-panel');
+const PANEL_SERVICE_IMPORTERS = importersOf('bpmn-js-properties-panel');
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // One reported violation: " - <file>: <message...>" (file may carry :<line>).
@@ -206,8 +209,9 @@ test('passes on the repository', async () => {
 
 test('the copies hold the files the cases change', () => {
   assert.ok(PLUGIN, 'no workspace under extension/lint/');
-  assert.ok(PANEL_PROVIDER, 'no file under extension/src/ imports @bpmn-io/properties-panel');
-  for (const file of ['package.json', 'LICENSE', DESCRIPTOR, XSD, PANEL_PROVIDER, PLUGIN_RULE,
+  assert.ok(PANEL_IMPORTERS.length, 'no file under extension/src/ imports @bpmn-io/properties-panel');
+  assert.ok(PANEL_SERVICE_IMPORTERS.length, 'no file under extension/src/ imports bpmn-js-properties-panel');
+  for (const file of ['package.json', 'LICENSE', DESCRIPTOR, XSD, ...PANEL_IMPORTERS, ...PANEL_SERVICE_IMPORTERS, PLUGIN_RULE,
     `${PLUGIN}/package.json`, `${PLUGIN}/LICENSE`]) {
     assert.ok(existsSync(join(pristine, file)), `${file} is missing from the scratch copy`);
   }
@@ -253,10 +257,10 @@ const failing = [
     violation('package.json', '"bpmn-js-properties-panel" must be a peerDependency, not in "dependencies"'),
     violation('package.json', '"bpmn-js" must be a peerDependency, not in "optionalDependencies"'),
     violation('package.json', 'a bpmn-js extension must declare "diagram-js" as a peerDependency'),
-    violation(PANEL_PROVIDER, 'imports "@bpmn-io/properties-panel", so package\\.json must declare ' +
-      '"@bpmn-io/properties-panel" in "peerDependencies" \\(it may be optional'),
-    violation(PANEL_PROVIDER, 'imports "bpmn-js-properties-panel", so package\\.json must declare ' +
-      '"bpmn-js-properties-panel" in "peerDependencies"')
+    ...PANEL_IMPORTERS.map((file) => violation(file, 'imports "@bpmn-io/properties-panel", so package\\.json must declare ' +
+      '"@bpmn-io/properties-panel" in "peerDependencies" \\(it may be optional')),
+    ...PANEL_SERVICE_IMPORTERS.map((file) => violation(file, 'imports "bpmn-js-properties-panel", so package\\.json must declare ' +
+      '"bpmn-js-properties-panel" in "peerDependencies"'))
   ]],
   ['optional bpmn-js peer', (d) => editJson(d, 'package.json', (p) => {
     p.peerDependenciesMeta['bpmn-js'] = { optional: true };

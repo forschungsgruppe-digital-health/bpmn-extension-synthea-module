@@ -36,7 +36,7 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^22.12.0 || ^24.0.0",
+      "version": "^22.22.2 || ^24.15.0",
       "onFail": "error"
     }
   },
@@ -72,7 +72,8 @@
     "test:consumer": "node tools/test-consumer.mjs",
     "check:attributes": "node tools/check-attribute-usage.mjs",
     "bpmn2gmf": "node extension/src/converter/cli.mjs",
-    "test": "node --test \"extension/test/*.test.mjs\" \"tools/test/*.test.mjs\"",
+    "test": "node --test \"extension/test/*.test.mjs\" \"extension/test/modeler/*.test.mjs\" \"tools/test/*.test.mjs\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"extension/src/**\" \"extension/test/*.test.mjs\" \"extension/test/modeler/*.test.mjs\"",
     "test:tools": "node --test \"tools/test/*.test.mjs\"",
     "convert:site": "node tools/build-converter-site.mjs examples/lung-cancer --out-dir demo/dist/modules",
     "convert:check": "node extension/src/converter/cli.mjs examples/lung-cancer --check --strict",
@@ -110,7 +111,7 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "ajv": "^8.20.0",
     "bpmn-js-properties-panel": "^5.30.0",
     "bpmnlint": "^12.2.0",
@@ -118,7 +119,9 @@
     "eslint": "^9.39.5",
     "eslint-plugin-bpmn-io": "^2.5.0",
     "globals": "^17.15.1",
-    "typescript": "~5.9"
+    "jsdom": "^31.3.0",
+    "semver": "^7.8.6",
+    "typescript": "~7.1"
   },
   "dependencies": {
     "bpmn-moddle": "^10.4.0",

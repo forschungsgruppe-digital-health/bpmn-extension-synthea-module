@@ -17,6 +17,8 @@ import lintModule from 'bpmn-js-bpmnlint';
 import { initConverterPanel } from './converter-panel.js';
 import { initConverterStatus } from './converter-status.js';
 import { NEW_DIAGRAM_XML } from './new-diagram.js';
+import { takeFiles } from './open-files.js';
+import { createSession } from './session.js';
 import { showDecision } from './dmn-viewer.js';
 // The file the package ships as /lint: generated from .bpmnlintrc and the lint plugin by tools/pack-lint-config.mjs (npm run dev / build).
 import bpmnlintConfig from '../../extension/lint/lint-config.js';
@@ -63,7 +65,6 @@ const $ = (sel) => document.querySelector(sel);
 // Examples: the real lung cancer pathway of this repository, loaded only when asked for (one chunk
 // per file, so nothing is downloaded up front). Everything else in the modeler is the user's own.
 const exampleLoaders = import.meta.glob('../../examples/lung-cancer/{bpmn,dmn}/*.{bpmn,dmn}', { query: '?raw', import: 'default' });
-const SESSION_KEY = 'synthea-modeler-session-v1';
 const files = []; // open entries, in the order they were opened
 // DMN files with the decisions of business rule tasks: not shown on the canvas, only converted.
 const decisionFiles = []; // { file, xml }
@@ -243,19 +244,32 @@ function renderChrome() {
   renderFileList();
 }
 
-// Keeps the session in this browser, so a reload does not lose the work. Best effort: storage can be
-// full or blocked, then the modeler just works without it.
+// Keeps the open files in this browser, so that a reload does not lose the work (session.js).
+const session = createSession(window);
 let persistTimer = null;
+async function persist() {
+  clearTimeout(persistTimer);
+  persistTimer = null;
+  try {
+    await syncCurrent();
+    session.save({ current: current?.file, files: files.map(({ file, xml, dirty }) => ({ file, xml, dirty })), decisionFiles });
+  } catch { /* not persisted */ }
+}
 function persistSoon() {
   clearTimeout(persistTimer);
-  persistTimer = setTimeout(async () => {
-    try {
-      await syncCurrent();
-      if (!files.length) localStorage.removeItem(SESSION_KEY);
-      else localStorage.setItem(SESSION_KEY, JSON.stringify({ current: current?.file, files: files.map(({ file, xml, dirty }) => ({ file, xml, dirty })), decisionFiles }));
-    } catch { /* not persisted */ }
-  }, 800);
+  persistTimer = setTimeout(persist, 800);
 }
+// A change that still waits for the timer is stored when the page is left or goes to the background
+// (on a phone that can be the last thing a page is told). Everything persist() awaits is ready at once,
+// so it is done before the page is gone.
+function persistPending() {
+  if (persistTimer) persist();
+}
+window.addEventListener('pagehide', () => {
+  document.activeElement?.blur(); // a field of the panel gives its text to the diagram when it is left
+  persistPending();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persistPending(); });
 
 // Position in the undo history; importing a diagram starts a fresh one at -1.
 const historyPosition = () => modeler.get('commandStack')._stackIdx;
@@ -322,8 +336,8 @@ function closeAll() {
     decisionFiles.length = 0;
     current = null;
     await modeler.clear?.();
-    try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
     renderChrome();
+    persist();
   });
 }
 
@@ -354,43 +368,25 @@ function addFiles(items) {
       toast(items.length ? 'No .bpmn or .xml files found there.' : 'Nothing to open.', 'error');
       return;
     }
-    await syncCurrent();
-    let added = 0;
-    let replaced = 0;
+    const read = [];
     const bad = [];
-    let first = null;
-    for (const item of bpmn) {
-      let xml;
-      try {
-        xml = await item.read();
-      } catch {
-        bad.push(item.path);
-        continue;
-      }
-      if (!isXmlWellFormed(xml)) {
-        bad.push(item.path);
-        continue;
-      }
-      const existing = files.find((f) => f.file === item.path);
-      if (existing) {
-        existing.xml = xml;
-        existing.dirty = false;
-        replaced += 1;
-        first ??= existing;
-      } else {
-        const entry = { file: item.path, xml, dirty: false };
-        files.push(entry);
-        added += 1;
-        first ??= entry;
-      }
+    for (const { path, read: content } of bpmn) {
+      const xml = await content().catch(() => null);
+      if (xml !== null && isXmlWellFormed(xml)) read.push({ file: path, xml });
+      else bad.push(path);
     }
+    // Nothing is awaited between the question and showing the first file: until then the canvas still
+    // holds the old content of a replaced file, and syncCurrent() would write it back.
+    await syncCurrent();
+    const { added, reloaded, kept, first } = takeFiles(files, read, (question) => confirm(question));
     const failed = first && !(await showEntryOrPrevious(first));
     renderChrome();
     persistSoon();
     if (failed) return; // showEntry has said why
     const parts = [];
-    if (added) parts.push(`opened ${added} file${added === 1 ? '' : 's'}`);
-    if (replaced) parts.push(`reloaded ${replaced}`);
+    if (added.length) parts.push(`opened ${added.length} file${added.length === 1 ? '' : 's'}`);
+    if (reloaded.length) parts.push(`reloaded ${reloaded.length}`);
+    if (kept.length) parts.push(`kept ${kept.length} with unsaved changes`);
     if (skipped) parts.push(`skipped ${skipped} that ${skipped === 1 ? 'is' : 'are'} not BPMN`);
     if (bad.length) toast(`Could not read ${bad.join(', ')}: not a valid BPMN file.${parts.length ? ` Otherwise: ${parts.join(', ')}.` : ''}`, 'error');
     else if (parts.length) toast(parts.join(', ').replace(/^./, (c) => c.toUpperCase()) + '.');
@@ -609,18 +605,15 @@ const converterPanel = initConverterPanel({
   onError: converterResult.failed
 });
 
-// Restore the last session of this browser.
-try {
-  const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-  if (saved?.files?.length) {
-    for (const f of saved.files) files.push({ file: f.file, xml: f.xml, dirty: !!f.dirty });
-    decisionFiles.push(...(saved.decisionFiles ?? []));
-    enqueue(async () => {
-      const start = files.find((f) => f.file === saved.current) || files[0];
-      const restored = await showEntryOrPrevious(start);
-      renderChrome();
-      if (restored) toast(`Restored ${files.length} file${files.length === 1 ? '' : 's'} from your last visit.`);
-    });
-  }
-} catch { /* nothing to restore */ }
+// Restore the session of this tab, or the last one of this browser.
+enqueue(async () => {
+  const saved = await session.open();
+  if (!saved?.files?.length) return;
+  for (const f of saved.files) files.push({ file: f.file, xml: f.xml, dirty: !!f.dirty });
+  decisionFiles.push(...(saved.decisionFiles ?? []));
+  const start = files.find((f) => f.file === saved.current) || files[0];
+  const restored = await showEntryOrPrevious(start);
+  renderChrome();
+  if (restored) toast(`Restored ${files.length} file${files.length === 1 ? '' : 's'} from your last visit.`);
+});
 renderChrome();

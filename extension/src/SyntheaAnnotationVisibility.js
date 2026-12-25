@@ -19,7 +19,7 @@ const STYLE_ID = 'synthea-annotation-visibility-style';
 /**
  * Does the element belong to the annotations: a text annotation, or an association from or to one?
  *
- * @param {object} element a diagram element
+ * @param {import('bpmn-js/lib/model/Types').Element|import('bpmn-js/lib/model/Types').Connection} element a diagram element
  * @returns {boolean} true for a text annotation and its association
  */
 export function isAnnotationPart(element) {
@@ -32,10 +32,10 @@ export function isAnnotationPart(element) {
 /**
  * The service `syntheaAnnotationVisibility`.
  *
- * @param {object} eventBus the bpmn-js event bus (injected)
- * @param {object} canvas the bpmn-js canvas (injected)
- * @param {object} elementRegistry the bpmn-js element registry (injected)
- * @param {object} selection the bpmn-js selection (injected)
+ * @param {import('diagram-js/lib/core/EventBus').default} eventBus the bpmn-js event bus (injected)
+ * @param {import('diagram-js/lib/core/Canvas').default} canvas the bpmn-js canvas (injected)
+ * @param {import('diagram-js/lib/core/ElementRegistry').default} elementRegistry the bpmn-js element registry (injected)
+ * @param {import('diagram-js/lib/features/selection/Selection').default} selection the bpmn-js selection (injected)
  */
 export default function SyntheaAnnotationVisibility(eventBus, canvas, elementRegistry, selection) {
   let visible = true;

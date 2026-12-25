@@ -17,6 +17,7 @@
  * and 100" (the lung cancer module of Synthea itself uses 250 and 350).
  */
 import values from '../../model/synthea.values.json' with { type: 'json' };
+import { TIME_VALUES } from './state-types.mjs';
 
 /**
  * The units of time Synthea knows (Synthea wiki, Generic Module Framework: Basics, "Time units"),
@@ -56,8 +57,9 @@ function ownerStateType(config) {
   return stateType?.stateType ?? null;
 }
 
-// The value of a Death state is the time until death, the one of a Procedure its duration.
-const TIME_VALUE = { Death: 'time until death', Procedure: 'procedure duration' };
+// The value of a Death state is the time until death, the one of a Procedure its duration
+// (state-types.mjs, `timeValue`).
+const TIME_VALUE = TIME_VALUES;
 const isTimeValue = (config) => ownerStateType(config) in TIME_VALUE;
 const timeValueName = (config) => TIME_VALUE[ownerStateType(config)];
 
@@ -68,11 +70,23 @@ const isPriorState = (c) => c.conditionType === 'PriorState';
 const DOSAGE = /** @type {const} */ ({ above: 0, level: 'warning' });
 
 /**
+ * A configuration element, with the properties that decide whether a rule below applies to it
+ * (`SWITCHES`). Which others it has depends on its `$type`.
+ *
+ * @typedef {object} ConfigElement
+ * @property {string} [$type] its type, e.g. `synthea:DelayConfig`
+ * @property {string} [conditionType] of a `synthea:Condition`
+ * @property {string} [delayShape] of a `synthea:DelayConfig`
+ * @property {string} [valueShape] of a `synthea:ValueConfig`
+ * @property {string} [distribution] of a `synthea:SetAttributeConfig`
+ */
+
+/**
  * The limits of single numbers: `min` and `max` are allowed values, `above` is not; `integer`: a
  * whole number. `when` narrows the limit to some elements of the type; `name` is how the messages
  * call the field.
  *
- * @type {{type: string, field: string, name: string|((config: object) => string), min?: number, max?: number, above?: number, integer?: boolean, level: 'error'|'warning', when?: (config: object) => boolean}[]}
+ * @type {{type: string, field: string, name: string|((config: ConfigElement) => string), min?: number, max?: number, above?: number, integer?: boolean, level: 'error'|'warning', when?: (config: ConfigElement) => boolean}[]}
  */
 export const NUMBER_LIMITS = [
   { type: 'synthea:ProbabilityConfig', field: 'probability', name: 'The probability', ...PROBABILITY },
@@ -99,7 +113,7 @@ export const NUMBER_LIMITS = [
 /**
  * Pairs of a low and a high value: the low one must not be above the high one.
  *
- * @type {{type: string, low: string, high: string, name: string, level: 'error'|'warning', when: (config: object) => boolean}[]}
+ * @type {{type: string, low: string, high: string, name: string, level: 'error'|'warning', when: (config: ConfigElement) => boolean}[]}
  */
 export const ORDERED_PAIRS = [
   { type: 'synthea:DelayConfig', low: 'delayValue', high: 'delayValueHigh', name: 'The delay range', when: (c) => c.delayShape === 'RANGE', level: 'error' },
@@ -113,7 +127,7 @@ export const ORDERED_PAIRS = [
  * unit of measurement ("mg/dL"), where any text is valid, so a value is listed for Death and
  * Procedure only.
  *
- * @type {{type: string, field: string, name: string|((config: object) => string), when?: (config: object) => boolean}[]}
+ * @type {{type: string, field: string, name: string|((config: ConfigElement) => string), when?: (config: ConfigElement) => boolean}[]}
  */
 export const TIME_UNIT_FIELDS = [
   { type: 'synthea:DelayConfig', field: 'delayUnit', name: 'The unit of the delay' },
@@ -145,7 +159,7 @@ export function limitPhrase(n, { min, max, above, integer = false } = {}) {
  *
  * @param {string} type the type of the configuration element, e.g. `synthea:DelayConfig`
  * @param {string} field the property, e.g. `delayValue`
- * @param {object} [config] the configuration element, for the limits that depend on it (the age of an
+ * @param {ConfigElement} [config] the configuration element, for the limits that depend on it (the age of an
  *   Age condition, the value of a Death state); without it only the limits that hold for every element
  * @returns {{min?: number, max?: number, above?: number, integer?: boolean, level: 'error'|'warning'}|undefined}
  *   the limits, undefined for a field without any
@@ -160,7 +174,7 @@ export const numberLimit = (type, field, config) =>
  * @param {string} type the type of the configuration element, e.g. `synthea:DelayConfig`
  * @param {string} field the property that is edited
  * @param {string|number|undefined|null} value the text in the field
- * @param {object} [config] the configuration element as it is stored; without it only the limits that hold for every element
+ * @param {ConfigElement} [config] the configuration element as it is stored; without it only the limits that hold for every element
  * @returns {{level: 'error'|'warning', message: string}|null} the first problem, null when there is none
  *   (an empty field and text that is no number are not checked here)
  */
@@ -193,7 +207,7 @@ export function fieldProblem(type, field, value, config) {
  *
  * @param {string} type the type of the configuration element
  * @param {string} field the property
- * @param {object} [config] the configuration element as it is stored
+ * @param {ConfigElement} [config] the configuration element as it is stored
  * @returns {string} empty when the check reads nothing else
  */
 export function fieldDependencies(type, field, config) {
@@ -212,7 +226,7 @@ const nameOf = (rule, config) => (typeof rule.name === 'function' ? rule.name(co
  * field and a field that holds no number are not its business (required fields and the reading of
  * numbers are checked elsewhere).
  *
- * @param {object} config a moddle element of the extension, e.g. a `synthea:DelayConfig`; any other element gives no problem
+ * @param {ConfigElement} config a moddle element of the extension, e.g. a `synthea:DelayConfig`; any other element gives no problem
  * @returns {{kind: 'number'|'unit', level: 'error'|'warning', field: string, message: string}[]} the problems;
  *   `kind` is `unit` for an unknown unit of time, `field` is the property to change
  */

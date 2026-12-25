@@ -13,6 +13,30 @@ import descriptor from '../../model/synthea.json' with { type: 'json' };
  */
 export { descriptor };
 
+/**
+ * A BPMN element as bpmn-moddle gives it, with the properties the converter reads. An element has
+ * those of its own kind only.
+ *
+ * @typedef {object} BpmnElement
+ * @property {string} $type the qualified name of its type, e.g. `bpmn:UserTask`
+ * @property {(type: string) => boolean} $instanceOf whether it is of that type or of a type derived from it
+ * @property {{ isGeneric?: boolean, properties?: { name: string, type: string, ns: { localName: string }, isReference?: boolean, isVirtual?: boolean }[] }} $descriptor
+ *   what moddle knows about its type; `isGeneric` for an element of a namespace without a descriptor
+ * @property {BpmnElement} [$parent] the element it is in
+ * @property {string} [id] its id
+ * @property {string} [name] its label
+ * @property {{ values?: { $type: string }[] }} [extensionElements] the elements of the extensions
+ * @property {BpmnElement[]} [rootElements] of `bpmn:Definitions`: the processes and the collaboration
+ * @property {BpmnElement[]} [messageFlows] of a `bpmn:Collaboration`
+ * @property {BpmnElement[]} [flowElements] of a process or sub-process: what is drawn in it
+ * @property {boolean} [triggeredByEvent] of a sub-process: it is an event sub-process
+ * @property {BpmnElement} [loopCharacteristics] of an activity: its loop marker
+ * @property {BpmnElement[]} [eventDefinitions] of an event: timer, message, link, ...
+ * @property {BpmnElement} [default] of a gateway or an activity: its default flow
+ * @property {BpmnElement} [sourceRef] of a sequence flow: where it starts
+ * @property {BpmnElement} [targetRef] of a sequence flow: where it ends
+ */
+
 // The attributes bpmn-moddle turns into a boolean or a number, and the same descriptor with these
 // attributes as text: read with it, a diagram says what the file says.
 const CONVERTED = new Set(['Boolean', 'Integer', 'Real']);
@@ -35,7 +59,7 @@ const asText = {
  * in `misread`, so that the converter does not write a value the diagram does not contain.
  *
  * @param {string} xml the text of a .bpmn file
- * @returns {Promise<{definitions: object, warnings: string[], misread: {owner: object, message: string}[]}>} the root
+ * @returns {Promise<{definitions: BpmnElement, warnings: string[], misread: {owner: BpmnElement, message: string}[]}>} the root
  *   `bpmn:Definitions` element, the messages of what the parser could not place, and the attributes read as another
  *   value than the file says, each with the BPMN element it belongs to
  * @throws {Error} when the text is not well-formed XML
@@ -74,8 +98,8 @@ function misreading(type, text, value) {
  * The elements of the extension in the order of the file, nested ones included (a condition inside
  * a condition), each with the BPMN element that holds it.
  *
- * @param {object} root the moddle element to start from, e.g. the `bpmn:Definitions`
- * @returns {{element: object, owner: object}[]} each `synthea:` element and the nearest element with an id around it
+ * @param {BpmnElement} root the moddle element to start from, e.g. the `bpmn:Definitions`
+ * @returns {{element: BpmnElement, owner: BpmnElement}[]} each `synthea:` element and the nearest element with an id around it
  */
 export function syntheaElements(root) {
   const found = [];

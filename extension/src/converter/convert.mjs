@@ -64,6 +64,12 @@ function checkArguments(inputs, options) {
 }
 
 /**
+ * A module as Synthea reads it: the content of its JSON file.
+ *
+ * @typedef {{name: string, remarks: string[], states: Record<string, import('./emit.mjs').GmfState>, gmf_version: number}} GmfModule
+ */
+
+/**
  * The whole pipeline: BPMN XML in, Synthea modules and messages out. Pure: it reads and writes no
  * file (cli.mjs and write.mjs do), so it runs in the browser too.
  *
@@ -72,7 +78,7 @@ function checkArguments(inputs, options) {
  * @param {{strict?: boolean, fuse?: boolean}} [options] `strict`: a required field the model lacks is an error;
  *   `fuse`: merge the helper states that exist only because of a gateway
  * @throws {TypeError} when `inputs` is not such an array, or `options` has a key that is not listed here
- * @returns {Promise<{modules: {fileBase: string, source: string, path: string, ok: boolean, json: {name: string, remarks: string[], states: object, gmf_version: number}}[], diagnostics: import('./diagnostics.mjs').Diagnostics}>}
+ * @returns {Promise<{modules: {fileBase: string, source: string, path: string, ok: boolean, json: GmfModule}[], diagnostics: import('./diagnostics.mjs').Diagnostics}>}
  *   the modules (`ok` is false when one of their messages is an error) and all messages. `source` is the
  *   module name of the file a module was made from (`fileBaseFor` of its path): the same as `fileBase`,
  *   except for a second pool and a sub-process, which become modules of their own. A file whose
@@ -166,11 +172,11 @@ function checkDuplicateNames(modules, diag) {
  * Everything that happens to one parsed file, up to the finished (or incomplete) modules. Shared by
  * `convert` and by `checkDefinitions`, which the lint uses on the moddle tree it already has.
  *
- * @param {object} definitions the parsed `bpmn:Definitions`
+ * @param {import('./parse.mjs').BpmnElement} definitions the parsed `bpmn:Definitions`
  * @param {string} fileBase the module name of the file (see `fileBaseFor`)
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
- * @param {object[]} modules receives the finished modules (one per process in the file)
- * @param {{strict?: boolean, fuse?: boolean, decisions?: Map<string, object>, misread?: {owner: object, message: string}[]}} [options]
+ * @param {import('./ir.mjs').IrModule[]} modules receives the finished modules (one per process in the file)
+ * @param {{strict?: boolean, fuse?: boolean, decisions?: Map<string, import('./dmn.mjs').DmnDecision>, misread?: {owner: import('./parse.mjs').BpmnElement, message: string}[]}} [options]
  *   as for `convert`; without `decisions` (the lint sees one diagram only) business rule tasks are not expanded;
  *   `misread`: the attributes that were read as another value (see `parseBpmn`)
  */
@@ -241,9 +247,9 @@ function moduleOf(element, modules) {
  * as incomplete. Not run here: the check that sub-modules exist (they are other files) and the
  * writing of paths.
  *
- * @param {object} definitions the parsed `bpmn:Definitions`
+ * @param {import('./parse.mjs').BpmnElement} definitions the parsed `bpmn:Definitions`
  * @param {string} [fileBase] the module name used in the messages
- * @returns {object[]} the converter's messages for the diagram (see `Diagnostics#items`)
+ * @returns {import('./diagnostics.mjs').Message[]} the converter's messages for the diagram (see `Diagnostics#items`)
  */
 export function checkDefinitions(definitions, fileBase = 'diagram') {
   const diag = new Diagnostics();

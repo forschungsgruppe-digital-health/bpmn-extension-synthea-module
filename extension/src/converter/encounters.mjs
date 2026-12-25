@@ -32,8 +32,34 @@
  */
 import { first } from './ir.mjs';
 import { systemName } from './codes.mjs';
+import { whereOf } from './diagnostics.mjs';
+import { closingEncounter, needingEncounter, passingThrough, targetingEncounter } from '../core/state-types.mjs';
 
-const BOUNDARY = new Set(['Terminal', 'Death', 'CallSubmodule']);
+// The groups of state types are in extension/src/core/state-types.mjs. An open encounter ends
+// before a Terminal, a Death and a CallSubmodule.
+const BOUNDARY = new Set(closingEncounter());
+
+/**
+ * The states of a module that share an `encounterId`, and what their `synthea:encounterContext` says
+ * about the encounter.
+ *
+ * @typedef {object} EncounterGroup
+ * @property {string} id the encounterId
+ * @property {boolean} wellness a wellness visit
+ * @property {string} [encounterClass] the class of any other encounter
+ * @property {string} [reason] the attribute or state that is the reason
+ * @property {string} [telemedicine] whether it can be a telemedicine encounter
+ * @property {string} [dischargeCode] the NUBC code of the discharge disposition
+ * @property {string} [dischargeDisplay] its text
+ * @property {string} [codeSystem] the system of the code: a URI in the diagram, Synthea's name after the check
+ * @property {string} [code] the code of the encounter
+ * @property {string} [codeDisplay] its text
+ * @property {Set<import('./ir.mjs').IrNode>} members the states tagged with the id
+ * @property {boolean} inconsistent its members disagree (reported once)
+ * @property {Set<import('./ir.mjs').IrNode>} [span] the members and what lies between them (see above)
+ * @property {Set<import('./ir.mjs').IrNode>} [tail] what follows them with the encounter still open (see above)
+ * @property {Set<import('./ir.mjs').IrNode>} [region] both
+ */
 
 const DAYS_PER_UNIT = { seconds: 1 / 86400, minutes: 1 / 1440, hours: 1 / 24, days: 1, weeks: 7, months: 30, years: 365 };
 /** Days of delay that follow the last tagged state of an encounter, before the encounter ends. */
@@ -54,20 +80,18 @@ function delayAtLeast(node, days) {
 const endsEncounter = (node) => BOUNDARY.has(node.stateType) || delayAtLeast(node, TAIL_DELAY_DAYS);
 
 // States Synthea only processes during an encounter (States wiki).
-const REQUIRES_ENCOUNTER = new Set([
-  'MedicationOrder', 'CarePlanStart', 'Procedure', 'ImagingStudy', 'Device', 'Vaccine',
-  'SupplyList', 'Observation', 'MultiObservation', 'DiagnosticReport'
-]);
+const REQUIRES_ENCOUNTER = new Set(needingEncounter());
+const TARGETS_ENCOUNTER = targetingEncounter();
 
 // States that use the encounter that is open when they run: the ones above, and a diagnosis (ConditionOnset,
 // AllergyOnset) that names no target_encounter, which Synthea records in the current encounter.
 const usesEncounter = (node) =>
   REQUIRES_ENCOUNTER.has(node.stateType) ||
-  (['ConditionOnset', 'AllergyOnset'].includes(node.stateType) && !first(node.ext, 'synthea:EncounterReference')?.targetEncounter);
+  (TARGETS_ENCOUNTER.includes(node.stateType) && !first(node.ext, 'synthea:EncounterReference')?.targetEncounter);
 
 // States that take no time and record nothing: an encounter may be opened before
 // them without changing what happens (gateways, plain Simple/SetAttribute/Counter).
-const NEUTRAL = new Set(['Simple', 'SetAttribute', 'Counter']);
+const NEUTRAL = new Set(passingThrough());
 const isNeutral = (n) => n.kind !== 'synthetic' && NEUTRAL.has(n.stateType);
 
 // Immediate dominators (Cooper-Harvey-Kennedy): idom.get(n) is the node every path
@@ -148,12 +172,12 @@ function checkEncounterCode(group, firstMember, diag, where) {
  * groups of its states, and rewires the flow through them (ADR-0003). Changes `module` in place and
  * sets `module.encounters` (encounterId -> names of its Encounter states).
  *
- * @param {object} module the IR module (see ir.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages (an encounter without an id, a group that disagrees on its class, ...)
  */
 export function synthesizeEncounters(module, diag) {
   const nodeOf = (id) => module.nodes.get(id);
-  const where = (n) => ({ module: module.fileBase, element: n.id, label: n.label });
+  const where = (n) => whereOf(module, n);
   module.encounters = new Map(); // encounterId -> names of its Encounter states
 
   // ---- 1. groups -------------------------------------------------------------
@@ -331,7 +355,8 @@ export function synthesizeEncounters(module, diag) {
     const node = {
       id: `synthetic_${++counter}`, kind: 'synthetic', bpmnType: null, label: '', ext: {},
       hasTimer: false, defaultFlow: null, incoming: [], outgoing: [],
-      stateType, stateName: unique(baseName), group: undefined, synthetic: { group }
+      stateType, stateName: unique(baseName), group: undefined, synthetic: { group },
+      elementId: [...group.members][0].id
     };
     module.nodes.set(node.id, node);
     return node;

@@ -43,7 +43,7 @@ GitHub Pages serves.
 | Modeler demo | `demo/` | A bpmn-js modeler with the extension, the live lint and the converter panel. Built into `/modeler/` of the site. Not a pass/fail gate. |
 | Documentation site | `docs-site/` | Starlight site; `scripts/sync-docs.mjs` turns the guides in `docs/` into its pages. |
 | Examples | `examples/` | `valid/` and `invalid/` fixtures for the lint, the real lung cancer pathway in `lung-cancer/` (checked against golden files), the first drafts in `drafts/`, and `consumer/`, a minimal project that installs the packed package. |
-| Tests | `extension/test/` | `npm test`: converter, lint rules, panel, diagnostics, label breaks, annotation switch, golden files of the lung cancer modules. `tools/test/` (also `npm test`): setup of the repository and its tools. |
+| Tests | `extension/test/` | `npm test`: converter, lint rules, panel, diagnostics, label breaks, annotation switch, golden files of the lung cancer modules. `extension/test/modeler/`: the panel, the palette and replace menu filters, the boundary rule and the start event default in a real bpmn-js modeler (jsdom as the DOM, no browser). `tools/test/` (also `npm test`): setup of the repository and its tools. |
 | Tools | `tools/` | Deterministic checks and generators run by `npm run validate`, the site build, the test data script, the Synthea smoke run and the comparison with the template this repository was created from. |
 
 ## Level 2: The Extension Package
@@ -56,10 +56,19 @@ extension/
 │   └── synthea.xsd                      generated from both by npm run xsd:gen
 ├── src/
 │   ├── index.js                         the bpmn-js module (additionalModules)
-│   ├── SyntheaPropertiesProvider.js     group "Synthea" in the properties panel
+│   ├── properties-panel/                group "Synthea" in the properties panel: the provider, its sections
+│   │                                    (groups/, one file each, their order in groups/index.js), the editor
+│   │                                    of a condition with its sub-conditions (conditions/), and what they
+│   │                                    share: the synthea: elements, the state type, the checks of the
+│   │                                    fields, the kinds of fields (entries/)
 │   ├── descriptions.js                  short explanations under the fields
 │   ├── fieldValidation.js               checks of the values while typing
 │   ├── core/ranges.mjs                  limits of numbers, units of time and what text is a number, for panel, lint and converter
+│   ├── core/enums.mjs                   the enumerations and type names, read from the descriptor
+│   ├── core/state-types.mjs             one entry per state type: elements, synthea: types, code systems, required fields, encounter
+│   ├── core/condition-types.mjs         one entry per condition type: fields, required fields, operators, fixed values, combinators
+│   ├── core/choices.mjs                 one entry per kind of probability, value and distribution: label, fields, parameters
+│   ├── core/element-types.mjs           the types of the descriptor as JSDoc types, no code
 │   ├── SyntheaReplaceMenuFilter.js      offers only element kinds the converter accepts
 │   ├── SyntheaPaletteFilter.js          the same for the palette and the context pad
 │   ├── SyntheaNoBoundaryRules.js        no events attached to tasks (no boundary events)
@@ -105,12 +114,35 @@ The descriptor and `synthea.values.json` are the only source: the XSD and the ty
 (`docs/extension-api-types.md`) are generated from them and checked for drift in `validate`. Which
 type belongs on which BPMN element is in the [extension matrix](../extension-matrix.md).
 
+The code reads the same source. `extension/src/core/` has no bpmn-js and no DOM import, so the
+properties panel, the converter and the lint plugin (through its bundle) all use it:
+`enums.mjs` gives the values of the enumerations of the descriptor, and `state-types.mjs` holds one
+entry per state type, from which the groups are derived (the state types that need an encounter,
+that assign or reference an attribute, that carry a code, the fields Synthea requires).
+`condition-types.mjs` and `choices.mjs` do the same for the condition types and for the choices that
+decide which fields apply. Each of these is a table of `byValue()` with one entry per value, which
+is compared with the descriptor when the module loads; the converter keeps its emitters per state
+type and per condition type in tables of the same kind. No reader keeps a list of its own:
+`extension/test/single-source.test.mjs` parses the sources and fails when two or more values of one
+enumeration are named together outside such a table. Single values in a condition remain
+([One Place per Value](../updating-synthea.md#one-place-per-value)).
+
+`element-types.mjs` holds no code: it describes the types of the descriptor as JSDoc types, so that
+`npm run types:check` reports a property the extension does not have. A test compares it with the
+descriptor. The converter's own structures are described next to the code that builds them (the IR in
+`converter/ir.mjs`, the GMF state in `emit.mjs`, a condition in `conditions.mjs`, a message in
+`diagnostics.mjs`).
+
 ### Editor Building Block
 
 `index.js` wires the editor modules into bpmn-js. `SyntheaPropertiesProvider` registers at low
 priority and adds one group "Synthea" with a collapsible section per `synthea:` type that fits the
-element and the chosen state type; it offers only what the converter accepts. When nothing is
-selected, the group shows the section "Display" with the switch of `SyntheaAnnotationVisibility`.
+element and the chosen state type; it offers only what the converter accepts. Each section is an
+object of its own with an id, a label, the elements it applies to and its fields; one list
+(`properties-panel/groups/index.js`) holds them in the order shown. The service
+`syntheaSectionState` (`properties-panel/section-state.js`) remembers which sections are open, for
+each modeler on a page and until the next import. When nothing is selected, the group shows the
+section "Display" with the switch of `SyntheaAnnotationVisibility`.
 The filters and rules keep the palette and the menus to the element kinds the converter accepts.
 `SyntheaDiagnostics` collects the lint issues (`linting.completed`) and the messages of a conversion
 and puts them into the panel through `propertiesPanel.setDiagnostics`: a list "Problems" and, where
@@ -144,15 +176,17 @@ graph TB
 
 `diagnostics.mjs` collects errors, warnings and notes along the way; `explanations.mjs` holds the
 explanation shown for each message code; `module.schema.json` is the JSON Schema of a module,
-generated from `required-fields.mjs`. Each stage is described in
+generated from the required fields of the state types (`core/state-types.mjs`, checked in
+`required-fields.mjs`). Each stage is described in
 [What the Converter Does](../converter-overview.md); the design and the decisions are in the
 [converter concept](../bpmn2gmf-concept.md).
 
 ### Lint Plugin
 
-`extension/lint/bpmnlint-plugin-synthea/` holds 34 rules in `rules/`, shared helpers in `lib/utils.js`
-and `lib/values.js` (the fixed value lists of `synthea.values.json` and the limits of `core/ranges.mjs`, for the value
-checks SYN-38 to SYN-41 and SYN-44), and `lib/converter-check.js`, the bridge to
+`extension/lint/bpmnlint-plugin-synthea/` holds 34 rules in `rules/`, shared helpers in `lib/utils.js`,
+`lib/values.js` (the fixed value lists of `synthea.values.json` and the limits of `core/ranges.mjs`, for the value
+checks SYN-38 to SYN-41 and SYN-44) and `lib/state-types.js` (the groups of state types, the condition types and the choices of `extension/src/core/`,
+for the rules that are about a group of them), and `lib/converter-check.js`, the bridge to
 the converter that the rules `converter-errors` and `converter-warnings` use. `.bpmnlintrc` in the
 repository root enables all rules; `tools/pack-lint-config.mjs` bundles the same configuration for
 the browser (`lint/lint-config.js`, exported as `/lint`), so the demo lints live with the same rules as `npm run lint:valid`. The
@@ -161,7 +195,8 @@ the browser (`lint/lint-config.js`, exported as `/lint`), so the demo lints live
 ### Demo and Site
 
 `demo/src/main.js` creates the modeler with the extension source, the moddle descriptor and the
-bundled lint configuration; `converter-panel.js` and `gmf-graph.js` run the converter in the
+bundled lint configuration, and holds the open files; `open-files.js` decides what opening a file does
+to them, and `session.js` keeps them in the browser, one session per tab; `converter-panel.js` and `gmf-graph.js` run the converter in the
 browser and show its result as a graph, as JSON and as messages, and `converter-status.js` counts
 its problems in the toolbar. The markers on the canvas are part of the library (`/converter-feedback`).
 `tools/build-site.mjs` builds the documentation site, the demo (under `/modeler/`) and the converter

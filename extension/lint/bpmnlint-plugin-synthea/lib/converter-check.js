@@ -11,6 +11,7 @@ const OWNED_BY_OTHER_RULE = new Set([
   'STATE_NAME_DUPLICATE', // unique-element-names (SYN-34)
   'TRANSITION_NO_FALLBACK', // exclusive-gateway-requires-default-flow (SYN-35)
   'TIME_UNIT_UNKNOWN', // time-unit-valid (SYN-38)
+  'CONDITION_OPERATOR_UNKNOWN', // condition-values-valid (SYN-39)
   'VALUE_IMPLAUSIBLE', // number-ranges-plausible (SYN-40)
   'VALUE_OUT_OF_RANGE', // number-ranges-valid (SYN-44)
   // Needs to know whether another module calls this one, which one file cannot tell: a sub-module
@@ -38,8 +39,8 @@ function problemsOf(definitions) {
   return load()(definitions).filter((i) => i.level !== 'note' && !OWNED_BY_OTHER_RULE.has(i.code));
 }
 
-// The checks after the conversion name a state, not a BPMN element: the element is the state name
-// (the label). Finds the element id again, so the problem lands on the element in the modeler.
+// A message about a state says which BPMN element the state was made from (elementId). For one that
+// does not, the element with the name of the state is taken, if there is exactly one.
 function idsByName(definitions) {
   const byName = new Map();
   const visit = (container) => {
@@ -71,7 +72,7 @@ function reportAll(level) {
       const known = (id) => id && exists(node, id);
 
       for (const item of problemsOf(node).filter((i) => i.level === level)) {
-        const id = (known(item.element) && item.element) || names.get(item.element) || (fallback && fallback.id) || node.id;
+        const id = [item.elementId, item.element].find(known) || names.get(item.element) || (fallback && fallback.id) || node.id;
         const label = item.label ? ` "${item.label}"` : '';
         reporter.report(id, `[${item.code}]${label} ${item.message}`);
       }

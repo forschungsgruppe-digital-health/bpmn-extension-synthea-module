@@ -10,6 +10,70 @@ import { bypassDocumentationNodes } from './documentation.mjs';
 import { resolveLinks } from './links.mjs';
 import { linearizeGateways } from './gateways.mjs';
 
+/** @typedef {import('./parse.mjs').BpmnElement} BpmnElement */
+/** @typedef {import('../core/element-types.mjs').ExtensionElements} ExtensionElements */
+
+/**
+ * A sequence flow in the IR. The stages after `buildModule` change and add flows.
+ *
+ * @typedef {object} IrEdge
+ * @property {string} id the id of the BPMN flow, or one made by the stage that adds the flow
+ * @property {string} [elementId] the id of the BPMN element a message about it belongs to, if that is not `id`
+ * @property {string} label its label, '' without one
+ * @property {string} from the id of the node it leaves
+ * @property {string} to the id of the node it enters
+ * @property {boolean} isDefault it is the default flow of its source
+ * @property {import('../core/element-types.mjs').Condition|null} condition the condition it is taken on
+ * @property {import('../core/element-types.mjs').ProbabilityConfig|null} probability the probability it is taken with
+ * @property {IrNode} [source] the node of `from`, while gateways.mjs works on the module
+ * @property {IrNode} [target] the node of `to`, likewise
+ */
+
+/**
+ * A flow node (an event, activity or gateway) in the IR, and from encounters.mjs on also a state
+ * that is not in the diagram.
+ *
+ * @typedef {object} IrNode
+ * @property {string} id the id of the BPMN element, or one made by the stage that adds the node
+ * @property {string} [elementId] the id of the BPMN element it was made from, if that is not `id`
+ * @property {string} kind what it is drawn as (`start`, `task`, `gateway`, ...), `synthetic` for a state of encounters.mjs
+ * @property {string|null} bpmnType the type of the BPMN element, null when there is none
+ * @property {string} label its label, '' without one
+ * @property {ExtensionElements} ext the extension elements on it
+ * @property {boolean} hasTimer an event with a timer definition
+ * @property {{name: string, byLabel: boolean, role: string}|null} [link] of a link event: the name it is paired by, and `throw` or `catch`
+ * @property {boolean} [hasMessage] an event with a message definition
+ * @property {string|null} defaultFlow the id of its default flow
+ * @property {IrEdge[]} incoming the flows that enter it
+ * @property {IrEdge[]} outgoing the flows that leave it, in the order of the diagram
+ * @property {string} [generatedSubmodule] of a sub-process with content: the module made from it
+ * @property {string} [stateType] the GMF state type (resolve.mjs)
+ * @property {string} [stateName] the name of the GMF state (resolve.mjs)
+ * @property {string} [group] the encounterId of the encounter it is tagged with (encounters.mjs)
+ * @property {boolean} [wellnessClassReported] its conflict of wellness and class is reported (encounters.mjs)
+ * @property {{group: EncounterGroup}} [synthetic] of an Encounter or EncounterEnd: the encounter it is for (encounters.mjs)
+ */
+
+/** @typedef {import('./encounters.mjs').EncounterGroup} EncounterGroup */
+
+/**
+ * The IR of one module: what `buildModule` reads from the diagram, and what the later stages add.
+ *
+ * @typedef {object} IrModule
+ * @property {string} fileBase the module name
+ * @property {string} name the `name` in the JSON
+ * @property {string} processId the id of the process or sub-process it is made from
+ * @property {Map<string, IrNode>} nodes the nodes by id, in the order of the diagram
+ * @property {IrEdge[]} edges the flows between them
+ * @property {{element: BpmnElement, node: IrNode}[]} children the sub-processes with content, which become modules of their own
+ * @property {string} [parent] of a module made from a sub-process: the module that sub-process is in
+ * @property {Map<string, string[]>} [encounters] encounterId -> names of its Encounter states (encounters.mjs)
+ * @property {Record<string, import('./emit.mjs').GmfState>} [states] the finished GMF states by name (convert.mjs)
+ * @property {string} [file] the path of the BPMN file it comes from (convert.mjs)
+ * @property {string} [source] the module name of that file (convert.mjs)
+ * @property {string} [path] where the module goes in Synthea's modules directory (layout.mjs)
+ */
+
 const IGNORED_FLOW_ELEMENTS = new Set([
   'bpmn:DataObject',
   'bpmn:DataObjectReference',
@@ -43,11 +107,11 @@ const REJECTED = {
 /**
  * Groups the `synthea:` (and other) extension elements of a BPMN element by their type.
  *
- * @param {object} element a moddle element, e.g. a task
- * @returns {Record<string, object[]>} the extension elements, by `$type` (e.g. `synthea:StateTypeConfig`)
+ * @param {BpmnElement} element a moddle element, e.g. a task
+ * @returns {ExtensionElements} the extension elements, by `$type` (e.g. `synthea:StateTypeConfig`)
  */
 export function extensionsOf(element) {
-  /** @type {Record<string, object[]>} */
+  /** @type {Record<string, { $type: string }[]>} */
   const out = {};
   for (const value of element.extensionElements?.values ?? []) {
     (out[value.$type] ??= []).push(value);
@@ -58,9 +122,10 @@ export function extensionsOf(element) {
 /**
  * The first extension element of a type.
  *
- * @param {Record<string, object[]>} ext the extension elements of a node, by type (see `extensionsOf`)
- * @param {string} type e.g. `synthea:GuardConfig`
- * @returns {object|undefined} the element, undefined when there is none
+ * @template {keyof ExtensionElements} T
+ * @param {ExtensionElements} ext the extension elements of a node, by type (see `extensionsOf`)
+ * @param {T} type e.g. `synthea:GuardConfig`
+ * @returns {ExtensionElements[T][number]|undefined} the element, undefined when there is none
  */
 export const first = (ext, type) => ext[type]?.[0];
 
@@ -96,12 +161,13 @@ function linkOf(el) {
  * resolved here (documentation.mjs, links.mjs, gateways.mjs). Elements the converter cannot handle are
  * reported.
  *
- * @param {object} process a `bpmn:Process`, or a `bpmn:SubProcess` that becomes a module of its own
+ * @param {BpmnElement} process a `bpmn:Process`, or a `bpmn:SubProcess` that becomes a module of its own
  * @param {string} fileBase the module name; also the `name` in the JSON when the process has none
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
- * @returns {object} the IR module: `fileBase`, `name`, `processId`, `nodes` (a Map), `edges` and `children`
+ * @returns {IrModule} the IR module: `fileBase`, `name`, `processId`, `nodes`, `edges` and `children`
  */
 export function buildModule(process, fileBase, diag) {
+  /** @type {IrModule} */
   const module = {
     fileBase,
     // Not the process id as the fallback: modelers call it `Process_1` in every new diagram, and Synthea
@@ -236,10 +302,10 @@ function expand(module, diag, used) {
  * Builds the IR of every process in a file, and of every sub-process with content, which becomes a
  * module of its own that the sub-process calls.
  *
- * @param {object} definitions the parsed `bpmn:Definitions`
+ * @param {BpmnElement} definitions the parsed `bpmn:Definitions`
  * @param {string} fileBase the module name of the file
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
- * @returns {object[]} the IR modules; a file with several pools gives several
+ * @returns {IrModule[]} the IR modules; a file with several pools gives several
  */
 export function buildModules(definitions, fileBase, diag) {
   const processes = (definitions.rootElements ?? []).filter((e) => e.$type === 'bpmn:Process');

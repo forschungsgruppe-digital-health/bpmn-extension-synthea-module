@@ -27,8 +27,8 @@ function conditionText(c) {
   if (t === 'And' || t === 'Or') return `(${(c.conditions ?? []).map(conditionText).join(t === 'And' ? ' and ' : ' or ')})`;
   if (t === 'Not') return `not ${conditionText(c.condition)}`;
   const subject = c.attribute ?? c.name ?? c.codes?.[0]?.display ?? t;
-  const value = c.value ?? c.quantity ?? '';
-  return `${subject} ${c.operator ?? ''} ${value}`.trim();
+  const value = c.value ?? c.quantity ?? c.gender ?? c.race ?? c.category;
+  return [subject, c.operator, value].filter((part) => part !== undefined).join(' ');
 }
 
 const percent = (d) => {

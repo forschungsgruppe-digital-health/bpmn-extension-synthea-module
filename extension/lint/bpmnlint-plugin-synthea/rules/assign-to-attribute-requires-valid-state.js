@@ -1,6 +1,9 @@
 const { is } = require('../lib/utils');
+const { assigning } = require('../lib/state-types');
 
-const VALID_STATE_TYPES = ['ConditionOnset', 'AllergyOnset', 'MedicationOrder', 'CarePlanStart', 'Device'];
+// ConditionOnset, AllergyOnset, MedicationOrder, CarePlanStart and Device
+// (extension/src/core/state-types.mjs: the state types that read AssignToAttributeConfig)
+const VALID_STATE_TYPES = assigning();
 
 /**
  * SYN-22 — AssignToAttributeConfig.attribute is only meaningful on

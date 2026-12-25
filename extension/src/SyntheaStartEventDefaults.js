@@ -14,9 +14,9 @@ const STATE_TYPE = 'synthea:StateTypeConfig';
 /**
  * Gives a start event the state type `Initial`, unless it already names one.
  *
- * @param {object} shape a diagram-js shape
- * @param {object} bpmnFactory the bpmn-js factory that creates moddle elements
- * @param {object} modeling the bpmn-js modeling service
+ * @param {import('bpmn-js/lib/model/Types').Shape} shape a diagram-js shape
+ * @param {import('bpmn-js/lib/features/modeling/BpmnFactory').default} bpmnFactory the bpmn-js factory that creates moddle elements
+ * @param {import('bpmn-js/lib/features/modeling/Modeling').default} modeling the bpmn-js modeling service
  * @returns {boolean} true when the state type was set
  */
 export function ensureInitial(shape, bpmnFactory, modeling) {
@@ -48,8 +48,8 @@ export function ensureInitial(shape, bpmnFactory, modeling) {
  * Registers the default on the command stack: after a start event is created or replaced.
  *
  * @param {import('diagram-js/lib/core/EventBus').default} eventBus the bpmn-js event bus (injected)
- * @param {object} bpmnFactory the bpmn-js factory (injected)
- * @param {object} modeling the bpmn-js modeling service (injected)
+ * @param {import('bpmn-js/lib/features/modeling/BpmnFactory').default} bpmnFactory the bpmn-js factory (injected)
+ * @param {import('bpmn-js/lib/features/modeling/Modeling').default} modeling the bpmn-js modeling service (injected)
  */
 export default function SyntheaStartEventDefaults(eventBus, bpmnFactory, modeling) {
   CommandInterceptor.call(this, eventBus);

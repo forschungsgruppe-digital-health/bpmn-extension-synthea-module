@@ -26,11 +26,11 @@ const OVERLAY_TYPE = 'synthea-converter-issue';
 /**
  * The bpmn-js service `syntheaConverterFeedback`.
  *
- * @param {object} eventBus the event bus of the modeler (injected)
- * @param {object} canvas the canvas (injected)
- * @param {object} overlays the overlays (injected)
- * @param {object} elementRegistry the element registry (injected)
- * @param {object} injector the injector (injected); used to find `syntheaDiagnostics`, which is optional
+ * @param {import('diagram-js/lib/core/EventBus').default} eventBus the event bus of the modeler (injected)
+ * @param {import('diagram-js/lib/core/Canvas').default} canvas the canvas (injected)
+ * @param {import('diagram-js/lib/features/overlays/Overlays').default} overlays the overlays (injected)
+ * @param {import('diagram-js/lib/core/ElementRegistry').default} elementRegistry the element registry (injected)
+ * @param {import('didi').Injector} injector the injector (injected); used to find `syntheaDiagnostics`, which is optional
  */
 export default function SyntheaConverterFeedback(eventBus, canvas, overlays, elementRegistry, injector) {
   // the same messages in the properties panel, under the field to change (SyntheaDiagnostics.js)
@@ -56,8 +56,8 @@ export default function SyntheaConverterFeedback(eventBus, canvas, overlays, ele
    * Shows the messages of a conversion on the canvas, in place of the last ones, until the next
    * change of the diagram.
    *
-   * @param {{items: object[]}|object[]} diagnostics the `diagnostics` of `convert`, or its `items`:
-   *   each `{ level, code, message, module?, element? }`
+   * @param {{items: import('./converter/diagnostics.mjs').Message[]}|import('./converter/diagnostics.mjs').Message[]} diagnostics the `diagnostics` of `convert`, or its `items`:
+   *   each `{ level, code, message, module?, element?, elementId? }`
    * @param {{module?: string, modules?: {fileBase: string, source: string}[]}} [options] `module`: the
    *   module name of the open diagram (`fileBaseFor` of its file). Then only its messages are shown;
    *   without it, all of them (a conversion of the open diagram alone). `modules`: the `modules` of the
@@ -73,13 +73,14 @@ export default function SyntheaConverterFeedback(eventBus, canvas, overlays, ele
     const own = module === undefined ? items : items.filter((i) => fromOpenDiagram.has(i.module));
     panelDiagnostics?.setConverterMessages(own);
 
-    // the converter names an element by its id or by the name of its state
+    // the id of the element, or for a message without one the name of its state
     const elementOf = (ref) => (panelDiagnostics ? panelDiagnostics.resolve(ref) : elementRegistry.get(ref) && ref);
     const problems = own.filter((i) => i.level === 'error' || i.level === 'warning');
     const byElement = new Map();
     for (const i of problems) {
-      const id = i.element && elementOf(i.element);
-      if (!id) continue; // flows and states made by the converter have no shape
+      const ref = i.elementId ?? i.element;
+      const id = ref && elementOf(ref);
+      if (!id) continue; // about the whole module, or an element of another diagram
       byElement.set(id, [...(byElement.get(id) ?? []), i]);
     }
     for (const [id, list] of byElement) {

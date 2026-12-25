@@ -4,6 +4,7 @@
  * the surrounding states are connected as if it were not there.
  */
 import { first } from './ir.mjs';
+import { whereOf } from './diagnostics.mjs';
 
 const BYPASSABLE = new Set(['task', 'gateway', 'event']);
 
@@ -12,11 +13,11 @@ const BYPASSABLE = new Set(['task', 'gateway', 'event']);
  * to their outgoing flow. Changes `module` in place. A marked element that also has other
  * `synthea:` settings, or has more than one way out, is reported instead of removed.
  *
- * @param {object} module the IR module (see ir.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
 export function bypassDocumentationNodes(module, diag) {
-  const where = (n) => ({ module: module.fileBase, element: n.id, label: n.label });
+  const where = (n) => whereOf(module, n);
 
   for (const node of [...module.nodes.values()]) {
     if (!first(node.ext, 'synthea:DocumentationOnly')) continue;
@@ -43,8 +44,8 @@ export function bypassDocumentationNodes(module, diag) {
 
     const joined = [];
     for (const incoming of node.incoming) {
-      const both = (incoming.condition || incoming.probability) && (out.condition || out.probability);
-      if (both) {
+      const onOut = !!(out.condition || out.probability);
+      if (onOut && (incoming.condition || incoming.probability)) {
         diag.error('DOCUMENTATION_ONLY_EDGE_CONFLICT', `Flows "${incoming.id}" and "${out.id}" around this element both carry a condition or probability; keep it on one of them.`, where(node));
         joined.length = 0;
         break;
@@ -52,6 +53,7 @@ export function bypassDocumentationNodes(module, diag) {
       joined.push({
         ...incoming,
         id: `${incoming.id}+${out.id}`,
+        elementId: onOut ? out.elementId ?? out.id : incoming.elementId ?? incoming.id,
         to: out.to,
         condition: incoming.condition ?? out.condition,
         probability: incoming.probability ?? out.probability,

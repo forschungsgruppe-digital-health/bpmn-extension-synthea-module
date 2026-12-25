@@ -29,7 +29,7 @@ The contract between the two is the first stage: a diagram that passes it conver
 | 4 | XSD, extension | `xsd:gen:check`: `tools/moddle-to-xsd.mjs --check --strict` (generates `extension/model/synthea.xsd`); `xsd:ext`: `tools/validate-xsd-ext.mjs` | a schema generated from the moddle descriptor and the value lists in `extension/model/synthea.values.json` (the single sources); `--check` fails if the stored schema has drifted or does not compile, `--strict` if the generator cannot express a part of the descriptor. The structure (a nested condition under the tag the modeler writes, `synthea:condition`, or under the name of the field), every element under the tag of its type (`synthea:delayConfig`), the enumerations of the model (state type, condition type, encounter class, ...) and the fixed value lists (time units, operators, gender, race), booleans and numbers that are read as written. In `examples/invalid/` a value outside those lists is accepted, because the lint has to find it; the output names it. The lint covers meaning and everything that depends on another field |
 | 5 | Type reference | `api:gen:check`: `tools/gen-extension-api.mjs --check` | `docs/extension-api-types.md` is generated from the moddle descriptor; fails if the page has drifted from it |
 | 6 | Conventions and versions | `conventions`: `tools/check-package-conventions.mjs`; `versions`: `tools/check-versions.mjs` | the package name (in the scope of the repository's owner, or `bpmn-js-*`), the bpmn.io libraries only as peer dependencies, every import declared and every entry point in the tarball; every file that carries the release version agrees with the Release Please manifest, and Release Please bumps all of them |
-| 7 | JSDoc and static checks | `jsdoc:check`: `tools/check-jsdoc.mjs`; `lint:js`: `eslint`; `types:check`: `tsc` | every file in `extension/src/` and `extension/src/converter/` (no tests) starts with a JSDoc block that says what it is for, and every exported symbol has one with a description (a function also an `@param` per parameter). `lint:js`: ESLint (`eslint.config.mjs`, the rules of bpmn.io) over all JavaScript of the repository except generated files: an unused import or variable, an undefined name, an import that does not resolve, and the formatting. `types:check`: the TypeScript compiler reads `extension/src/` as JavaScript (`tsconfig.json`, `checkJs`) and fails where a JSDoc type does not fit the code |
+| 7 | JSDoc and static checks | `jsdoc:check`: `tools/check-jsdoc.mjs`; `lint:js`: `eslint`; `types:check`: `tsc` | every file in `extension/src/`, `extension/src/core/`, `extension/src/properties-panel/` and `extension/src/converter/` (no tests) starts with a JSDoc block that says what it is for, and every exported symbol has one with a description (a function also an `@param` per parameter). `lint:js`: ESLint (`eslint.config.mjs`, the rules of bpmn.io) over all JavaScript of the repository except generated files: an unused import or variable, an undefined name, an import that does not resolve, and the formatting. `types:check`: the TypeScript compiler reads `extension/src/` as JavaScript (`tsconfig.json`, `checkJs`) and fails where a JSDoc type does not fit the code |
 
 Steps 1 to 4 also run on a diagram of your own, from the repository root; a path that does not exist, or a directory without a diagram, is an error:
 
@@ -47,7 +47,7 @@ npm run xsd:ext -- my-diagrams/visit.bpmn
 | # | Check | Command and files | What it covers |
 |---|---|---|---|
 | 8 | Module schema | `schema:gen:check`: `tools/gen-module-schema.mjs --check` (writes `extension/src/converter/module.schema.json` from `required-fields.mjs`) | the structure of every state; `--check` fails if the stored schema has drifted (see [Structure](#structure-of-a-module-the-json-schema)) |
-| 9 | Tests | `test` (`npm test`): `extension/test/*.test.mjs` (with `helpers.mjs` and `lint-helper.mjs`), `tools/test/*.test.mjs` | the converter in `extension/src/converter/`, the lint rules, the panel, and the golden files of `examples/lung-cancer/` (see [Tests](#tests)); the setup of the repository and its tools |
+| 9 | Tests | `test` (`npm test`): `extension/test/*.test.mjs` (with `helpers.mjs` and `lint-helper.mjs`), `extension/test/modeler/*.test.mjs`, `tools/test/*.test.mjs` | the converter in `extension/src/converter/`, the lint rules, the panel and the modeling modules in a real modeler, and the golden files of `examples/lung-cancer/` (see [Tests](#tests)); the setup of the repository and its tools |
 | 10 | Converter check | `convert:check`: `extension/src/converter/cli.mjs examples/lung-cancer --check --strict` | `examples/lung-cancer/` converts strictly, nothing is written |
 
 The converter checks its own output while it converts (`verify.mjs`, `verify-flow.mjs`, and `codes.mjs` for the code system of each state type). Steps 9 and 10 run those checks, and a module with an error is not written.
@@ -61,7 +61,7 @@ The converter checks its own output while it converts (`verify.mjs`, `verify-flo
 
 ## Structure of a Module: The JSON Schema
 
-`extension/src/converter/module.schema.json` is generated, never edited by hand (`npm run schema:gen` rewrites it). It is a second statement of the rules in `required-fields.mjs`, not an independent check; it exists so people who write or edit Synthea JSON without our converter can validate it (editors read a JSON Schema for completion and errors). `.vscode/settings.json` points VS Code at it for the modules in `extension/test/golden/`: opening one underlines a missing field and offers the state types while typing. This happens in the editor only; it changes no file and is no part of `validate`. For your own modules, add their path to `fileMatch`.
+`extension/src/converter/module.schema.json` is generated, never edited by hand (`npm run schema:gen` rewrites it). It is a second statement of the rules in `required-fields.mjs` (the required fields per state type are in `extension/src/core/state-types.mjs`), not an independent check; it exists so people who write or edit Synthea JSON without our converter can validate it (editors read a JSON Schema for completion and errors). `.vscode/settings.json` points VS Code at it for the modules in `extension/test/golden/`: opening one underlines a missing field and offers the state types while typing. This happens in the editor only; it changes no file and is no part of `validate`. For your own modules, add their path to `fileMatch`.
 
 | In the schema | Left to the converter's checks (`verify.mjs`, `verify-flow.mjs`, `codes.mjs`) |
 |---|---|
@@ -91,7 +91,7 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 
 ## Tests
 
-`npm test` runs every `extension/test/*.test.mjs` and `tools/test/*.test.mjs`.
+`npm test` runs every `extension/test/*.test.mjs`, `extension/test/modeler/*.test.mjs` and `tools/test/*.test.mjs`.
 
 | File | Covers |
 |---|---|
@@ -104,6 +104,12 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `verify-flow.test.mjs` | the order checks of `verify-flow.mjs` on plain module JSON: one module that passes and one that is reported per rule |
 | `golden.test.mjs` | the `examples/lung-cancer/` files convert to exactly the modules in `golden/` |
 | `lung-cancer.test.mjs` | two facts about the converted pathway: the treatment cycle never returns, every call of the anemia module follows an `EncounterEnd` |
+| `demo-converter-panel.test.mjs` | the converter result in the modeler of the demo: the labels in the graph and the line with the counts |
+| `demo-open-files.test.mjs` | the modeler of the demo asks before a file that is opened again replaces unsaved changes |
+| `demo-session.test.mjs` | the modeler of the demo stores the open files per browser tab: reload, new and duplicated tab, "Close all", the number of stored sessions, a full storage |
+| `modeler/panel-groups.test.mjs` | in a real modeler: every BPMN element shows the sections that [extension-matrix.md](extension-matrix.md) marks with P, a section limited to state types shows for exactly those, and the sections follow the chosen state type, a decision and the switch "Documentation Only" |
+| `modeler/panel-fields.test.mjs` | in a real modeler: typing writes the `synthea:` element and undo removes it, an emptied field (or a number field with only spaces) removes the attribute and creates nothing where there was none, text in a number field is not stored, a number outside its limits is stored with an error or a warning, a required field is marked |
+| `modeler/modeling.test.mjs` | in a real modeler, compared with bpmn-js alone: the palette and the replace menu (also of a boundary event) without the removed entries, every removed entry is one bpmn-js has, no intermediate event attached to a task or to the border of an expanded sub-process, `stateType="Initial"` on a new start event |
 | `tools/test/action-pins.test.mjs` | every GitHub Action is pinned to the commit of a release |
 | `tools/test/validate-workflow.test.mjs` | `validate.yml` keeps what the ruleset and a release rely on: the job `validate` cannot be skipped and passes only if every other job passed, and a job runs `npm audit` and the publish check |
 | `tools/test/release-workflow.test.mjs` | the release workflow: no job that can publish checks out the repository, installs dependencies or runs its code; the steps that hand a release on are run against a simulated GitHub |
@@ -117,6 +123,27 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `tools/test/config.test.mjs`, `diagrams.test.mjs` | how the checks find the descriptor and the diagrams |
 | `tools/test/template-changes.test.mjs` | the commands that compare this repository with its template and take changes over (skipped where git is missing) |
 | `tools/test/node-versions.test.mjs` | `.nvmrc`, the workflows, the dev container and the `Dockerfile` name the same Node.js version |
+
+### The Modeler Tests
+
+The tests in `extension/test/modeler/` start a real bpmn-js modeler with the properties panel and the
+extension, import a diagram, select elements and type into the fields. They run in Node.js like the
+other tests, without a browser:
+
+- `modeler.mjs` sets up the DOM with [jsdom](https://github.com/jsdom/jsdom) (a development
+  dependency) and returns the modeler with what a test does in the panel (`select`, `sections`,
+  `open`, `type`, `choose`). Import it before anything that imports bpmn-js.
+- `resolve-hooks.mjs` resolves the imports of the bpmn.io libraries, which are written for bundlers
+  (files without extension, directories, the `module` field), as a bundler would.
+- `diagram.mjs` is the diagram of the tests: one element of every BPMN type the panel knows.
+
+jsdom has no layout and no SVG geometry. The tests read the model, the rules and the entries of the
+palette, the menus and the panel; where something is drawn and how it looks stays a matter for
+`npm run demo`.
+
+`npm run test:coverage` runs the tests of `extension/test/` with the coverage report of Node.js for
+`extension/src/`. It lists the panel and the modeling modules, because the modeler tests load them.
+The report is for reading; it is not part of `validate` and has no threshold.
 
 ## What Is Not Automated
 

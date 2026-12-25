@@ -161,6 +161,7 @@ Derived from the *outgoing edges* of every emitted state:
 - `conditionType` → `condition_type` verbatim (the enum values are exactly Synthea's strings, incl. `Vital Sign`, `Socioeconomic Status`, `At Least`).
 - Per-type fields mapped one-to-one (`quantity`+`unit` for Age, `within` for PriorState, etc.).
 - `conditions[]` recurses; `At Least`/`At Most` carry `minimum`/`maximum`.
+- A field Synthea needs that is missing is an error (`CONDITION_INVALID`), in sub-conditions as well.
 - **`negate="true"` → wrap in `{ "condition_type": "Not", "condition": … }`** (mandatory, see implicit-rules Section A — otherwise the negation is silently lost).
 - **Value typing:** `value` is a string in our schema. Rule: numeric string → number, `true`/`false` → boolean, anything else → string. `is nil`/`is not nil` emit no `value`. This is a convention to be confirmed against `lung_cancer.json` (see Decision 6).
 
@@ -206,7 +207,7 @@ Cheap structural checks that run on every conversion:
 5. each state carries all required fields from a table derived from the wiki (§5) — missing ones are reported as *"unmodeled field"* notes (warning by default, error with `--strict`);
 6. `CallSubmodule` targets exist in the run.
 
-These are our own checks (a small required-fields table in `required-fields.mjs`), not a replacement for loading the module in Synthea.
+These are our own checks (the required fields of each state type in `extension/src/core/state-types.mjs`, checked by `required-fields.mjs`), not a replacement for loading the module in Synthea.
 
 ---
 
@@ -231,7 +232,7 @@ Minimal set that makes all five current pathways convertible. Everything optiona
 | `SymptomConfig` (new) | `symptom` | `Symptom` (10 states) | the symptom name is a required field and must not be parsed from the label |
 | `ImagingStudySeries` (new, `isMany`) | `bodySite*` / `modality*` code triples, `instances` count or title | `ImagingStudy` (1 state) | `series` is required; lowest priority because it is a single state |
 
-Each addition touches five places: `synthea.json`, `SyntheaPropertiesProvider.js` (dynamic panel group), a lint rule (required field present, consistent within group), `docs/modeling-guide.md`, and a fixture in `examples/valid|invalid`. Order: Encounter codes → `SymptomConfig` → `ValueConfig` + `ObservationConfig` → `ImagingStudySeries`.
+Each addition touches five places: `synthea.json`, `properties-panel/groups/` (dynamic panel group), a lint rule (required field present, consistent within group), `docs/modeling-guide.md`, and a fixture in `examples/valid|invalid`. Order: Encounter codes → `SymptomConfig` → `ValueConfig` + `ObservationConfig` → `ImagingStudySeries`.
 
 ---
 

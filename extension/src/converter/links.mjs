@@ -3,16 +3,17 @@
  * jump drawn in two pieces (a way to avoid long or crossing flows). GMF has no such event, so the pair
  * is removed and the flows into the throw event go straight to what follows the catch event.
  */
+import { whereOf } from './diagnostics.mjs';
 
 /**
  * Removes the pairs of link events from the IR and joins the flows around them. Changes `module` in
  * place. A throw event without a catch event of the same name (or the reverse) is an error.
  *
- * @param {object} module the IR module (see ir.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
 export function resolveLinks(module, diag) {
-  const where = (n) => ({ module: module.fileBase, element: n.id, label: n.label });
+  const where = (n) => whereOf(module, n);
   const links = [...module.nodes.values()].filter((n) => n.link);
   if (!links.length) return;
 
@@ -74,6 +75,7 @@ export function resolveLinks(module, diag) {
     const target = module.nodes.get(after.to);
     for (const e of thrower.incoming) {
       e.to = target.id;
+      if (hasConfig) e.elementId = after.elementId ?? after.id;
       e.condition ??= after.condition;
       e.probability ??= after.probability;
       e.label ||= after.label;

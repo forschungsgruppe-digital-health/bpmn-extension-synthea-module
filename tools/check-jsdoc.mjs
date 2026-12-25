@@ -6,13 +6,22 @@
 //
 //   node tools/check-jsdoc.mjs        # exit 1 and list what is missing
 //
-// Scope: extension/src/*.js and extension/src/converter/*.mjs (no tests). There is no TypeScript and no
-// ESLint in this repository, so this is a small script rather than a lint rule.
+// Scope: extension/src/*.js, extension/src/core/*.mjs, extension/src/properties-panel/ with its
+// folders, and extension/src/converter/*.mjs (no tests).
 import { readFileSync, globSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const SCOPE = ['extension/src/*.js', 'extension/src/converter/*.mjs'];
+const SCOPE = ['extension/src/*.js', 'extension/src/core/*.mjs', 'extension/src/properties-panel/**/*.js', 'extension/src/converter/*.mjs'];
+
+/**
+ * The files the check reads.
+ * @returns {string[]} their paths from the root of the repository, sorted
+ */
+export const sourceFiles = () => SCOPE
+  .flatMap((pattern) => globSync(pattern, { cwd: root }))
+  .map((file) => file.replaceAll('\\', '/'))
+  .sort();
 
 /** Index of the parenthesis that closes the one at `open`, or -1. */
 function closingParen(text, open) {
@@ -94,7 +103,7 @@ export function checkSource(source) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let failed = 0;
-  for (const file of SCOPE.flatMap((pattern) => globSync(pattern, { cwd: root })).sort()) {
+  for (const file of sourceFiles()) {
     const problems = checkSource(readFileSync(`${root}${file}`, 'utf8'));
     for (const p of problems) console.error(`${file}:${p}`);
     failed += problems.length;

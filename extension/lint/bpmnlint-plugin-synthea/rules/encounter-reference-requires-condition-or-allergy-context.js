@@ -1,4 +1,8 @@
 const { is } = require('../lib/utils');
+const { targetingEncounter } = require('../lib/state-types');
+
+// ConditionOnset and AllergyOnset (extension/src/core/state-types.mjs, `targetEncounter`)
+const VALID_STATE_TYPES = targetingEncounter();
 
 /**
  * SYN-18 — EncounterReference.targetEncounter is only meaningful on
@@ -28,10 +32,10 @@ module.exports = function() {
     const stateTypeConfig = findStateTypeConfig(node);
     const stateType = stateTypeConfig ? stateTypeConfig.stateType : undefined;
 
-    if (stateType !== 'ConditionOnset' && stateType !== 'AllergyOnset') {
+    if (!VALID_STATE_TYPES.includes(stateType)) {
       reporter.report(
         nearestReportableId(node),
-        `targetEncounter is set but this element's stateType is "${stateType || '(unset)'}" — target_encounter is only meaningful on ConditionOnset/AllergyOnset states in Synthea.`
+        `targetEncounter is set but this element's stateType is "${stateType || '(unset)'}" — target_encounter is only meaningful on ${VALID_STATE_TYPES.join('/')} states in Synthea.`
       );
     }
   }

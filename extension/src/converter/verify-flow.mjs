@@ -7,11 +7,13 @@
  * Sources: States wiki (Encounter, EncounterEnd, the *End states) and Kramer et al. 2025 (Level 1:
  * temporal logic, care delivery sequence, event timing, attribute validity).
  */
+import * as stateTypes from '../core/state-types.mjs';
+import { atState, elementIdsOf } from './diagnostics.mjs';
 
 /**
  * The names of the states a state leads to, whatever kind of transition it has.
  *
- * @param {object} s a GMF state
+ * @param {import('./emit.mjs').GmfTransition} s a GMF state
  * @returns {string[]} the target state names, empty for a state without transition
  */
 export const targetsOf = (s) => {
@@ -24,30 +26,22 @@ export const targetsOf = (s) => {
 
 // The wiki says these "must occur during an Encounter"; without a current encounter the engine
 // raises an error. Vaccine is not on the wiki page but the converter treats it the same way.
+// The list is in extension/src/core/state-types.mjs (`needsEncounter`).
 /** The state types that need a current encounter. */
-export const NEEDS_ENCOUNTER = new Set([
-  'MedicationOrder', 'CarePlanStart', 'Procedure', 'ImagingStudy', 'Device', 'Vaccine',
-  'SupplyList', 'Observation', 'MultiObservation', 'DiagnosticReport'
-]);
+export const NEEDS_ENCOUNTER = new Set(stateTypes.needingEncounter());
 
-// End state -> the field that names its start state, and the type that start state must have.
 /**
- * For each end state: the field that names its start state, and the type that start state must have.
+ * For each end state: the field that names its start state, and the type that start state must have
+ * (extension/src/core/state-types.mjs, `endOf`).
  *
- * @type {Record<string, {field: string, start: string}>}
+ * @type {Readonly<Record<string, {field: string, start: string}>>}
  */
-export const END_STATES = {
-  ConditionEnd: { field: 'condition_onset', start: 'ConditionOnset' },
-  AllergyEnd: { field: 'allergy_onset', start: 'AllergyOnset' },
-  MedicationEnd: { field: 'medication_order', start: 'MedicationOrder' },
-  CarePlanEnd: { field: 'careplan', start: 'CarePlanStart' },
-  DeviceEnd: { field: 'device', start: 'Device' }
-};
+export const END_STATES = stateTypes.END_STATES;
 
 /**
  * The states that can be reached from a state, the state itself included.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @param {string} from the name of the state to start from
  * @returns {Set<string>} the names of the reachable states
  */
@@ -71,13 +65,16 @@ export function reachableFrom(states, from) {
 // the callee, so both count as a wait. Only for a module nobody calls: a submodule starts when its
 // caller reaches it. Of the 97 shipped modules nobody calls, about half put a SetAttribute or Simple
 // in front of the Delay, which is why those are skipped.
-const PASS_THROUGH = new Set(['Simple', 'SetAttribute', 'Counter']);
+const PASS_THROUGH = new Set(stateTypes.passingThrough());
+// A Delay or a Guard waits; after a Terminal nothing follows, and a CallSubmodule leaves the wait to the callee.
+const WAIT_OR_LEAVE = new Set([...stateTypes.waiting(), ...stateTypes.leavingModule()]);
+const SETS_ATTRIBUTE = new Set(stateTypes.settingAttribute());
 /**
  * Reports a state that can run right after `Initial` without a Delay or Guard before it (see above). Adds
  * a warning to `diag`.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
- * @param {{module: string}} where the module the messages belong to
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
+ * @param {{module: string, elementIds?: Map<string, string>}} where the module the messages belong to (see `atState`)
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
 export function checkInitialWait(states, where, diag) {
@@ -89,7 +86,7 @@ export function checkInitialWait(states, where, diag) {
     const s = states[name];
     if (!s || seen.has(name)) continue;
     seen.add(name);
-    if (s.type === 'Delay' || s.type === 'Guard' || s.type === 'CallSubmodule' || s.type === 'Terminal') continue;
+    if (WAIT_OR_LEAVE.has(s.type)) continue;
     if (s.type === 'Encounter' && s.wellness) continue;
     if (PASS_THROUGH.has(s.type)) {
       stack.push(...targetsOf(s));
@@ -98,7 +95,7 @@ export function checkInitialWait(states, where, diag) {
     diag.warn(
       'INITIAL_WITHOUT_WAIT',
       `${s.type} can run right after Initial with no Delay or Guard before it, so every patient gets there at birth. Fine for a module that only runs when another one asks for it.`,
-      { ...where, element: name }
+      atState(where, name)
     );
     return;
   }
@@ -111,8 +108,8 @@ export function checkInitialWait(states, where, diag) {
  * Reports a clinical state that can run when no encounter is open, and an `EncounterEnd` that can run when
  * none is (see above).
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
- * @param {{module: string}} where the module the messages belong to
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
+ * @param {{module: string, elementIds?: Map<string, string>}} where the module the messages belong to (see `atState`)
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  * @param {{entry?: 'closed'|'open'|'unknown'}} [options] whether an encounter is open when the module starts: `closed`
  *   for a module nobody calls, `unknown` for a submodule
@@ -146,7 +143,7 @@ export function checkEncounterScope(states, where, diag, { entry = 'closed' } = 
       diag.warn(
         'ENCOUNTER_REQUIRED',
         `${s.type} can be reached on a path with no open Encounter (the wiki says the engine raises an error then; 3 of the 536 shipped modules do it anyway).`,
-        { ...where, element: name }
+        atState(where, name)
       );
     }
   }
@@ -155,7 +152,7 @@ export function checkEncounterScope(states, where, diag, { entry = 'closed' } = 
       diag.note(
         'ENCOUNTER_NOT_ENDED',
         'An Encounter can still be open at Terminal. The wiki only recommends an EncounterEnd (a wellness encounter needs none).',
-        { ...where, element: name }
+        atState(where, name)
       );
     }
   }
@@ -167,8 +164,8 @@ export function checkEncounterScope(states, where, diag, { entry = 'closed' } = 
  * Reports an end state (`ConditionEnd`, `MedicationEnd`, ...) that can run before the state it ends, or that
  * names no start state at all.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
- * @param {{module: string}} where the module the messages belong to
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
+ * @param {{module: string, elementIds?: Map<string, string>}} where the module the messages belong to (see `atState`)
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
 export function checkStartEndOrder(states, where, diag) {
@@ -179,11 +176,11 @@ export function checkStartEndOrder(states, where, diag) {
     if (s[rule.field]) {
       const target = states[s[rule.field]];
       if (!target) {
-        diag.warn('END_START_MISSING', `${s.type} names "${s[rule.field]}", which is not a state of this module.`, { ...where, element: name });
+        diag.warn('END_START_MISSING', `${s.type} names "${s[rule.field]}", which is not a state of this module.`, atState(where, name));
         continue;
       }
       if (target.type !== rule.start) {
-        diag.warn('END_START_TYPE', `${s.type} names "${s[rule.field]}", which is a ${target.type}, not a ${rule.start}.`, { ...where, element: name });
+        diag.warn('END_START_TYPE', `${s.type} names "${s[rule.field]}", which is a ${target.type}, not a ${rule.start}.`, atState(where, name));
         continue;
       }
       starts.push(s[rule.field]);
@@ -194,7 +191,7 @@ export function checkStartEndOrder(states, where, diag) {
       if (!starts.length) continue; // set in another module
     } else continue;
     if (!starts.some((n) => reachableFrom(states, n).has(name))) {
-      diag.warn('END_BEFORE_START', `${s.type} cannot be reached from its ${rule.start} (${starts.join(', ')}).`, { ...where, element: name });
+      diag.warn('END_BEFORE_START', `${s.type} cannot be reached from its ${rule.start} (${starts.join(', ')}).`, atState(where, name));
     }
   }
 }
@@ -211,13 +208,13 @@ function guardAttributes(condition, out = new Set()) {
 /**
  * The attributes that the states of a module set: `SetAttribute`, `Counter` and `assign_to_attribute`.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @returns {Set<string>} the attribute names
  */
 export const attributesSetIn = (states) => {
   const set = new Set();
   for (const s of Object.values(states)) {
-    if (s.type === 'SetAttribute' || s.type === 'Counter') set.add(s.attribute);
+    if (SETS_ATTRIBUTE.has(s.type)) set.add(s.attribute);
     if (s.assign_to_attribute) set.add(s.assign_to_attribute);
   }
   return set;
@@ -228,9 +225,9 @@ export const attributesSetIn = (states) => {
 /**
  * Notes a `Guard` that waits for an attribute that no module of the run sets.
  *
- * @param {Record<string, object>} states the GMF states of one module, by name
+ * @param {Record<string, import('./emit.mjs').GmfState>} states the GMF states of one module, by name
  * @param {Set<string>} setSomewhere the attributes that any module of the run sets (see `attributesSetIn`)
- * @param {{module: string}} where the module the messages belong to
+ * @param {{module: string, elementIds?: Map<string, string>}} where the module the messages belong to (see `atState`)
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
  */
 export function checkGuardAttributes(states, setSomewhere, where, diag) {
@@ -241,7 +238,7 @@ export function checkGuardAttributes(states, setSomewhere, where, diag) {
         diag.note(
           'GUARD_ATTRIBUTE_NEVER_SET',
           `Guard waits for attribute "${attribute}", which no module of this run sets (Synthea itself or another module may).`,
-          { ...where, element: name }
+          atState(where, name)
         );
       }
     }
@@ -253,7 +250,7 @@ export function checkGuardAttributes(states, setSomewhere, where, diag) {
  * Stage 6b: runs the order checks on every module without an error, with what the whole run knows (which
  * modules are called by others, which attributes any module sets).
  *
- * @param {{fileBase: string, states?: Record<string, object>}[]} modules all modules of one run
+ * @param {{fileBase: string, states?: Record<string, import('./emit.mjs').GmfState>, nodes?: import('./ir.mjs').IrModule['nodes']}[]} modules all modules of one run
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages (warnings and notes, no errors)
  */
 export function verifyFlow(modules, diag) {
@@ -265,7 +262,7 @@ export function verifyFlow(modules, diag) {
     for (const a of attributesSetIn(m.states)) setSomewhere.add(a);
   }
   for (const m of usable) {
-    const where = { module: m.fileBase };
+    const where = { module: m.fileBase, elementIds: elementIdsOf(m) };
     const isCalled = called.has(m.fileBase);
     if (!isCalled) checkInitialWait(m.states, where, diag);
     checkEncounterScope(m.states, where, diag, { entry: isCalled ? 'unknown' : 'closed' });

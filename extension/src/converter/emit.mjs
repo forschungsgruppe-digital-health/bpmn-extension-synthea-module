@@ -4,6 +4,47 @@
 import { first } from './ir.mjs';
 import { conditionToGmf, typedValue, num } from './conditions.mjs';
 import { codesForState, systemName } from './codes.mjs';
+import { whereOf } from './diagnostics.mjs';
+import * as stateTypes from '../core/state-types.mjs';
+import { byValue } from '../core/enums.mjs';
+import { DISTRIBUTIONS } from '../core/choices.mjs';
+
+/**
+ * A share of a `distributed_transition`: the target and its probability, or the attribute that holds it.
+ *
+ * @typedef {{ transition: string, distribution: number|{ attribute: string, default: number } }} GmfShare
+ */
+
+/**
+ * The transition of a GMF state (transitions.mjs), one of the four kinds; none for a `Terminal`.
+ *
+ * @typedef {object} GmfTransition
+ * @property {string} [direct_transition] the name of the next state
+ * @property {GmfShare[]} [distributed_transition] by probability
+ * @property {{ condition?: import('./conditions.mjs').GmfCondition, transition: string }[]} [conditional_transition] the first condition that holds; without one always
+ * @property {{ condition?: import('./conditions.mjs').GmfCondition, transition?: string, distributions?: GmfShare[] }[]} [complex_transition]
+ *   by condition, then by probability (fuse.mjs)
+ */
+
+/**
+ * The fields of a GMF state that the converter reads again after it wrote them. Which other fields
+ * a state has depends on its `type`.
+ *
+ * @typedef {object} GmfStateFields
+ * @property {string} type the state type
+ * @property {string[]} [remarks] notes in the module, which Synthea ignores
+ * @property {string} [submodule] of a `CallSubmodule`: the module it calls
+ * @property {boolean} [wellness] of an `Encounter`: a wellness visit
+ * @property {import('./conditions.mjs').GmfCondition} [allow] of a `Guard`: what it waits for
+ * @property {string} [attribute] of a `SetAttribute` or `Counter`: the attribute it sets
+ * @property {string} [assign_to_attribute] the attribute that remembers what the state started
+ * @property {string} [referenced_by_attribute] the attribute that holds what the state ends
+ */
+
+/** @typedef {GmfStateFields & GmfTransition} GmfState */
+
+const { END_STATES } = stateTypes;
+const TARGETS_ENCOUNTER = stateTypes.targetingEncounter();
 
 const compact = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 
@@ -49,7 +90,7 @@ function upstream(node, module, onsetType) {
 // Ends the entity an earlier state started. In order of preference: the attribute
 // the start state assigned (referencedByAttributeConfig), the code, the single
 // matching start state found upstream.
-const endState = (onsetType, pairField) => (node, ctx) => {
+const endState = (type, { start: onsetType, field: pairField } = END_STATES[type]) => (node, ctx) => {
   const referenced = first(node.ext, 'synthea:ReferencedByAttributeConfig')?.attribute;
   if (referenced) {
     warnCodeNotUsed(node, ctx);
@@ -150,21 +191,15 @@ function reportObservation(o, ctx, index) {
 }
 
 // The distribution fields of a synthea:SetAttributeConfig -> {kind, round?, parameters}. Which
-// parameters each kind needs follows the States wiki (Delay, "distribution"): EXACT value;
-// UNIFORM low+high; GAUSSIAN mean+standardDeviation (optional min/max); EXPONENTIAL mean.
-const DISTRIBUTION_PARAMETERS = {
-  EXACT: { need: ['value'], optional: [] },
-  UNIFORM: { need: ['low', 'high'], optional: [] },
-  GAUSSIAN: { need: ['mean', 'standardDeviation'], optional: ['min', 'max'] },
-  EXPONENTIAL: { need: ['mean'], optional: [] }
-};
+// parameters each kind needs is in core/choices.mjs (`DISTRIBUTIONS`).
+const DISTRIBUTION_KINDS = Object.keys(DISTRIBUTIONS);
 const DISTRIBUTION_FIELDS = ['value', 'mean', 'standardDeviation', 'min', 'max', 'low', 'high'];
 const distributionField = (name) => `distribution${name[0].toUpperCase()}${name.slice(1)}`;
 
 function distributionToGmf(c, ctx) {
   const kind = c.distribution;
-  const spec = DISTRIBUTION_PARAMETERS[kind];
-  if (!spec) return ctx.report('DISTRIBUTION_INVALID', 'A distribution needs a kind: EXACT, UNIFORM, GAUSSIAN or EXPONENTIAL.');
+  const spec = kind !== undefined && Object.hasOwn(DISTRIBUTIONS, kind) ? DISTRIBUTIONS[kind] : undefined;
+  if (!spec) return ctx.report('DISTRIBUTION_INVALID', `A distribution needs a kind: ${DISTRIBUTION_KINDS.slice(0, -1).join(', ')} or ${DISTRIBUTION_KINDS.at(-1)}.`);
   const parameters = {};
   for (const name of [...spec.need, ...spec.optional]) {
     const v = num(c[distributionField(name)]);
@@ -245,7 +280,9 @@ function readPrescription(node, ctx) {
   };
 }
 
-const EMITTERS = {
+// One emitter per state type of the descriptor: `byValue` compares the table with the enumeration
+// `StateType` when the module loads.
+const STATE_EMITTERS = byValue('StateType', {
   Initial: () => ({}),
   Terminal: () => ({}),
   Simple: () => ({}),
@@ -253,7 +290,7 @@ const EMITTERS = {
   Guard(node, ctx) {
     const allow = first(node.ext, 'synthea:GuardConfig')?.allow;
     if (!allow) return ctx.report('GUARD_ALLOW_MISSING', 'Guard needs synthea:guardConfig with an allow condition.');
-    const condition = conditionToGmf(allow, (m) => ctx.report('CONDITION_INVALID', m));
+    const condition = conditionToGmf(allow, (m, code = 'CONDITION_INVALID') => ctx.report(code, m));
     return condition ? { allow: condition } : null;
   },
 
@@ -287,7 +324,7 @@ const EMITTERS = {
     const c = first(node.ext, 'synthea:SetAttributeConfig');
     if (!c?.attribute) return ctx.report('SET_ATTRIBUTE_MISSING', 'SetAttribute needs synthea:setAttributeConfig with an attribute.');
     const hasDistribution = c.distribution !== undefined || c.distributionRound || DISTRIBUTION_FIELDS.some((n) => c[distributionField(n)] !== undefined);
-    const present = { VALUE: c.value !== undefined, ATTRIBUTE: !!c.valueAttribute, DISTRIBUTION: hasDistribution };
+    const present = byValue('SetAttributeValueKind', { VALUE: c.value !== undefined, ATTRIBUTE: !!c.valueAttribute, DISTRIBUTION: hasDistribution });
     const kind = c.valueKind ?? Object.keys(present).find((k) => present[k]);
     const others = Object.keys(present).filter((k) => k !== kind && present[k]);
     if (others.length || (!c.valueKind && Object.values(present).filter(Boolean).length > 1)) {
@@ -330,11 +367,11 @@ const EMITTERS = {
 
   // Start states: code + optional assign_to_attribute; target_encounter on
   // ConditionOnset/AllergyOnset is resolved against the synthesized encounters.
-  ConditionOnset: onsetEmitter(true),
+  ConditionOnset: onsetEmitter(),
   // allergy_type and category come from synthea:AllergyConfig (Synthea requires both); each
   // synthea:AllergyReaction becomes one entry of `reactions` with the probabilities of its severities.
   AllergyOnset(node, ctx) {
-    const fields = onsetEmitter(true)(node, ctx);
+    const fields = onsetEmitter()(node, ctx);
     if (!fields) return fields;
     const config = first(node.ext, 'synthea:AllergyConfig');
     const reactions = readReactions(node, ctx);
@@ -350,7 +387,7 @@ const EMITTERS = {
   // more often (seen: 1252 instead of 889 in a run of 20 patients; the wiki says it also reissues the
   // prescription, which was not seen). prescription: dosage, duration, refills and instructions (all optional).
   MedicationOrder(node, ctx) {
-    const fields = onsetEmitter(false)(node, ctx);
+    const fields = onsetEmitter()(node, ctx);
     if (!fields) return fields;
     const config = first(node.ext, 'synthea:MedicationConfig');
     const prescription = readPrescription(node, ctx);
@@ -364,7 +401,7 @@ const EMITTERS = {
   },
   // activities: SNOMED codes that describe the care plan (the code system is fixed).
   CarePlanStart(node, ctx) {
-    const fields = onsetEmitter(false)(node, ctx);
+    const fields = onsetEmitter()(node, ctx);
     if (!fields) return fields;
     const activities = (node.ext['synthea:CarePlanActivity'] ?? []).map((a) =>
       a.code && a.codeDisplay
@@ -421,25 +458,6 @@ const EMITTERS = {
     return { ...(codes[0] ? { procedure_code: codes[0] } : {}), ...(series.length ? { series } : {}) };
   },
 
-  // Synthesized by encounters.mjs from synthea:encounterContext, never drawn.
-  // `codes` come from the group's encounterCode* attributes (a missing one is reported by verify).
-  Encounter(node) {
-    const g = node.synthetic.group;
-    return compact({
-      ...(g.wellness ? { wellness: true } : { encounter_class: g.encounterClass }),
-      reason: g.reason,
-      telemedicine_possibility: g.telemedicine,
-      codes: g.code ? [{ system: g.codeSystem, code: g.code, display: g.codeDisplay }] : undefined
-    });
-  },
-  // discharge_disposition: a NUBC code from the group's dischargeCode / dischargeDisplay (the system is fixed).
-  EncounterEnd(node) {
-    const g = node.synthetic.group;
-    return g.dischargeCode && g.dischargeDisplay
-      ? { discharge_disposition: { system: 'NUBC', code: g.dischargeCode, display: g.dischargeDisplay } }
-      : {};
-  },
-
   Symptom(node, ctx) {
     const name = first(node.ext, 'synthea:SymptomConfig')?.symptom;
     const value = readValue(node, ctx, 'none');
@@ -474,11 +492,8 @@ const EMITTERS = {
     return supplies.length ? { supplies } : {};
   },
 
-  ConditionEnd: endState('ConditionOnset', 'condition_onset'),
-  AllergyEnd: endState('AllergyOnset', 'allergy_onset'),
-  MedicationEnd: endState('MedicationOrder', 'medication_order'),
-  CarePlanEnd: endState('CarePlanStart', 'careplan'),
-  DeviceEnd: endState('Device', 'device'),
+  // Each end state ends the start state core/state-types.mjs names for it (`endOf`).
+  ...Object.fromEntries(Object.keys(END_STATES).map((type) => [type, endState(type)])),
 
   // The cause of death is optional in Synthea: attribute, else code, else none.
   // A time span (valueConfig) schedules the death in the future; the module goes on.
@@ -488,6 +503,30 @@ const EMITTERS = {
     if (referenced) warnCodeNotUsed(node, ctx);
     const cause = referenced ? { referenced_by_attribute: referenced } : codesField(node, ctx);
     return { ...cause, ...(value ? value.value : {}) };
+  }
+});
+
+// The states the converter adds itself are no state types of the descriptor.
+const EMITTERS = {
+  ...STATE_EMITTERS,
+
+  // Synthesized by encounters.mjs from synthea:encounterContext, never drawn.
+  // `codes` come from the group's encounterCode* attributes (a missing one is reported by verify).
+  Encounter(node) {
+    const g = node.synthetic.group;
+    return compact({
+      ...(g.wellness ? { wellness: true } : { encounter_class: g.encounterClass }),
+      reason: g.reason,
+      telemedicine_possibility: g.telemedicine,
+      codes: g.code ? [{ system: g.codeSystem, code: g.code, display: g.codeDisplay }] : undefined
+    });
+  },
+  // discharge_disposition: a NUBC code from the group's dischargeCode / dischargeDisplay (the system is fixed).
+  EncounterEnd(node) {
+    const g = node.synthetic.group;
+    return g.dischargeCode && g.dischargeDisplay
+      ? { discharge_disposition: { system: 'NUBC', code: g.dischargeCode, display: g.dischargeDisplay } }
+      : {};
   }
 };
 
@@ -508,15 +547,16 @@ function imagingSeries(s, ctx) {
   });
 }
 
-// `target_encounter` (ConditionOnset/AllergyOnset only): the modeler writes the
-// encounterId of the group; here it becomes the name of that group's Encounter
-// state. Only well-defined when the group has exactly one (decision 3).
-function onsetEmitter(allowsTarget) {
+// `target_encounter` (only the state types core/state-types.mjs marks with `targetEncounter`:
+// ConditionOnset and AllergyOnset): the modeler writes the encounterId of the group; here it
+// becomes the name of that group's Encounter state. Only well-defined when the group has exactly
+// one (decision 3).
+function onsetEmitter() {
   return (node, ctx) => {
     const fields = { ...codesField(node, ctx), ...assignTo(node) };
     const target = first(node.ext, 'synthea:EncounterReference')?.targetEncounter;
     if (!target) return fields;
-    if (!allowsTarget) {
+    if (!TARGETS_ENCOUNTER.includes(node.stateType)) {
       return ctx.report('TARGET_ENCOUNTER_UNSUPPORTED', `${node.stateType} has no target_encounter in Synthea; remove synthea:encounterReference.`);
     }
     const states = ctx.module.encounters?.get(target) ?? [];
@@ -533,43 +573,25 @@ function onsetEmitter(allowsTarget) {
   };
 }
 
-const ASSIGNING = ['ConditionOnset', 'AllergyOnset', 'MedicationOrder', 'CarePlanStart', 'Device'];
-/** The state types that read each configuration; on any other state it is ignored (and said so). */
-export const CONFIG_READ_BY = {
-  'synthea:GuardConfig': ['Guard'],
-  'synthea:DelayConfig': ['Delay'],
-  'synthea:SubmoduleConfig': ['CallSubmodule'],
-  'synthea:CounterConfig': ['Counter'],
-  'synthea:SetAttributeConfig': ['SetAttribute'],
-  'synthea:AssignToAttributeConfig': ASSIGNING,
-  'synthea:ReferencedByAttributeConfig': ['ConditionEnd', 'AllergyEnd', 'MedicationEnd', 'CarePlanEnd', 'DeviceEnd', 'Death'],
-  'synthea:SymptomConfig': ['Symptom'],
-  'synthea:ObservationConfig': ['Observation', 'MultiObservation'],
-  'synthea:ValueConfig': ['Observation', 'Symptom', 'Death', 'Procedure', 'VitalSign'],
-  'synthea:VitalSignConfig': ['VitalSign'],
-  'synthea:MedicationConfig': ['MedicationOrder'],
-  'synthea:PrescriptionConfig': ['MedicationOrder'],
-  'synthea:PrescriptionInstruction': ['MedicationOrder'],
-  'synthea:VaccineConfig': ['Vaccine'],
-  'synthea:SupplyItem': ['SupplyList'],
-  'synthea:AllergyConfig': ['AllergyOnset'],
-  'synthea:AllergyReaction': ['AllergyOnset'],
-  'synthea:CarePlanActivity': ['CarePlanStart'],
-  'synthea:ImagingStudySeries': ['ImagingStudy'],
-  'synthea:ReportObservation': ['DiagnosticReport', 'MultiObservation']
-};
+/**
+ * The state types that read each configuration; on any other state it is ignored (and said so).
+ * The list is in extension/src/core/state-types.mjs (`configs`).
+ *
+ * @type {Readonly<Record<string, string[]>>}
+ */
+export const CONFIG_READ_BY = stateTypes.CONFIG_READ_BY;
 
 /**
  * Stage 5: turns one IR node into its GMF state object, without the transition (transitions.mjs adds
  * it). Warns about configurations the state type does not read.
  *
- * @param {object} node the IR node, with its `stateType` already resolved (resolve.mjs)
- * @param {object} module the IR module the node belongs to
+ * @param {import('./ir.mjs').IrNode} node the IR node, with its `stateType` already resolved (resolve.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module the node belongs to
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages
- * @returns {object|null} the GMF state, or null when it could not be built (an error is recorded)
+ * @returns {GmfState|null} the GMF state, or null when it could not be built (an error is recorded)
  */
 export function emitState(node, module, diag) {
-  const where = { module: module.fileBase, element: node.id, label: node.label };
+  const where = whereOf(module, node);
   const emitter = EMITTERS[node.stateType];
   if (!emitter) {
     diag.error('STATE_TYPE_NOT_IMPLEMENTED', `State type ${node.stateType} is not implemented yet.`, where);

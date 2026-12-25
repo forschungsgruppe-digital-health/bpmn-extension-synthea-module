@@ -1,32 +1,21 @@
 /**
  * Stage 3: decide each node's GMF state type and state name.
  */
-import { descriptor } from './parse.mjs';
 import { first } from './ir.mjs';
+import { whereOf } from './diagnostics.mjs';
+import { enumValues } from '../core/enums.mjs';
+import { CLOSED_KINDS, stateTypesOn, inferredStateType } from '../core/state-types.mjs';
 
-const STATE_TYPES = new Set(
-  descriptor.types.find((t) => t.name === 'StateType').literalValues.map((v) => v.name)
-);
+const STATE_TYPES = new Set(enumValues('StateType'));
 
-// Kinds that only allow a fixed set of state types.
-const ALLOWED_BY_KIND = {
-  start: new Set(['Initial']),
-  end: new Set(['Terminal', 'Death']),
-  gateway: new Set(['Simple', 'Guard']),
-  call: new Set(['CallSubmodule']),
-  subprocess: new Set(['CallSubmodule'])
-};
+// Kinds that only allow a fixed set of state types (core/state-types.mjs, `elements`).
+const ALLOWED_BY_KIND = Object.fromEntries(CLOSED_KINDS.map((kind) => [kind, new Set(stateTypesOn(kind))]));
 
+// The state type of a node that names none (core/state-types.mjs, `inferredOn`). A gateway is a
+// Guard when it carries a guard configuration, a Simple state otherwise.
 function infer(node) {
-  switch (node.kind) {
-    case 'start': return 'Initial';
-    case 'end': return 'Terminal';
-    case 'call':
-    case 'subprocess': return 'CallSubmodule';
-    case 'event': return node.hasTimer ? 'Delay' : null;
-    case 'gateway': return first(node.ext, 'synthea:GuardConfig') ? 'Guard' : 'Simple';
-    default: return null;
-  }
+  if (node.kind === 'gateway') return first(node.ext, 'synthea:GuardConfig') ? 'Guard' : 'Simple';
+  return inferredStateType(node.kind === 'event' && node.hasTimer ? 'timer' : node.kind) ?? null;
 }
 
 /**
@@ -34,11 +23,11 @@ function infer(node) {
  * in `synthea:stateTypeConfig`, or else inferred from the BPMN element (start event -> `Initial`, timer
  * event -> `Delay`, ...). Sets `stateType` and `stateName` on the nodes of `module`.
  *
- * @param {object} module the IR module (see ir.mjs)
+ * @param {import('./ir.mjs').IrModule} module the IR module
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages (an unknown or missing state type, a duplicate name)
  */
 export function resolveStates(module, diag) {
-  const where = (n) => ({ module: module.fileBase, element: n.id, label: n.label });
+  const where = (n) => whereOf(module, n);
 
   for (const node of module.nodes.values()) {
     const explicit = first(node.ext, 'synthea:StateTypeConfig')?.stateType;

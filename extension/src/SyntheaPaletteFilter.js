@@ -34,7 +34,7 @@ const PRIORITY = 100;
 /**
  * Registers the filter as a provider of the palette.
  *
- * @param {object} palette the palette service (injected)
+ * @param {import('diagram-js/lib/features/palette/Palette').default} palette the palette service (injected)
  */
 export default function SyntheaPaletteFilter(palette) {
   palette.registerProvider(PRIORITY, this);

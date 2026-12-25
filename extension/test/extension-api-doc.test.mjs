@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { build } from 'esbuild';
 import { generateApiReference } from '../../tools/gen-extension-api.mjs';
 import { loadValues } from '../../tools/moddle-to-xsd.mjs';
 
@@ -42,4 +43,28 @@ test('the type reference is current', () => {
 test('the page links the reference and names the commands that keep it honest', () => {
   assert.ok(doc.includes('(extension-api-types.md)'));
   for (const command of ['npm run api:gen', 'npm run xsd:gen', 'npm run validate']) assert.ok(doc.includes(command), command);
+});
+
+const { exports: entries, peerDependencies } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+
+// The peer packages an entry imports, found by bundling it with every package left out.
+async function peersOf(entry) {
+  const { metafile } = await build({ entryPoints: [join(root, entries[entry])], bundle: true, write: false, metafile: true, format: 'esm', packages: 'external', logLevel: 'silent' });
+  const imported = Object.values(metafile.outputs).flatMap((o) => o.imports.map((i) => i.path));
+  return Object.keys(peerDependencies).filter((peer) => imported.some((path) => path === peer || path.startsWith(`${peer}/`))).sort();
+}
+
+test('the page names the packages the main entry cannot be built without, and the entries that need none', async () => {
+  const line = (start) => doc.split('\n').find((l) => l.startsWith(start)) ?? '';
+  const names = (text) => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+
+  const [needs] = line('- **The main entry** needs').split('. ');
+  assert.deepEqual(names(needs).sort(), await peersOf('.'));
+
+  const others = names(line('- **The other entries**').split(' import')[0]);
+  const code = Object.keys(entries).filter((entry) => entry !== '.' && /\.m?js$/.test(entries[entry]));
+  for (const entry of code) {
+    assert.deepEqual(await peersOf(entry), [], entry);
+    assert.ok(others.includes(entry.slice(1)), `the page does not name ${entry}`);
+  }
 });

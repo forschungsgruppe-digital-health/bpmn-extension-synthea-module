@@ -10,7 +10,7 @@ Read [Limitations](limitations.md) before you start. It tells you what the conve
 
 ## 2. Set Up
 
-You need Node.js 22 (from 22.12) or 24; `npm ci` stops on any other version, because no check runs on it. Building the site (`npm run site`, `npm run check:pages`) needs 22.23.4 or newer, and on an older release npm stops with `EBADENGINE`. Java is only needed to run the converted modules in Synthea.
+You need Node.js 22 (from 22.22.2) or 24 (from 24.15); `npm ci` stops on any other version. The package itself runs on Node.js 22.12 or newer ([Node.js versions](continuous-integration.md#nodejs-versions)). Building the site (`npm run site`, `npm run check:pages`) needs 22.23.4 or newer, and on an older release npm stops with `EBADENGINE`. Java is only needed to run the converted modules in Synthea.
 
 ```bash
 git clone -b dev https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module.git
@@ -26,10 +26,12 @@ Without Node: `docker compose up` serves the modeler. The test data script and D
 
 | I want to … | Change | Then run |
 |---|---|---|
-| add a field or a type | `extension/model/synthea.json` | `npm run xsd:gen`, `npm run roundtrip` |
-| show it in the panel | `extension/src/SyntheaPropertiesProvider.js` (`getGroups`, a `create…Group` function, an entry from `makeTextEntry` / `makeSelectEntry` / `makeCheckboxEntry`) | `npm run demo` |
+| add a field or a type | `extension/model/synthea.json`, and its JSDoc type in `extension/src/core/element-types.mjs` (a test compares the two) | `npm run xsd:gen`, `npm run api:gen`, `npm run roundtrip`, `npm test` |
+| add a value to a fixed choice | the enumeration in `extension/model/synthea.json`; the panel reads it from there (`extension/src/core/enums.mjs`). A condition type, a state type and the kinds of a probability, a value and a distribution also need their entry in a table of the code; the modules fail to load without it ([Updating Synthea](updating-synthea.md#one-place-per-value)) | `npm run xsd:gen`, `npm run api:gen`, `npm run lint:pack`, `npm test` |
+| add a state type, or change what one needs | its entry in `extension/src/core/state-types.mjs` (elements, `synthea:` types, code systems, required fields, encounter); panel, converter and lint read it ([Updating Synthea](updating-synthea.md#one-entry-per-state-type)) | `npm test`, `npm run schema:gen`, `npm run lint:pack` |
+| show it in the panel | the file of the section in `extension/src/properties-panel/groups/` (an entry from `makeTextEntry` / `makeSelectEntry` / `makeCheckboxEntry`), its row in [extension-matrix.md](extension-matrix.md). A new section is a file of its own there, a place in the list of `groups/index.js` (its order in the panel) and an entry in `SECTION_OF` of `extension/test/modeler/panel-groups.test.mjs` | `npm test` (`UPDATE_GOLDEN=1 npm test` after an intended change of the sections or their order, then review `extension/test/modeler/panel-order.json`), `npm run demo` |
 | add a lint rule | a file in `extension/lint/bpmnlint-plugin-synthea/rules/`, an entry in its `index.js` (in `rules` **and** `configs.all.rules`), a fixture in `examples/valid/` and `examples/invalid/` | `npm run lint:valid`, `npm run lint:invalid`, `npm run lint:pack` |
-| write the field into the JSON | `extension/src/converter/emit.mjs` (per state type), `required-fields.mjs`, a test in `extension/test/convert.test.mjs` | `npm test`, `npm run convert:check` |
+| write the field into the JSON | `extension/src/converter/emit.mjs` (per state type), `required` in `extension/src/core/state-types.mjs` if Synthea requires it, a test in `extension/test/convert.test.mjs` | `npm test`, `npm run convert:check` |
 | change how a BPMN element maps to a state | [Conversion Rules](implicit-rules.md), `extension/src/converter/resolve.mjs`, `transitions.mjs` | `npm test` |
 | support another DMN construct | `extension/src/converter/dmn.mjs`, [Conversion Rules](implicit-rules.md#decision-tables-dmn) | `npm test` |
 | offer another example in the demo | the `.bpmn` file in `examples/lung-cancer/bpmn/` (the **Examples** menu lists every file there), its menu name in `EXAMPLE_LABELS` in `demo/src/main.js` | `npm run demo` |

@@ -83,7 +83,7 @@ test('a diagram the converter accepts gets no converter error from the lint', as
 });
 
 test('a problem found after the conversion is reported on the BPMN element, not on the state name', async () => {
-  // REQUIRED_FIELD_MISSING comes from the check of the finished state, which only knows its name.
+  // REQUIRED_FIELD_MISSING comes from the check of the finished state, which has the name of the state as its element.
   const xml = wrap(mid(start(), task('Activity_1', 'Chest X-Ray', stateType('Procedure')), end(), flow('f1', 'S', 'Activity_1'), flow('f2', 'Activity_1', 'E')));
   const report = (await lintReports(xml)).find((r) => r.message.includes('[REQUIRED_FIELD_MISSING]'));
   assert.ok(report, 'the missing field is reported');
