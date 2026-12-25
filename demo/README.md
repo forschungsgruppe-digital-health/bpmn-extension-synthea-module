@@ -16,8 +16,8 @@ It instantiates a bpmn-js `Modeler` with the **real** repo artifacts — no copi
 - `moddleExtensions: { synthea: <descriptor> }` — `../extension/model/synthea.json`
 - `additionalModules: [ …, syntheaModule ]` — `../extension/src/index.js` (the properties panel, the palette and menu filters, the modeling rules)
 - your own diagrams — the modeler opens no diagram by itself. Open `.bpmn` or `.xml` files (BPMN XML), a whole folder or drop
-  them on the page; the open files are listed on the left. Everything stays in the browser (the
-  session is kept in `localStorage`, nothing is uploaded). A main pathway whose `CallSubmodule` states
+  them on the page; the open files are listed on the left. Everything stays in the browser, nothing is
+  uploaded (see [The Stored Session](#the-stored-session)). A main pathway whose `CallSubmodule` states
   (`bpmn:callActivity`, `calledElement` = the submodule's process id) point to other files needs those
   files open as well: open the folder. A file whose name is already open is loaded again; if that would
   drop unsaved changes, one question names the files, and "no" keeps them (`src/open-files.js`). The **Examples** menu opens the real files of `../examples/lung-cancer/`
@@ -26,6 +26,25 @@ It instantiates a bpmn-js `Modeler` with the **real** repo artifacts — no copi
 So whatever you change in `extension/` is reflected here on the next reload.
 
 `npm run demo:build` builds the modeler as a static app. The GitHub Pages workflow builds it the same way, as one part of the whole site (`tools/build-site.mjs`, see below).
+
+## The Stored Session
+
+The open files of a tab are kept in `localStorage`, so that a reload or the next visit gives them back
+(`src/session.js`). They are stored 0.8 seconds after a change, and at once when the page is left or goes to
+the background.
+
+- Each tab has a session of its own. A reload gives a tab its own files, and **Close all** forgets only
+  the session of that tab.
+- A new tab goes on with the session that was stored last among those no open tab holds. If every
+  session is open in a tab, it starts empty.
+- A duplicated tab starts with a copy.
+- The ten sessions stored last are kept, and those of open tabs. If the storage of the browser
+  is full or blocked, the modeler works without it.
+
+An open tab marks its session with a [Web Lock](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).
+Browsers offer these only to pages from `https:` or `localhost`. When the modeler is opened over plain
+`http:` from another computer, tabs do not know of each other: a new tab then goes on with the last session
+even if another tab has it open, and the one that stores last wins.
 
 ## Problems While You Draw, and When You Convert
 
