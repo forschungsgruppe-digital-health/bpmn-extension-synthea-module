@@ -4,7 +4,7 @@
  */
 import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 import { typeName } from '../core/enums.mjs';
-import { inferredStateType, stateTypesOn } from '../core/state-types.mjs';
+import { inferredStateType, readBy, stateTypesOn } from '../core/state-types.mjs';
 import { getExtension } from './extension-elements.js';
 
 const STATE_TYPE = typeName('StateTypeConfig');
@@ -57,15 +57,25 @@ export function defaultStateTypeFor(element) {
 export const stateTypeOf = (element) => getExtension(element, STATE_TYPE)?.get('stateType') || defaultStateTypeFor(element);
 
 /**
- * Is a group relevant for the chosen state type? With no state type chosen nothing is hidden
- * (the type is then inferred), and a group that already holds a value is never hidden.
+ * Does the state type read this configuration (core/state-types.mjs, `configs`)? The converter
+ * ignores a configuration on any other state type, so the panel shows its section for these only.
+ *
+ * @param {import('bpmn-js/lib/model/Types').Element} element a diagram element
+ * @param {string} config the name of the configuration, e.g. `ValueConfig`
+ * @returns {boolean} true when it is read
+ */
+export const readsConfig = (element, config) => readBy(config).includes(stateTypeOf(element));
+
+/**
+ * Is a configuration relevant for the chosen state type? With no state type chosen nothing is hidden
+ * (the type is then inferred), and a configuration that is already stored is never hidden.
  *
  * @param {import('bpmn-js/lib/model/Types').Element} element a diagram element
  * @param {string[]} stateTypes the state types that read the configuration
- * @param {string} configType the type the group edits, e.g. `synthea:CounterConfig`
- * @returns {boolean} true when the group is shown
+ * @param {string} configType the type of the configuration, e.g. `synthea:CounterConfig`
+ * @returns {boolean} true when its section is shown
  */
-export function appliesTo(element, stateTypes, configType) {
+export function isRelevant(element, stateTypes, configType) {
   const type = stateTypeOf(element);
   if (!type || stateTypes.includes(type)) {
     return true;

@@ -64,7 +64,7 @@ The two slots are the whole mental model: **`moddleExtensions` is the data layer
 [`../docs/concepts.md`](../docs/concepts.md).
 
 > Which `synthea:` group appears on which BPMN element is decided in
-> `../extension/src/SyntheaPropertiesProvider.js`; [`../docs/extension-matrix.md`](../docs/extension-matrix.md)
+> `../extension/src/properties-panel/groups/`; [`../docs/extension-matrix.md`](../docs/extension-matrix.md)
 > lists it per state type.
 
 ## Run It

@@ -3,7 +3,9 @@
  */
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { typeName } from '../../core/enums.mjs';
+import { canHoldDetails } from '../elements.js';
 import { makeTextEntry } from '../entries/text.js';
+import { readsConfig } from '../state-type.js';
 import { snomedCode } from '../validation.js';
 
 const SUPPLY_TYPE = typeName('SupplyItem');
@@ -15,18 +17,15 @@ const SupplyDisplayEntry = makeTextEntry(SUPPLY_TYPE, 'codeDisplay', 'Display te
 /**
  * One supply; further ones can be added in the XML (as for care plan activities).
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createSupplyGroup(element) {
-  const edited = isTextFieldEntryEdited;
-  return {
-    id: 'synthea-supply',
-    label: 'Supply',
-    entries: [
-      { id: 'synthea-supply-quantity', element, component: SupplyQuantityEntry, isEdited: edited },
-      { id: 'synthea-supply-code', element, component: SupplyCodeEntry, isEdited: edited },
-      { id: 'synthea-supply-display', element, component: SupplyDisplayEntry, isEdited: edited }
-    ]
-  };
-}
+export const supplyGroup = {
+  id: 'synthea-supply',
+  label: 'Supply',
+  appliesTo: (element) => canHoldDetails(element) && readsConfig(element, 'SupplyItem'),
+  entries: (element) => [
+    { id: 'synthea-supply-quantity', element, component: SupplyQuantityEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-supply-code', element, component: SupplyCodeEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-supply-display', element, component: SupplyDisplayEntry, isEdited: isTextFieldEntryEdited }
+  ]
+};

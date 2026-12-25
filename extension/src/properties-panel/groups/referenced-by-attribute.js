@@ -6,13 +6,18 @@ import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 import { SelectEntry, isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { typeName } from '../../core/enums.mjs';
+import { referencing } from '../../core/state-types.mjs';
 import { attributeNameError } from '../../fieldValidation.js';
+import { canHoldDetails } from '../elements.js';
 import { makeTextEntry } from '../entries/text.js';
 import { ensureExtension, getExtension } from '../extension-elements.js';
-import { stateTypeOf } from '../state-type.js';
+import { stateTypeOf, isRelevant } from '../state-type.js';
 
 const STATE_TYPE = typeName('StateTypeConfig');
 const REFERENCED_BY_ATTRIBUTE_TYPE = typeName('ReferencedByAttributeConfig');
+// The state types that name an earlier one (core/state-types.mjs), as the lint rule
+// referenced-by-attribute-requires-valid-state asks them.
+const REFERENCED_STATE_TYPES = referencing();
 
 function ReferencedByModeEntry(props) {
   const { element, id } = props;
@@ -56,15 +61,19 @@ const ReferencedByAttributeEntry = makeTextEntry(REFERENCED_BY_ATTRIBUTE_TYPE, '
  * or an attribute that an earlier state assigned. The choice is the presence of the config; picking
  * the attribute clears the code, picking the code removes the reference.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createReferencedByAttributeGroup(element) {
-  const byAttribute = !!getExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE);
-  /** @type {import('../panel-types.js').Entry[]} */
-  const entries = [{ id: 'synthea-referenced-by-attribute-mode', element, component: ReferencedByModeEntry }];
-  if (byAttribute) {
-    entries.push({ id: 'synthea-referenced-by-attribute-value', element, component: ReferencedByAttributeEntry, isEdited: isTextFieldEntryEdited });
+export const referencedByAttributeGroup = {
+  id: 'synthea-referenced-by-attribute',
+  label: 'Referenced by Attribute',
+  appliesTo: (element) => canHoldDetails(element) && isRelevant(element, REFERENCED_STATE_TYPES, REFERENCED_BY_ATTRIBUTE_TYPE),
+  entries(element) {
+    const byAttribute = !!getExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE);
+    /** @type {import('../panel-types.js').Entry[]} */
+    const entries = [{ id: 'synthea-referenced-by-attribute-mode', element, component: ReferencedByModeEntry }];
+    if (byAttribute) {
+      entries.push({ id: 'synthea-referenced-by-attribute-value', element, component: ReferencedByAttributeEntry, isEdited: isTextFieldEntryEdited });
+    }
+    return entries;
   }
-  return { id: 'synthea-referenced-by-attribute', label: 'Referenced by Attribute', entries };
-}
+};

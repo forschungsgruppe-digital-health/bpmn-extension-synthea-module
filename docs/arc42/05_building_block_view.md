@@ -56,11 +56,11 @@ extension/
 │   └── synthea.xsd                      generated from both by npm run xsd:gen
 ├── src/
 │   ├── index.js                         the bpmn-js module (additionalModules)
-│   ├── SyntheaPropertiesProvider.js     group "Synthea" in the properties panel
-│   ├── properties-panel/                its sections (groups/, one file each), the editor of a condition
-│   │                                    with its sub-conditions (conditions/), and what they share: the
-│   │                                    synthea: elements, the state type, the checks of the fields, the
-│   │                                    kinds of fields (entries/)
+│   ├── properties-panel/                group "Synthea" in the properties panel: the provider, its sections
+│   │                                    (groups/, one file each, their order in groups/index.js), the editor
+│   │                                    of a condition with its sub-conditions (conditions/), and what they
+│   │                                    share: the synthea: elements, the state type, the checks of the
+│   │                                    fields, the kinds of fields (entries/)
 │   ├── descriptions.js                  short explanations under the fields
 │   ├── fieldValidation.js               checks of the values while typing
 │   ├── core/ranges.mjs                  limits of numbers, units of time and what text is a number, for panel, lint and converter
@@ -137,8 +137,10 @@ descriptor. The converter's own structures are described next to the code that b
 
 `index.js` wires the editor modules into bpmn-js. `SyntheaPropertiesProvider` registers at low
 priority and adds one group "Synthea" with a collapsible section per `synthea:` type that fits the
-element and the chosen state type; it offers only what the converter accepts. When nothing is
-selected, the group shows the section "Display" with the switch of `SyntheaAnnotationVisibility`.
+element and the chosen state type; it offers only what the converter accepts. Each section is an
+object of its own with an id, a label, the elements it applies to and its fields; one list
+(`properties-panel/groups/index.js`) holds them in the order shown. When nothing is selected, the
+group shows the section "Display" with the switch of `SyntheaAnnotationVisibility`.
 The filters and rules keep the palette and the menus to the element kinds the converter accepts.
 `SyntheaDiagnostics` collects the lint issues (`linting.completed`) and the messages of a conversion
 and puts them into the panel through `propertiesPanel.setDiagnostics`: a list "Problems" and, where

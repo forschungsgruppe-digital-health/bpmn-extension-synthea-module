@@ -231,7 +231,7 @@ Minimal set that makes all five current pathways convertible. Everything optiona
 | `SymptomConfig` (new) | `symptom` | `Symptom` (10 states) | the symptom name is a required field and must not be parsed from the label |
 | `ImagingStudySeries` (new, `isMany`) | `bodySite*` / `modality*` code triples, `instances` count or title | `ImagingStudy` (1 state) | `series` is required; lowest priority because it is a single state |
 
-Each addition touches five places: `synthea.json`, `SyntheaPropertiesProvider.js` (dynamic panel group), a lint rule (required field present, consistent within group), `docs/modeling-guide.md`, and a fixture in `examples/valid|invalid`. Order: Encounter codes → `SymptomConfig` → `ValueConfig` + `ObservationConfig` → `ImagingStudySeries`.
+Each addition touches five places: `synthea.json`, `properties-panel/groups/` (dynamic panel group), a lint rule (required field present, consistent within group), `docs/modeling-guide.md`, and a fixture in `examples/valid|invalid`. Order: Encounter codes → `SymptomConfig` → `ValueConfig` + `ObservationConfig` → `ImagingStudySeries`.
 
 ---
 

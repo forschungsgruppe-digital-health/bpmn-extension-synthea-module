@@ -1,6 +1,7 @@
 /**
  * The section "Decision (DMN)" of a business rule task (`synthea:DecisionConfig`).
  */
+import { is } from 'bpmn-js/lib/util/ModelUtil';
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { typeName } from '../../core/enums.mjs';
 import { makeTextEntry } from '../entries/text.js';
@@ -12,15 +13,13 @@ const DecisionRefEntry = makeTextEntry(DECISION_TYPE, 'decisionRef', 'Decision i
 /**
  * The id of the decision whose table the task applies.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element a business rule task
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createDecisionGroup(element) {
-  return {
-    id: 'synthea-decision',
-    label: 'Decision (DMN)',
-    entries: [
-      { id: 'synthea-decision-ref', element, component: DecisionRefEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
-}
+export const decisionGroup = {
+  id: 'synthea-decision',
+  label: 'Decision (DMN)',
+  appliesTo: (element) => is(element, 'bpmn:BusinessRuleTask'),
+  entries: (element) => [
+    { id: 'synthea-decision-ref', element, component: DecisionRefEntry, isEdited: isTextFieldEntryEdited }
+  ]
+};

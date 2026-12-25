@@ -2,6 +2,7 @@
  * The section "Display" of the process: the view of the whole diagram, shown when nothing is
  * selected.
  */
+import { is } from 'bpmn-js/lib/util/ModelUtil';
 import { ToggleSwitchEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 
@@ -30,13 +31,11 @@ function ShowAnnotationsEntry(props) {
 /**
  * The switch for the text annotations.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the process or the collaboration
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createDisplayGroup(element) {
-  return {
-    id: 'synthea-display',
-    label: 'Display',
-    entries: [{ id: 'synthea-display-annotations', element, component: ShowAnnotationsEntry }]
-  };
-}
+export const displayGroup = {
+  id: 'synthea-display',
+  label: 'Display',
+  appliesTo: (element, injector) => (is(element, 'bpmn:Process') || is(element, 'bpmn:Collaboration')) && !!injector.get('syntheaAnnotationVisibility', false),
+  entries: (element) => [{ id: 'synthea-display-annotations', element, component: ShowAnnotationsEntry }]
+};

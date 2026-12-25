@@ -125,7 +125,7 @@ test('the check finds a group of enumeration values however it is written, and l
 });
 
 test('the sources are read', () => {
-  assert.ok(sources.includes('extension/src/SyntheaPropertiesProvider.js'));
+  assert.ok(sources.includes('extension/src/properties-panel/SyntheaPropertiesProvider.js'));
   assert.ok(sources.includes('extension/src/converter/emit.mjs'));
   assert.ok(sources.includes('extension/src/core/state-types.mjs'));
   assert.ok(sources.includes('extension/lint/bpmnlint-plugin-synthea/rules/assign-to-attribute-requires-valid-state.js'));

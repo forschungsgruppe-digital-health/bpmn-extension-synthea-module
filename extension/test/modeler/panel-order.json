@@ -1,0 +1,312 @@
+{
+  "Process": {
+    "": "display"
+  },
+  "Start": {
+    "Initial": "state-type"
+  },
+  "Task": {
+    "": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "Simple": "state-type encounter-context documentation-only",
+    "SetAttribute": "state-type encounter-context set-attribute documentation-only",
+    "Counter": "state-type encounter-context counter documentation-only",
+    "ConditionOnset": "state-type code encounter-context assign-to-attribute encounter-reference documentation-only",
+    "ConditionEnd": "state-type code encounter-context referenced-by-attribute documentation-only",
+    "AllergyOnset": "state-type code encounter-context assign-to-attribute allergy allergy-reaction encounter-reference documentation-only",
+    "AllergyEnd": "state-type code encounter-context referenced-by-attribute documentation-only",
+    "MedicationOrder": "state-type code encounter-context assign-to-attribute medication prescription documentation-only",
+    "MedicationEnd": "state-type code encounter-context referenced-by-attribute documentation-only",
+    "CarePlanStart": "state-type code encounter-context assign-to-attribute careplan-activity documentation-only",
+    "CarePlanEnd": "state-type code encounter-context referenced-by-attribute documentation-only",
+    "Procedure": "state-type code encounter-context value documentation-only",
+    "ImagingStudy": "state-type code encounter-context imaging-series documentation-only",
+    "Device": "state-type code encounter-context assign-to-attribute documentation-only",
+    "DeviceEnd": "state-type code encounter-context referenced-by-attribute documentation-only",
+    "SupplyList": "state-type encounter-context supply documentation-only",
+    "VitalSign": "state-type encounter-context vital-sign value documentation-only",
+    "Observation": "state-type code encounter-context observation value documentation-only",
+    "MultiObservation": "state-type code encounter-context observation report-observations documentation-only",
+    "DiagnosticReport": "state-type code encounter-context report-observations documentation-only",
+    "Symptom": "state-type encounter-context symptom value documentation-only",
+    "Death": "state-type code encounter-context referenced-by-attribute value documentation-only",
+    "Vaccine": "state-type code encounter-context vaccine documentation-only"
+  },
+  "Rule": {
+    "": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "Simple": "decision state-type encounter-context documentation-only",
+    "SetAttribute": "decision state-type encounter-context set-attribute documentation-only",
+    "Counter": "decision state-type encounter-context counter documentation-only",
+    "ConditionOnset": "decision state-type code encounter-context assign-to-attribute encounter-reference documentation-only",
+    "ConditionEnd": "decision state-type code encounter-context referenced-by-attribute documentation-only",
+    "AllergyOnset": "decision state-type code encounter-context assign-to-attribute allergy allergy-reaction encounter-reference documentation-only",
+    "AllergyEnd": "decision state-type code encounter-context referenced-by-attribute documentation-only",
+    "MedicationOrder": "decision state-type code encounter-context assign-to-attribute medication prescription documentation-only",
+    "MedicationEnd": "decision state-type code encounter-context referenced-by-attribute documentation-only",
+    "CarePlanStart": "decision state-type code encounter-context assign-to-attribute careplan-activity documentation-only",
+    "CarePlanEnd": "decision state-type code encounter-context referenced-by-attribute documentation-only",
+    "Procedure": "decision state-type code encounter-context value documentation-only",
+    "ImagingStudy": "decision state-type code encounter-context imaging-series documentation-only",
+    "Device": "decision state-type code encounter-context assign-to-attribute documentation-only",
+    "DeviceEnd": "decision state-type code encounter-context referenced-by-attribute documentation-only",
+    "SupplyList": "decision state-type encounter-context supply documentation-only",
+    "VitalSign": "decision state-type encounter-context vital-sign value documentation-only",
+    "Observation": "decision state-type code encounter-context observation value documentation-only",
+    "MultiObservation": "decision state-type code encounter-context observation report-observations documentation-only",
+    "DiagnosticReport": "decision state-type code encounter-context report-observations documentation-only",
+    "Symptom": "decision state-type encounter-context symptom value documentation-only",
+    "Death": "decision state-type code encounter-context referenced-by-attribute value documentation-only",
+    "Vaccine": "decision state-type code encounter-context vaccine documentation-only"
+  },
+  "Decided": {
+    "": "decision documentation-only"
+  },
+  "Timer": {
+    "Initial": "state-type delay encounter-context documentation-only",
+    "Terminal": "state-type delay encounter-context documentation-only",
+    "Simple": "state-type delay encounter-context documentation-only",
+    "Guard": "state-type delay encounter-context documentation-only",
+    "Delay": "state-type delay encounter-context documentation-only",
+    "SetAttribute": "state-type delay encounter-context documentation-only",
+    "Counter": "state-type delay encounter-context documentation-only",
+    "CallSubmodule": "state-type delay encounter-context documentation-only",
+    "ConditionOnset": "state-type code delay encounter-context assign-to-attribute encounter-reference documentation-only",
+    "ConditionEnd": "state-type code delay encounter-context referenced-by-attribute documentation-only",
+    "AllergyOnset": "state-type code delay encounter-context assign-to-attribute allergy allergy-reaction encounter-reference documentation-only",
+    "AllergyEnd": "state-type code delay encounter-context referenced-by-attribute documentation-only",
+    "MedicationOrder": "state-type code delay encounter-context assign-to-attribute medication prescription documentation-only",
+    "MedicationEnd": "state-type code delay encounter-context referenced-by-attribute documentation-only",
+    "CarePlanStart": "state-type code delay encounter-context assign-to-attribute careplan-activity documentation-only",
+    "CarePlanEnd": "state-type code delay encounter-context referenced-by-attribute documentation-only",
+    "Procedure": "state-type code delay encounter-context value documentation-only",
+    "ImagingStudy": "state-type code delay encounter-context imaging-series documentation-only",
+    "Device": "state-type code delay encounter-context assign-to-attribute documentation-only",
+    "DeviceEnd": "state-type code delay encounter-context referenced-by-attribute documentation-only",
+    "SupplyList": "state-type delay encounter-context supply documentation-only",
+    "VitalSign": "state-type delay encounter-context vital-sign value documentation-only",
+    "Observation": "state-type code delay encounter-context observation value documentation-only",
+    "MultiObservation": "state-type code delay encounter-context observation report-observations documentation-only",
+    "DiagnosticReport": "state-type code delay encounter-context report-observations documentation-only",
+    "Symptom": "state-type delay encounter-context symptom value documentation-only",
+    "Death": "state-type code delay encounter-context referenced-by-attribute value documentation-only",
+    "Vaccine": "state-type code delay encounter-context vaccine documentation-only"
+  },
+  "Throw": {
+    "": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Initial": "state-type delay encounter-context documentation-only",
+    "Terminal": "state-type delay encounter-context documentation-only",
+    "Simple": "state-type delay encounter-context documentation-only",
+    "Guard": "state-type delay encounter-context documentation-only",
+    "Delay": "state-type delay encounter-context documentation-only",
+    "SetAttribute": "state-type delay encounter-context documentation-only",
+    "Counter": "state-type delay encounter-context documentation-only",
+    "CallSubmodule": "state-type delay encounter-context documentation-only",
+    "ConditionOnset": "state-type code delay encounter-context assign-to-attribute encounter-reference documentation-only",
+    "ConditionEnd": "state-type code delay encounter-context referenced-by-attribute documentation-only",
+    "AllergyOnset": "state-type code delay encounter-context assign-to-attribute allergy allergy-reaction encounter-reference documentation-only",
+    "AllergyEnd": "state-type code delay encounter-context referenced-by-attribute documentation-only",
+    "MedicationOrder": "state-type code delay encounter-context assign-to-attribute medication prescription documentation-only",
+    "MedicationEnd": "state-type code delay encounter-context referenced-by-attribute documentation-only",
+    "CarePlanStart": "state-type code delay encounter-context assign-to-attribute careplan-activity documentation-only",
+    "CarePlanEnd": "state-type code delay encounter-context referenced-by-attribute documentation-only",
+    "Procedure": "state-type code delay encounter-context value documentation-only",
+    "ImagingStudy": "state-type code delay encounter-context imaging-series documentation-only",
+    "Device": "state-type code delay encounter-context assign-to-attribute documentation-only",
+    "DeviceEnd": "state-type code delay encounter-context referenced-by-attribute documentation-only",
+    "SupplyList": "state-type delay encounter-context supply documentation-only",
+    "VitalSign": "state-type delay encounter-context vital-sign value documentation-only",
+    "Observation": "state-type code delay encounter-context observation value documentation-only",
+    "MultiObservation": "state-type code delay encounter-context observation report-observations documentation-only",
+    "DiagnosticReport": "state-type code delay encounter-context report-observations documentation-only",
+    "Symptom": "state-type delay encounter-context symptom value documentation-only",
+    "Death": "state-type code delay encounter-context referenced-by-attribute value documentation-only",
+    "Vaccine": "state-type code delay encounter-context vaccine documentation-only"
+  },
+  "Call": {
+    "CallSubmodule": "state-type encounter-context submodule"
+  },
+  "Sub": {
+    "CallSubmodule": "state-type encounter-context submodule"
+  },
+  "Filled": {
+    "CallSubmodule": "state-type encounter-context"
+  },
+  "Gateway": {
+    "": "state-type guard documentation-only",
+    "Simple": "state-type guard documentation-only",
+    "Guard": "state-type guard documentation-only"
+  },
+  "Parallel": {
+    "": ""
+  },
+  "End": {
+    "Terminal": "state-type encounter-context",
+    "Death": "state-type code encounter-context referenced-by-attribute value"
+  },
+  "Flow": {
+    "": "probability condition"
+  },
+  "Note": {
+    "": ""
+  },
+  "Start, with every configuration stored": {
+    "Initial": "state-type"
+  },
+  "Task, with every configuration stored": {
+    "": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "Simple": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "SetAttribute": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "Counter": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "ConditionOnset": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute encounter-reference documentation-only",
+    "ConditionEnd": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "AllergyOnset": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute allergy allergy-reaction encounter-reference documentation-only",
+    "AllergyEnd": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "MedicationOrder": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute medication prescription documentation-only",
+    "MedicationEnd": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "CarePlanStart": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute careplan-activity documentation-only",
+    "CarePlanEnd": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "Procedure": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute value documentation-only",
+    "ImagingStudy": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute imaging-series documentation-only",
+    "Device": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "DeviceEnd": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "SupplyList": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute supply documentation-only",
+    "VitalSign": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute vital-sign value documentation-only",
+    "Observation": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute observation value documentation-only",
+    "MultiObservation": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute observation report-observations documentation-only",
+    "DiagnosticReport": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute report-observations documentation-only",
+    "Symptom": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute symptom value documentation-only",
+    "Death": "state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute value documentation-only",
+    "Vaccine": "state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute vaccine documentation-only"
+  },
+  "Rule, with every configuration stored": {
+    "": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "Simple": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "SetAttribute": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "Counter": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "ConditionOnset": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute encounter-reference documentation-only",
+    "ConditionEnd": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "AllergyOnset": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute allergy allergy-reaction encounter-reference documentation-only",
+    "AllergyEnd": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "MedicationOrder": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute medication prescription documentation-only",
+    "MedicationEnd": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "CarePlanStart": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute careplan-activity documentation-only",
+    "CarePlanEnd": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "Procedure": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute value documentation-only",
+    "ImagingStudy": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute imaging-series documentation-only",
+    "Device": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "DeviceEnd": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute documentation-only",
+    "SupplyList": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute supply documentation-only",
+    "VitalSign": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute vital-sign value documentation-only",
+    "Observation": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute observation value documentation-only",
+    "MultiObservation": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute observation report-observations documentation-only",
+    "DiagnosticReport": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute report-observations documentation-only",
+    "Symptom": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute symptom value documentation-only",
+    "Death": "decision state-type encounter-context counter set-attribute assign-to-attribute referenced-by-attribute value documentation-only",
+    "Vaccine": "decision state-type code encounter-context counter set-attribute assign-to-attribute referenced-by-attribute vaccine documentation-only"
+  },
+  "Decided, with every configuration stored": {
+    "": "decision documentation-only"
+  },
+  "Timer, with every configuration stored": {
+    "Initial": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Terminal": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Simple": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Guard": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Delay": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "SetAttribute": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Counter": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "CallSubmodule": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "ConditionOnset": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute encounter-reference documentation-only",
+    "ConditionEnd": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "AllergyOnset": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute allergy allergy-reaction encounter-reference documentation-only",
+    "AllergyEnd": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "MedicationOrder": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute medication prescription documentation-only",
+    "MedicationEnd": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "CarePlanStart": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute careplan-activity documentation-only",
+    "CarePlanEnd": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Procedure": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute value documentation-only",
+    "ImagingStudy": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute imaging-series documentation-only",
+    "Device": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "DeviceEnd": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "SupplyList": "state-type delay encounter-context assign-to-attribute referenced-by-attribute supply documentation-only",
+    "VitalSign": "state-type delay encounter-context assign-to-attribute referenced-by-attribute vital-sign value documentation-only",
+    "Observation": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute observation value documentation-only",
+    "MultiObservation": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute observation report-observations documentation-only",
+    "DiagnosticReport": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute report-observations documentation-only",
+    "Symptom": "state-type delay encounter-context assign-to-attribute referenced-by-attribute symptom value documentation-only",
+    "Death": "state-type delay encounter-context assign-to-attribute referenced-by-attribute value documentation-only",
+    "Vaccine": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute vaccine documentation-only"
+  },
+  "Throw, with every configuration stored": {
+    "": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Initial": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Terminal": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Simple": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Guard": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Delay": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "SetAttribute": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Counter": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "CallSubmodule": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "ConditionOnset": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute encounter-reference documentation-only",
+    "ConditionEnd": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "AllergyOnset": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute allergy allergy-reaction encounter-reference documentation-only",
+    "AllergyEnd": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "MedicationOrder": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute medication prescription documentation-only",
+    "MedicationEnd": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "CarePlanStart": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute careplan-activity documentation-only",
+    "CarePlanEnd": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "Procedure": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute value documentation-only",
+    "ImagingStudy": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute imaging-series documentation-only",
+    "Device": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "DeviceEnd": "state-type delay encounter-context assign-to-attribute referenced-by-attribute documentation-only",
+    "SupplyList": "state-type delay encounter-context assign-to-attribute referenced-by-attribute supply documentation-only",
+    "VitalSign": "state-type delay encounter-context assign-to-attribute referenced-by-attribute vital-sign value documentation-only",
+    "Observation": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute observation value documentation-only",
+    "MultiObservation": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute observation report-observations documentation-only",
+    "DiagnosticReport": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute report-observations documentation-only",
+    "Symptom": "state-type delay encounter-context assign-to-attribute referenced-by-attribute symptom value documentation-only",
+    "Death": "state-type delay encounter-context assign-to-attribute referenced-by-attribute value documentation-only",
+    "Vaccine": "state-type code delay encounter-context assign-to-attribute referenced-by-attribute vaccine documentation-only"
+  },
+  "Call, with every configuration stored": {
+    "CallSubmodule": "state-type encounter-context submodule"
+  },
+  "Sub, with every configuration stored": {
+    "CallSubmodule": "state-type encounter-context submodule"
+  },
+  "Filled, with every configuration stored": {
+    "CallSubmodule": "state-type encounter-context"
+  },
+  "Gateway, with every configuration stored": {
+    "": "state-type guard documentation-only",
+    "Simple": "state-type guard documentation-only",
+    "Guard": "state-type guard documentation-only"
+  },
+  "End, with every configuration stored": {
+    "Terminal": "state-type encounter-context referenced-by-attribute",
+    "Death": "state-type encounter-context referenced-by-attribute value"
+  },
+  "Flow, with every configuration stored": {
+    "": "probability condition"
+  },
+  "Flow, with a condition that combines others": {
+    "": "probability condition condition-nested-0 condition-nested-1 condition-nested-2"
+  },
+  "Gateway, with a condition that combines others": {
+    "": "state-type guard guard-condition-nested-0 guard-condition-nested-1 guard-condition-nested-2 documentation-only"
+  },
+  "Task, documentation only": {
+    "": "documentation-only"
+  },
+  "Rule, documentation only": {
+    "": "documentation-only"
+  },
+  "Timer, documentation only": {
+    "": "documentation-only"
+  },
+  "Throw, documentation only": {
+    "": "documentation-only"
+  },
+  "Gateway, documentation only": {
+    "": "documentation-only"
+  }
+}

@@ -5,15 +5,20 @@
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { DISTRIBUTIONS, SET_ATTRIBUTE_VALUE_KINDS, fieldsByChoice } from '../../core/choices.mjs';
 import { enumValues, typeName } from '../../core/enums.mjs';
+import { readBy } from '../../core/state-types.mjs';
 import { attributeNameError } from '../../fieldValidation.js';
+import { isStateTask } from '../elements.js';
 import { makeCheckboxEntry } from '../entries/checkbox.js';
 import { choiceOptions, kindOf, makeKindSelectEntry } from '../entries/kind-select.js';
 import { makeSelectEntry } from '../entries/select.js';
 import { makeTextEntry } from '../entries/text.js';
 import { getExtension } from '../extension-elements.js';
+import { isRelevant } from '../state-type.js';
 import { limited, requiredFor } from '../validation.js';
 
 const SET_ATTRIBUTE_TYPE = typeName('SetAttributeConfig');
+// The state types that read this configuration (core/state-types.mjs, `configs`)
+const SET_ATTRIBUTE_STATE_TYPES = readBy('SetAttributeConfig');
 
 // Alternatives that exclude each other: the fields that belong to each (core/choices.mjs). The
 // choice is read from the stored kind, or from the fields that are set.
@@ -45,31 +50,35 @@ const DISTRIBUTION_PARAMETER_ENTRIES = {
  * "Value as" decides which fields follow (a fixed value, a copy of another attribute or a
  * distribution); the fields of the other choices are cleared when the choice changes.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createSetAttributeGroup(element) {
-  const config = getExtension(element, SET_ATTRIBUTE_TYPE);
-  const kind = kindOf(config, 'valueKind', SET_ATTRIBUTE_KIND_FIELDS, 'VALUE');
-  /** @type {import('../panel-types.js').Entry[]} */
-  const entries = [
-    { id: 'synthea-set-attribute-value', element, component: SetAttributeEntry, isEdited: isTextFieldEntryEdited },
-    { id: 'synthea-set-attribute-kind', element, component: SetAttributeKindEntry }
-  ];
-  if (kind === 'VALUE') {
-    entries.push({ id: 'synthea-set-attribute-assigned-value', element, component: SetAttributeValueEntry, isEdited: isTextFieldEntryEdited });
-  }
-  if (kind === 'ATTRIBUTE') {
-    entries.push({ id: 'synthea-set-attribute-value-attribute', element, component: SetAttributeValueAttributeEntry, isEdited: isTextFieldEntryEdited });
-  }
-  if (kind === 'DISTRIBUTION') {
-    entries.push(
-      { id: 'synthea-distribution-kind', element, component: DistributionKindEntry },
-      { id: 'synthea-distribution-round', element, component: DistributionRoundEntry }
-    );
-    for (const parameter of distributionParameters(config.get('distribution'))) {
-      entries.push({ id: `synthea-distribution-${parameter}`, element, component: DISTRIBUTION_PARAMETER_ENTRIES[parameter], isEdited: isTextFieldEntryEdited });
+export const setAttributeGroup = {
+  id: 'synthea-set-attribute',
+  label: 'Set Attribute',
+  appliesTo: (element) => isStateTask(element) && isRelevant(element, SET_ATTRIBUTE_STATE_TYPES, SET_ATTRIBUTE_TYPE),
+  entries(element) {
+    const config = getExtension(element, SET_ATTRIBUTE_TYPE);
+    const kind = kindOf(config, 'valueKind', SET_ATTRIBUTE_KIND_FIELDS, 'VALUE');
+    /** @type {import('../panel-types.js').Entry[]} */
+    const entries = [
+      { id: 'synthea-set-attribute-value', element, component: SetAttributeEntry, isEdited: isTextFieldEntryEdited },
+      { id: 'synthea-set-attribute-kind', element, component: SetAttributeKindEntry }
+    ];
+    if (kind === 'VALUE') {
+      entries.push({ id: 'synthea-set-attribute-assigned-value', element, component: SetAttributeValueEntry, isEdited: isTextFieldEntryEdited });
     }
+    if (kind === 'ATTRIBUTE') {
+      entries.push({ id: 'synthea-set-attribute-value-attribute', element, component: SetAttributeValueAttributeEntry, isEdited: isTextFieldEntryEdited });
+    }
+    if (kind === 'DISTRIBUTION') {
+      entries.push(
+        { id: 'synthea-distribution-kind', element, component: DistributionKindEntry },
+        { id: 'synthea-distribution-round', element, component: DistributionRoundEntry }
+      );
+      for (const parameter of distributionParameters(config.get('distribution'))) {
+        entries.push({ id: `synthea-distribution-${parameter}`, element, component: DISTRIBUTION_PARAMETER_ENTRIES[parameter], isEdited: isTextFieldEntryEdited });
+      }
+    }
+    return entries;
   }
-  return { id: 'synthea-set-attribute', label: 'Set Attribute', entries };
-}
+};

@@ -9,6 +9,8 @@ import { getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 import { TextAreaEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { typeName } from '../../core/enums.mjs';
+import { canHoldDetails } from '../elements.js';
+import { readsConfig } from '../state-type.js';
 
 const REPORT_OBSERVATION_TYPE = typeName('ReportObservation');
 
@@ -48,13 +50,11 @@ function ReportObservationsEntry(props) {
 /**
  * The list of the values, read-only.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createReportObservationsGroup(element) {
-  return {
-    id: 'synthea-report-observations',
-    label: 'Report Observations',
-    entries: [{ id: 'synthea-report-observations-list', element, component: ReportObservationsEntry }]
-  };
-}
+export const reportObservationsGroup = {
+  id: 'synthea-report-observations',
+  label: 'Report Observations',
+  appliesTo: (element) => canHoldDetails(element) && readsConfig(element, 'ReportObservation'),
+  entries: (element) => [{ id: 'synthea-report-observations-list', element, component: ReportObservationsEntry }]
+};

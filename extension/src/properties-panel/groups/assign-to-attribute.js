@@ -5,25 +5,29 @@
  */
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { typeName } from '../../core/enums.mjs';
+import { assigning } from '../../core/state-types.mjs';
 import { attributeNameError } from '../../fieldValidation.js';
+import { isIntermediateEvent, isStateTask } from '../elements.js';
 import { makeTextEntry } from '../entries/text.js';
+import { isRelevant } from '../state-type.js';
 
 const ASSIGN_TO_ATTRIBUTE_TYPE = typeName('AssignToAttributeConfig');
+// The state types that can assign (core/state-types.mjs), as the lint rule
+// assign-to-attribute-requires-valid-state asks them.
+const ASSIGN_STATE_TYPES = assigning();
 
 const AssignToAttributeEntry = makeTextEntry(ASSIGN_TO_ATTRIBUTE_TYPE, 'attribute', 'Assign result to attribute', { check: attributeNameError });
 
 /**
  * The name of the attribute.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createAssignToAttributeGroup(element) {
-  return {
-    id: 'synthea-assign-to-attribute',
-    label: 'Assign to Attribute',
-    entries: [
-      { id: 'synthea-assign-to-attribute-value', element, component: AssignToAttributeEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
-}
+export const assignToAttributeGroup = {
+  id: 'synthea-assign-to-attribute',
+  label: 'Assign to Attribute',
+  appliesTo: (element) => (isStateTask(element) || isIntermediateEvent(element)) && isRelevant(element, ASSIGN_STATE_TYPES, ASSIGN_TO_ATTRIBUTE_TYPE),
+  entries: (element) => [
+    { id: 'synthea-assign-to-attribute-value', element, component: AssignToAttributeEntry, isEdited: isTextFieldEntryEdited }
+  ]
+};

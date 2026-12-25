@@ -6,7 +6,7 @@
  * drawn names (SyntheaLabelBreaks) and the switch that hides the text annotations
  * (SyntheaAnnotationVisibility)). The moddle descriptor is a separate entry point (`@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model`).
  */
-import SyntheaPropertiesProvider from './SyntheaPropertiesProvider.js';
+import SyntheaPropertiesProvider from './properties-panel/index.js';
 import SyntheaReplaceMenuFilter from './SyntheaReplaceMenuFilter.js';
 import SyntheaNoBoundaryRules from './SyntheaNoBoundaryRules.js';
 import SyntheaPaletteFilter from './SyntheaPaletteFilter.js';
