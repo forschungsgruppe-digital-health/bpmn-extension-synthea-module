@@ -15,7 +15,7 @@ into Synthea modules. The parts:
   including the converter's own checks before the conversion (SYN-36, SYN-37). See
   [`docs/lint-rules.md`](../docs/lint-rules.md).
 - `src/` — the bpmn-js module (`index.js`, the `additionalModules` entry): the Synthea group of the
-  properties panel (`SyntheaPropertiesProvider.js`, with `descriptions.js` and `fieldValidation.js`),
+  properties panel (`properties-panel/`, with `descriptions.js` and `fieldValidation.js`),
   the palette and replace menu filters, the `Initial` default of start events, the rule that
   forbids boundary events, the lint and converter messages in the panel (`SyntheaDiagnostics.js`), and
   line breaks after underscores in the drawn names, so `Brief_Examination` is not cut mid-word

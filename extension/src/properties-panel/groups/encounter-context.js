@@ -4,6 +4,7 @@
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { enumValues, typeName } from '../../core/enums.mjs';
 import { CODE_SYSTEM_OPTIONS } from '../code-systems.js';
+import { canHoldDetails, isModuleCall } from '../elements.js';
 import { makeCheckboxEntry } from '../entries/checkbox.js';
 import { makeSelectEntry } from '../entries/select.js';
 import { makeTextEntry } from '../entries/text.js';
@@ -30,40 +31,40 @@ const EncounterCodeDisplayEntry = makeTextEntry(ENCOUNTER_CONTEXT_TYPE, 'encount
 /**
  * Whether the state happens during a visit, which one, and what kind of visit it is.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createEncounterContextGroup(element) {
-  const config = getExtension(element, ENCOUNTER_CONTEXT_TYPE);
-  const wellness = config ? !!config.get('wellness') : false;
+export const encounterContextGroup = {
+  id: 'synthea-encounter-context',
+  label: 'Encounter Context',
+  appliesTo: (element) => canHoldDetails(element) || isModuleCall(element),
+  entries(element) {
+    const config = getExtension(element, ENCOUNTER_CONTEXT_TYPE);
+    const wellness = config ? !!config.get('wellness') : false;
 
-  /** @type {import('../panel-types.js').Entry[]} */
-  const entries = [
-    { id: 'synthea-encounter-context-value', element, component: EncounterContextEntry },
-    { id: 'synthea-encounter-context-id', element, component: EncounterIdEntry, isEdited: isTextFieldEntryEdited },
-    { id: 'synthea-encounter-context-wellness', element, component: EncounterWellnessEntry }
-  ];
+    /** @type {import('../panel-types.js').Entry[]} */
+    const entries = [
+      { id: 'synthea-encounter-context-value', element, component: EncounterContextEntry },
+      { id: 'synthea-encounter-context-id', element, component: EncounterIdEntry, isEdited: isTextFieldEntryEdited },
+      { id: 'synthea-encounter-context-wellness', element, component: EncounterWellnessEntry }
+    ];
 
-  // encounterClass is only meaningful (and, per Synthea, required) for
-  // non-wellness encounters — hide it once wellness is checked instead of
-  // showing a field with nothing to do.
-  if (!wellness) {
-    entries.push({ id: 'synthea-encounter-context-class', element, component: EncounterClassEntry });
-    // Synthea requires a code for every non-wellness encounter; all three parts
-    // go together and must be the same on every member of the group.
-    entries.push({ id: 'synthea-encounter-context-code-system', element, component: EncounterCodeSystemEntry });
-    entries.push({ id: 'synthea-encounter-context-code', element, component: EncounterCodeEntry, isEdited: isTextFieldEntryEdited });
-    entries.push({ id: 'synthea-encounter-context-code-display', element, component: EncounterCodeDisplayEntry, isEdited: isTextFieldEntryEdited });
+    // encounterClass is only meaningful (and, per Synthea, required) for
+    // non-wellness encounters — hide it once wellness is checked instead of
+    // showing a field with nothing to do.
+    if (!wellness) {
+      entries.push({ id: 'synthea-encounter-context-class', element, component: EncounterClassEntry });
+      // Synthea requires a code for every non-wellness encounter; all three parts
+      // go together and must be the same on every member of the group.
+      entries.push({ id: 'synthea-encounter-context-code-system', element, component: EncounterCodeSystemEntry });
+      entries.push({ id: 'synthea-encounter-context-code', element, component: EncounterCodeEntry, isEdited: isTextFieldEntryEdited });
+      entries.push({ id: 'synthea-encounter-context-code-display', element, component: EncounterCodeDisplayEntry, isEdited: isTextFieldEntryEdited });
+    }
+
+    entries.push({ id: 'synthea-encounter-context-telemedicine', element, component: EncounterTelemedicineEntry });
+    entries.push({ id: 'synthea-encounter-context-discharge-code', element, component: EncounterDischargeCodeEntry, isEdited: isTextFieldEntryEdited });
+    entries.push({ id: 'synthea-encounter-context-discharge-display', element, component: EncounterDischargeDisplayEntry, isEdited: isTextFieldEntryEdited });
+    entries.push({ id: 'synthea-encounter-context-reason', element, component: EncounterReasonEntry, isEdited: isTextFieldEntryEdited });
+
+    return entries;
   }
-
-  entries.push({ id: 'synthea-encounter-context-telemedicine', element, component: EncounterTelemedicineEntry });
-  entries.push({ id: 'synthea-encounter-context-discharge-code', element, component: EncounterDischargeCodeEntry, isEdited: isTextFieldEntryEdited });
-  entries.push({ id: 'synthea-encounter-context-discharge-display', element, component: EncounterDischargeDisplayEntry, isEdited: isTextFieldEntryEdited });
-  entries.push({ id: 'synthea-encounter-context-reason', element, component: EncounterReasonEntry, isEdited: isTextFieldEntryEdited });
-
-  return {
-    id: 'synthea-encounter-context',
-    label: 'Encounter Context',
-    entries
-  };
-}
+};

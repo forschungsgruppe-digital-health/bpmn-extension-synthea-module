@@ -4,6 +4,7 @@
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { enumValues, typeName } from '../../core/enums.mjs';
 import { fieldCheck } from '../../fieldValidation.js';
+import { isIntermediateEvent } from '../elements.js';
 import { makeSelectEntry } from '../entries/select.js';
 import { makeTextEntry } from '../entries/text.js';
 import { getExtension } from '../extension-elements.js';
@@ -20,31 +21,31 @@ const DelayUnitEntry = makeTextEntry(DELAY_TYPE, 'delayUnit', 'Delay unit', limi
 /**
  * The shape of the delay, its value or values and the unit.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element an intermediate event
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createDelayGroup(element) {
-  const config = getExtension(element, DELAY_TYPE);
-  const delayShape = config ? config.get('delayShape') : undefined;
+export const delayGroup = {
+  id: 'synthea-delay',
+  label: 'Delay',
+  appliesTo: isIntermediateEvent,
+  entries(element) {
+    const config = getExtension(element, DELAY_TYPE);
+    const delayShape = config ? config.get('delayShape') : undefined;
 
-  /** @type {import('../panel-types.js').Entry[]} */
-  const entries = [
-    { id: 'synthea-delay-shape', element, component: DelayShapeEntry },
-    { id: 'synthea-delay-value', element, component: DelayValueEntry, isEdited: isTextFieldEntryEdited }
-  ];
+    /** @type {import('../panel-types.js').Entry[]} */
+    const entries = [
+      { id: 'synthea-delay-shape', element, component: DelayShapeEntry },
+      { id: 'synthea-delay-value', element, component: DelayValueEntry, isEdited: isTextFieldEntryEdited }
+    ];
 
-  // delayValueHigh only means anything for RANGE (the low/high pair) —
-  // for EXACT there's only ever one number, so hide it instead of showing
-  // a field that would silently do nothing.
-  if (delayShape === 'RANGE') {
-    entries.push({ id: 'synthea-delay-value-high', element, component: DelayValueHighEntry, isEdited: isTextFieldEntryEdited });
+    // delayValueHigh only means anything for RANGE (the low/high pair) —
+    // for EXACT there's only ever one number, so hide it instead of showing
+    // a field that would silently do nothing.
+    if (delayShape === 'RANGE') {
+      entries.push({ id: 'synthea-delay-value-high', element, component: DelayValueHighEntry, isEdited: isTextFieldEntryEdited });
+    }
+
+    entries.push({ id: 'synthea-delay-unit', element, component: DelayUnitEntry, isEdited: isTextFieldEntryEdited });
+
+    return entries;
   }
-
-  entries.push({ id: 'synthea-delay-unit', element, component: DelayUnitEntry, isEdited: isTextFieldEntryEdited });
-
-  return {
-    id: 'synthea-delay',
-    label: 'Delay',
-    entries
-  };
-}
+};

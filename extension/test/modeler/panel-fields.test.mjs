@@ -1,4 +1,4 @@
-// The fields of the group "Synthea" in a real modeler (extension/src/SyntheaPropertiesProvider.js):
+// The fields of the group "Synthea" in a real modeler (extension/src/properties-panel/):
 // what typing stores in the diagram, what undo takes back, and what a number field does with text
 // and with a number outside its limits (extension/src/fieldValidation.js).
 import { test, beforeEach, afterEach } from 'node:test';

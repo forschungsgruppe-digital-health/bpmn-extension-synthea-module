@@ -8,14 +8,15 @@ const src = resolve(import.meta.dirname, '../src');
  * The source of the properties panel as one text, for the tests that look for a label, an entry id
  * or a check in it.
  *
- * @returns {string} the provider and every file under `properties-panel/`
+ * @returns {string} every file under `properties-panel/`
  */
 export function panelSource() {
-  const files = readdirSync(join(src, 'properties-panel'), { recursive: true, withFileTypes: true })
+  return readdirSync(join(src, 'properties-panel'), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith('.js'))
     .map((entry) => join(entry.parentPath, entry.name))
-    .sort();
-  return [join(src, 'SyntheaPropertiesProvider.js'), ...files].map((file) => readFileSync(file, 'utf8')).join('\n');
+    .sort()
+    .map((file) => readFileSync(file, 'utf8'))
+    .join('\n');
 }
 
 const NS =

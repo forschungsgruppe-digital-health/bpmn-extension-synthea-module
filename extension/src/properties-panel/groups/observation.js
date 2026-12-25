@@ -2,7 +2,9 @@
  * The section "Observation" (`synthea:ObservationConfig`).
  */
 import { enumValues, typeName } from '../../core/enums.mjs';
+import { canHoldDetails } from '../elements.js';
 import { makeSelectEntry } from '../entries/select.js';
+import { readsConfig } from '../state-type.js';
 import { requiredWhere } from '../validation.js';
 
 const OBSERVATION_TYPE = typeName('ObservationConfig');
@@ -14,13 +16,11 @@ const ObservationCategoryEntry = makeSelectEntry(OBSERVATION_TYPE, 'category', '
 /**
  * The category of the observation; what it records is in the section "Value" (value.js).
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createObservationGroup(element) {
-  return {
-    id: 'synthea-observation',
-    label: 'Observation',
-    entries: [{ id: 'synthea-observation-category', element, component: ObservationCategoryEntry }]
-  };
-}
+export const observationGroup = {
+  id: 'synthea-observation',
+  label: 'Observation',
+  appliesTo: (element) => canHoldDetails(element) && readsConfig(element, 'ObservationConfig'),
+  entries: (element) => [{ id: 'synthea-observation-category', element, component: ObservationCategoryEntry }]
+};

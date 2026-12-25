@@ -3,7 +3,9 @@
  */
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { typeName } from '../../core/enums.mjs';
+import { canHoldDetails } from '../elements.js';
 import { makeTextEntry } from '../entries/text.js';
+import { readsConfig } from '../state-type.js';
 import { requiredFor } from '../validation.js';
 
 const VITAL_SIGN_TYPE = typeName('VitalSignConfig');
@@ -13,13 +15,11 @@ const VitalSignNameEntry = makeTextEntry(VITAL_SIGN_TYPE, 'vitalSign', 'Vital si
 /**
  * The name of the vital sign; the number it is set to is in the section "Value" (value.js).
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createVitalSignGroup(element) {
-  return {
-    id: 'synthea-vital-sign',
-    label: 'Vital Sign',
-    entries: [{ id: 'synthea-vital-sign-name', element, component: VitalSignNameEntry, isEdited: isTextFieldEntryEdited }]
-  };
-}
+export const vitalSignGroup = {
+  id: 'synthea-vital-sign',
+  label: 'Vital Sign',
+  appliesTo: (element) => canHoldDetails(element) && readsConfig(element, 'VitalSignConfig'),
+  entries: (element) => [{ id: 'synthea-vital-sign-name', element, component: VitalSignNameEntry, isEdited: isTextFieldEntryEdited }]
+};

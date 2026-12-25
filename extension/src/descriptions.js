@@ -1,6 +1,6 @@
 /**
  * Short explanations shown under a field in the properties panel, keyed by the label of the field
- * (the text in SyntheaPropertiesProvider.js). A label without an entry here shows no description.
+ * (the text in properties-panel/). A label without an entry here shows no description.
  * A test (extension/test/panel-descriptions.test.mjs) fails when a key matches no label.
  */
 

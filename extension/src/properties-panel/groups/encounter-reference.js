@@ -5,6 +5,7 @@
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { typeName } from '../../core/enums.mjs';
 import { targetingEncounter } from '../../core/state-types.mjs';
+import { isIntermediateEvent, isStateTask } from '../elements.js';
 import { makeTextEntry } from '../entries/text.js';
 import { getExtension } from '../extension-elements.js';
 
@@ -17,31 +18,21 @@ const TARGET_ENCOUNTER_STATE_TYPES = targetingEncounter();
 
 const EncounterReferenceEntry = makeTextEntry(ENCOUNTER_REFERENCE_TYPE, 'targetEncounter', 'Encounter reference');
 
-/**
- * Can the element name its encounter? Only with a stored state type that has this field.
- *
- * @param {import('bpmn-js/lib/model/Types').Element} element a diagram element
- * @returns {boolean} true for `ConditionOnset` and `AllergyOnset`
- */
-export function isConditionOrAllergyOnset(element) {
-  const config = getExtension(element, STATE_TYPE);
-  const stateType = config ? config.get('stateType') : undefined;
-
-  return TARGET_ENCOUNTER_STATE_TYPES.includes(stateType);
+// Only a stored state type that has this field counts.
+function isConditionOrAllergyOnset(element) {
+  return TARGET_ENCOUNTER_STATE_TYPES.includes(getExtension(element, STATE_TYPE)?.get('stateType'));
 }
 
 /**
  * The name of the encounter.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createEncounterReferenceGroup(element) {
-  return {
-    id: 'synthea-encounter-reference',
-    label: 'Encounter Reference',
-    entries: [
-      { id: 'synthea-encounter-reference-value', element, component: EncounterReferenceEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
-}
+export const encounterReferenceGroup = {
+  id: 'synthea-encounter-reference',
+  label: 'Encounter Reference',
+  appliesTo: (element) => (isStateTask(element) || isIntermediateEvent(element)) && isConditionOrAllergyOnset(element),
+  entries: (element) => [
+    { id: 'synthea-encounter-reference-value', element, component: EncounterReferenceEntry, isEdited: isTextFieldEntryEdited }
+  ]
+};

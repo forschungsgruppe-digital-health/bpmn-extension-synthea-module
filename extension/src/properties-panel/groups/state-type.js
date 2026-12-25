@@ -8,6 +8,7 @@ import { useService } from 'bpmn-js-properties-panel';
 import { typeName } from '../../core/enums.mjs';
 import { CODE_SYSTEMS_BY_STATE_TYPE, referencing } from '../../core/state-types.mjs';
 import { STATE_CODE_SYSTEM_OPTIONS } from '../code-systems.js';
+import { becomesState } from '../elements.js';
 import { translateDescription } from '../entries/description.js';
 import { makeSelectEntry } from '../entries/select.js';
 import { makeTextEntry } from '../entries/text.js';
@@ -72,46 +73,41 @@ const CodeSystemEntry = makeSelectEntry(STATE_TYPE, 'codeSystem', 'Code system',
 const CodeValueEntry = makeTextEntry(STATE_TYPE, 'code', 'Code', { check: (v, config) => codeOf('codeSystem')(v, config) || codeCompleteness(v, config), dependsOn: stateCodeKey, required: codeRequired });
 const CodeDisplayEntry = makeTextEntry(STATE_TYPE, 'codeDisplay', 'Display text', { check: codeCompleteness, dependsOn: stateCodeKey, required: codeRequired });
 
-function createStateTypeGroup(element) {
-  return {
-    id: 'synthea-state-type',
-    label: 'State Type',
-    entries: [
-      { id: 'synthea-state-type-value', element, component: StateTypeEntry }
-    ]
-  };
-}
-
-function createCodeGroup(element) {
-  return {
-    id: 'synthea-code',
-    label: 'Code',
-    entries: [
-      { id: 'synthea-code-system', element, component: CodeSystemEntry },
-      { id: 'synthea-code-value', element, component: CodeValueEntry, isEdited: isTextFieldEntryEdited },
-      { id: 'synthea-code-display', element, component: CodeDisplayEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
-}
+/**
+ * The state type, on every element that becomes a state.
+ *
+ * @type {import('../panel-types.js').Group}
+ */
+export const stateTypeGroup = {
+  id: 'synthea-state-type',
+  label: 'State Type',
+  appliesTo: becomesState,
+  entries: (element) => [
+    { id: 'synthea-state-type-value', element, component: StateTypeEntry }
+  ]
+};
 
 /**
- * State Type, followed by Code for the state types that carry one. A code that is already set is
- * shown whatever the state type.
+ * The code, for the state types that carry one. A code that is already set is shown whatever the
+ * state type.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section[]} one or two sections
+ * @type {import('../panel-types.js').Group}
  */
-export function createStateTypeGroups(element) {
-  const groups = [createStateTypeGroup(element)];
-  const config = getExtension(element, STATE_TYPE);
-
-  // An end state or Death names the ended entity by its code or by an attribute, not both:
-  // with "Attribute" chosen the Code section is hidden (unless a code is still there).
-  const namesByAttribute = REFERENCED_STATE_TYPES.includes(stateTypeOf(element)) && !!getExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE);
-  const hasCode = !!(config && config.get('code'));
-  if ((CODED_STATE_TYPES.includes(stateTypeOf(element)) && !namesByAttribute) || hasCode) {
-    groups.push(createCodeGroup(element));
-  }
-
-  return groups;
-}
+export const codeGroup = {
+  id: 'synthea-code',
+  label: 'Code',
+  appliesTo(element) {
+    if (!becomesState(element)) return false;
+    if (getExtension(element, STATE_TYPE)?.get('code')) return true;
+    // An end state or Death names the ended entity by its code or by an attribute, not both:
+    // with "Attribute" chosen the Code section is hidden (unless a code is still there).
+    const type = stateTypeOf(element);
+    const namesByAttribute = REFERENCED_STATE_TYPES.includes(type) && !!getExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE);
+    return CODED_STATE_TYPES.includes(type) && !namesByAttribute;
+  },
+  entries: (element) => [
+    { id: 'synthea-code-system', element, component: CodeSystemEntry },
+    { id: 'synthea-code-value', element, component: CodeValueEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-code-display', element, component: CodeDisplayEntry, isEdited: isTextFieldEntryEdited }
+  ]
+};

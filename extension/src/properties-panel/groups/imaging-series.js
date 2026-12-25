@@ -4,7 +4,9 @@
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { typeName } from '../../core/enums.mjs';
 import { patternError } from '../../fieldValidation.js';
+import { canHoldDetails } from '../elements.js';
 import { makeTextEntry } from '../entries/text.js';
+import { readsConfig } from '../state-type.js';
 import { snomedCode } from '../validation.js';
 
 const SERIES_TYPE = typeName('ImagingStudySeries');
@@ -22,24 +24,21 @@ const SeriesMaxInstancesEntry = makeTextEntry(SERIES_TYPE, 'maxInstances', 'Max.
 /**
  * One series with one kind of image; further series can be added in the XML.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createImagingSeriesGroup(element) {
-  const edited = isTextFieldEntryEdited;
-  return {
-    id: 'synthea-imaging-series',
-    label: 'Imaging Series',
-    entries: [
-      { id: 'synthea-series-body-site-code', element, component: SeriesBodySiteCodeEntry, isEdited: edited },
-      { id: 'synthea-series-body-site-display', element, component: SeriesBodySiteDisplayEntry, isEdited: edited },
-      { id: 'synthea-series-modality-code', element, component: SeriesModalityCodeEntry, isEdited: edited },
-      { id: 'synthea-series-modality-display', element, component: SeriesModalityDisplayEntry, isEdited: edited },
-      { id: 'synthea-series-instance-title', element, component: SeriesInstanceTitleEntry, isEdited: edited },
-      { id: 'synthea-series-sop-class-code', element, component: SeriesSopClassCodeEntry, isEdited: edited },
-      { id: 'synthea-series-sop-class-display', element, component: SeriesSopClassDisplayEntry, isEdited: edited },
-      { id: 'synthea-series-min', element, component: SeriesMinInstancesEntry, isEdited: edited },
-      { id: 'synthea-series-max', element, component: SeriesMaxInstancesEntry, isEdited: edited }
-    ]
-  };
-}
+export const imagingSeriesGroup = {
+  id: 'synthea-imaging-series',
+  label: 'Imaging Series',
+  appliesTo: (element) => canHoldDetails(element) && readsConfig(element, 'ImagingStudySeries'),
+  entries: (element) => [
+    { id: 'synthea-series-body-site-code', element, component: SeriesBodySiteCodeEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-series-body-site-display', element, component: SeriesBodySiteDisplayEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-series-modality-code', element, component: SeriesModalityCodeEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-series-modality-display', element, component: SeriesModalityDisplayEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-series-instance-title', element, component: SeriesInstanceTitleEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-series-sop-class-code', element, component: SeriesSopClassCodeEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-series-sop-class-display', element, component: SeriesSopClassDisplayEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-series-min', element, component: SeriesMinInstancesEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-series-max', element, component: SeriesMaxInstancesEntry, isEdited: isTextFieldEntryEdited }
+  ]
+};

@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { ESLint } from 'eslint';
+import { sourceFiles } from '../../tools/check-jsdoc.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -100,8 +101,16 @@ test('type check: tsconfig.json checks all of extension/src and nothing is switc
   assert.equal(config.compilerOptions.noEmit, true);
   assert.deepEqual(config.include, ['extension/src/**/*.mjs', 'extension/src/**/*.js']);
   const listed = execFileSync(process.execPath, [tsc, '-p', join(root, 'tsconfig.json'), '--listFilesOnly'], { cwd: root, encoding: 'utf8' });
-  for (const file of ['extension/src/index.js', 'extension/src/SyntheaPropertiesProvider.js', 'extension/src/converter/convert.mjs', 'extension/src/core/ranges.mjs']) {
+  for (const file of ['extension/src/index.js', 'extension/src/properties-panel/SyntheaPropertiesProvider.js', 'extension/src/converter/convert.mjs', 'extension/src/core/ranges.mjs']) {
     assert.ok(listed.includes(join(root, file)), `${file} is not type-checked`);
     assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /@ts-nocheck|@ts-ignore/, file);
   }
+});
+
+// The panel was one file of almost 1,700 lines; this keeps its parts small enough to read at once.
+test('no file of the properties panel is longer than 350 lines', () => {
+  const files = sourceFiles().filter((file) => file.startsWith('extension/src/properties-panel/'));
+  assert.ok(files.includes('extension/src/properties-panel/groups/index.js'), 'the files are not found');
+  const lines = (file) => readFileSync(join(root, file), 'utf8').trimEnd().split('\n').length;
+  assert.deepEqual(files.filter((file) => lines(file) > 350), []);
 });

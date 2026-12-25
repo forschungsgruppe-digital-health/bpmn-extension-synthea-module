@@ -2,6 +2,7 @@
  * The section "Probability" of a sequence flow (`synthea:ProbabilityConfig`): a fixed number, or the
  * value of a patient attribute.
  */
+import { is } from 'bpmn-js/lib/util/ModelUtil';
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { PROBABILITY_KINDS, fieldsByChoice } from '../../core/choices.mjs';
 import { typeName } from '../../core/enums.mjs';
@@ -25,25 +26,25 @@ const ProbabilityDefaultEntry = makeTextEntry(PROBABILITY_TYPE, 'probabilityDefa
 /**
  * "Probability as" decides which fields follow; the fields of the other choice are cleared.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element a sequence flow
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createProbabilityGroup(element) {
-  const kind = kindOf(getExtension(element, PROBABILITY_TYPE), 'probabilityKind', PROBABILITY_KIND_FIELDS, 'FIXED');
-  /** @type {import('../panel-types.js').Entry[]} */
-  const entries = [{ id: 'synthea-probability-kind', element, component: ProbabilityKindEntry }];
-  if (kind === 'FIXED') {
-    entries.push({ id: 'synthea-probability-value', element, component: ProbabilityEntry, isEdited: isTextFieldEntryEdited });
+export const probabilityGroup = {
+  id: 'synthea-probability',
+  label: 'Probability',
+  appliesTo: (element) => is(element, 'bpmn:SequenceFlow'),
+  entries(element) {
+    const kind = kindOf(getExtension(element, PROBABILITY_TYPE), 'probabilityKind', PROBABILITY_KIND_FIELDS, 'FIXED');
+    /** @type {import('../panel-types.js').Entry[]} */
+    const entries = [{ id: 'synthea-probability-kind', element, component: ProbabilityKindEntry }];
+    if (kind === 'FIXED') {
+      entries.push({ id: 'synthea-probability-value', element, component: ProbabilityEntry, isEdited: isTextFieldEntryEdited });
+    }
+    if (kind === 'ATTRIBUTE') {
+      entries.push(
+        { id: 'synthea-probability-attribute', element, component: ProbabilityAttributeEntry, isEdited: isTextFieldEntryEdited },
+        { id: 'synthea-probability-default', element, component: ProbabilityDefaultEntry, isEdited: isTextFieldEntryEdited }
+      );
+    }
+    return entries;
   }
-  if (kind === 'ATTRIBUTE') {
-    entries.push(
-      { id: 'synthea-probability-attribute', element, component: ProbabilityAttributeEntry, isEdited: isTextFieldEntryEdited },
-      { id: 'synthea-probability-default', element, component: ProbabilityDefaultEntry, isEdited: isTextFieldEntryEdited }
-    );
-  }
-  return {
-    id: 'synthea-probability',
-    label: 'Probability',
-    entries
-  };
-}
+};

@@ -6,10 +6,11 @@
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { enumValues, typeName } from '../../core/enums.mjs';
 import { TIME_VALUES } from '../../core/state-types.mjs';
+import { canHoldDetails } from '../elements.js';
 import { makeSelectEntry } from '../entries/select.js';
 import { makeTextEntry } from '../entries/text.js';
 import { getExtension } from '../extension-elements.js';
-import { stateTypeOf } from '../state-type.js';
+import { stateTypeOf, readsConfig } from '../state-type.js';
 import { limited, requiredFor, requiredWhere } from '../validation.js';
 
 const VALUE_TYPE = typeName('ValueConfig');
@@ -25,36 +26,44 @@ const ValueDecimalsEntry = makeTextEntry(VALUE_TYPE, 'decimals', 'Decimals (opti
 const ValueUnitObservationEntry = makeTextEntry(VALUE_TYPE, 'unit', 'Unit (e.g. {score}, mg/dL)', { required: requiredFor('VitalSign') });
 const ValueUnitTimeEntry = makeTextEntry(VALUE_TYPE, 'unit', 'Unit of time (years, months, weeks, days, …)', limited(VALUE_TYPE, 'unit'));
 
+function valueLabel(element) {
+  const type = stateTypeOf(element);
+  return type === 'Death' ? 'Time until death' : type === 'Procedure' ? 'Duration (optional)' : 'Value';
+}
+
 /**
  * The value and its unit. EXACT is one number, RANGE a low/high pair.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createValueGroup(element) {
-  const type = stateTypeOf(element);
-  const shape = getExtension(element, VALUE_TYPE)?.get('valueShape');
-  /** @type {import('../panel-types.js').Entry[]} */
-  const entries = [
-    { id: 'synthea-value-shape', element, component: ValueShapeEntry },
-    { id: 'synthea-value-value', element, component: ValueEntry, isEdited: isTextFieldEntryEdited }
-  ];
+export const valueGroup = {
+  id: 'synthea-value',
+  label: valueLabel,
+  appliesTo: (element) => canHoldDetails(element) && readsConfig(element, 'ValueConfig'),
+  entries(element) {
+    const type = stateTypeOf(element);
+    const shape = getExtension(element, VALUE_TYPE)?.get('valueShape');
+    /** @type {import('../panel-types.js').Entry[]} */
+    const entries = [
+      { id: 'synthea-value-shape', element, component: ValueShapeEntry },
+      { id: 'synthea-value-value', element, component: ValueEntry, isEdited: isTextFieldEntryEdited }
+    ];
 
-  if (shape === 'RANGE') {
-    entries.push({ id: 'synthea-value-high', element, component: ValueHighEntry, isEdited: isTextFieldEntryEdited });
-  }
-  if (type === 'VitalSign') {
-    entries.push({ id: 'synthea-value-unit', element, component: ValueUnitObservationEntry, isEdited: isTextFieldEntryEdited });
-  }
-  if (type === 'Observation') {
-    entries.push({ id: 'synthea-value-unit', element, component: ValueUnitObservationEntry, isEdited: isTextFieldEntryEdited });
-    entries.push({ id: 'synthea-value-decimals', element, component: ValueDecimalsEntry, isEdited: isTextFieldEntryEdited });
-  }
-  // the value is a span of time (core/state-types.mjs, `timeValue`)
-  if (Object.hasOwn(TIME_VALUES, type ?? '')) {
-    entries.push({ id: 'synthea-value-unit', element, component: ValueUnitTimeEntry, isEdited: isTextFieldEntryEdited });
-  }
+    if (shape === 'RANGE') {
+      entries.push({ id: 'synthea-value-high', element, component: ValueHighEntry, isEdited: isTextFieldEntryEdited });
+    }
+    if (type === 'VitalSign') {
+      entries.push({ id: 'synthea-value-unit', element, component: ValueUnitObservationEntry, isEdited: isTextFieldEntryEdited });
+    }
+    if (type === 'Observation') {
+      entries.push({ id: 'synthea-value-unit', element, component: ValueUnitObservationEntry, isEdited: isTextFieldEntryEdited });
+      entries.push({ id: 'synthea-value-decimals', element, component: ValueDecimalsEntry, isEdited: isTextFieldEntryEdited });
+    }
+    // the value is a span of time (core/state-types.mjs, `timeValue`)
+    if (Object.hasOwn(TIME_VALUES, type ?? '')) {
+      entries.push({ id: 'synthea-value-unit', element, component: ValueUnitTimeEntry, isEdited: isTextFieldEntryEdited });
+    }
 
-  const label = type === 'Death' ? 'Time until death' : type === 'Procedure' ? 'Duration (optional)' : 'Value';
-  return { id: 'synthea-value', label, entries };
-}
+    return entries;
+  }
+};

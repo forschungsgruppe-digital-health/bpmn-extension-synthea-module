@@ -18,7 +18,7 @@ The clinical code of a state is part of `StateTypeConfig` (`codeSystem`, `code`,
 | **K** | the converter reads it, but the panel offers no group for it |
 | — | neither |
 
-"Panel" means `getGroups` in `extension/src/SyntheaPropertiesProvider.js`; many groups also
+"Panel" means the groups in `extension/src/properties-panel/groups/`; many groups also
 depend on the chosen state type (last column). The panel shows all of them as collapsible sections
 of one group "Synthea"; a mark in the matrix means that section appears. "Converter" means `extension/src/converter`
 (`resolve.mjs`, `emit.mjs`, `transitions.mjs`, `encounters.mjs`, `ir.mjs`).
@@ -159,7 +159,7 @@ What else the modeler leaves out, because the converter cannot tell it apart or 
 
 ## 5. Sources and How This Was Derived
 
-- Panel column: `getGroups` and `createStateDetailGroups` in `extension/src/SyntheaPropertiesProvider.js`, plus `appliesTo` and the `*_STATE_TYPES` lists.
+- Panel column: `appliesTo` of each group in `extension/src/properties-panel/groups/`, with the kinds of elements in `elements.js` and `readsConfig` and `isRelevant` in `state-type.js` next to it.
 - Converter column: where `emit.mjs`, `resolve.mjs`, `transitions.mjs`, `ir.mjs` and `encounters.mjs` read each type, and which node kinds `ir.mjs` accepts.
 - "Sits on" per type: `docs/implicit-rules.md`, section A.
 - Checked in the demo: a task with every one of the 28 state types that were offered at the time, the start event, the exclusive gateway, the call activity, the end event, the text annotation and a sub-process (loaded from the draft in `examples/drafts/`). An intermediate event was checked with every one of the 28 state types, and 40 sequence flows (probability, condition, and the combinators with their three sub-condition sections). The converter column is run, cell by cell, in `extension/test/matrix.test.mjs` (every "K" cell on a small diagram, including a type on an event that the panel does not offer, such as `SetAttribute` or `Counter`).

@@ -3,7 +3,9 @@
  */
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { typeName } from '../../core/enums.mjs';
+import { canHoldDetails } from '../elements.js';
 import { makeTextEntry } from '../entries/text.js';
+import { readsConfig } from '../state-type.js';
 
 const VACCINE_TYPE = typeName('VaccineConfig');
 
@@ -12,13 +14,11 @@ const SeriesEntry = makeTextEntry(VACCINE_TYPE, 'series', 'Series (dose number, 
 /**
  * The dose number; the vaccine itself is the code of the state.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createVaccineGroup(element) {
-  return {
-    id: 'synthea-vaccine',
-    label: 'Vaccine',
-    entries: [{ id: 'synthea-vaccine-series', element, component: SeriesEntry, isEdited: isTextFieldEntryEdited }]
-  };
-}
+export const vaccineGroup = {
+  id: 'synthea-vaccine',
+  label: 'Vaccine',
+  appliesTo: (element) => canHoldDetails(element) && readsConfig(element, 'VaccineConfig'),
+  entries: (element) => [{ id: 'synthea-vaccine-series', element, component: SeriesEntry, isEdited: isTextFieldEntryEdited }]
+};

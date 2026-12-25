@@ -3,8 +3,10 @@
  */
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { enumValues, typeName } from '../../core/enums.mjs';
+import { canHoldDetails } from '../elements.js';
 import { makeSelectEntry } from '../entries/select.js';
 import { makeTextEntry } from '../entries/text.js';
+import { readsConfig } from '../state-type.js';
 import { limited, requiredFor, snomedCode } from '../validation.js';
 
 const ALLERGY_TYPE = typeName('AllergyConfig');
@@ -24,39 +26,34 @@ const ReactionSevereEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severitySevere
 /**
  * The kind of allergy.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createAllergyGroup(element) {
-  return {
-    id: 'synthea-allergy',
-    label: 'Allergy',
-    entries: [
-      { id: 'synthea-allergy-type', element, component: AllergyTypeEntry },
-      { id: 'synthea-allergy-category', element, component: AllergyCategoryEntry }
-    ]
-  };
-}
+export const allergyGroup = {
+  id: 'synthea-allergy',
+  label: 'Allergy',
+  appliesTo: (element) => canHoldDetails(element) && readsConfig(element, 'AllergyConfig'),
+  entries: (element) => [
+    { id: 'synthea-allergy-type', element, component: AllergyTypeEntry },
+    { id: 'synthea-allergy-category', element, component: AllergyCategoryEntry }
+  ]
+};
 
 /**
  * One reaction and how likely each severity is; further ones can be added in the XML (as for care
  * plan activities).
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createAllergyReactionGroup(element) {
-  const edited = isTextFieldEntryEdited;
-  return {
-    id: 'synthea-allergy-reaction',
-    label: 'Reaction',
-    entries: [
-      { id: 'synthea-reaction-code', element, component: ReactionCodeEntry, isEdited: edited },
-      { id: 'synthea-reaction-display', element, component: ReactionDisplayEntry, isEdited: edited },
-      { id: 'synthea-reaction-mild', element, component: ReactionMildEntry, isEdited: edited },
-      { id: 'synthea-reaction-moderate', element, component: ReactionModerateEntry, isEdited: edited },
-      { id: 'synthea-reaction-severe', element, component: ReactionSevereEntry, isEdited: edited },
-      { id: 'synthea-reaction-none', element, component: ReactionNoneEntry, isEdited: edited }
-    ]
-  };
-}
+export const allergyReactionGroup = {
+  id: 'synthea-allergy-reaction',
+  label: 'Reaction',
+  appliesTo: (element) => canHoldDetails(element) && readsConfig(element, 'AllergyConfig'),
+  entries: (element) => [
+    { id: 'synthea-reaction-code', element, component: ReactionCodeEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-reaction-display', element, component: ReactionDisplayEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-reaction-mild', element, component: ReactionMildEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-reaction-moderate', element, component: ReactionModerateEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-reaction-severe', element, component: ReactionSevereEntry, isEdited: isTextFieldEntryEdited },
+    { id: 'synthea-reaction-none', element, component: ReactionNoneEntry, isEdited: isTextFieldEntryEdited }
+  ]
+};

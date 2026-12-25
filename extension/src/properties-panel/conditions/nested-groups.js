@@ -3,6 +3,7 @@
  * `Or`, `At Least`, `At Most`; core/condition-types.mjs). Such a condition holds its sub-conditions
  * in `conditions` instead of flat fields.
  */
+import { is } from 'bpmn-js/lib/util/ModelUtil';
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { conditionFields, isCombinator } from '../../core/condition-types.mjs';
 import { enumValues } from '../../core/enums.mjs';
@@ -20,59 +21,46 @@ const MAX_NESTED_CONDITIONS = 3;
 const CONDITION_TYPE_VALUES = enumValues('ConditionType');
 
 /**
- * The groups of the sub-conditions of a condition.
+ * The sections of the sub-conditions of a condition, one per slot. They show while the condition
+ * combines others.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
+ * @param {string} bpmnType the BPMN type of the elements that hold the condition, e.g. `bpmn:SequenceFlow`
  * @param {import('./accessors.js').GetCondition} getRootCondition reads the condition
  * @param {import('./accessors.js').EnsureCondition} ensureRootCondition creates the condition
- * @param {string} idPrefix the start of the ids of the groups and their entries, e.g. `synthea-condition`
- * @returns {import('../panel-types.js').Section[]} one group per slot; none when the condition is no combinator
+ * @param {string} idPrefix the start of the ids of the sections and their entries, e.g. `synthea-condition`
+ * @returns {import('../panel-types.js').Group[]} the sections
  */
-export function createNestedConditionGroups(element, getRootCondition, ensureRootCondition, idPrefix) {
-  const rootType = getRootCondition(element)?.get('conditionType');
-
-  if (!isCombinator(rootType)) {
-    return [];
-  }
-
-  const groups = [];
-
-  for (let index = 0; index < MAX_NESTED_CONDITIONS; index++) {
+export function makeNestedConditionGroups(bpmnType, getRootCondition, ensureRootCondition, idPrefix) {
+  return Array.from({ length: MAX_NESTED_CONDITIONS }, (_, index) => {
     const { getCondition, ensureCondition } = makeNestedConditionAccessor(getRootCondition, ensureRootCondition, index);
-    const fieldEntries = buildConditionFieldEntries(getCondition, ensureCondition);
-    const nestedType = getCondition(element)?.get('conditionType');
-    const fields = conditionFields(nestedType);
+    const id = `${idPrefix}-nested-${index}`;
 
-    /** @type {import('../panel-types.js').Entry[]} */
-    const entries = [
-      {
-        id: `${idPrefix}-nested-${index}-type`,
-        element,
-        component: makeNestedConditionSelectEntry(getCondition, ensureCondition, 'conditionType', 'Condition type', CONDITION_TYPE_VALUES)
-      }
-    ];
-
-    fields.forEach((field) => {
-      entries.push({
-        id: `${idPrefix}-nested-${index}-${field}`,
-        element,
-        component: fieldEntries[field],
-        isEdited: isTextFieldEntryEdited
-      });
-    });
-
-    entries.push({
-      id: `${idPrefix}-nested-${index}-negate`,
-      element,
-      component: makeNestedConditionCheckboxEntry(getCondition, ensureCondition, 'negate', 'Negate (Not)')
-    });
-
-    groups.push({
-      id: `${idPrefix}-nested-${index}`,
+    return {
+      id,
       label: `Sub-condition ${index + 1}`,
-      entries
-    });
-  }
+      appliesTo: (element) => is(element, bpmnType) && isCombinator(getRootCondition(element)?.get('conditionType')),
+      entries(element) {
+        const fieldEntries = buildConditionFieldEntries(getCondition, ensureCondition);
 
-  return groups;
+        return [
+          {
+            id: `${id}-type`,
+            element,
+            component: makeNestedConditionSelectEntry(getCondition, ensureCondition, 'conditionType', 'Condition type', CONDITION_TYPE_VALUES)
+          },
+          ...conditionFields(getCondition(element)?.get('conditionType')).map((field) => ({
+            id: `${id}-${field}`,
+            element,
+            component: fieldEntries[field],
+            isEdited: isTextFieldEntryEdited
+          })),
+          {
+            id: `${id}-negate`,
+            element,
+            component: makeNestedConditionCheckboxEntry(getCondition, ensureCondition, 'negate', 'Negate (Not)')
+          }
+        ];
+      }
+    };
+  });
 }

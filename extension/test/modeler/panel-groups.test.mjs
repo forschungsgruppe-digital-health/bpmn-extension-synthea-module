@@ -1,4 +1,4 @@
-// The sections of the group "Synthea" in a real modeler (extension/src/SyntheaPropertiesProvider.js):
+// The sections of the group "Synthea" in a real modeler (extension/src/properties-panel/):
 // which ones each BPMN element gets, and how they follow the chosen state type. The expected sections
 // are read from the matrix in docs/extension-matrix.md, so the page and the panel cannot drift apart.
 import { test, beforeEach, afterEach } from 'node:test';

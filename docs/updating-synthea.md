@@ -19,8 +19,8 @@ AI agents can follow the skill [`synthea-update`](../skills/synthea-update/SKILL
 
 | Change in Synthea | Files |
 |---|---|
-| state type | the value in the enumeration `StateType` of `extension/model/synthea.json`, one entry in `extension/src/core/state-types.mjs`, an emitter in `extension/src/converter/emit.mjs`, and its fields in `extension/src/SyntheaPropertiesProvider.js` |
-| field of a state | `extension/model/synthea.json`, `extension/src/core/element-types.mjs`, `extension/src/converter/emit.mjs`, `extension/src/SyntheaPropertiesProvider.js`; if Synthea requires it, `required` of the state type in `extension/src/core/state-types.mjs` |
+| state type | the value in the enumeration `StateType` of `extension/model/synthea.json`, one entry in `extension/src/core/state-types.mjs`, an emitter in `extension/src/converter/emit.mjs`, and its fields in `extension/src/properties-panel/groups/` |
+| field of a state | `extension/model/synthea.json`, `extension/src/core/element-types.mjs`, `extension/src/converter/emit.mjs`, the section in `extension/src/properties-panel/groups/`; if Synthea requires it, `required` of the state type in `extension/src/core/state-types.mjs` |
 | value of a fixed choice | the enumeration in `extension/model/synthea.json`; for some enumerations also a table in the code ([One Place per Value](#one-place-per-value)) |
 | transition | `extension/src/converter/transitions.mjs` |
 | condition type | the value in the enumeration `ConditionType` of `extension/model/synthea.json`, one entry in `extension/src/core/condition-types.mjs` (its fields in the panel, what the lint rule `condition-values-valid` checks) and one in the table of `extension/src/converter/conditions.mjs`; a new field also in `extension/src/properties-panel/conditions/fields.js` (`buildConditionFieldEntries`) |

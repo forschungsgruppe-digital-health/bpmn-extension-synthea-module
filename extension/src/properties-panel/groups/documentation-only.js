@@ -55,15 +55,13 @@ function DocumentationOnlyEntry(props) {
 /**
  * The switch that marks the element.
  *
- * @param {import('bpmn-js/lib/model/Types').Element} element a task, an exclusive gateway or an intermediate event
- * @returns {import('../panel-types.js').Section} the section
+ * @type {import('../panel-types.js').Group}
  */
-export function createDocumentationOnlyGroup(element) {
-  return {
-    id: 'synthea-documentation-only',
-    label: 'Documentation Only',
-    entries: [
-      { id: 'synthea-documentation-only-switch', element, component: DocumentationOnlyEntry }
-    ]
-  };
-}
+export const documentationOnlyGroup = {
+  id: 'synthea-documentation-only',
+  label: 'Documentation Only',
+  appliesTo: canBeDocumentationOnly,
+  entries: (element) => [
+    { id: 'synthea-documentation-only-switch', element, component: DocumentationOnlyEntry }
+  ]
+};
