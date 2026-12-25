@@ -18,6 +18,7 @@ import { linearizeGateways } from './gateways.mjs';
  *
  * @typedef {object} IrEdge
  * @property {string} id the id of the BPMN flow, or one made by the stage that adds the flow
+ * @property {string} [elementId] the id of the BPMN element a message about it belongs to, if that is not `id`
  * @property {string} label its label, '' without one
  * @property {string} from the id of the node it leaves
  * @property {string} to the id of the node it enters
@@ -34,6 +35,7 @@ import { linearizeGateways } from './gateways.mjs';
  *
  * @typedef {object} IrNode
  * @property {string} id the id of the BPMN element, or one made by the stage that adds the node
+ * @property {string} [elementId] the id of the BPMN element it was made from, if that is not `id`
  * @property {string} kind what it is drawn as (`start`, `task`, `gateway`, ...), `synthetic` for a state of encounters.mjs
  * @property {string|null} bpmnType the type of the BPMN element, null when there is none
  * @property {string} label its label, '' without one

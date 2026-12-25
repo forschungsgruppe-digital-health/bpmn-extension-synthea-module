@@ -32,6 +32,7 @@
  */
 import { first } from './ir.mjs';
 import { systemName } from './codes.mjs';
+import { whereOf } from './diagnostics.mjs';
 import { closingEncounter, needingEncounter, passingThrough, targetingEncounter } from '../core/state-types.mjs';
 
 // The groups of state types are in extension/src/core/state-types.mjs. An open encounter ends
@@ -176,7 +177,7 @@ function checkEncounterCode(group, firstMember, diag, where) {
  */
 export function synthesizeEncounters(module, diag) {
   const nodeOf = (id) => module.nodes.get(id);
-  const where = (n) => ({ module: module.fileBase, element: n.id, label: n.label });
+  const where = (n) => whereOf(module, n);
   module.encounters = new Map(); // encounterId -> names of its Encounter states
 
   // ---- 1. groups -------------------------------------------------------------
@@ -354,7 +355,8 @@ export function synthesizeEncounters(module, diag) {
     const node = {
       id: `synthetic_${++counter}`, kind: 'synthetic', bpmnType: null, label: '', ext: {},
       hasTimer: false, defaultFlow: null, incoming: [], outgoing: [],
-      stateType, stateName: unique(baseName), group: undefined, synthetic: { group }
+      stateType, stateName: unique(baseName), group: undefined, synthetic: { group },
+      elementId: [...group.members][0].id
     };
     module.nodes.set(node.id, node);
     return node;

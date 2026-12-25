@@ -2,6 +2,7 @@
  * Stage 3: decide each node's GMF state type and state name.
  */
 import { first } from './ir.mjs';
+import { whereOf } from './diagnostics.mjs';
 import { enumValues } from '../core/enums.mjs';
 import { CLOSED_KINDS, stateTypesOn, inferredStateType } from '../core/state-types.mjs';
 
@@ -26,7 +27,7 @@ function infer(node) {
  * @param {import('./diagnostics.mjs').Diagnostics} diag collects the messages (an unknown or missing state type, a duplicate name)
  */
 export function resolveStates(module, diag) {
-  const where = (n) => ({ module: module.fileBase, element: n.id, label: n.label });
+  const where = (n) => whereOf(module, n);
 
   for (const node of module.nodes.values()) {
     const explicit = first(node.ext, 'synthea:StateTypeConfig')?.stateType;

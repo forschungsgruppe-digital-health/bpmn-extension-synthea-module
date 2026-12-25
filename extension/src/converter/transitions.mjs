@@ -2,6 +2,7 @@
  * Table C of implicit-rules.md: outgoing sequence flows -> GMF transition.
  */
 import { conditionToGmf, num } from './conditions.mjs';
+import { elementOf, whereOf } from './diagnostics.mjs';
 
 // 0.1 + 0.2 style float noise is not meaningful here.
 const round = (n) => Math.round(n * 1e9) / 1e9;
@@ -16,7 +17,7 @@ const round = (n) => Math.round(n * 1e9) / 1e9;
  * @returns {import('./emit.mjs').GmfTransition|null} the transition fields to merge into the state, null when the node has no outgoing flow
  */
 export function buildTransition(node, module, diag) {
-  const where = { module: module.fileBase, element: node.id, label: node.label };
+  const where = whereOf(module, node);
   const edges = node.outgoing;
   const target = (e) => module.nodes.get(e.to)?.stateName;
 
@@ -52,7 +53,7 @@ export function buildTransition(node, module, diag) {
         const hasFixed = p.probability !== undefined;
         const hasAttribute = !!p.probabilityAttribute;
         const kind = p.probabilityKind ?? (hasAttribute ? 'ATTRIBUTE' : 'FIXED');
-        const here = { ...where, element: e.id };
+        const here = { ...where, ...elementOf(e) };
         if (hasFixed && hasAttribute) {
           diag.error('TRANSITION_PROBABILITY_CONFLICT', 'probabilityConfig has both a probability and a probabilityAttribute; choose one.', here);
           distribution = 0;
@@ -105,7 +106,7 @@ export function buildTransition(node, module, diag) {
     const out = ordered.map((e) => {
       if (!e.condition) return { transition: target(e) };
       const condition = conditionToGmf(e.condition, (msg, code = 'CONDITION_INVALID') =>
-        diag.error(code, msg, { ...where, element: e.id })
+        diag.error(code, msg, { ...where, ...elementOf(e) })
       );
       return { condition, transition: target(e) };
     });

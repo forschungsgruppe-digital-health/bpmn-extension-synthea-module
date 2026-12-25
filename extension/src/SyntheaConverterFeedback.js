@@ -57,7 +57,7 @@ export default function SyntheaConverterFeedback(eventBus, canvas, overlays, ele
    * change of the diagram.
    *
    * @param {{items: import('./converter/diagnostics.mjs').Message[]}|import('./converter/diagnostics.mjs').Message[]} diagnostics the `diagnostics` of `convert`, or its `items`:
-   *   each `{ level, code, message, module?, element? }`
+   *   each `{ level, code, message, module?, element?, elementId? }`
    * @param {{module?: string, modules?: {fileBase: string, source: string}[]}} [options] `module`: the
    *   module name of the open diagram (`fileBaseFor` of its file). Then only its messages are shown;
    *   without it, all of them (a conversion of the open diagram alone). `modules`: the `modules` of the
@@ -73,13 +73,14 @@ export default function SyntheaConverterFeedback(eventBus, canvas, overlays, ele
     const own = module === undefined ? items : items.filter((i) => fromOpenDiagram.has(i.module));
     panelDiagnostics?.setConverterMessages(own);
 
-    // the converter names an element by its id or by the name of its state
+    // the id of the element, or for a message without one the name of its state
     const elementOf = (ref) => (panelDiagnostics ? panelDiagnostics.resolve(ref) : elementRegistry.get(ref) && ref);
     const problems = own.filter((i) => i.level === 'error' || i.level === 'warning');
     const byElement = new Map();
     for (const i of problems) {
-      const id = i.element && elementOf(i.element);
-      if (!id) continue; // flows and states made by the converter have no shape
+      const ref = i.elementId ?? i.element;
+      const id = ref && elementOf(ref);
+      if (!id) continue; // about the whole module, or an element of another diagram
       byElement.set(id, [...(byElement.get(id) ?? []), i]);
     }
     for (const [id, list] of byElement) {
