@@ -4,22 +4,19 @@
  * accepts. The short explanations under the fields are in descriptions.js.
  */
 import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
-import { CollapsibleEntry, TextAreaEntry, isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
+import { CollapsibleEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { jsx, jsxs } from '@bpmn-io/properties-panel/preact/jsx-runtime';
 import { PROBLEMS_ENTRY_ID } from './SyntheaDiagnostics.js';
-import { patternError } from './fieldValidation.js';
-import { enumValues, typeName } from './core/enums.mjs';
-import { TIME_VALUES, assigning, readBy, referencing } from './core/state-types.mjs';
+import { typeName } from './core/enums.mjs';
+import { assigning, readBy, referencing } from './core/state-types.mjs';
 import { getExtension } from './properties-panel/extension-elements.js';
 import { appliesTo, stateTypeOf } from './properties-panel/state-type.js';
-import { limited, requiredFor, requiredWhere, snomedCode } from './properties-panel/validation.js';
-import { makeTextEntry } from './properties-panel/entries/text.js';
-import { makeSelectEntry } from './properties-panel/entries/select.js';
-import { makeCheckboxEntry } from './properties-panel/entries/checkbox.js';
 import { ensureFlowCondition, ensureGuardCondition, getFlowCondition, getGuardCondition } from './properties-panel/conditions/accessors.js';
 import { createNestedConditionGroups } from './properties-panel/conditions/nested-groups.js';
+import { createAllergyGroup, createAllergyReactionGroup } from './properties-panel/groups/allergy.js';
 import { createAssignToAttributeGroup } from './properties-panel/groups/assign-to-attribute.js';
+import { createCarePlanActivityGroup } from './properties-panel/groups/care-plan-activity.js';
 import { createConditionGroup } from './properties-panel/groups/condition.js';
 import { createCounterGroup } from './properties-panel/groups/counter.js';
 import { createDecisionGroup } from './properties-panel/groups/decision.js';
@@ -29,41 +26,28 @@ import { canBeDocumentationOnly, createDocumentationOnlyGroup, isDocumentationOn
 import { createEncounterContextGroup } from './properties-panel/groups/encounter-context.js';
 import { createEncounterReferenceGroup, isConditionOrAllergyOnset } from './properties-panel/groups/encounter-reference.js';
 import { createGuardGroup } from './properties-panel/groups/guard.js';
+import { createImagingSeriesGroup } from './properties-panel/groups/imaging-series.js';
+import { createMedicationGroup, createPrescriptionGroup } from './properties-panel/groups/medication.js';
+import { createObservationGroup } from './properties-panel/groups/observation.js';
 import { createProbabilityGroup } from './properties-panel/groups/probability.js';
 import { createReferencedByAttributeGroup } from './properties-panel/groups/referenced-by-attribute.js';
+import { createReportObservationsGroup } from './properties-panel/groups/report-observations.js';
 import { createSetAttributeGroup } from './properties-panel/groups/set-attribute.js';
 import { createStateTypeGroups } from './properties-panel/groups/state-type.js';
 import { createSubmoduleGroup } from './properties-panel/groups/submodule.js';
+import { createSupplyGroup } from './properties-panel/groups/supply.js';
+import { createSymptomGroup } from './properties-panel/groups/symptom.js';
+import { createVaccineGroup } from './properties-panel/groups/vaccine.js';
+import { createValueGroup } from './properties-panel/groups/value.js';
+import { createVitalSignGroup } from './properties-panel/groups/vital-sign.js';
 
 const LOW_PRIORITY = 500;
 
 const DECISION_TYPE = typeName('DecisionConfig');
 const COUNTER_TYPE = typeName('CounterConfig');
-const SYMPTOM_TYPE = typeName('SymptomConfig');
-const OBSERVATION_TYPE = typeName('ObservationConfig');
-const VALUE_TYPE = typeName('ValueConfig');
-const SERIES_TYPE = typeName('ImagingStudySeries');
-const MEDICATION_TYPE = typeName('MedicationConfig');
-const VACCINE_TYPE = typeName('VaccineConfig');
-const SUPPLY_TYPE = typeName('SupplyItem');
-const VITAL_SIGN_TYPE = typeName('VitalSignConfig');
-const ALLERGY_TYPE = typeName('AllergyConfig');
-const ALLERGY_REACTION_TYPE = typeName('AllergyReaction');
-const PRESCRIPTION_TYPE = typeName('PrescriptionConfig');
-const PRESCRIPTION_INSTRUCTION_TYPE = typeName('PrescriptionInstruction');
-const ACTIVITY_TYPE = typeName('CarePlanActivity');
 const SET_ATTRIBUTE_TYPE = typeName('SetAttributeConfig');
 const ASSIGN_TO_ATTRIBUTE_TYPE = typeName('AssignToAttributeConfig');
 const REFERENCED_BY_ATTRIBUTE_TYPE = typeName('ReferencedByAttributeConfig');
-
-// The values of the fields with a fixed choice are the enumerations of the descriptor
-// (core/enums.mjs). What belongs to each value of a choice (its label, its fields) is in
-// core/choices.mjs and core/condition-types.mjs, in tables that are compared with the descriptor.
-const ALLERGY_TYPE_VALUES = enumValues('AllergyType');
-const ALLERGY_CATEGORY_VALUES = enumValues('AllergyCategory');
-const VALUE_SHAPE_VALUES = enumValues('ValueShape');
-// HL7 observation categories (the list the Synthea wiki points to)
-const OBSERVATION_CATEGORY_VALUES = enumValues('ObservationCategory');
 
 // Which state types a group applies to (core/state-types.mjs, `configs`): the converter reads a
 // configuration for these state types only, and the lint rules
@@ -297,290 +281,49 @@ function ProblemsEntry(props) {
   });
 }
 
-// The value of a state is an exact one or a range; no other field can take its place for these.
-const valueRequired = requiredWhere(['exact', 'range', 'distribution'], 'ValueConfig');
-
-const SymptomNameEntry = makeTextEntry(SYMPTOM_TYPE, 'symptom', 'Symptom name (e.g. Cough)', { required: requiredFor('Symptom') });
-const ObservationCategoryEntry = makeSelectEntry(OBSERVATION_TYPE, 'category', 'Observation category', OBSERVATION_CATEGORY_VALUES, {}, { required: requiredWhere(['category'], 'ObservationConfig') });
-const ValueShapeEntry = makeSelectEntry(VALUE_TYPE, 'valueShape', 'Value: exact or range', VALUE_SHAPE_VALUES, { EXACT: ['valueHigh'], '': ['valueHigh'] }, { required: valueRequired });
-const ValueEntry = makeTextEntry(VALUE_TYPE, 'value', 'Value (EXACT) / lowest value (RANGE)', { parse: parseFloat, ...limited(VALUE_TYPE, 'value'), required: valueRequired });
-const ValueHighEntry = makeTextEntry(VALUE_TYPE, 'valueHigh', 'Highest value (RANGE only)', { parse: parseFloat, ...limited(VALUE_TYPE, 'valueHigh') });
-const ValueDecimalsEntry = makeTextEntry(VALUE_TYPE, 'decimals', 'Decimals (optional)', { parse: parseInt });
-const ValueUnitObservationEntry = makeTextEntry(VALUE_TYPE, 'unit', 'Unit (e.g. {score}, mg/dL)', { required: requiredFor('VitalSign') });
-const ValueUnitTimeEntry = makeTextEntry(VALUE_TYPE, 'unit', 'Unit of time (years, months, weeks, days, …)', limited(VALUE_TYPE, 'unit'));
-
-const SeriesBodySiteCodeEntry = makeTextEntry(SERIES_TYPE, 'bodySiteCode', 'Body site code (SNOMED CT)', { check: snomedCode });
-const SeriesBodySiteDisplayEntry = makeTextEntry(SERIES_TYPE, 'bodySiteDisplay', 'Body site display text');
-const SeriesModalityCodeEntry = makeTextEntry(SERIES_TYPE, 'modalityCode', 'Modality code (DICOM, e.g. CT)', { check: (v) => patternError(v, 'dicomModality') });
-const SeriesModalityDisplayEntry = makeTextEntry(SERIES_TYPE, 'modalityDisplay', 'Modality display text');
-const SeriesInstanceTitleEntry = makeTextEntry(SERIES_TYPE, 'instanceTitle', 'Image title');
-const SeriesSopClassCodeEntry = makeTextEntry(SERIES_TYPE, 'sopClassCode', 'SOP class code (DICOM)', { check: (v) => patternError(v, 'sopClass') });
-const SeriesSopClassDisplayEntry = makeTextEntry(SERIES_TYPE, 'sopClassDisplay', 'SOP class display text');
-const SeriesMinInstancesEntry = makeTextEntry(SERIES_TYPE, 'minInstances', 'Min. number of instances (optional)', { parse: parseInt });
-const MedicationAdministrationEntry = makeCheckboxEntry(MEDICATION_TYPE, 'administration', 'Administered during the encounter (inpatient), not only prescribed');
-const MedicationChronicEntry = makeCheckboxEntry(MEDICATION_TYPE, 'chronic', 'Chronic medication (Synthea plans wellness visits more often)');
-const PrescriptionRefillsEntry = makeTextEntry(PRESCRIPTION_TYPE, 'refills', 'Refills (default 0)', { parse: parseInt, ...limited(PRESCRIPTION_TYPE, 'refills') });
-const PrescriptionAsNeededEntry = makeCheckboxEntry(PRESCRIPTION_TYPE, 'asNeeded', 'As needed (not on a schedule)');
-const PrescriptionDosageAmountEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageAmount', 'Dosage: doses at a time', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'dosageAmount') });
-const PrescriptionDosageFrequencyEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageFrequency', 'Dosage: times per period', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'dosageFrequency') });
-const PrescriptionDosagePeriodEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosagePeriod', 'Dosage: length of a period', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'dosagePeriod') });
-const PrescriptionDosageUnitEntry = makeTextEntry(PRESCRIPTION_TYPE, 'dosageUnit', 'Dosage: unit of the period (e.g. days)', limited(PRESCRIPTION_TYPE, 'dosageUnit'));
-const PrescriptionDurationQuantityEntry = makeTextEntry(PRESCRIPTION_TYPE, 'durationQuantity', 'Duration: how long', { parse: parseFloat, ...limited(PRESCRIPTION_TYPE, 'durationQuantity') });
-const PrescriptionDurationUnitEntry = makeTextEntry(PRESCRIPTION_TYPE, 'durationUnit', 'Duration: unit (e.g. weeks)', limited(PRESCRIPTION_TYPE, 'durationUnit'));
-const PrescriptionInstructionCodeEntry = makeTextEntry(PRESCRIPTION_INSTRUCTION_TYPE, 'code', 'SNOMED code of the instruction', { check: snomedCode });
-const PrescriptionInstructionDisplayEntry = makeTextEntry(PRESCRIPTION_INSTRUCTION_TYPE, 'codeDisplay', 'Display text of the instruction');
-const ActivityCodeEntry = makeTextEntry(ACTIVITY_TYPE, 'code', 'SNOMED code of the activity');
-const ActivityDisplayEntry = makeTextEntry(ACTIVITY_TYPE, 'codeDisplay', 'Display text of the activity');
-const SeriesMaxInstancesEntry = makeTextEntry(SERIES_TYPE, 'maxInstances', 'Max. number of instances (optional)', { parse: parseInt });
-
-const VitalSignNameEntry = makeTextEntry(VITAL_SIGN_TYPE, 'vitalSign', 'Vital sign (a Synthea vital sign, e.g. Systolic Blood Pressure)', { required: requiredFor('VitalSign') });
-const SupplyQuantityEntry = makeTextEntry(SUPPLY_TYPE, 'quantity', 'Quantity', { parse: parseInt });
-const SupplyCodeEntry = makeTextEntry(SUPPLY_TYPE, 'code', 'SNOMED code of the supply', { check: snomedCode });
-const SupplyDisplayEntry = makeTextEntry(SUPPLY_TYPE, 'codeDisplay', 'Display text of the supply');
-const AllergyTypeEntry = makeSelectEntry(ALLERGY_TYPE, 'allergyType', 'Allergy type (required)', ALLERGY_TYPE_VALUES, {}, { required: requiredFor('AllergyOnset') });
-const AllergyCategoryEntry = makeSelectEntry(ALLERGY_TYPE, 'category', 'Category (required)', ALLERGY_CATEGORY_VALUES, {}, { required: requiredFor('AllergyOnset') });
-const ReactionCodeEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'code', 'SNOMED code of the reaction', { check: snomedCode });
-const ReactionDisplayEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'codeDisplay', 'Display text of the reaction');
-const ReactionNoneEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityNone', 'Probability: no reaction', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severityNone') });
-const ReactionMildEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityMild', 'Probability: mild', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severityMild') });
-const ReactionModerateEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severityModerate', 'Probability: moderate', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severityModerate') });
-const ReactionSevereEntry = makeTextEntry(ALLERGY_REACTION_TYPE, 'severitySevere', 'Probability: severe', { parse: parseFloat, ...limited(ALLERGY_REACTION_TYPE, 'severitySevere') });
-const SeriesEntry = makeTextEntry(VACCINE_TYPE, 'series', 'Series (dose number, optional)', { parse: parseInt });
 // Does the state type read this configuration (core/state-types.mjs, `configs`)? The converter
 // ignores a configuration on any other state type, so the panel shows its section for these only.
 const reads = (type, config) => readBy(config).includes(type);
 
-// Groups for the fields only some state types have (Synthea requires them for
+// The sections for the fields only some state types have (Synthea requires them for
 // Symptom, Observation, ImagingStudy; Death may carry a time span).
 function createStateDetailGroups(element) {
   const type = stateTypeOf(element);
   const groups = [];
 
   if (reads(type, 'SymptomConfig')) {
-    groups.push({
-      id: 'synthea-symptom',
-      label: 'Symptom',
-      entries: [{ id: 'synthea-symptom-name', element, component: SymptomNameEntry, isEdited: isTextFieldEntryEdited }]
-    });
+    groups.push(createSymptomGroup(element));
   }
-
   if (reads(type, 'ObservationConfig')) {
-    groups.push({
-      id: 'synthea-observation',
-      label: 'Observation',
-      entries: [{ id: 'synthea-observation-category', element, component: ObservationCategoryEntry }]
-    });
+    groups.push(createObservationGroup(element));
   }
-
   if (reads(type, 'VitalSignConfig')) {
-    groups.push({
-      id: 'synthea-vital-sign',
-      label: 'Vital Sign',
-      entries: [{ id: 'synthea-vital-sign-name', element, component: VitalSignNameEntry, isEdited: isTextFieldEntryEdited }]
-    });
+    groups.push(createVitalSignGroup(element));
   }
-
   if (reads(type, 'ValueConfig')) {
-    groups.push(createValueGroup(element, type));
+    groups.push(createValueGroup(element));
   }
-
   if (reads(type, 'MedicationConfig')) {
-    groups.push({
-      id: 'synthea-medication',
-      label: 'Medication',
-      entries: [
-        { id: 'synthea-medication-administration', element, component: MedicationAdministrationEntry },
-        { id: 'synthea-medication-chronic', element, component: MedicationChronicEntry }
-      ]
-    });
-    groups.push(createPrescriptionGroup(element));
+    groups.push(createMedicationGroup(element), createPrescriptionGroup(element));
   }
-
   if (reads(type, 'SupplyItem')) {
-    const edited = isTextFieldEntryEdited;
-    // One supply; further ones can be added in the XML (as for care plan activities).
-    groups.push({
-      id: 'synthea-supply',
-      label: 'Supply',
-      entries: [
-        { id: 'synthea-supply-quantity', element, component: SupplyQuantityEntry, isEdited: edited },
-        { id: 'synthea-supply-code', element, component: SupplyCodeEntry, isEdited: edited },
-        { id: 'synthea-supply-display', element, component: SupplyDisplayEntry, isEdited: edited }
-      ]
-    });
+    groups.push(createSupplyGroup(element));
   }
-
   if (reads(type, 'AllergyConfig')) {
-    const edited = isTextFieldEntryEdited;
-    groups.push({
-      id: 'synthea-allergy',
-      label: 'Allergy',
-      entries: [
-        { id: 'synthea-allergy-type', element, component: AllergyTypeEntry },
-        { id: 'synthea-allergy-category', element, component: AllergyCategoryEntry }
-      ]
-    });
-    // One reaction; further ones can be added in the XML (as for care plan activities).
-    groups.push({
-      id: 'synthea-allergy-reaction',
-      label: 'Reaction',
-      entries: [
-        { id: 'synthea-reaction-code', element, component: ReactionCodeEntry, isEdited: edited },
-        { id: 'synthea-reaction-display', element, component: ReactionDisplayEntry, isEdited: edited },
-        { id: 'synthea-reaction-mild', element, component: ReactionMildEntry, isEdited: edited },
-        { id: 'synthea-reaction-moderate', element, component: ReactionModerateEntry, isEdited: edited },
-        { id: 'synthea-reaction-severe', element, component: ReactionSevereEntry, isEdited: edited },
-        { id: 'synthea-reaction-none', element, component: ReactionNoneEntry, isEdited: edited }
-      ]
-    });
+    groups.push(createAllergyGroup(element), createAllergyReactionGroup(element));
   }
-
   if (reads(type, 'VaccineConfig')) {
-    groups.push({
-      id: 'synthea-vaccine',
-      label: 'Vaccine',
-      entries: [{ id: 'synthea-vaccine-series', element, component: SeriesEntry, isEdited: isTextFieldEntryEdited }]
-    });
+    groups.push(createVaccineGroup(element));
   }
-
   if (reads(type, 'CarePlanActivity')) {
     groups.push(createCarePlanActivityGroup(element));
   }
-
   if (reads(type, 'ImagingStudySeries')) {
     groups.push(createImagingSeriesGroup(element));
   }
-
   if (reads(type, 'ReportObservation')) {
     groups.push(createReportObservationsGroup(element));
   }
 
   return groups;
-}
-
-// The value an Observation records, the severity a Symptom gets, (Death) the
-// time span until the patient dies, or (Procedure) how long the procedure takes. EXACT is one number, RANGE a low/high pair.
-function createValueGroup(element, type) {
-  const shape = getExtension(element, VALUE_TYPE)?.get('valueShape');
-  const entries = [
-    { id: 'synthea-value-shape', element, component: ValueShapeEntry },
-    { id: 'synthea-value-value', element, component: ValueEntry, isEdited: isTextFieldEntryEdited }
-  ];
-
-  if (shape === 'RANGE') {
-    entries.push({ id: 'synthea-value-high', element, component: ValueHighEntry, isEdited: isTextFieldEntryEdited });
-  }
-  if (type === 'VitalSign') {
-    entries.push({ id: 'synthea-value-unit', element, component: ValueUnitObservationEntry, isEdited: isTextFieldEntryEdited });
-  }
-  if (type === 'Observation') {
-    entries.push({ id: 'synthea-value-unit', element, component: ValueUnitObservationEntry, isEdited: isTextFieldEntryEdited });
-    entries.push({ id: 'synthea-value-decimals', element, component: ValueDecimalsEntry, isEdited: isTextFieldEntryEdited });
-  }
-  // the value is a span of time (core/state-types.mjs, `timeValue`)
-  if (Object.hasOwn(TIME_VALUES, type ?? '')) {
-    entries.push({ id: 'synthea-value-unit', element, component: ValueUnitTimeEntry, isEdited: isTextFieldEntryEdited });
-  }
-
-  const label = type === 'Death' ? 'Time until death' : type === 'Procedure' ? 'Duration (optional)' : 'Value';
-  return { id: 'synthea-value', label, entries };
-}
-
-// The single values a lab report (DiagnosticReport) contains. There can be a dozen
-// or more, each with code, category, unit and a value, so the panel only lists
-// them; they are maintained as repeated synthea:reportObservation elements in the
-// XML (modeling guide, section 6). The values are a modeling decision and cannot
-// be derived from the LOINC code of the panel.
-function reportObservationSummary(element) {
-  const values = getBusinessObject(element).extensionElements?.values ?? [];
-  return values
-    .filter((v) => v.$type === 'synthea:ReportObservation')
-    .map((o) => {
-      const value = o.valueCode
-        ? o.valueCodeDisplay
-        : o.vitalSign
-          ? `vital sign "${o.vitalSign}"`
-          : o.valueShape === 'RANGE' ? `${o.value}–${o.valueHigh}` : o.value;
-      return `${o.code} ${o.codeDisplay ?? ''} | ${o.unit ?? ''} | ${value ?? ''}`;
-    });
-}
-
-function ReportObservationsEntry(props) {
-  const { element, id } = props;
-  const translate = useService('translate');
-  const debounce = useService('debounceInput');
-
-  const lines = reportObservationSummary(element);
-
-  return TextAreaEntry({
-    element,
-    id,
-    label: translate(`Contained observations (${lines.length}) — read-only, edit synthea:reportObservation in the XML`),
-    getValue: () => lines.join('\n'),
-    setValue: () => {},
-    debounce,
-    rows: Math.min(Math.max(lines.length, 3), 12),
-    disabled: true
-  });
-}
-
-function createReportObservationsGroup(element) {
-  return {
-    id: 'synthea-report-observations',
-    label: 'Report Observations',
-    entries: [{ id: 'synthea-report-observations-list', element, component: ReportObservationsEntry }]
-  };
-}
-
-// One activity of a care plan; further activities can be added in the XML.
-// One instruction; further ones can be added in the XML (as for care plan activities).
-function createPrescriptionGroup(element) {
-  const edited = isTextFieldEntryEdited;
-  return {
-    id: 'synthea-prescription',
-    label: 'Prescription',
-    entries: [
-      { id: 'synthea-prescription-refills', element, component: PrescriptionRefillsEntry, isEdited: edited },
-      { id: 'synthea-prescription-as-needed', element, component: PrescriptionAsNeededEntry },
-      { id: 'synthea-prescription-dosage-amount', element, component: PrescriptionDosageAmountEntry, isEdited: edited },
-      { id: 'synthea-prescription-dosage-frequency', element, component: PrescriptionDosageFrequencyEntry, isEdited: edited },
-      { id: 'synthea-prescription-dosage-period', element, component: PrescriptionDosagePeriodEntry, isEdited: edited },
-      { id: 'synthea-prescription-dosage-unit', element, component: PrescriptionDosageUnitEntry, isEdited: edited },
-      { id: 'synthea-prescription-duration-quantity', element, component: PrescriptionDurationQuantityEntry, isEdited: edited },
-      { id: 'synthea-prescription-duration-unit', element, component: PrescriptionDurationUnitEntry, isEdited: edited },
-      { id: 'synthea-prescription-instruction-code', element, component: PrescriptionInstructionCodeEntry, isEdited: edited },
-      { id: 'synthea-prescription-instruction-display', element, component: PrescriptionInstructionDisplayEntry, isEdited: edited }
-    ]
-  };
-}
-
-function createCarePlanActivityGroup(element) {
-  return {
-    id: 'synthea-careplan-activity',
-    label: 'Care Plan Activity',
-    entries: [
-      { id: 'synthea-activity-code', element, component: ActivityCodeEntry, isEdited: isTextFieldEntryEdited },
-      { id: 'synthea-activity-display', element, component: ActivityDisplayEntry, isEdited: isTextFieldEntryEdited }
-    ]
-  };
-}
-
-// One series with one kind of image; further series can be added in the XML.
-function createImagingSeriesGroup(element) {
-  const edited = isTextFieldEntryEdited;
-  return {
-    id: 'synthea-imaging-series',
-    label: 'Imaging Series',
-    entries: [
-      { id: 'synthea-series-body-site-code', element, component: SeriesBodySiteCodeEntry, isEdited: edited },
-      { id: 'synthea-series-body-site-display', element, component: SeriesBodySiteDisplayEntry, isEdited: edited },
-      { id: 'synthea-series-modality-code', element, component: SeriesModalityCodeEntry, isEdited: edited },
-      { id: 'synthea-series-modality-display', element, component: SeriesModalityDisplayEntry, isEdited: edited },
-      { id: 'synthea-series-instance-title', element, component: SeriesInstanceTitleEntry, isEdited: edited },
-      { id: 'synthea-series-sop-class-code', element, component: SeriesSopClassCodeEntry, isEdited: edited },
-      { id: 'synthea-series-sop-class-display', element, component: SeriesSopClassDisplayEntry, isEdited: edited },
-      { id: 'synthea-series-min', element, component: SeriesMinInstancesEntry, isEdited: edited },
-      { id: 'synthea-series-max', element, component: SeriesMaxInstancesEntry, isEdited: edited }
-    ]
-  };
 }
