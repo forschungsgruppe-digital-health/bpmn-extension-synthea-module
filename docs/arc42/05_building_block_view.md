@@ -195,7 +195,8 @@ the browser (`lint/lint-config.js`, exported as `/lint`), so the demo lints live
 ### Demo and Site
 
 `demo/src/main.js` creates the modeler with the extension source, the moddle descriptor and the
-bundled lint configuration; `converter-panel.js` and `gmf-graph.js` run the converter in the
+bundled lint configuration, and holds the open files; `open-files.js` decides what opening a file does
+to them; `converter-panel.js` and `gmf-graph.js` run the converter in the
 browser and show its result as a graph, as JSON and as messages, and `converter-status.js` counts
 its problems in the toolbar. The markers on the canvas are part of the library (`/converter-feedback`).
 `tools/build-site.mjs` builds the documentation site, the demo (under `/modeler/`) and the converter

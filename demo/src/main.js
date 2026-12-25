@@ -17,6 +17,7 @@ import lintModule from 'bpmn-js-bpmnlint';
 import { initConverterPanel } from './converter-panel.js';
 import { initConverterStatus } from './converter-status.js';
 import { NEW_DIAGRAM_XML } from './new-diagram.js';
+import { takeFiles } from './open-files.js';
 import { showDecision } from './dmn-viewer.js';
 // The file the package ships as /lint: generated from .bpmnlintrc and the lint plugin by tools/pack-lint-config.mjs (npm run dev / build).
 import bpmnlintConfig from '../../extension/lint/lint-config.js';
@@ -354,43 +355,25 @@ function addFiles(items) {
       toast(items.length ? 'No .bpmn or .xml files found there.' : 'Nothing to open.', 'error');
       return;
     }
-    await syncCurrent();
-    let added = 0;
-    let replaced = 0;
+    const read = [];
     const bad = [];
-    let first = null;
-    for (const item of bpmn) {
-      let xml;
-      try {
-        xml = await item.read();
-      } catch {
-        bad.push(item.path);
-        continue;
-      }
-      if (!isXmlWellFormed(xml)) {
-        bad.push(item.path);
-        continue;
-      }
-      const existing = files.find((f) => f.file === item.path);
-      if (existing) {
-        existing.xml = xml;
-        existing.dirty = false;
-        replaced += 1;
-        first ??= existing;
-      } else {
-        const entry = { file: item.path, xml, dirty: false };
-        files.push(entry);
-        added += 1;
-        first ??= entry;
-      }
+    for (const { path, read: content } of bpmn) {
+      const xml = await content().catch(() => null);
+      if (xml !== null && isXmlWellFormed(xml)) read.push({ file: path, xml });
+      else bad.push(path);
     }
+    // Nothing is awaited between the question and showing the first file: until then the canvas still
+    // holds the old content of a replaced file, and syncCurrent() would write it back.
+    await syncCurrent();
+    const { added, reloaded, kept, first } = takeFiles(files, read, (question) => confirm(question));
     const failed = first && !(await showEntryOrPrevious(first));
     renderChrome();
     persistSoon();
     if (failed) return; // showEntry has said why
     const parts = [];
-    if (added) parts.push(`opened ${added} file${added === 1 ? '' : 's'}`);
-    if (replaced) parts.push(`reloaded ${replaced}`);
+    if (added.length) parts.push(`opened ${added.length} file${added.length === 1 ? '' : 's'}`);
+    if (reloaded.length) parts.push(`reloaded ${reloaded.length}`);
+    if (kept.length) parts.push(`kept ${kept.length} with unsaved changes`);
     if (skipped) parts.push(`skipped ${skipped} that ${skipped === 1 ? 'is' : 'are'} not BPMN`);
     if (bad.length) toast(`Could not read ${bad.join(', ')}: not a valid BPMN file.${parts.length ? ` Otherwise: ${parts.join(', ')}.` : ''}`, 'error');
     else if (parts.length) toast(parts.join(', ').replace(/^./, (c) => c.toUpperCase()) + '.');
