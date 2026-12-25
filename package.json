@@ -111,7 +111,7 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "ajv": "^8.20.0",
     "bpmn-js-properties-panel": "^5.30.0",
     "bpmnlint": "^12.2.0",
