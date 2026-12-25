@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 //
 // Installability check: pack the package, install the tarball into a temporary
-// copy of examples/consumer, build it, and run the converter binary from the
-// installed package. Not part of `npm run validate` (needs the network and
-// takes a while); CI runs it as its own job.
+// copy of examples/consumer, build it, load the entry points for Node.js and run
+// the converter binary from the installed package. Not part of `npm run validate`
+// (needs the network and takes a while); CI runs it as its own job, also on the
+// oldest Node.js the package supports (`node tools/test-consumer.mjs`).
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,10 +12,12 @@ import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const tmp = mkdtempSync(join(tmpdir(), 'synthea-consumer-'));
+const NAME = '@forschungsgruppe-digital-health/bpmn-extension-synthea-module';
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
 
 try {
-  const packOut = execFileSync('npm', ['pack', '--pack-destination', tmp, '--silent'], { cwd: root, encoding: 'utf8' });
+  // Not in the repository: there npm stops on a Node.js outside `devEngines`, which does not apply to the package.
+  const packOut = execFileSync('npm', ['pack', root, '--pack-destination', tmp, '--silent'], { cwd: tmp, encoding: 'utf8' });
   const tarball = packOut.trim().split('\n').pop();
 
   const app = join(tmp, 'app');
@@ -22,11 +25,15 @@ try {
 
   const pkgPath = join(app, 'package.json');
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
-  pkg.dependencies['@forschungsgruppe-digital-health/bpmn-extension-synthea-module'] = `file:../${tarball}`;
+  pkg.dependencies[NAME] = `file:../${tarball}`;
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
 
   run('npm', ['install', '--no-audit', '--no-fund'], app);
   run('npm', ['run', 'build'], app);
+
+  // The entry points an application loads in Node.js; the others need a bundler or a browser.
+  const load = ['converter', 'converter-feedback', 'lint'].map((entry) => `await import('${NAME}/${entry}');`).join('\n');
+  run(process.execPath, ['--input-type=module', '--eval', load], app);
 
   // The converter must be in the installed package and runnable through its bin.
   const sample = join(root, 'examples/lung-cancer/bpmn/anemia-submodule.bpmn');
@@ -34,7 +41,8 @@ try {
   if (!readdirSync(join(app, 'modules')).some((f) => f.endsWith('.json'))) {
     throw new Error('converter wrote no module');
   }
-  console.log('consumer install OK');
+  run('npx', ['bpmn2gmf', join(root, 'examples/lung-cancer'), '--strict', '--fuse-gateways', '--out-dir', 'pathway'], app);
+  console.log(`consumer install OK (Node.js ${process.version})`);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

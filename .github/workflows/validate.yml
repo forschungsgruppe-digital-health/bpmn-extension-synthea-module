@@ -82,6 +82,7 @@ jobs:
         run: npm audit --audit-level=high
 
   # Installability: pack the package, install it into examples/consumer, build, run the converter bin.
+  # Once on the Node.js of .nvmrc and once on the oldest one the package supports.
   consumer:
     runs-on: ubuntu-latest
     steps:
@@ -98,6 +99,16 @@ jobs:
 
       - name: Pack, install into the consumer example, build (npm run test:consumer)
         run: npm run test:consumer
+
+      # The first version of "engines.node" (docs/continuous-integration.md#nodejs-versions). The gate
+      # runs on newer ones and would not notice a function of Node.js that this one lacks. "devEngines"
+      # stops npm in this repository here, so the script runs without it.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.12.0'
+
+      - name: The same on the oldest supported Node.js
+        run: node tools/test-consumer.mjs
 
   # The Docker setup: the image builds and serves the modeler.
   docker:
