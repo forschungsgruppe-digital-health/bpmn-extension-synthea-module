@@ -139,8 +139,10 @@ descriptor. The converter's own structures are described next to the code that b
 priority and adds one group "Synthea" with a collapsible section per `synthea:` type that fits the
 element and the chosen state type; it offers only what the converter accepts. Each section is an
 object of its own with an id, a label, the elements it applies to and its fields; one list
-(`properties-panel/groups/index.js`) holds them in the order shown. When nothing is selected, the
-group shows the section "Display" with the switch of `SyntheaAnnotationVisibility`.
+(`properties-panel/groups/index.js`) holds them in the order shown. The service
+`syntheaSectionState` (`properties-panel/section-state.js`) remembers which sections are open, for
+each modeler on a page and until the next import. When nothing is selected, the group shows the
+section "Display" with the switch of `SyntheaAnnotationVisibility`.
 The filters and rules keep the palette and the menus to the element kinds the converter accepts.
 `SyntheaDiagnostics` collects the lint issues (`linting.completed`) and the messages of a conversion
 and puts them into the panel through `propertiesPanel.setDiagnostics`: a list "Problems" and, where

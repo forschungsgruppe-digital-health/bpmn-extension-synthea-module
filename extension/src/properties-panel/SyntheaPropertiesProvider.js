@@ -4,33 +4,12 @@
  * accepts. The sections and their order are in groups/index.js; the short explanations under the
  * fields are in ../descriptions.js.
  */
-import { CollapsibleEntry } from '@bpmn-io/properties-panel';
 import { PROBLEMS_ENTRY_ID } from '../SyntheaDiagnostics.js';
 import { groupsFor } from './groups/index.js';
 import { ProblemsEntry } from './problems.js';
+import { SectionEntry } from './section.js';
 
 const LOW_PRIORITY = 500;
-
-// Which sections of the Synthea group are open, per element (kept while the diagram is open, not
-// saved). The section id contains the element id, so every element has sections of its own and
-// starts with the first one open until the user opens or closes one.
-const openSections = new Map();
-
-function rememberToggles(injector) {
-  const eventBus = injector.get('eventBus');
-
-  const onClick = (event) => {
-    const header = event.target.closest && event.target.closest('.bio-properties-panel-collapsible-entry-header');
-    const entry = header && header.closest('[data-entry-id^="synthea-section-"]');
-    if (!entry) return;
-    // the panel flips its state after this click handler ran
-    setTimeout(() => openSections.set(entry.getAttribute('data-entry-id'), entry.classList.contains('open')), 0);
-  };
-
-  document.addEventListener('click', onClick);
-  eventBus.on('diagram.destroy', () => document.removeEventListener('click', onClick));
-  eventBus.on('import.done', () => openSections.clear());
-}
 
 // The panel marks the group as edited when a section has a value: a text, a ticked box or a
 // chosen option. It hands over the first input of the section, from which the whole section is read.
@@ -46,15 +25,16 @@ function isSectionEdited(input) {
   );
 }
 
-// A section as an entry of the group "Synthea" that opens and closes on its own. The first one
-// starts open.
-function sectionEntry(group, element, index) {
+// A section as an entry of the group "Synthea" that opens and closes on its own. The id contains the
+// id of the element, so every element has sections of its own and starts with the first one open until
+// the user opens or closes one (section-state.js).
+function sectionEntry(group, element, index, sectionState) {
   const id = `synthea-section-${group.id}@${element.id}`;
   return {
     id,
-    component: CollapsibleEntry,
+    component: SectionEntry,
     label: typeof group.label === 'function' ? group.label(element) : group.label,
-    open: openSections.get(id) ?? index === 0,
+    open: sectionState.isOpen(id) ?? index === 0,
     entries: group.entries(element),
     isEdited: isSectionEdited
   };
@@ -69,13 +49,12 @@ function sectionEntry(group, element, index) {
  *
  * @param {{ registerProvider: (priority: number, provider: { getGroups: (element: import('bpmn-js/lib/model/Types').Element) => (groups: object[]) => object[] }) => void }} propertiesPanel
  *   the properties panel service (injected)
- * @param {import('didi').Injector} injector the bpmn-js injector (injected); used to remember which sections are open and to ask for the services a section needs
+ * @param {import('didi').Injector} injector the bpmn-js injector (injected), to ask for the services a section needs
+ * @param {{ isOpen: (id: string) => boolean|undefined }} sectionState which sections were left open (injected, section-state.js)
  */
-export default function SyntheaPropertiesProvider(propertiesPanel, injector) {
-  rememberToggles(injector);
-
+export default function SyntheaPropertiesProvider(propertiesPanel, injector, sectionState) {
   this.getGroups = (element) => (groups) => {
-    const sections = groupsFor(element, injector).map((group, index) => sectionEntry(group, element, index));
+    const sections = groupsFor(element, injector).map((group, index) => sectionEntry(group, element, index, sectionState));
     const diagnostics = injector.get('syntheaDiagnostics', false);
     const hasProblems = !!(diagnostics && diagnostics.messagesFor(element.id).length);
 
@@ -94,4 +73,4 @@ export default function SyntheaPropertiesProvider(propertiesPanel, injector) {
   propertiesPanel.registerProvider(LOW_PRIORITY, this);
 }
 
-SyntheaPropertiesProvider.$inject = ['propertiesPanel', 'injector'];
+SyntheaPropertiesProvider.$inject = ['propertiesPanel', 'injector', 'syntheaSectionState'];
