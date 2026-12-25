@@ -19,6 +19,7 @@ function browser({ webLocks = true, localStorage = storage() } = {}) {
     const window = { localStorage, sessionStorage, navigator: {} };
     if (webLocks) {
       window.navigator.locks = {
+        query: async () => ({ held: [...holders.keys()].map((name) => ({ name })), pending: [] }),
         request: (name, { ifAvailable, signal }, callback) => new Promise((resolve, reject) => {
           const grant = () => { holders.set(name, window); resolve(callback({ name })); };
           if (!holders.has(name)) { grant(); return; }
@@ -154,6 +155,44 @@ test('a full storage keeps what was stored before, a blocked one stores nothing;
   const blocked = createSession({ navigator: {}, get localStorage() { throw new DOMException('blocked', 'SecurityError'); } });
   assert.equal(await blocked.open(), null);
   blocked.save({ files: [{ file: 'a' }] });
+});
+
+// Room for as many sessions of one file as `sessions` says.
+const small = (sessions) => {
+  const content = storage();
+  Object.defineProperty(content, 'setItem', { value(name, text) {
+    const used = Object.keys(this).filter((other) => other !== name).reduce((sum, other) => sum + this[other].length, 0);
+    if (used + text.length > sessions * 120) throw new DOMException('full', 'QuotaExceededError');
+    this[name] = text;
+  } });
+  return content;
+};
+const settled = () => new Promise((resolve) => { setTimeout(resolve, 5); });
+
+test('a storage full of what closed tabs left behind: the oldest give way to the files of the open tab', async () => {
+  const b = browser({ localStorage: small(4) });
+  const [open, two, three, four] = await tabsWith(b, 'one', 'two', 'three', 'four');
+  for (const tab of [two, three, four]) tab.close();
+  open.save('one', 'more');
+  await settled();
+  assert.deepEqual(b.sessions(), ['four', 'one,more', 'three']);
+  assert.deepEqual(await open.reload().open(), ['one', 'more']);
+});
+
+test('sessions that open tabs hold do not give way, and nothing does if that would not be enough', async () => {
+  const b = browser({ localStorage: small(3) });
+  const [one, two, three] = await tabsWith(b, 'one', 'two', 'three');
+  one.save('one', 'more');
+  await settled();
+  assert.deepEqual(b.sessions(), ['one', 'three', 'two'], 'every session is open in a tab');
+  for (const tab of [two, three]) tab.close();
+  one.save('one', ...Array.from({ length: 12 }, (_, i) => `more-${i}`));
+  await settled();
+  assert.deepEqual(b.sessions(), ['one', 'three', 'two'], 'too large for the whole storage');
+  one.save('one', 'more');
+  one.save('one');
+  await settled();
+  assert.deepEqual(b.sessions(), ['one', 'three', 'two'], 'what is stored last fits without it');
 });
 
 test('without Web Locks (a page that is not served securely) a reload and the next visit work', async () => {
