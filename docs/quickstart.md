@@ -36,7 +36,7 @@ Then press **Convert to Synthea** in the toolbar. A panel opens with the Synthea
 
 The one warning says that the diagnosis comes right after `Initial`, so every patient would get it at birth. That is fine here: the anemia module only runs when the main pathway calls it. The conversion runs only when you press the button; after your next change the toolbar says it has not run since.
 
-Your changes stay in your browser, and the modeler restores your files when you come back. **Save .bpmn** (or Ctrl/Cmd+S) downloads your diagram; a dot next to a file name in the list marks unsaved changes.
+Your changes stay in your browser, and the modeler restores your files when you come back. **Save .bpmn** (or Ctrl/Cmd+S) downloads your diagram; a dot next to a file name in the list marks unsaved changes. Closing such a file, or opening a file with the same name, asks first.
 
 ## 4. Draw a Tiny Pathway
 
