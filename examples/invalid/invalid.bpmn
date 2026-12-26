@@ -376,13 +376,21 @@
     </bpmn:intermediateCatchEvent>
     <bpmn:sequenceFlow id="Flow_DeathThenDelay" sourceRef="Task_DeathThenDelay" targetRef="Event_DelayAfterDeath" />
 
-    <!-- number-ranges-plausible: a delay range whose low value is above its high value -->
+    <!-- number-ranges-valid: a delay range whose low value is above its high value -->
     <bpmn:intermediateCatchEvent id="Event_DelayRangeReversed" name="Delay range reversed (bad)">
       <bpmn:extensionElements>
         <synthea:delayConfig delayShape="RANGE" delayValue="9" delayValueHigh="2" delayUnit="days" />
       </bpmn:extensionElements>
       <bpmn:timerEventDefinition />
     </bpmn:intermediateCatchEvent>
+
+    <!-- number-ranges-plausible: a uniform distribution whose low value is above its high value -->
+    <bpmn:task id="Task_DistributionReversed" name="Distribution reversed (bad)">
+      <bpmn:extensionElements>
+        <synthea:stateTypeConfig stateType="SetAttribute" />
+        <synthea:setAttributeConfig attribute="tumor_size" valueKind="DISTRIBUTION" distribution="UNIFORM" distributionLow="9" distributionHigh="2" />
+      </bpmn:extensionElements>
+    </bpmn:task>
 
     <!-- time-unit-valid: "fortnights" is not a unit of time -->
     <bpmn:intermediateCatchEvent id="Event_DelayBadUnit" name="Delay with a bad unit (bad)">

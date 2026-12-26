@@ -6,10 +6,10 @@ The `synthea:` extension is checked by 34 lint rules. They catch what the BPMN X
 
 - **Where:** `extension/lint/bpmnlint-plugin-synthea/rules/`, one file per rule. The comment at the top of each file is the long explanation.
 - **Enabled by:** `.bpmnlintrc` extends `plugin:synthea/all`. The severity of each rule is set in the plugin's `index.js` (`configs.all.rules`).
-- **Run:** `npm run lint:valid` (the fixtures in `examples/valid/` and `examples/lung-cancer/` must pass) and `npm run lint:invalid` (`examples/invalid/` must keep failing, so the rules are proven to fire).
+- **Run:** `npm run lint:valid` (the fixtures in `examples/valid/` and `examples/lung-cancer/` must pass) and `npm run lint:invalid` (`examples/invalid/` must keep failing). `npm test` proves that every rule fires: `extension/test/lint-every-rule.test.mjs` compares the elements each rule reports in `examples/invalid/invalid.bpmn` with a table.
 - **Severity:** an **error** fails the lint and so `validate`; a **warning** is reported but does not change the exit code. Warnings are used where the diagram only suggests a mistake.
 - **Names:** the table names the types of the model (`synthea:StateTypeConfig`); in the XML the element starts with a small letter (`<synthea:stateTypeConfig>`).
-- **Add a rule:** a file in `rules/`, an entry in `index.js` in `rules` **and** in `configs.all.rules`, a fixture in `examples/valid/` and a case in `examples/invalid/`.
+- **Add a rule:** a file in `rules/`, an entry in `index.js` in `rules` **and** in `configs.all.rules`, a fixture in `examples/valid/`, a case in `examples/invalid/invalid.bpmn` (an element that breaks the rule) and a line with the id of that element in the table of `extension/test/lint-every-rule.test.mjs`. `npm test` fails until both the case and the line are there.
 
 | ID | Rule | Severity | Group | What it checks |
 |---|---|---|---|---|

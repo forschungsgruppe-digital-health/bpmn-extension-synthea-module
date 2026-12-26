@@ -9,7 +9,7 @@ Run the deterministic checks in order and report results per stage. The
 pass/fail decision comes from the tools, never from your own reading.
 
 1. `npm run lint:valid` — bpmnlint with the rules of `.bpmnlintrc` (the `synthea` plugin and the converter's own checks) over `examples/valid/` and `examples/lung-cancer/`. Must pass.
-2. `npm run lint:invalid` — over `examples/invalid/`. Must FAIL. This is a negative test proving the rules actually fire; a pass here means a rule is broken.
+2. `npm run lint:invalid` — over `examples/invalid/`. Must FAIL. This is a negative test: a pass here means that no rule reports an error any more. A single rule that went silent does not make it pass; `npm test` finds that (`extension/test/lint-every-rule.test.mjs`).
 3. `npm run roundtrip` — moddle `fromXML`/`toXML` with the custom extension registered. Confirms extension data parses and serialises without warnings or loss, and that no value is read as another one (`negate="1"` would become false).
 4. `npm run xsd` — validates the BPMN **core** against the official BPMN20.xsd.
 

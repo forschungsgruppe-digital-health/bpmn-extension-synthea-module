@@ -54,7 +54,7 @@ The converter checks its own output while it converts (`verify.mjs`, `verify-flo
 
 ### Not Part of `validate`
 
-- `lint:invalid` is the opposite of step 1: the files in `examples/invalid/` must keep failing. CI runs it as a separate step.
+- `lint:invalid` is the opposite of step 1: the files in `examples/invalid/` must keep failing. CI runs it as a separate step. It fails as long as one rule reports an error; that every rule still reports its case is part of step 9 (`lint-every-rule.test.mjs`).
 - `npm audit --audit-level=high` runs in CI after the checks: known vulnerabilities in the dependencies of the root lockfile.
 - `npm run synthea:smoke` (`tools/synthea-smoke.mjs`) starts the real Synthea engine (needs Java and `synthea-with-dependencies.jar`) and fails if Synthea cannot load a module or find a submodule.
 - `npm run check:attributes` (`tools/check-attribute-usage.mjs`) lists which attribute names occur in which files. Synthea attributes have no namespace: the same name in two modules is the same attribute.
@@ -104,6 +104,7 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `verify-flow.test.mjs` | the order checks of `verify-flow.mjs` on plain module JSON: one module that passes and one that is reported per rule |
 | `golden.test.mjs` | the `examples/lung-cancer/` files convert to exactly the modules in `golden/` |
 | `lung-cancer.test.mjs` | two facts about the converted pathway: the treatment cycle never returns, every call of the anemia module follows an `EncounterEnd` |
+| `lint-every-rule.test.mjs` | every lint rule reports its case in `examples/invalid/invalid.bpmn`, and no other element of that diagram |
 | `demo-converter-panel.test.mjs` | the converter result in the modeler of the demo: the labels in the graph and the line with the counts |
 | `demo-open-files.test.mjs` | the modeler of the demo asks before a file that is opened again replaces unsaved changes |
 | `demo-session.test.mjs` | the modeler of the demo stores the open files per browser tab: reload, new and duplicated tab, "Close all", the number of stored sessions, a full storage |

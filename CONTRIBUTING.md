@@ -49,7 +49,8 @@ The lint, the round trip and both XSD checks also take files or directories, for
 `npm run xsd:ext -- <path>...`.
 
 For every lint rule you add, add a positive fixture in `examples/valid/` **and**
-a deliberately broken one in `examples/invalid/`.
+a deliberately broken element in `examples/invalid/invalid.bpmn`, with a line for it
+in the table of `extension/test/lint-every-rule.test.mjs`.
 
 ## Pull Requests
 
