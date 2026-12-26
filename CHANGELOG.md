@@ -1,5 +1,54 @@
 # Changelog
 
+## [0.3.0-rc.1](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/compare/v0.2.2...v0.3.0-rc.1) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* the package is now called @forschungsgruppe-digital-health/bpmn-extension-synthea-module. A project that uses it as a git or file dependency under the name bpmn-js-synthea-extension has to change the name in its package.json and in every import. The export paths, the namespace URI and the prefix are unchanged. Node.js 22 is supported from 22.12 on.
+
+### Features
+
+* add the converter-feedback module with the markers on the canvas ([e5f9e8d](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/e5f9e8d6797b718275e3382ce68b59ac710584af))
+* add the converter-feedback module with the markers on the canvas ([c5410e3](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/c5410e3ece7bafec24b5b81a3cabb9ff465bf5d6)), refs [#57](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/57)
+* **demo:** list the findings of the live lint below the diagram ([e13055a](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/e13055a558c9da89846c12f2832bd9bd58a64353))
+* publish as @forschungsgruppe-digital-health/bpmn-extension-synthea-module and release as the template does ([#67](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/67)) ([216fd87](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/216fd87f6e10c8afc6fb387f263159021e942975))
+* write gmf_version into every converted module ([adbeac8](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/adbeac8f729eef4c5ff375a5d802fd20e91a777d))
+* write the Synthea version into every converted module ([0d1e9b0](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/0d1e9b042b13b609cea4db4bce7c56c3c072f052))
+
+
+### Bug Fixes
+
+* **converter:** reject duplicate and invalid module names, split Windows paths ([85e46c1](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/85e46c175c6fc07d86c1422719e564d2f00787fe))
+* **converter:** reject duplicate and invalid module names, split Windows paths ([248b1c4](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/248b1c48a923450ace709fddd68f20a1c2cc62f8)), refs [#51](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/51)
+* **converter:** reject numbers and time units Synthea cannot use ([6429396](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/64293966c3008064dcfd87f9f54bd9973b1809ef))
+* **converter:** reject numbers and time units Synthea cannot use ([f9b72e7](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/f9b72e746160aa5bcaf413bbacd404334a6d1577)), refs [#50](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/50)
+* **converter:** report a boolean or number that would be read as another value ([c3b6ee6](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/c3b6ee6514ac9a58cbb971ef9bc252d23956a068))
+* correct three links on the site ([64b482c](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/64b482c317399cedd87ed77da533a8ddf85436f4))
+* correct three links on the site ([22699f7](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/22699f74debd289e27ce6ff25dd0f0e851d3639a))
+* **demo:** ask before a file that is opened again replaces unsaved changes ([#95](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/95)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+* **demo:** keep a stored session per browser tab, and store at once when the page is left ([#97](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/97)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+* **demo:** keep every button of the converter panel in the window when it is narrow ([#98](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/98)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+* **demo:** keep the toolbar buttons at full width and the version label on one line ([058755d](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/058755dff8958e6d2549d2f72c3b3ecb78297d1d))
+* **demo:** open other diagrams after a conversion with errors ([ff31b5f](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/ff31b5f22af6fba58a46834f448ec003da9947e6))
+* **demo:** open other diagrams after a conversion with errors ([68d61fa](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/68d61fa87663bc32a513fbd399d72e535d13fea5))
+* keep the focus in a field of a sub-condition while the user types ([#91](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/91)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+* keep what belongs to each enumeration value in tables checked against the descriptor ([#74](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/74)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+* make converter, lint and panel agree on condition times and non-finite numbers ([d8d53f0](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/d8d53f015bf4b6f35f099a0ad11be5be51cb5c7e))
+* name a module after its file when the process has no name ([8b3a641](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/8b3a641e004025f711bee9e90a7d26bbc1097802))
+* **panel:** remove the attribute when a number field is emptied, and test the panel in a real modeler ([#70](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/70)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+* reject condition times, non-finite delays and close the gaps between converter, lint and panel ([0a4ae4f](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/0a4ae4f6afda2b74c79e92248c9ea26e83e999ca))
+* remember the open sections of the properties panel per modeler ([#90](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/90)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+* report a condition that lacks a field Synthea needs ([#96](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/96)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+* report a problem of a state on its element, also without a name ([#100](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/100)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+* say what the field "Encounter context" does ([#101](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/101)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+* treat a number field with only spaces as emptied, and keep events off the border of an expanded sub-process ([#73](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/73)) ([621d326](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/621d32620fa619fbe5440675d078cc02d67475e7))
+
+
+### Miscellaneous
+
+* release 0.3.0-rc.1 ([6f548dc](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/6f548dc74d66ed8aed31cebd74390a402669fff5))
+
 ## [0.2.2](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/compare/v0.2.1...v0.2.2) (2026-12-09)
 
 
