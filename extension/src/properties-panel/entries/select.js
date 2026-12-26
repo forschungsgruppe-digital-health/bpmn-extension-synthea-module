@@ -3,6 +3,7 @@
  */
 import { SelectEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
+import { useEdit } from '../edit.js';
 import { ensureExtension, getExtension } from '../extension-elements.js';
 import { stableValidator } from '../validation.js';
 import { translateDescription } from './description.js';
@@ -23,8 +24,7 @@ export function makeSelectEntry(type, prop, label, values, clears = {}, options 
   const validators = new WeakMap();
   return function Entry(props) {
     const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
+    const edit = useEdit(element);
     const translate = useService('translate');
 
     const getValue = () => {
@@ -32,18 +32,18 @@ export function makeSelectEntry(type, prop, label, values, clears = {}, options 
       return config ? config.get(prop) || '' : '';
     };
 
-    const setValue = (value) => {
+    const setValue = (value) => edit((changes) => {
       const cleared = Object.fromEntries((clears[value || ''] ?? []).map((field) => [field, undefined]));
       if (!value) {
         const config = getExtension(element, type);
         if (config) {
-          modeling.updateModdleProperties(element, config, { [prop]: undefined, ...cleared });
+          changes.update(config, { [prop]: undefined, ...cleared });
         }
         return;
       }
-      const config = ensureExtension(element, type, bpmnFactory, modeling);
-      modeling.updateModdleProperties(element, config, { [prop]: value, ...cleared });
-    };
+      const config = ensureExtension(element, type, changes);
+      changes.update(config, { [prop]: value, ...cleared });
+    });
 
     const getOptions = () => [
       { value: '', label: translate('<none>') },

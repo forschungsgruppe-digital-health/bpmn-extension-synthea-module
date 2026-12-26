@@ -8,6 +8,7 @@ import { useService } from 'bpmn-js-properties-panel';
 import { typeName } from '../../core/enums.mjs';
 import { referencing } from '../../core/state-types.mjs';
 import { attributeNameError } from '../../fieldValidation.js';
+import { useEdit } from '../edit.js';
 import { canHoldDetails } from '../elements.js';
 import { makeTextEntry } from '../entries/text.js';
 import { ensureExtension, getExtension } from '../extension-elements.js';
@@ -21,30 +22,29 @@ const REFERENCED_STATE_TYPES = referencing();
 
 function ReferencedByModeEntry(props) {
   const { element, id } = props;
-  const modeling = useService('modeling');
-  const bpmnFactory = useService('bpmnFactory');
+  const edit = useEdit(element);
   const translate = useService('translate');
 
   const death = stateTypeOf(element) === 'Death';
   const getValue = () => (getExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE) ? 'ATTRIBUTE' : 'CODE');
 
-  const setValue = (value) => {
+  const setValue = (value) => edit((changes) => {
     if (value === 'ATTRIBUTE') {
-      ensureExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE, bpmnFactory, modeling);
+      ensureExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE, changes);
       const state = getExtension(element, STATE_TYPE);
       if (state) {
-        modeling.updateModdleProperties(element, state, { codeSystem: undefined, code: undefined, codeDisplay: undefined });
+        changes.update(state, { codeSystem: undefined, code: undefined, codeDisplay: undefined });
       }
       return;
     }
     const extensionElements = getBusinessObject(element).get('extensionElements');
     const reference = (extensionElements?.get('values') || []).find((v) => is(v, REFERENCED_BY_ATTRIBUTE_TYPE));
     if (reference) {
-      modeling.updateModdleProperties(element, extensionElements, {
+      changes.update(extensionElements, {
         values: extensionElements.get('values').filter((v) => v !== reference)
       });
     }
-  };
+  });
 
   const getOptions = () => [
     { value: 'CODE', label: translate(death ? 'Code of the cause (optional)' : 'Code, or the nearest earlier start state') },

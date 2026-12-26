@@ -60,7 +60,7 @@ extension/
 │   │                                    (groups/, one file each, their order in groups/index.js), the editor
 │   │                                    of a condition with its sub-conditions (conditions/), and what they
 │   │                                    share: the synthea: elements, the state type, the checks of the
-│   │                                    fields, the kinds of fields (entries/)
+│   │                                    fields, the kinds of fields (entries/), an edit as one undo step (edit.js)
 │   ├── descriptions.js                  short explanations under the fields
 │   ├── fieldValidation.js               checks of the values while typing
 │   ├── core/ranges.mjs                  limits of numbers, units of time and what text is a number, for panel, lint and converter
@@ -139,7 +139,9 @@ descriptor. The converter's own structures are described next to the code that b
 priority and adds one group "Synthea" with a collapsible section per `synthea:` type that fits the
 element and the chosen state type; it offers only what the converter accepts. Each section is an
 object of its own with an id, a label, the elements it applies to and its fields; one list
-(`properties-panel/groups/index.js`) holds them in the order shown. The service
+(`properties-panel/groups/index.js`) holds them in the order shown. Every field changes the diagram
+through `useEdit` (`properties-panel/edit.js`), which runs all changes of an edit as one entry of the
+command stack, so one undo takes it back. The service
 `syntheaSectionState` (`properties-panel/section-state.js`) remembers which sections are open, for
 each modeler on a page and until the next import. When nothing is selected, the group shows the
 section "Display" with the switch of `SyntheaAnnotationVisibility`.

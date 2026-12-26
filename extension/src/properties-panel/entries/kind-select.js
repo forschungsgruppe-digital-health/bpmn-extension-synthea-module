@@ -4,6 +4,7 @@
  */
 import { SelectEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
+import { useEdit } from '../edit.js';
 import { ensureExtension, getExtension } from '../extension-elements.js';
 import { translateDescription } from './description.js';
 
@@ -47,20 +48,19 @@ export const choiceOptions = (choices) => Object.entries(choices).map(([value, c
 export function makeKindSelectEntry(type, kindProp, label, options, fieldsByKind, fallback) {
   return function Entry(props) {
     const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
+    const edit = useEdit(element);
     const translate = useService('translate');
 
     const getValue = () => kindOf(getExtension(element, type), kindProp, fieldsByKind, fallback);
 
-    const setValue = (value) => {
-      const config = ensureExtension(element, type, bpmnFactory, modeling);
+    const setValue = (value) => edit((changes) => {
+      const config = ensureExtension(element, type, changes);
       const cleared = {};
       for (const [kind, fields] of Object.entries(fieldsByKind)) {
         if (kind !== value) for (const field of fields) cleared[field] = undefined;
       }
-      modeling.updateModdleProperties(element, config, { ...cleared, [kindProp]: value });
-    };
+      changes.update(config, { ...cleared, [kindProp]: value });
+    });
 
     const getOptions = () => options.map((o) => ({ value: o.value, label: translate(o.label) }));
 

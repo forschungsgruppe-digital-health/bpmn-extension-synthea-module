@@ -3,8 +3,9 @@
  */
 import { TextFieldEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
+import { useEdit } from '../edit.js';
 import { ensureExtension, getExtension } from '../extension-elements.js';
-import { isNotStorable, nothingToRemove, stableValidator, storedValue } from '../validation.js';
+import { isNotStorable, isStoredAlready, stableValidator, storedValue } from '../validation.js';
 import { translateDescription } from './description.js';
 
 /**
@@ -21,8 +22,7 @@ export function makeTextEntry(type, prop, label, options = {}) {
   const validators = new WeakMap();
   return function Entry(props) {
     const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
+    const edit = useEdit(element);
     const translate = useService('translate');
     const debounce = useService('debounceInput');
 
@@ -34,12 +34,12 @@ export function makeTextEntry(type, prop, label, options = {}) {
 
     const validate = stableValidator(validators, element, options, () => getExtension(element, type));
 
-    const setValue = (value) => {
+    const setValue = (value) => edit((changes) => {
       if (isNotStorable(options, value)) return; // not a number in a number field: the message shows, nothing is stored
-      if (nothingToRemove(options, value, getExtension(element, type), prop)) return;
-      const config = ensureExtension(element, type, bpmnFactory, modeling, options.defaults);
-      modeling.updateModdleProperties(element, config, { [prop]: storedValue(options, value) });
-    };
+      if (isStoredAlready(options, value, getExtension(element, type), prop)) return;
+      const config = ensureExtension(element, type, changes, options.defaults);
+      changes.update(config, { [prop]: storedValue(options, value) });
+    });
 
     return TextFieldEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, validate, debounce });
   };

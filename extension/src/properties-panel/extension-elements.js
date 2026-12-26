@@ -1,6 +1,6 @@
 /**
- * Reads and creates the `synthea:` elements in the `bpmn:extensionElements` of a BPMN element. Every
- * change goes through the modeling service, so it can be undone.
+ * Reads and creates the `synthea:` elements in the `bpmn:extensionElements` of a BPMN element. What is
+ * created gets into the diagram with the edit that needs it (edit.js).
  */
 import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 
@@ -24,26 +24,23 @@ export function getExtension(element, type) {
  *
  * @param {import('bpmn-js/lib/model/Types').Element} element a diagram element
  * @param {string} type e.g. `synthea:DelayConfig`
- * @param {import('bpmn-js/lib/features/modeling/BpmnFactory').default} bpmnFactory the bpmn-js factory
- * @param {import('bpmn-js/lib/features/modeling/Modeling').default} modeling the bpmn-js modeling service
+ * @param {import('./edit.js').Changes} changes the changes of the edit; what is created is added to them
  * @param {Record<string, any>} [defaults] the attributes of a new one
  * @returns {import('bpmn-js/lib/model/Types').ModdleElement} the element that was there, or the new one
  */
-export function ensureExtension(element, type, bpmnFactory, modeling, defaults) {
+export function ensureExtension(element, type, changes, defaults) {
   const businessObject = getBusinessObject(element);
 
   let extensionElements = businessObject.get('extensionElements');
   if (!extensionElements) {
-    extensionElements = bpmnFactory.create('bpmn:ExtensionElements', { values: [] });
-    extensionElements.$parent = businessObject;
-    modeling.updateProperties(element, { extensionElements });
+    extensionElements = changes.create('bpmn:ExtensionElements', businessObject, { values: [] });
+    changes.update(businessObject, { extensionElements });
   }
 
   let config = (extensionElements.get('values') || []).find((v) => is(v, type));
   if (!config) {
-    config = bpmnFactory.create(type, defaults || {});
-    config.$parent = extensionElements;
-    modeling.updateModdleProperties(element, extensionElements, {
+    config = changes.create(type, extensionElements, defaults);
+    changes.update(extensionElements, {
       values: [...(extensionElements.get('values') || []), config]
     });
   }

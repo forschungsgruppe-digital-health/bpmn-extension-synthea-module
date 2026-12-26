@@ -8,6 +8,7 @@ import { useService } from 'bpmn-js-properties-panel';
 import { typeName } from '../../core/enums.mjs';
 import { CODE_SYSTEMS_BY_STATE_TYPE, referencing } from '../../core/state-types.mjs';
 import { STATE_CODE_SYSTEM_OPTIONS } from '../code-systems.js';
+import { useEdit } from '../edit.js';
 import { becomesState } from '../elements.js';
 import { translateDescription } from '../entries/description.js';
 import { makeSelectEntry } from '../entries/select.js';
@@ -28,8 +29,7 @@ const CODED_STATE_TYPES = Object.keys(CODE_SYSTEMS_BY_STATE_TYPE);
 // choosing it leaves the extension element where it is.
 function StateTypeEntry(props) {
   const { element, id } = props;
-  const modeling = useService('modeling');
-  const bpmnFactory = useService('bpmnFactory');
+  const edit = useEdit(element);
   const translate = useService('translate');
 
   const fallback = defaultStateTypeFor(element);
@@ -39,18 +39,18 @@ function StateTypeEntry(props) {
     return (config ? config.get('stateType') : '') || fallback || '';
   };
 
-  const setValue = (value) => {
+  const setValue = (value) => edit((changes) => {
     // The default needs no entry of its own, except on a start event, which carries it explicitly.
     if (!value || (value === fallback && !is(element, 'bpmn:StartEvent'))) {
       const config = getExtension(element, STATE_TYPE);
       if (config) {
-        modeling.updateModdleProperties(element, config, { stateType: undefined });
+        changes.update(config, { stateType: undefined });
       }
       return;
     }
-    const config = ensureExtension(element, STATE_TYPE, bpmnFactory, modeling);
-    modeling.updateModdleProperties(element, config, { stateType: value });
-  };
+    const config = ensureExtension(element, STATE_TYPE, changes);
+    changes.update(config, { stateType: value });
+  });
 
   const getOptions = () => {
     const values = stateTypeValuesFor(element);
