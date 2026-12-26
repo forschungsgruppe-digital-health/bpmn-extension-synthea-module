@@ -7,52 +7,6 @@ once; until then a release exists on GitHub only.
 Release Please runs on `main`, and `dev` reaches `main` by squash merge. The
 commands below need the GitHub CLI, `gh`.
 
-## Once: make `main` the release branch
-
-Until version 0.2.2 the releases came from `dev`, and `main` has a history of
-its own. So GitHub can open no pull request between the two, and
-`release:changes` and `release:sync` refuse to run. Their message says not to
-join the branches by force; that holds after the steps below, not for them. Do
-them once, in this order, then delete this section:
-
-1. **Close the release pull request that is still open against `dev`** and
-   delete its branch. Nothing tags it any more, so merging it would write a
-   version that was never released.
-2. **Decide about the registries first.** The join starts the first release
-   pull request. A release that is merged before
-   [publishing is set up](publishing.md) reaches no registry.
-3. **Join the histories** on a branch from `dev`. `-s ours` keeps every file as
-   `dev` has it; what `main` holds today is an old copy of the template and is
-   dropped:
-
-   ```bash
-   git fetch origin
-   git switch -c chore/main-is-the-release-branch origin/dev
-   git merge -s ours --allow-unrelated-histories origin/main -m "chore: make main the release branch"
-   git diff --exit-code origin/dev && git push -u origin chore/main-is-the-release-branch
-   gh pr create --base main --title 'chore: make main the release branch' --body 'Joins the histories of main and dev. Merge with a merge commit, not a squash.'
-   ```
-
-4. **Merge this one pull request with *Create a merge commit*.** Only then is
-   the tag of the last release part of `main`, and Release Please reads the
-   changes since that release. After a squash it would list the whole history.
-   Check it:
-
-   ```bash
-   git fetch origin && git merge-base --is-ancestor v0.2.2 origin/main && echo joined
-   ```
-
-5. **Bring `dev` up to `main`:** `npm run release:sync`, then
-   `git push origin dev`.
-6. **Now allow squash merging only,** in the settings of the repository and in
-   the ruleset of `main`, with the pull request title as the commit title.
-
-Release Please then opens the release pull request for the changes since
-0.2.2. Read its changelog as [below](#the-release-pull-request). To release a
-candidate first, merge
-[an empty commit that names the version](#a-release-without-a-change-in-the-package)
-into `main` before you merge the release pull request.
-
 ## Bringing `dev` into `main`
 
 1. **Check that `dev` contains `main`.** This switches to `dev`, and does nothing
@@ -146,10 +100,9 @@ leave it.
   [the next section](#a-release-without-a-change-in-the-package).
 - **On the registries** a candidate gets a tag of its own, never `latest`: see
   [Good to know](publishing.md#good-to-know).
-- **On GitHub** a candidate is shown as the latest release. To have it marked as
-  a pre-release, add `"prerelease": true` to `release-please-config.json`, next to
-  `"release-type"`. Every `0.x` release is then marked too, so GitHub keeps
-  showing the last release before that as the latest one until `1.0.0`.
+- **On GitHub** a candidate is marked as a pre-release, because
+  `release-please-config.json` has `"prerelease": true`. Every `0.x` release is
+  marked too, so GitHub keeps showing 0.2.2 as the latest release until `1.0.0`.
 
 ### A release without a change in the package
 
