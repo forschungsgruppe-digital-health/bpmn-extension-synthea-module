@@ -1,6 +1,6 @@
 {
   "name": "@forschungsgruppe-digital-health/bpmn-extension-synthea-module",
-  "version": "0.2.2",
+  "version": "0.3.0-rc.1",
   "description": "bpmn.io extension and converter to model patient pathways in BPMN and generate Synthea modules",
   "author": "Forschungsgruppe Digital Health",
   "repository": {
