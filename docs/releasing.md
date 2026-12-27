@@ -130,7 +130,8 @@ version. So check it first:
 - [ ] **Every export, option, event and service name is documented or removed.**
       By hand: what is not documented is still public once somebody uses it.
 - [ ] **One user action is one undo step, and what a user adds can be removed.**
-      By hand, in `npm run demo`: no test runs the properties panel in a modeler.
+      `npm test` checks the undo steps of every field in the group "Synthea" of
+      the properties panel. The rest by hand, in `npm run demo`.
 - [ ] **The data format is final:** prefix, namespace URI, types, attributes and
       defaults. Diagrams keep them for good. See
       [Changing the Data Format After a Release](concepts.md#changing-the-data-format-after-a-release).

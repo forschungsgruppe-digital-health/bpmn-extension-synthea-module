@@ -59,8 +59,8 @@ export function storedValue(options, value) {
 }
 
 /**
- * Is it an emptied field whose attribute is not there? It has nothing to remove: no command runs, so
- * no element is created for it and no undo step.
+ * Is this stored already? Then nothing changes and no command runs: an emptied field whose attribute is
+ * not there creates no element, and a number written in another way (0.50 for 0.5) is no undo step.
  *
  * @param {FieldOptions} options the options of the field
  * @param {string|undefined} value the text in the field
@@ -68,10 +68,9 @@ export function storedValue(options, value) {
  * @param {string} prop the attribute
  * @returns {boolean} true when there is nothing to do
  */
-export function nothingToRemove(options, value, config, prop) {
-  if (!isEmptied(options, value)) return false;
+export function isStoredAlready(options, value, config, prop) {
   const current = config ? config.get(prop) : undefined;
-  return current === undefined || current === null;
+  return (current ?? undefined) === storedValue(options, value);
 }
 
 function fieldValidator(options, getConfig, element) {

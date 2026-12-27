@@ -24,8 +24,7 @@ const CONDITION_TYPE = typeName('Condition');
  *
  * @callback EnsureCondition
  * @param {import('bpmn-js/lib/model/Types').Element} element the diagram element
- * @param {import('bpmn-js/lib/features/modeling/BpmnFactory').default} bpmnFactory the bpmn-js factory
- * @param {import('bpmn-js/lib/features/modeling/Modeling').default} modeling the bpmn-js modeling service
+ * @param {import('../edit.js').Changes} changes the changes of the edit; what is created is added to them
  * @returns {import('bpmn-js/lib/model/Types').ModdleElement} the condition
  */
 
@@ -44,18 +43,16 @@ export function getFlowCondition(element) {
  * The condition of a sequence flow; one that is not there is created.
  *
  * @param {import('bpmn-js/lib/model/Types').Element} element a sequence flow
- * @param {import('bpmn-js/lib/features/modeling/BpmnFactory').default} bpmnFactory the bpmn-js factory
- * @param {import('bpmn-js/lib/features/modeling/Modeling').default} modeling the bpmn-js modeling service
+ * @param {import('../edit.js').Changes} changes the changes of the edit; what is created is added to them
  * @returns {import('bpmn-js/lib/model/Types').ModdleElement} the condition
  */
-export function ensureFlowCondition(element, bpmnFactory, modeling) {
-  const cfg = ensureExtension(element, CONDITION_CONFIG_TYPE, bpmnFactory, modeling);
+export function ensureFlowCondition(element, changes) {
+  const cfg = ensureExtension(element, CONDITION_CONFIG_TYPE, changes);
 
   let condition = cfg.get('condition');
   if (!condition) {
-    condition = bpmnFactory.create(CONDITION_TYPE, {});
-    condition.$parent = cfg;
-    modeling.updateModdleProperties(element, cfg, { condition });
+    condition = changes.create(CONDITION_TYPE, cfg);
+    changes.update(cfg, { condition });
   }
 
   return condition;
@@ -76,18 +73,16 @@ export function getGuardCondition(element) {
  * The condition a guard waits for (`allow`); one that is not there is created.
  *
  * @param {import('bpmn-js/lib/model/Types').Element} element an exclusive gateway
- * @param {import('bpmn-js/lib/features/modeling/BpmnFactory').default} bpmnFactory the bpmn-js factory
- * @param {import('bpmn-js/lib/features/modeling/Modeling').default} modeling the bpmn-js modeling service
+ * @param {import('../edit.js').Changes} changes the changes of the edit; what is created is added to them
  * @returns {import('bpmn-js/lib/model/Types').ModdleElement} the condition
  */
-export function ensureGuardCondition(element, bpmnFactory, modeling) {
-  const cfg = ensureExtension(element, GUARD_TYPE, bpmnFactory, modeling);
+export function ensureGuardCondition(element, changes) {
+  const cfg = ensureExtension(element, GUARD_TYPE, changes);
 
   let allow = cfg.get('allow');
   if (!allow) {
-    allow = bpmnFactory.create(CONDITION_TYPE, {});
-    allow.$parent = cfg;
-    modeling.updateModdleProperties(element, cfg, { allow });
+    allow = changes.create(CONDITION_TYPE, cfg);
+    changes.update(cfg, { allow });
   }
 
   return allow;
@@ -110,21 +105,19 @@ export function makeNestedConditionAccessor(getParentCondition, ensureParentCond
     return list[index] || null;
   }
 
-  function ensureCondition(element, bpmnFactory, modeling) {
-    const parent = ensureParentCondition(element, bpmnFactory, modeling);
+  function ensureCondition(element, changes) {
+    const parent = ensureParentCondition(element, changes);
     let list = parent.get('conditions') || [];
 
     if (list.length <= index) {
       list = list.slice();
       while (list.length <= index) {
-        const child = bpmnFactory.create(CONDITION_TYPE, {});
-        child.$parent = parent;
-        list.push(child);
+        list.push(changes.create(CONDITION_TYPE, parent));
       }
-      modeling.updateModdleProperties(element, parent, { conditions: list });
+      changes.update(parent, { conditions: list });
     }
 
-    return parent.get('conditions')[index];
+    return list[index];
   }
 
   return { getCondition, ensureCondition };
