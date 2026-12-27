@@ -3,8 +3,9 @@
  * converter infers it anyway (extension/src/converter/resolve.mjs); writing it into the diagram makes it
  * visible in the properties panel and in the file. It is set when a start event is created, dropped
  * from the palette, or made out of another element with the replace menu (for example a message
- * start event, whose `bpmn:` event definition then stays). A start event the user already gave a
- * state type is left alone.
+ * start event, whose `bpmn:` event definition then stays). A start event that already names a state
+ * type is left alone; one that came along from the replaced element and does not fit is gone by then
+ * (SyntheaReplaceStateType.js).
  */
 import CommandInterceptor from 'diagram-js/lib/command/CommandInterceptor.js';
 import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil.js';
@@ -57,8 +58,9 @@ export default function SyntheaStartEventDefaults(eventBus, bpmnFactory, modelin
   // For the type check: `this` is a CommandInterceptor (the call above and the prototype below),
   // which a function used as a constructor cannot say.
   const interceptor = /** @type {CommandInterceptor} */ (/** @type {unknown} */ (this));
-  interceptor.postExecuted('shape.create', (context) => ensureInitial(context.shape, bpmnFactory, modeling), true);
-  interceptor.postExecuted('shape.replace', (context) => ensureInitial(context.newShape, bpmnFactory, modeling), true);
+  // The listeners return nothing: a value would keep the listeners after them from running.
+  interceptor.postExecuted('shape.create', (context) => { ensureInitial(context.shape, bpmnFactory, modeling); }, true);
+  interceptor.postExecuted('shape.replace', (context) => { ensureInitial(context.newShape, bpmnFactory, modeling); }, true);
 }
 
 SyntheaStartEventDefaults.$inject = ['eventBus', 'bpmnFactory', 'modeling'];

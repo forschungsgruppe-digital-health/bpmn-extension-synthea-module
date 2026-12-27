@@ -10,7 +10,7 @@ The package is `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`.
 
 | Import | What it is |
 |---|---|
-| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` | The bpmn-js editor module (properties panel groups, replace menu and palette filter, `Initial` default for start events, modeling rules, the lint and converter messages in the panel, line breaks after underscores in the drawn names, a switch that hides the text annotations). Goes into `additionalModules`. |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` | The bpmn-js editor module (properties panel groups, replace menu and palette filter, `Initial` default for start events, removal of a state type that does not fit a replaced element, modeling rules, the lint and converter messages in the panel, line breaks after underscores in the drawn names, a switch that hides the text annotations). Goes into `additionalModules`. |
 | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model` | The moddle descriptor (`extension/model/synthea.json`). Goes into `moddleExtensions` under the key `synthea`. |
 | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/xsd` | The XML schema for the structure of the extension data (`extension/model/synthea.xsd`). |
 | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/lint` | The lint rules as a ready configuration for `bpmn-js-bpmnlint`, including the converter's own checks. |

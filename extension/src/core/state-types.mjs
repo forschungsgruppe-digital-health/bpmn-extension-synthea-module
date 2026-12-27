@@ -336,6 +336,23 @@ export function stateTypesOn(kind) {
 }
 
 /**
+ * Can an element keep its state type when it is made into an element of another kind? Not when the
+ * new kind does not take it (`stateTypesOn`), and not when the state type belongs to the kind the
+ * element had: the `Initial` of a start event says nothing about the intermediate event made from it.
+ *
+ * @param {string|undefined} stateType the state type the element has
+ * @param {string} from the kind it was (see `ELEMENT_KINDS`)
+ * @param {string} to the kind it becomes
+ * @returns {boolean} true when the state type stays
+ */
+export function keepsStateType(stateType, from, to) {
+  if (from === to) return true;
+  if (!stateTypesOn(to).includes(stateType)) return false;
+  const { ownElement, elements = [] } = STATE_TYPES[stateType];
+  return !(ownElement && elements.includes(from) && !elements.includes(to));
+}
+
+/**
  * The state type an element gets when none is set.
  *
  * @param {string} kind the kind of element (see `ELEMENT_KINDS`)
