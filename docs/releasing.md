@@ -101,9 +101,9 @@ leave it.
 - **On the registries** a candidate gets a tag of its own, never `latest`: see
   [Good to know](publishing.md#good-to-know).
 - **With the first stable version, take `@rc` out of the install commands,** and
-  with it the sentence about the empty placeholder version: in `README.md`, which
-  is also the npm page, and in `docs/extension-api.md`. Do it on `dev`
-  before that release. `@rc` would go on installing the last candidate.
+  with it the sentences that there are release candidates only and that npm
+  otherwise installs an empty placeholder version: in `README.md`, which is also
+  the npm page, and in `docs/extension-api.md`. Do it on `dev` before that release. `@rc` would go on installing the last candidate.
 - **On GitHub** a candidate is marked as a pre-release, because
   `release-please-config.json` has `"prerelease": true`. Every `0.x` release is
   marked too, so GitHub keeps showing 0.2.2 as the latest release until `1.0.0`.
