@@ -16,6 +16,7 @@ import lintModule from 'bpmn-js-bpmnlint';
 
 import { initConverterPanel } from './converter-panel.js';
 import { initConverterStatus } from './converter-status.js';
+import { historyPosition } from './history.js';
 import { NEW_DIAGRAM_XML } from './new-diagram.js';
 import { takeFiles } from './open-files.js';
 import { createSession } from './session.js';
@@ -56,8 +57,8 @@ mountFindingsList(modeler, document.querySelector('#findings'));
 // ---------------------------------------------------------------------------------------------
 // Files. The modeler ships no diagrams: people open their own (files, a folder, drag and drop).
 // Every open file is an entry { file, xml, dirty, savedAt }; `file` is its path inside the opened folder.
-// `savedAt` is the position in the undo history that equals the file on disk (-1 right after opening,
-// the current position after saving; null when unknown, e.g. a new or restored unsaved diagram). An
+// `savedAt` is the position in the undo history (history.js) that equals the file on disk (-1 right after
+// opening, the last change after saving; null when unknown, e.g. a new or restored unsaved diagram). An
 // entry is dirty only while the history is somewhere else, so undoing every change takes the mark away.
 // The converter gets all entries, so a main pathway finds the submodules it calls.
 // ---------------------------------------------------------------------------------------------
@@ -271,9 +272,6 @@ window.addEventListener('pagehide', () => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) persistPending(); });
 
-// Position in the undo history; importing a diagram starts a fresh one at -1.
-const historyPosition = () => modeler.get('commandStack')._stackIdx;
-
 async function showEntry(entry) {
   // From here on the canvas no longer shows the previous entry. If the import fails, syncCurrent() must
   // not write into that entry what is on the canvas then.
@@ -287,7 +285,7 @@ async function showEntry(entry) {
     return false;
   }
   current = entry;
-  entry.savedAt = entry.dirty ? null : historyPosition();
+  entry.savedAt = entry.dirty ? null : historyPosition(modeler.get('commandStack'));
   renderChrome();
   fitViewport(); // not awaited: a hidden tab paints late and must not hold up the next step
   return true;
@@ -453,7 +451,7 @@ async function saveCurrent() {
     URL.revokeObjectURL(link.href);
     current.xml = xml;
     current.dirty = false;
-    current.savedAt = historyPosition();
+    current.savedAt = historyPosition(modeler.get('commandStack'));
     renderChrome();
     persistSoon();
   } catch (err) {
@@ -465,7 +463,7 @@ async function saveCurrent() {
 // Marks the open file as changed.
 modeler.get('eventBus').on('commandStack.changed', () => {
   if (current) {
-    const dirty = current.savedAt == null || historyPosition() !== current.savedAt;
+    const dirty = current.savedAt == null || historyPosition(modeler.get('commandStack')) !== current.savedAt;
     if (dirty !== current.dirty) {
       current.dirty = dirty;
       renderChrome();
