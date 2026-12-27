@@ -176,7 +176,7 @@ test('a task: choosing a state type shows its sections and hides those of the ot
     'synthea-assign-to-attribute', 'synthea-medication', 'synthea-prescription', 'synthea-documentation-only']);
 
   await modeler.choose('synthea-state-type-value', '');
-  assert.equal(modeler.extension('Task', 'synthea:StateTypeConfig').get('stateType'), undefined);
+  assert.equal(modeler.extension('Task', 'synthea:StateTypeConfig'), undefined);
   assert.equal(modeler.sections().includes('synthea-medication'), false);
 });
 

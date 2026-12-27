@@ -7,7 +7,7 @@
  *
  * No bpmn-js and no DOM: it runs in Node, in the browser and in the bundled lint configuration.
  */
-import { byValue } from './enums.mjs';
+import { byValue, typeName } from './enums.mjs';
 
 /**
  * @typedef {object} Choice
@@ -39,6 +39,17 @@ export const SET_ATTRIBUTE_VALUE_KINDS = byValue('SetAttributeValueKind', {
     fields: ['distribution', 'distributionRound', 'distributionValue', 'distributionMean',
       'distributionStandardDeviation', 'distributionMin', 'distributionMax', 'distributionLow', 'distributionHigh']
   }
+});
+
+/**
+ * The choice that applies when an element names none, and the field that holds it: "Fixed number" for
+ * a probability, "Fixed value" for a SetAttribute state. An element that says only this says nothing.
+ *
+ * @type {Readonly<Record<string, {field: string, kind: string}>>}
+ */
+export const DEFAULT_KINDS = Object.freeze({
+  [typeName('ProbabilityConfig')]: { field: 'probabilityKind', kind: 'FIXED' },
+  [typeName('SetAttributeConfig')]: { field: 'valueKind', kind: 'VALUE' }
 });
 
 /**

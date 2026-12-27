@@ -3,7 +3,7 @@
  * value, the value of another attribute or a value drawn from a distribution.
  */
 import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
-import { DISTRIBUTIONS, SET_ATTRIBUTE_VALUE_KINDS, fieldsByChoice } from '../../core/choices.mjs';
+import { DEFAULT_KINDS, DISTRIBUTIONS, SET_ATTRIBUTE_VALUE_KINDS, fieldsByChoice } from '../../core/choices.mjs';
 import { enumValues, typeName } from '../../core/enums.mjs';
 import { readBy } from '../../core/state-types.mjs';
 import { attributeNameError } from '../../fieldValidation.js';
@@ -23,12 +23,13 @@ const SET_ATTRIBUTE_STATE_TYPES = readBy('SetAttributeConfig');
 // Alternatives that exclude each other: the fields that belong to each (core/choices.mjs). The
 // choice is read from the stored kind, or from the fields that are set.
 const SET_ATTRIBUTE_KIND_FIELDS = fieldsByChoice(SET_ATTRIBUTE_VALUE_KINDS);
+const DEFAULT_KIND = DEFAULT_KINDS[SET_ATTRIBUTE_TYPE].kind;
 
 // The distributions and the parameters each has (core/choices.mjs)
 const DISTRIBUTION_KINDS = enumValues('DistributionKind');
 const distributionParameters = (kind) => (kind && Object.hasOwn(DISTRIBUTIONS, kind) ? [...DISTRIBUTIONS[kind].need, ...DISTRIBUTIONS[kind].optional] : []);
 
-const SetAttributeKindEntry = makeKindSelectEntry(SET_ATTRIBUTE_TYPE, 'valueKind', 'Value as', choiceOptions(SET_ATTRIBUTE_VALUE_KINDS), SET_ATTRIBUTE_KIND_FIELDS, 'VALUE');
+const SetAttributeKindEntry = makeKindSelectEntry(SET_ATTRIBUTE_TYPE, 'valueKind', 'Value as', choiceOptions(SET_ATTRIBUTE_VALUE_KINDS), SET_ATTRIBUTE_KIND_FIELDS, DEFAULT_KIND);
 const SetAttributeEntry = makeTextEntry(SET_ATTRIBUTE_TYPE, 'attribute', 'Attribute name', { check: attributeNameError, required: requiredFor('SetAttribute') });
 const SetAttributeValueEntry = makeTextEntry(SET_ATTRIBUTE_TYPE, 'value', 'Value (number, true/false or text)');
 const SetAttributeValueAttributeEntry = makeTextEntry(SET_ATTRIBUTE_TYPE, 'valueAttribute', 'Attribute to copy the value from');
@@ -58,7 +59,7 @@ export const setAttributeGroup = {
   appliesTo: (element) => isStateTask(element) && isRelevant(element, SET_ATTRIBUTE_STATE_TYPES, SET_ATTRIBUTE_TYPE),
   entries(element) {
     const config = getExtension(element, SET_ATTRIBUTE_TYPE);
-    const kind = kindOf(config, 'valueKind', SET_ATTRIBUTE_KIND_FIELDS, 'VALUE');
+    const kind = kindOf(config, 'valueKind', SET_ATTRIBUTE_KIND_FIELDS, DEFAULT_KIND);
     /** @type {import('../panel-types.js').Entry[]} */
     const entries = [
       { id: 'synthea-set-attribute-value', element, component: SetAttributeEntry, isEdited: isTextFieldEntryEdited },

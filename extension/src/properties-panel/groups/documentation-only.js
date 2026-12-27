@@ -2,12 +2,12 @@
  * The section "Documentation Only" (`synthea:DocumentationOnly`): the element stays in the diagram
  * but becomes no state.
  */
-import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
+import { is } from 'bpmn-js/lib/util/ModelUtil';
 import { CheckboxEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { typeName } from '../../core/enums.mjs';
 import { useEdit } from '../edit.js';
-import { ensureExtension, getExtension } from '../extension-elements.js';
+import { ensureExtension, getExtension, removeExtensions } from '../extension-elements.js';
 
 const DOCUMENTATION_ONLY_TYPE = typeName('DocumentationOnly');
 
@@ -43,10 +43,7 @@ function DocumentationOnlyEntry(props) {
       ensureExtension(element, DOCUMENTATION_ONLY_TYPE, changes);
       return;
     }
-    const extensionElements = getBusinessObject(element).get('extensionElements');
-    changes.update(extensionElements, {
-      values: (extensionElements.get('values') || []).filter((v) => !is(v, DOCUMENTATION_ONLY_TYPE))
-    });
+    removeExtensions(element, [getExtension(element, DOCUMENTATION_ONLY_TYPE)], changes);
   });
 
   return CheckboxEntry({ element, id, label: translate('No Synthea state (documentation only)'), getValue, setValue });

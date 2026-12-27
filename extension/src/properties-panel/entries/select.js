@@ -4,7 +4,7 @@
 import { SelectEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { useEdit } from '../edit.js';
-import { ensureExtension, getExtension } from '../extension-elements.js';
+import { ensureExtension, getExtension, updateExtension } from '../extension-elements.js';
 import { stableValidator } from '../validation.js';
 import { translateDescription } from './description.js';
 
@@ -37,7 +37,7 @@ export function makeSelectEntry(type, prop, label, values, clears = {}, options 
       if (!value) {
         const config = getExtension(element, type);
         if (config) {
-          changes.update(config, { [prop]: undefined, ...cleared });
+          updateExtension(element, config, { [prop]: undefined, ...cleared }, changes);
         }
         return;
       }

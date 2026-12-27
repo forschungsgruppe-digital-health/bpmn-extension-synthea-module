@@ -8,6 +8,7 @@ import { useService } from 'bpmn-js-properties-panel';
 import { useEdit } from '../edit.js';
 import { isNotStorable, isStoredAlready, stableValidator, storedValue } from '../validation.js';
 import { translateDescription } from '../entries/description.js';
+import { updateExtension } from '../extension-elements.js';
 
 /**
  * Makes the component of a text field of a condition.
@@ -39,7 +40,7 @@ export function makeNestedConditionTextEntry(getCondition, ensureCondition, prop
       if (isNotStorable(options, value)) return;
       if (isStoredAlready(options, value, getCondition(element), prop)) return;
       const condition = ensureCondition(element, changes);
-      changes.update(condition, { [prop]: storedValue(options, value) });
+      updateExtension(element, condition, { [prop]: storedValue(options, value) }, changes);
     });
 
     return TextFieldEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, validate, debounce });
@@ -71,8 +72,9 @@ export function makeNestedConditionSelectEntry(getCondition, ensureCondition, pr
     };
 
     const setValue = (value) => edit((changes) => {
+      if (!value && !getCondition(element)) return;
       const condition = ensureCondition(element, changes);
-      changes.update(condition, { [prop]: value || undefined });
+      updateExtension(element, condition, { [prop]: value || undefined }, changes);
     });
 
     const getOptions = () => [
@@ -108,7 +110,7 @@ export function makeNestedConditionCheckboxEntry(getCondition, ensureCondition, 
 
     const setValue = (value) => edit((changes) => {
       const condition = ensureCondition(element, changes);
-      changes.update(condition, { [prop]: !!value });
+      updateExtension(element, condition, { [prop]: !!value }, changes);
     });
 
     return CheckboxEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue });

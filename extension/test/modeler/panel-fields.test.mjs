@@ -55,17 +55,19 @@ test('typing into a field writes the synthea: element; undo removes it, redo bri
 });
 
 test('a second value changes the same element, and an emptied field removes the attribute', async () => {
+  // the kind keeps the element: what happens to one that holds nothing else is in panel-emptied.test.mjs
   await modeler.select('Flow');
-  await modeler.type('synthea-probability-value', '0.25');
-  await modeler.type('synthea-probability-value', '0.75');
+  await modeler.choose('synthea-probability-kind', 'ATTRIBUTE');
+  await modeler.type('synthea-probability-default', '0.25');
+  await modeler.type('synthea-probability-default', '0.75');
   const values = modeler.element('Flow').businessObject.get('extensionElements').get('values');
   assert.equal(values.length, 1);
-  assert.equal(values[0].get('probability'), 0.75);
+  assert.equal(values[0].get('probabilityDefault'), 0.75);
 
   // The panel hands an emptied field over as `undefined`: the attribute goes, and no `NaN` is written.
-  await modeler.type('synthea-probability-value', '');
-  assert.equal(values[0].get('probability'), undefined);
-  assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /probability="|NaN/);
+  await modeler.type('synthea-probability-default', '');
+  assert.equal(values[0].get('probabilityDefault'), undefined);
+  assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /probabilityDefault="|NaN/);
 });
 
 test('a condition: the type shows its fields, a number is stored as one, and an emptied number field removes it', async () => {
@@ -93,7 +95,7 @@ test('a number field that holds only spaces counts as emptied: no NaN is written
 
   await modeler.type('synthea-probability-value', '0.5');
   await modeler.type('synthea-probability-value', '   ');
-  assert.equal(modeler.extension('Flow', 'synthea:ProbabilityConfig').get('probability'), undefined);
+  assert.equal(modeler.extension('Flow', 'synthea:ProbabilityConfig'), undefined);
   assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /probability="|NaN/);
 
   // a number with spaces around it is the number
@@ -108,7 +110,7 @@ test('a number field that holds only spaces counts as emptied: no NaN is written
   assert.equal(modeler.extension('Task', 'synthea:PrescriptionConfig')?.get('refills'), undefined);
   await modeler.type('synthea-prescription-refills', '3');
   await modeler.type('synthea-prescription-refills', ' ');
-  assert.equal(modeler.extension('Task', 'synthea:PrescriptionConfig').get('refills'), undefined);
+  assert.equal(modeler.extension('Task', 'synthea:PrescriptionConfig'), undefined);
   assert.doesNotMatch((await modeler.modeler.saveXML()).xml, /NaN/);
 });
 
