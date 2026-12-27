@@ -19,13 +19,13 @@ The package is `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`.
 
 ### Install
 
-Once [publishing is turned on](publishing.md), every release goes to npmjs.com and to GitHub Packages:
+Under this name there are release candidates only, such as `0.3.0-rc.1`. npm installs them by their tag:
 
 ```bash
-npm install @forschungsgruppe-digital-health/bpmn-extension-synthea-module
+npm install @forschungsgruppe-digital-health/bpmn-extension-synthea-module@rc
 ```
 
-- **A release candidate** such as `0.3.0-rc.1` has the tag `rc`: add `@rc` to the name. A plain `npm install` takes the last stable version.
+- **Keep the `@rc`** until a stable version is out: without it, npm installs an empty placeholder version.
 - **From GitHub Packages** instead of npmjs.com: add the line `@forschungsgruppe-digital-health:registry=https://npm.pkg.github.com` to your `.npmrc`, and log in to that registry with a token that may read packages.
 - **Versions up to 0.2.2** are on no registry, and their package is called `bpmn-js-synthea-extension`. Use them from git, or build a tarball with `npm pack`.
 - **To work on both at once,** use a file dependency (`"@forschungsgruppe-digital-health/bpmn-extension-synthea-module": "file:../.."`, see [examples/consumer](../examples/consumer/)). CI checks that the packed package installs and builds (`npm run test:consumer`).
