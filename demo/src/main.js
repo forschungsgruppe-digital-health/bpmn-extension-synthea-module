@@ -54,6 +54,11 @@ const modeler = new BpmnModeler({
 
 mountFindingsList(modeler, document.querySelector('#findings'));
 
+// The canvas remembers its size. Tell it when the size changes, for example with the window or the
+// list of open files. Otherwise a click on a finding scrolls to a place out of view.
+const canvas = modeler.get('canvas');
+new ResizeObserver(() => canvas.resized()).observe(canvas.getContainer());
+
 // ---------------------------------------------------------------------------------------------
 // Files. The modeler ships no diagrams: people open their own (files, a folder, drag and drop).
 // Every open file is an entry { file, xml, dirty, savedAt }; `file` is its path inside the opened folder.
@@ -130,7 +135,6 @@ const MIN_OPENING_ZOOM = 0.6;
 const OPENING_MARGIN = 30;
 
 async function fitViewport() {
-  const canvas = modeler.get('canvas');
   await waitForLayout(canvas);
   try {
     canvas.zoom('fit-viewport');

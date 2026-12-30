@@ -17,7 +17,7 @@ pass/fail decision comes from the tools, never from your own reading.
 
 5. `npm run xsd:gen:check` and `npm run xsd:ext` — the extension XSD is generated from the moddle descriptor and `extension/model/synthea.values.json`; `xsd:gen:check` confirms the committed copy matches, `xsd:ext` validates the examples against the BPMN core XSD **and** the extension XSD, and fails on a name in the `synthea:` namespace that the XSD does not declare. Both are part of `npm run validate`.
 
-For a diagram outside `examples/`, name it: `node tools/lint.mjs <path>...`, and `npm run roundtrip -- <path>...`, `npm run xsd -- <path>...`, `npm run xsd:ext -- <path>...`. A path may be a directory; one that does not exist fails. Without a path these commands read only `examples/`.
+For a diagram outside `examples/`, name it: `node tools/lint.mjs <path>...`, and `npm run roundtrip -- <path>...`, `npm run xsd -- <path>...`, `npm run xsd:ext -- <path>...`. A path may be a directory: they then check every `.bpmn` file below it, except names that start with a dot and linked directories. A path that does not exist fails. Without a path these commands read only `examples/`.
 
 ## Scope boundary — state this in every report
 The plain XSD step (4) checks the BPMN core only. Data under

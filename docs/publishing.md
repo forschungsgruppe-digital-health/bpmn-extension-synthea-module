@@ -68,7 +68,8 @@ The repository must be public, and your npm account needs 2FA.
    package, npm publishes an empty version `0.0.0-stage` at once, before any
    approval: from then on the name is taken and everybody can see it. Until the
    first stable version is approved, a plain `npm install` gets that empty
-   version, and a release candidate needs `@rc`.
+   version, and a release candidate needs `@rc`: `README.md` and
+   [The Extension API](extension-api.md#install) say so next to the command.
 4. **Right before the next release, replace the token.** If you want `true`, set
    it now. On npmjs.com, open the settings of the package and add a trusted
    publisher:

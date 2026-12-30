@@ -13,4 +13,4 @@ See CONTRIBUTING.md#pull-requests.
 - [ ] `npm run validate` passes
 - [ ] The title's type fits the change (`!` for a breaking one)
 - [ ] After a descriptor change: `npm run xsd:gen` ran and the XSD is committed
-- [ ] No release version and no `CHANGELOG.md` entry is edited by hand
+- [ ] No release version and no `CHANGELOG.md` entry is edited by hand, except for a repair that `docs/releasing.md` describes
