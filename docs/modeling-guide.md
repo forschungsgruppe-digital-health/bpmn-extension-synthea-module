@@ -13,7 +13,7 @@ fields?" Read top to bottom once, then use it as a lookup.
 
 ## 0. Setup
 
-You need only a browser: open the [modeler](/modeler/) on this site, press
+You need only a browser: open the [modeler](https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/modeler/) of the published site, press
 **New** or open a file (the [quickstart](quickstart.md) shows how). Everything
 below is done by selecting an element on the canvas and filling in the
 matching section of the group **Synthea** in the properties panel on the
