@@ -11,6 +11,7 @@ import SyntheaDiagnostics, {
   fromLintIssues,
   fromConverterItems,
   fieldOf,
+  nameEntries,
   toPanelDiagnostics
 } from '../src/SyntheaDiagnostics.js';
 import { panelSource } from './helpers.mjs';
@@ -83,16 +84,18 @@ test('every field of the table is an entry of the panel, every key a lint rule o
   }
 });
 
+// An event bus that calls the listeners as diagram-js does: the highest priority first (default 1000).
 function fakeModeler(selected) {
   const listeners = {};
   const fired = [];
   const eventBus = {
     on(name, priorityOrFn, fn) {
-      (listeners[name] ||= []).push(typeof priorityOrFn === 'function' ? priorityOrFn : fn);
+      const listener = typeof priorityOrFn === 'function' ? { priority: 1000, fn: priorityOrFn } : { priority: priorityOrFn, fn };
+      listeners[name] = [...(listeners[name] || []), listener].sort((a, b) => b.priority - a.priority);
     },
     fire(name, data) {
       fired.push([name, data]);
-      for (const l of listeners[name] || []) assert.equal(l(data), undefined, `a listener of ${name} returned a value and would stop the event`);
+      for (const l of listeners[name] || []) assert.equal(l.fn(data), undefined, `a listener of ${name} returned a value and would stop the event`);
     }
   };
   const elements = { [selected.id]: selected };
@@ -125,4 +128,80 @@ test('the service puts the lint of the selected element into the panel and drops
   eventBus.fire('selection.changed', {});
   eventBus.fire('propertiesPanel.updated', {});
   await new Promise((r) => setTimeout(r, 0));
+});
+
+const lintIssues = () => ({
+  Task_1: [
+    { rule: 'synthea/converter-errors', category: 'error', message: '[REQUIRED_FIELD_MISSING] Procedure state is missing required field(s) Synthea needs: codes.' },
+    { rule: 'synthea/state-code-complete', category: 'error', message: 'missing code' },
+    { rule: 'synthea/converter-warnings', category: 'warn', message: '[INITIAL_WITHOUT_WAIT] runs at birth' },
+    { rule: 'other/rule', category: 'warn', message: 'knows its field', propertiesPanel: { entryIds: ['own-entry'] } }
+  ]
+});
+const selectedTask = () => ({ id: 'Task_1', type: 'bpmn:Task', businessObject: { name: 'Biopsy', $instanceOf: (t) => t === 'bpmn:Task' } });
+const entryIds = (issues) => issues.Task_1.map((issue) => issue.propertiesPanel.entryIds);
+
+test('a lint report names the field to change and then the Problems entry, and keeps what a rule named itself', () => {
+  const issues = lintIssues();
+  nameEntries(issues, () => task);
+  assert.deepEqual(entryIds(issues), [
+    ['synthea-code-value', PROBLEMS_ENTRY_ID],
+    ['synthea-code-value', PROBLEMS_ENTRY_ID],
+    [PROBLEMS_ENTRY_ID],
+    ['own-entry']
+  ]);
+  // a report on an element the diagram does not show, and an entry of the list that is no report
+  const unknown = { Process_1: [{ rule: 'synthea/negate-requires-condition', category: 'error', message: 'negate' }, null] };
+  nameEntries(unknown);
+  assert.deepEqual(unknown.Process_1[0].propertiesPanel.entryIds, ['synthea-guard-condition-type', PROBLEMS_ENTRY_ID]);
+});
+
+test('the service names the entries before a list of findings reads the reports of linting.completed', () => {
+  const { eventBus, elementRegistry, selection } = fakeModeler(selectedTask());
+  let seen;
+  // registered first and with the default priority, as the lint source of a findings list is
+  eventBus.on('linting.completed', ({ issues }) => {
+    seen = entryIds(issues);
+  });
+  new SyntheaDiagnostics(eventBus, selection, elementRegistry);
+
+  eventBus.fire('linting.completed', { issues: lintIssues() });
+  assert.deepEqual(seen[0], ['synthea-code-value', PROBLEMS_ENTRY_ID]);
+  assert.deepEqual(seen[2], [PROBLEMS_ENTRY_ID]);
+});
+
+test('the lint is left out of the panel only where the panel module and the lint source of bpm-plus-diagnostics show it', () => {
+  const adapter = {};
+  const hosts = [
+    { name: 'no injector', injector: undefined, lintInPanel: true },
+    { name: 'no bpm-plus-diagnostics', services: {}, lintInPanel: true },
+    { name: 'the lint source without the panel module', services: { bpmPlusDiagnosticsBpmnlintSource: { getMode: () => 'adopt' } }, lintInPanel: true },
+    { name: 'the panel module without the lint source', services: { bpmPlusDiagnosticsPanelAdapter: adapter }, lintInPanel: true },
+    { name: 'a lint source that is switched off', services: { bpmPlusDiagnosticsPanelAdapter: adapter, bpmPlusDiagnosticsBpmnlintSource: { getMode: () => null } }, lintInPanel: true },
+    { name: 'a panel module that sends nothing', services: { bpmPlusDiagnosticsPanelAdapter: { isActive: () => false }, bpmPlusDiagnosticsBpmnlintSource: { getMode: () => 'adopt' } }, lintInPanel: true },
+    { name: 'both', services: { bpmPlusDiagnosticsPanelAdapter: { isActive: () => true }, bpmPlusDiagnosticsBpmnlintSource: { getMode: () => 'adopt' } }, lintInPanel: false }
+  ];
+  for (const host of hosts) {
+    const { eventBus, elementRegistry, selection, fired } = fakeModeler(selectedTask());
+    const injector = host.services && {
+      get(name, strict) {
+        assert.equal(strict, false, `${name} is optional and must not be required`);
+        return host.services[name];
+      }
+    };
+    const service = new SyntheaDiagnostics(eventBus, selection, elementRegistry, injector);
+    const panel = () => fired.filter(([name]) => name === 'propertiesPanel.setDiagnostics').at(-1)[1].diagnostics;
+
+    eventBus.fire('linting.completed', { issues: lintIssues() });
+    assert.equal(Object.keys(panel()).length > 0, host.lintInPanel, `${host.name}: the lint alone`);
+
+    service.setConverterMessages([{ level: 'error', code: 'SUBMODULE_NOT_FOUND', message: 'no submodule', element: 'Task_1' }]);
+    const expected = host.lintInPanel ? 5 : 1;
+    assert.equal(panel()[PROBLEMS_ENTRY_ID].length, expected, `${host.name}: the lint and the converter`);
+    assert.deepEqual(panel()['synthea-submodule-ref'], [{ severity: 'error', message: 'no submodule' }], host.name);
+    assert.equal('synthea-code-value' in panel(), host.lintInPanel, host.name);
+    // the list "Problems" and the event stay complete
+    assert.equal(service.messagesFor('Task_1').length, 5, host.name);
+    assert.equal(fired.filter(([name]) => name === DIAGNOSTICS_CHANGED_EVENT).at(-1)[1].messages.length, 5, host.name);
+  }
 });
