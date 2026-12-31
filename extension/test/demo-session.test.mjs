@@ -35,13 +35,15 @@ function browser({ webLocks = true, localStorage = storage() } = {}) {
         })
       };
     }
-    const session = createSession(window, 50);
+    const stored = [];
+    const session = createSession(window, { patience: 50, onStored: (now) => stored.push(now) });
     const leave = () => {
       for (const [name, holder] of holders) if (holder === window) holders.delete(name);
       for (const request of waiting.filter(({ name }) => !holders.has(name))) request.grant();
     };
     return {
       open: async () => names(await session.open()),
+      stored, // what the session said after each save(): true, or false when the files did not fit
       save: (...files) => session.save({ current: files[0], files: files.map((file) => ({ file, xml: `<${file}>`, dirty: true })), decisionFiles: [] }),
       close: leave,
       reload() { leave(); return page(sessionStorage); },
@@ -193,6 +195,36 @@ test('sessions that open tabs hold do not give way, and nothing does if that wou
   one.save('one');
   await settled();
   assert.deepEqual(b.sessions(), ['one', 'three', 'two'], 'what is stored last fits without it');
+});
+
+test('the session says when the files do not fit into the storage, and when they are stored again', async () => {
+  const b = browser();
+  const [one] = await tabsWith(b, 'one');
+  const { setItem } = Object.getPrototypeOf(b.localStorage);
+  Object.getPrototypeOf(b.localStorage).setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+  one.save('too large');
+  await settled();
+  one.save('too large', 'and more');
+  await settled();
+  assert.deepEqual(one.stored, [true, false, false]);
+  one.save(); // "Close all": nothing is left to store
+  assert.deepEqual(one.stored, [true, false, false, true]);
+  Object.getPrototypeOf(b.localStorage).setItem = setItem;
+
+  const noLocks = browser({ webLocks: false, localStorage: small(0) }).tab();
+  await noLocks.open();
+  noLocks.save('one');
+  await settled();
+  assert.deepEqual(noLocks.stored, [false], 'without Web Locks no room can be made');
+});
+
+test('files that fit after the sessions of closed tabs gave way count as stored', async () => {
+  const b = browser({ localStorage: small(4) });
+  const [open, two, three, four] = await tabsWith(b, 'one', 'two', 'three', 'four');
+  for (const tab of [two, three, four]) tab.close();
+  open.save('one', 'more');
+  await settled();
+  assert.deepEqual(open.stored, [true, true]);
 });
 
 test('without Web Locks (a page that is not served securely) a reload and the next visit work', async () => {

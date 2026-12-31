@@ -1,8 +1,9 @@
 name: deploy-pages
 
 # Builds the whole GitHub Pages site (docs-site/ guides at the root, the demo/ modeler at /modeler/,
-# the converter result at /modules/) and checks it. On a push to main it then publishes the site; a
-# pull request only builds it, so a broken site is found before the merge.
+# the converter result at /modules/) and checks it; before that it opens the modeler in a browser and
+# works with it. On a push to main it then publishes the site; a pull request only builds and tests
+# it, so a broken site is found before the merge.
 #
 # The site shows main: a change on dev reaches it with the next pull request from dev into main
 # (docs/releasing.md).
@@ -37,6 +38,14 @@ jobs:
 
       - name: Install dependencies (workspaces incl. demo)
         run: npm ci --no-audit --no-fund
+
+      # The browser of the installed playwright-core, without a window.
+      - name: Install the browser for the test of the modeler page
+        run: npx playwright-core install --with-deps --only-shell chromium
+
+      - name: Build the modeler and open it in the browser
+        # A page that stays empty or loses changes fails the job (demo/test/).
+        run: npm run test:page -w demo
 
       - name: Build the site (overview and guides, modeler, converter result) and check it
         # Project Pages serve from /<repo>/, so every asset must be requested from that sub-path; the

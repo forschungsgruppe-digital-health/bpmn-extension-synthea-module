@@ -250,7 +250,20 @@ function renderChrome() {
 }
 
 // Keeps the open files in this browser, so that a reload does not lose the work (session.js).
-const session = createSession(window);
+// If they do not fit into the storage, one message says so, and the browser asks before a page with
+// unsaved changes is left.
+let stored = true;
+const session = createSession(window, {
+  onStored(now) {
+    if (stored && !now) toast('The open files are too large for this browser to keep. A reload loses your changes from now on: save them with Save .bpmn.', 'error');
+    stored = now;
+  }
+});
+window.addEventListener('beforeunload', (e) => {
+  if (stored || !files.some((f) => f.dirty)) return;
+  e.preventDefault();
+  e.returnValue = ''; // older browsers ask only with this
+});
 let persistTimer = null;
 async function persist() {
   clearTimeout(persistTimer);
