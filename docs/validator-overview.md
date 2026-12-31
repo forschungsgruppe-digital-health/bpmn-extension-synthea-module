@@ -105,8 +105,9 @@ These are the tests you meet when a change is not complete yet:
 | `lint-every-rule.test.mjs` | a lint rule reports nothing, or another element, in `examples/invalid/invalid.bpmn` | give a new rule its case in the diagram and its line in `REPORTED_BY` |
 | `matrix.test.mjs` | the converter does not read a `synthea:` type where [extension-matrix.md](extension-matrix.md) says it does | change the converter or the cell of the matrix |
 | `modeler/panel-groups.test.mjs` | an element shows other sections than the matrix marks for the panel | give a new section its row in the matrix and its entry in `SECTION_OF` of the test |
+| `modeler/modeling-guide-sections.test.mjs` | the modeling guide does not name a section of the panel in bold | explain the section in [modeling-guide.md](modeling-guide.md), with its title in bold |
 | `single-source.test.mjs` | a list of enumeration values or state types is typed a second time, or a value is new in the descriptor only | take the values from `extension/src/core/` and add the new value to its tables |
-| `extension-api-doc.test.mjs` | a snippet in [extension-api.md](extension-api.md) differs from the code that runs, or the type reference is stale | correct the snippet; `npm run api:gen` rewrites the reference |
+| `extension-api-doc.test.mjs` | a snippet in [extension-api.md](extension-api.md) differs from the code that runs, a service or an export of the package is not named on the page, or the type reference is stale | correct the snippet or name it on the page; `npm run api:gen` rewrites the reference |
 
 ### The Modeler Tests
 
