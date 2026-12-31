@@ -144,14 +144,19 @@ The module makes an editor for Synthea pathways. In an editor that is also used 
 | What | Change | Service |
 |---|---|---|
 | Palette | no data object, data store, pool and group | `syntheaPaletteFilter` |
-| Replace menu | only what the converter reads: for a task 4 of 15 entries: business rule task, call activity and the two sub-processes stay; user, service, send, receive, manual and script task, the ad-hoc sub-processes and the loop and multi-instance markers are gone; no complex and event-based gateway, no boundary events, no start and end events with a definition ([the full list](extension-matrix.md#3-elements-the-converter-does-not-accept)) | `syntheaReplaceMenuFilter` |
+| Replace menu | only what the converter reads: for a task 4 of 15 entries: business rule task, call activity and the two sub-processes stay; user, service, send, receive, manual and script task, the ad-hoc sub-processes and the loop and multi-instance markers are gone; no complex and event-based gateway, no boundary events, no start and end events with a definition (the full list is in section 3 of the [extension matrix](extension-matrix.md)) | `syntheaReplaceMenuFilter` |
 | Events | an intermediate event cannot be attached to a task or a sub-process | `syntheaNoBoundaryRules` |
 | Start events | each new one gets the state type `Initial`, written into the XML | `syntheaStartEventDefaults` |
 | Drawn names | can break after an underscore; the stored name stays | `syntheaLabelBreaks` |
 
 Elements that are already in a diagram stay and keep working.
 
-**To keep your editor as it is,** put a module after `syntheaModule` that replaces these services with nothing. The properties panel group "Synthea" works without them:
+Two more services take nothing away. They keep data that bpmn-js alone would move or drop:
+
+- `syntheaElementOrder`: when a deletion is undone, the element gets its old place in the file back. Without it, it goes to the end, and the branches of a gateway change their order.
+- `syntheaForeignDataCopy`: extension elements of other tools survive a change of the element type and copy and paste, also without a descriptor for them.
+
+**To keep your editor as it is,** put a module after `syntheaModule` that replaces the first four services of the table with nothing. The properties panel group "Synthea" works without them:
 
 ```js
 const keepEditor = {
@@ -229,7 +234,7 @@ What a host can call and listen to. The exports of each entry are in the last co
 
 The other entries export: `/converter` the functions `convert` and `fileBaseFor` (and the two in [Convert in Your Own Code](#convert-in-your-own-code) that are not stable), `/lint` the lint configuration as default, `/model` and `/xsd` a file each.
 
-Everything else under `extension/src/` is internal and can change in any release. This includes the other services of the main module: `syntheaPropertiesProvider`, `syntheaSectionState` and the five in [What the Module Changes in Your Editor](#what-the-module-changes-in-your-editor).
+Everything else under `extension/src/` is internal and can change in any release. This includes the other services of the main module: `syntheaPropertiesProvider`, `syntheaSectionState` and the seven in [What the Module Changes in Your Editor](#what-the-module-changes-in-your-editor).
 
 ## What the XML Looks Like
 
