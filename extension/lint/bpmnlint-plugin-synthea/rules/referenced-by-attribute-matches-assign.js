@@ -7,7 +7,7 @@ const { is, getExtension } = require('../lib/utils');
  *
  * AssignToAttributeConfig/ReferencedByAttributeConfig link a later *End/
  * Death state back to the *Onset/Order/Start state it concerns purely by
- * sharing the same attribute name (see docs/implicit-rules.md, Section A)
+ * sharing the same attribute name (see docs/implicit-rules.md, section E)
  * — there is no ID-based connection between them. Nothing enforced that
  * the two names actually match, so a typo on either side silently broke
  * the reference: lint-clean, but unresolvable for Synthea at runtime.

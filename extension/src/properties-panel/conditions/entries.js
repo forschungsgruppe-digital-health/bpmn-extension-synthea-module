@@ -58,7 +58,7 @@ export function makeNestedConditionTextEntry(getCondition, ensureCondition, prop
  * @param {import('../validation.js').FieldOptions} [options] what the field checks
  * @returns {import('../panel-types.js').EntryComponent} the component, for `component` of an entry
  */
-export function makeNestedConditionSelectEntry(getCondition, ensureCondition, prop, label, values, noneLabel = '<none — falls back to inferred signals>', options = {}) {
+export function makeNestedConditionSelectEntry(getCondition, ensureCondition, prop, label, values, noneLabel = '<choose a condition type>', options = {}) {
   const validators = new WeakMap();
   return function Entry(props) {
     const { element, id } = props;

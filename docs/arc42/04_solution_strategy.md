@@ -27,8 +27,8 @@ _Summarizes the basic decisions that shape the architecture._
 - **Static hosting.** Modeler and converter run in the browser; no server is needed
   ([chapter 7](07_deployment_view.md)).
 
-The design of the converter and the reasons for its decisions are in the
-[converter concept](../bpmn2gmf-concept.md), the mapping rules in
+The stages of the converter and the reasons for its decisions are in
+[What the Converter Does](../converter-overview.md#design-decisions), the mapping rules in
 [Conversion Rules](../implicit-rules.md).
 
 ---

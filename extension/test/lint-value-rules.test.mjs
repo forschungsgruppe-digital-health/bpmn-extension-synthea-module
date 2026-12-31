@@ -3,7 +3,7 @@
 // Framework: Basics, Logic, States), see the comment at the top of each rule.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wrap, start, end, task, timer, flow, gateway, stateType, cond, coding, SNOMED, LOINC } from './helpers.mjs';
+import { wrap, start, end, task, timer, flow, gateway, stateType, cond, attrCond, coding, SNOMED, LOINC } from './helpers.mjs';
 import { lintReports } from './lint-helper.mjs';
 
 const delay = (unit, extra = '') => `<synthea:delayConfig delayShape="EXACT" delayValue="1" delayUnit="${unit}" ${extra}/>`;
@@ -108,4 +108,58 @@ test('observation-condition-needs-observation: a value read that nothing in the 
     flow('f1', 'S', 'O') + flow('f2', 'O', 'G') + flow('f3', 'G', 'B', cond(read('&gt;'))) + flow('f4', 'G', 'C') + flow('f5', 'B', 'E') + flow('f6', 'C', 'E')
   );
   assert.deepEqual(await reported(recorded, 'observation-condition-needs-observation'), []);
+});
+
+// The cases below are small diagrams and not further elements of examples/invalid/invalid.bpmn: that
+// file has one case per rule, these are the other types and messages of a rule.
+
+test('attribute-name-lower-snake-case: the name is checked in each of the six types that hold one', async () => {
+  const onFlow = (inner) => wrap(
+    start() + task('A', 'A', stateType('Simple')) + task('B', 'B', stateType('Simple')) + end() +
+    flow('f1', 'S', 'A') + flow('f2', 'A', 'B', inner) + flow('f3', 'A', 'E') + flow('f4', 'B', 'E')
+  );
+  const cases = (name) => ({
+    'SetAttributeConfig.attribute': withState(stateType('SetAttribute') + `<synthea:setAttributeConfig attribute="${name}" value="1"/>`),
+    'CounterConfig.attribute': withState(stateType('Counter') + `<synthea:counterConfig attribute="${name}" action="increment"/>`),
+    'Condition.attribute': withGateway(attrCond(name, '==', '1')),
+    'ProbabilityConfig.probabilityAttribute': onFlow(`<synthea:probabilityConfig probabilityAttribute="${name}"/>`),
+    'AssignToAttributeConfig.attribute': withState(stateType('ConditionOnset') + coding(SNOMED, '254637007', 'x') + `<synthea:assignToAttributeConfig attribute="${name}"/>`),
+    'ReferencedByAttributeConfig.attribute': withState(stateType('ConditionEnd') + `<synthea:referencedByAttributeConfig attribute="${name}"/>`)
+  });
+  for (const [property, xml] of Object.entries(cases('Bad Name'))) {
+    const messages = await reported(xml, 'attribute-name-lower-snake-case');
+    assert.equal(messages.length, 1, `${property}: ${JSON.stringify(messages)}`);
+    assert.ok(messages[0].startsWith(`synthea:${property} = "Bad Name" is not lower_snake_case`), messages[0]);
+  }
+  for (const [property, xml] of Object.entries(cases('good_name'))) {
+    assert.deepEqual(await reported(xml, 'attribute-name-lower-snake-case'), [], property);
+  }
+});
+
+test('unique-element-names: two tasks with one name inside a sub-process', async () => {
+  const inSubProcess = (second) => wrap(
+    start() +
+    `<bpmn2:subProcess id="Sub" name="Sub">${task('X1', 'Same', stateType('Simple'))}${task('X2', second, stateType('Simple'))}</bpmn2:subProcess>` +
+    end() + flow('f1', 'S', 'Sub') + flow('f2', 'Sub', 'E')
+  );
+  const reports = (await lintReports(inSubProcess('Same'))).filter((r) => r.rule === 'synthea/unique-element-names');
+  assert.deepEqual(reports.map((r) => r.id), ['X2']);
+  assert.match(reports[0].message, /Name "Same" is already used by X1 in this sub-process/);
+  assert.deepEqual(await reported(inSubProcess('Other'), 'unique-element-names'), []);
+});
+
+test('probability-sum-valid: two flows without a probability', async () => {
+  // The rule reads the flows from the `bpmn2:outgoing` elements of the gateway.
+  const branches = (first, second) => wrap(
+    start() + '<bpmn2:exclusiveGateway id="G" name="G"><bpmn2:outgoing>f2</bpmn2:outgoing><bpmn2:outgoing>f3</bpmn2:outgoing></bpmn2:exclusiveGateway>' +
+    task('B', 'B', stateType('Simple')) + task('C', 'C', stateType('Simple')) + end() +
+    flow('f1', 'S', 'G') + flow('f2', 'G', 'B', first) + flow('f3', 'G', 'C', second) + flow('f4', 'B', 'E') + flow('f5', 'C', 'E')
+  );
+  const empty = '<synthea:probabilityConfig/>';
+  const messages = await reported(branches(empty, empty), 'probability-sum-valid');
+  assert.equal(messages.length, 1, JSON.stringify(messages));
+  assert.match(messages[0], /^2 outgoing flows from this node have no fixed probability/);
+  // one flow without a number takes the rest
+  assert.deepEqual(await reported(branches('<synthea:probabilityConfig probability="0.4"/>', empty), 'probability-sum-valid'), []);
+  assert.match((await reported(branches('<synthea:probabilityConfig probability="0.7"/>', '<synthea:probabilityConfig probability="0.6"/>'), 'probability-sum-valid'))[0], /sum to 1.300, which exceeds 1.0/);
 });

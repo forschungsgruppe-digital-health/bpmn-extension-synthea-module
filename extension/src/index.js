@@ -4,7 +4,9 @@
  * filter, the palette and context pad filter, the `Initial` default of start events, the modeling
  * rule that forbids boundary events, the lint and converter messages in the panel
  * (SyntheaDiagnostics) and line breaks after underscores in the drawn names (SyntheaLabelBreaks)
- * and the switch that hides the text annotations (SyntheaAnnotationVisibility)). The moddle descriptor is a separate entry point (`@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model`).
+ * and the switch that hides the text annotations (SyntheaAnnotationVisibility), the place of an
+ * element in the file after its deletion was undone (SyntheaElementOrder) and the extension data of
+ * other tools on a change of type and on copy and paste (SyntheaForeignDataCopy)). The moddle descriptor is a separate entry point (`@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model`).
  */
 import SyntheaPropertiesProvider, { SyntheaSectionState } from './properties-panel/index.js';
 import SyntheaReplaceMenuFilter from './SyntheaReplaceMenuFilter.js';
@@ -14,6 +16,8 @@ import SyntheaStartEventDefaults from './SyntheaStartEventDefaults.js';
 import SyntheaDiagnostics from './SyntheaDiagnostics.js';
 import SyntheaLabelBreaks from './SyntheaLabelBreaks.js';
 import SyntheaAnnotationVisibility from './SyntheaAnnotationVisibility.js';
+import SyntheaElementOrder from './SyntheaElementOrder.js';
+import SyntheaForeignDataCopy from './SyntheaForeignDataCopy.js';
 
 /**
  * The bpmn-js editor module for the synthea extension, injected via
@@ -33,7 +37,7 @@ export default {
   __init__: [
     'syntheaPropertiesProvider', 'syntheaReplaceMenuFilter', 'syntheaNoBoundaryRules',
     'syntheaPaletteFilter', 'syntheaStartEventDefaults', 'syntheaDiagnostics', 'syntheaLabelBreaks',
-    'syntheaAnnotationVisibility'
+    'syntheaAnnotationVisibility', 'syntheaElementOrder', 'syntheaForeignDataCopy'
   ],
   syntheaPropertiesProvider: ['type', SyntheaPropertiesProvider],
   syntheaSectionState: ['type', SyntheaSectionState],
@@ -43,7 +47,9 @@ export default {
   syntheaStartEventDefaults: ['type', SyntheaStartEventDefaults],
   syntheaDiagnostics: ['type', SyntheaDiagnostics],
   syntheaLabelBreaks: ['type', SyntheaLabelBreaks],
-  syntheaAnnotationVisibility: ['type', SyntheaAnnotationVisibility]
+  syntheaAnnotationVisibility: ['type', SyntheaAnnotationVisibility],
+  syntheaElementOrder: ['type', SyntheaElementOrder],
+  syntheaForeignDataCopy: ['type', SyntheaForeignDataCopy]
 };
 
 /**

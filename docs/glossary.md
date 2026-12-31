@@ -16,6 +16,8 @@ Short explanations of the words used in this documentation, in alphabetical orde
 
 **Converter.** The tool that turns BPMN diagrams with `synthea:` data into Synthea modules. See [Converter Overview](converter-overview.md).
 
+**DMN.** Decision Model and Notation, a standard for decision tables. A business rule task can take its logic from a `.dmn` file, see [Conversion Rules](implicit-rules.md#decision-tables-dmn).
+
 **Encounter.** A visit of the patient to the health system in Synthea. Several steps can belong to one visit, see the [modeling guide](modeling-guide.md).
 
 **Extension.** Your own data added to BPMN elements without changing the standard. Here: everything in the `synthea:` namespace. See [Concepts for extension developers](concepts.md).

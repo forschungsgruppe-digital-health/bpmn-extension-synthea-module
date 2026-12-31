@@ -1,5 +1,6 @@
 /**
- * Stage 3: decide each node's GMF state type and state name.
+ * Stage "State type and name" (docs/converter-overview.md): decide each node's GMF state type and
+ * state name.
  */
 import { first } from './ir.mjs';
 import { whereOf } from './diagnostics.mjs';
@@ -19,7 +20,7 @@ function infer(node) {
 }
 
 /**
- * Stage 3: decides the GMF state type and the state name of every node. The state type is the one set
+ * Stage "State type and name": decides the GMF state type and the state name of every node. The state type is the one set
  * in `synthea:stateTypeConfig`, or else inferred from the BPMN element (start event -> `Initial`, timer
  * event -> `Delay`, ...). Sets `stateType` and `stateName` on the nodes of `module`.
  *
@@ -39,7 +40,7 @@ export function resolveStates(module, diag) {
     if (!stateType) {
       diag.error(
         'STATE_TYPE_REQUIRED',
-        'Cannot determine the state type; set synthea:stateTypeConfig on this element.',
+        'This element has no state type. Choose one in the field State Type (synthea:stateTypeConfig).',
         where(node)
       );
       continue;
@@ -75,7 +76,8 @@ export function resolveStates(module, diag) {
     used.add('Initial');
   }
 
-  // Everything else: the BPMN label verbatim (decision 2), id-based fallback and
+  // Everything else: the BPMN label verbatim (a modeler finds the state by the name in the diagram,
+  // and Synthea only needs names that are unique in the module), id-based fallback and
   // de-duplication, in document order so the result is deterministic.
   for (const node of module.nodes.values()) {
     if (!node.stateType || node.stateName) continue;

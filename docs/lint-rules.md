@@ -16,7 +16,7 @@ The `synthea:` extension is checked by 34 lint rules. They catch what the BPMN X
 | SYN-13 | `guard-state-requires-guard-config` | error | Required fields | a `Guard` state has a `synthea:GuardConfig`; without it there is nothing to wait for |
 | SYN-14 | `guard-allow-requires-condition` | error | Required fields | the `allow` condition of a `GuardConfig` is not empty (`conditionType` set; And, Or, At Least and At Most also need a non-empty list of conditions) |
 | SYN-15 | `callsubmodule-requires-submodule-config` | error | Required fields | a `CallSubmodule` state has a `synthea:SubmoduleConfig` with a non-empty submodule, otherwise the call has no target |
-| SYN-17 | `delay-requires-shape` | error | Required fields | a `Delay` state has a `synthea:DelayConfig` with a shape: exact, range or distribution |
+| SYN-17 | `delay-requires-shape` | error | Required fields | a `Delay` state has a `synthea:DelayConfig` with a shape: `EXACT` or `RANGE` |
 | SYN-23 | `delay-range-requires-high-value` | error | Required fields | a delay of shape `RANGE` has `delayValueHigh` next to `delayValue` |
 | SYN-20 | `counter-requires-action` | error | Required fields | a `Counter` state has a `synthea:CounterConfig` with attribute and action (increment or decrement); the amount is optional, default 1 |
 | SYN-21 | `set-attribute-requires-attribute` | error | Required fields | a `SetAttribute` state has a `synthea:SetAttributeConfig` with an attribute name; the value is optional |

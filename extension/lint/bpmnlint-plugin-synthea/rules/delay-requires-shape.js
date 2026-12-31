@@ -4,8 +4,8 @@ const { is } = require('../lib/utils');
  * SYN-17 — Delay state requires a synthea:DelayConfig with delayShape.
  *
  * A synthea:StateTypeConfig with stateType="Delay" corresponds to a
- * Synthea Delay state, which always waits according to exactly one of
- * exact/range/distribution. Without a DelayConfig — or one whose
+ * Synthea Delay state. The extension models two of its shapes, EXACT and
+ * RANGE (delayShape). Without a DelayConfig — or one whose
  * delayShape is unset — the state has no wait duration and cannot
  * round-trip into a real Synthea module.
  */

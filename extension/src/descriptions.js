@@ -10,7 +10,7 @@
  * @type {Record<string, string>}
  */
 export const DESCRIPTIONS = {
-  'State Type': 'The Synthea state this element becomes. Leave it empty and the converter infers it from the BPMN element.',
+  'State Type': 'The Synthea state this element becomes. A task and an event without a timer need one; for the other elements it follows from the BPMN element.',
   'Code system': 'The vocabulary of the code, for example SNOMED-CT, LOINC or RxNorm.',
   'Code': 'The clinical code of this state. Synthea needs the code system, the code and the display text together.',
   'Display text': 'The readable name of the code, as it appears in the patient record.',

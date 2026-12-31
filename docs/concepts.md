@@ -224,8 +224,9 @@ each validation tool inspects a different stage:
 ![How a .bpmn file is loaded, edited and saved, and which tool checks which stage: the file becomes in-memory objects via fromXML and back via toXML, bpmn-js edits the objects, xmllint with the XSD checks the file's core structure, the round-trip tool and bpmnlint check the objects](images/runtime-flow.svg)
 
 - **bpmn-moddle** turns XML into objects and back. With your descriptor
-  registered, your `synthea:` data survives the trip; without it, the data would
-  be dropped on save. The **round-trip tool** asserts exactly this.
+  registered, your `synthea:` data becomes typed objects; without it, the data is
+  kept on save, but the panel, the lint and the converter do not see it. The
+  **round-trip tool** asserts that the data is read as its types and written back unchanged.
 - **bpmn-js** (optional) lets a human render and edit those objects. Your
   `extension/src/` modules decide how your data is shown and changed.
 - **bpmnlint** runs your rules over the parsed objects to enforce semantics.
@@ -233,7 +234,8 @@ each validation tool inspects a different stage:
   standard-conformant.
 
 The deterministic tools — not any reading of the diagram — make the pass/fail
-call. See [`README.md`](../README.md) for the exact commands and the CI wiring.
+call. See the [developer guide](developer-guide.md#4-the-checks) for the commands and
+[Continuous integration](continuous-integration.md) for the CI wiring.
 
 ### Wiring It into a Modeler — `moddleExtensions` vs `additionalModules`
 
@@ -242,8 +244,8 @@ two separate slots, and the distinction *is* the mental model:
 
 - **`moddleExtensions: { synthea: <descriptor> }`** — the **data layer**. Registers
   your moddle descriptor so bpmn-moddle can read and write your `synthea:` data.
-  **Required**: without it, your custom data is silently dropped the next time
-  the diagram is saved.
+  **Required**: without it, the data is kept when the diagram is saved, but the
+  panel, the lint and the converter do not see it.
 - **`additionalModules: [ syntheaModule ]`** — the **UI layer**. Injects your
   optional `extension/src/` bpmn-js module (the properties-panel group, a custom
   renderer, palette entries, …). **Optional**: it only changes the editing
@@ -274,7 +276,7 @@ The terms of the extension machinery. The words of the pathway side (state, tran
 | **descriptor type** | One entry in the descriptor's `types` array — a custom element (e.g. `DelayConfig`) with its `properties`. |
 | **`superClass: ["Element"]`** | Marks a descriptor type as something that can live under `extensionElements`. |
 | **`isAttr` / `isMany` / `isBody`** | Property flags: XML attribute / repeatable child element / element text content. |
-| **bpmnlint** | The BPMN linter; runs `recommended` plus your plugin's rules over the parsed model. |
+| **bpmnlint** | The BPMN linter; here it runs the two rule sets of the plugin (`plugin:synthea/all` and `plugin:synthea/converter`) over the parsed model. |
 | **lint plugin** | A package (`bpmnlint-plugin-*`) of custom rules enforcing semantics the descriptor and XSD cannot express. |
 | **`extensionElements`** | The standard BPMN container under any element that holds foreign-namespace custom data. |
 | **namespace / prefix / URI** | Your data lives in its own XML namespace, identified by a stable URI you own and referenced via a short prefix (here `synthea`). |
@@ -307,4 +309,4 @@ The terms of the extension machinery. The words of the pathway side (state, tran
 
 ---
 
-Next: the [`README.md`](../README.md) for the quick start and the commands.
+Next: the [quickstart](quickstart.md) and the [developer guide](developer-guide.md).

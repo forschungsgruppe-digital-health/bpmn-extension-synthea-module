@@ -1,5 +1,6 @@
 // Every lint rule still reports its case in examples/invalid/invalid.bpmn, and no other element.
 // `npm run lint:invalid` does not show that: it fails as long as one rule reports an error.
+// Whether a rule reports an error or a warning is compared with the table of docs/lint-rules.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -82,4 +83,15 @@ for (const rule of rules) {
 test('every line of the table belongs to a rule of the plugin', () => {
   const unknown = Object.keys(REPORTED_BY).filter((rule) => !rules.has(rule));
   assert.deepEqual(unknown, [], `The index.js of the plugin has no rule ${unknown.join(', ')}. If the rule has a new name, rename its line in REPORTED_BY; if it is gone on purpose, delete the line.`);
+});
+
+// An error fails `npm run lint:valid` and so the gate; a warning does not. A rule that changes
+// sides changes what the gate accepts, so the page and the plugin have to say the same.
+test('each rule has the severity docs/lint-rules.md names', () => {
+  const page = readFileSync(resolve(import.meta.dirname, '../../docs/lint-rules.md'), 'utf8');
+  const named = [...page.matchAll(/^\| [^|]+ \| `([\w-]+)` \| (error|warning) \|/gm)]
+    .map(([, rule, severity]) => [`synthea/${rule}`, severity === 'error' ? 'error' : 'warn']);
+  const set = Object.assign({}, ...Object.values(plugin.configs).map((config) => config.rules));
+  assert.ok(named.length, 'the table of docs/lint-rules.md has rows with a rule and a severity');
+  assert.deepEqual(Object.fromEntries(named), set);
 });
