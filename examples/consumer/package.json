@@ -13,7 +13,7 @@
     "@bpmn-io/properties-panel": "^3.56.0",
     "bpmn-js": "^18.30.0",
     "bpmn-js-bpmnlint": "^0.25.0",
-    "bpmn-js-properties-panel": "^5.65.2",
+    "bpmn-js-properties-panel": "^5.65.4",
     "@forschungsgruppe-digital-health/bpmn-extension-synthea-module": "file:../.."
   },
   "devDependencies": {

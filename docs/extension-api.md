@@ -82,7 +82,7 @@ modeler.createDiagram().then(showConversion);
 
 **Peer dependencies** (`package.json`):
 
-- **The main entry** needs `bpmn-js` (18.30 or newer), `diagram-js` (15.27 or newer), `@bpmn-io/properties-panel` (3.56 or newer) and `bpmn-js-properties-panel` (5.65.2 or newer). It imports the two panel packages itself, so a build without them fails (`Could not resolve "@bpmn-io/properties-panel"`), also for a modeler that shows no panel. `package.json` marks these two as optional, so npm neither installs them nor says that they are missing. Add them to your project: `npm install @bpmn-io/properties-panel bpmn-js-properties-panel`.
+- **The main entry** needs `bpmn-js` (18.30 or newer), `diagram-js` (15.27 or newer), `@bpmn-io/properties-panel` (3.56 or newer) and `bpmn-js-properties-panel` (5.65.4 or newer). It imports the two panel packages itself, so a build without them fails (`Could not resolve "@bpmn-io/properties-panel"`), also for a modeler that shows no panel. `package.json` marks these two as optional, so npm neither installs them nor says that they are missing. Add them to your project: `npm install @bpmn-io/properties-panel bpmn-js-properties-panel`.
 - **The other entries** (`/model`, `/xsd`, `/lint`, `/converter`, `/converter-feedback`) import none of these packages: the moddle extension alone is enough to read and write the data.
 - `bpmn-js-bpmnlint` (0.25 or newer) is optional and only needed for the lint in the modeler.
 
