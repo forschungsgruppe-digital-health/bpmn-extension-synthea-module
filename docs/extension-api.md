@@ -197,7 +197,7 @@ Which message goes under which field is the table `FIELD` in `extension/src/Synt
 **With a list of all findings** such as the one of [bpm-plus-diagnostics](https://github.com/forschungsgruppe-digital-health/bpm-plus-diagnostics), the module does two things:
 
 - It names in each lint report the entries of the panel that show it (`propertiesPanel.entryIds`): the field from `FIELD`, then the list **Problems** (`synthea-problems`). A click on a finding then opens the field and puts the focus there, or on the list for a message without a field of its own. Entries that a rule names itself are kept.
-- If the editor has the panel module of bpm-plus-diagnostics and its lint source, that library shows the lint in the panel. The module then sends only the converter messages with `propertiesPanel.setDiagnostics`, so each finding is there once. The list **Problems** and `synthea.diagnostics.changed` still have all messages.
+- If the editor has the lint source of bpm-plus-diagnostics and its panel module, and that module is active (`isActive()`), the library shows the lint in the panel. This module then sends only the converter messages with `propertiesPanel.setDiagnostics`, so each finding is there once. The list **Problems** and `synthea.diagnostics.changed` still have all messages.
 
 ## The Result of a Conversion on the Canvas
 

@@ -256,9 +256,12 @@ export default function SyntheaDiagnostics(eventBus, selection, elementRegistry,
 
   // The panel module of bpm-plus-diagnostics shows every finding of its lint source in the panel and
   // takes what another sender puts there for a finding of its own. The lint would be there twice.
+  // While its display is off, or the host shows the findings itself, it does neither.
   const lintShownByOthers = () => {
-    const source = injector?.get(PANEL_ADAPTER, false) && injector.get(BPMNLINT_SOURCE, false);
-    return !!source && (typeof source.getMode !== 'function' || source.getMode() !== null);
+    const adapter = injector?.get(PANEL_ADAPTER, false);
+    const source = adapter && injector.get(BPMNLINT_SOURCE, false);
+    if (!source || (typeof adapter.isActive === 'function' && !adapter.isActive())) return false;
+    return typeof source.getMode !== 'function' || source.getMode() !== null;
   };
 
   const selected = () => {

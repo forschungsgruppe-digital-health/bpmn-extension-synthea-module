@@ -178,7 +178,8 @@ test('the lint is left out of the panel only where the panel module and the lint
     { name: 'the lint source without the panel module', services: { bpmPlusDiagnosticsBpmnlintSource: { getMode: () => 'adopt' } }, lintInPanel: true },
     { name: 'the panel module without the lint source', services: { bpmPlusDiagnosticsPanelAdapter: adapter }, lintInPanel: true },
     { name: 'a lint source that is switched off', services: { bpmPlusDiagnosticsPanelAdapter: adapter, bpmPlusDiagnosticsBpmnlintSource: { getMode: () => null } }, lintInPanel: true },
-    { name: 'both', services: { bpmPlusDiagnosticsPanelAdapter: adapter, bpmPlusDiagnosticsBpmnlintSource: { getMode: () => 'adopt' } }, lintInPanel: false }
+    { name: 'a panel module that sends nothing', services: { bpmPlusDiagnosticsPanelAdapter: { isActive: () => false }, bpmPlusDiagnosticsBpmnlintSource: { getMode: () => 'adopt' } }, lintInPanel: true },
+    { name: 'both', services: { bpmPlusDiagnosticsPanelAdapter: { isActive: () => true }, bpmPlusDiagnosticsBpmnlintSource: { getMode: () => 'adopt' } }, lintInPanel: false }
   ];
   for (const host of hosts) {
     const { eventBus, elementRegistry, selection, fired } = fakeModeler(selectedTask());
