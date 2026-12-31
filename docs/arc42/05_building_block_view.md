@@ -34,7 +34,7 @@ flowchart TB
 ```
 
 Blue: the package that is published. Grey: parts that stay in the repository. Green: what
-GitHub Pages serves.
+GitHub Pages serves. The rules of the lint plugin ship as a bundle in the package.
 
 | Building block | Where | Responsibility |
 |---|---|---|
@@ -78,6 +78,8 @@ extension/
 │   ├── SyntheaDiagnostics.js            lint and converter messages in the panel
 │   ├── SyntheaLabelBreaks.js            line breaks after underscores in drawn names
 │   ├── SyntheaAnnotationVisibility.js   switch that hides the text annotations
+│   ├── SyntheaElementOrder.js           an element keeps its place in the file when its deletion is undone
+│   ├── SyntheaForeignDataCopy.js        data of other extensions survives a change of type and copy and paste
 │   ├── converter-feedback.js            a module of its own: the result of a conversion on the canvas
 │   │                                    (SyntheaConverterFeedback.js, converter-feedback.css)
 │   └── converter/                       BPMN -> Synthea GMF JSON (see below)
@@ -85,16 +87,9 @@ extension/
 └── lint/lint-config.js                  the rules bundled for the browser (generated, in the package)
 ```
 
-The package entry points (`exports` in `package.json`):
-
-| Import | Building block |
-|---|---|
-| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` | `extension/src/index.js`, the bpmn-js module |
-| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model` | `extension/model/synthea.json` |
-| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/xsd` | `extension/model/synthea.xsd` |
-| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/lint` | `extension/lint/lint-config.js`, the lint rules for `bpmn-js-bpmnlint` |
-| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/converter` | `extension/src/converter/convert.mjs` |
-| `npx bpmn2gmf` | `extension/src/converter/cli.mjs` |
+The package entry points (`exports` in `package.json`) are listed in
+[What the Package Provides](../extension-api.md#what-the-package-provides); `npx bpmn2gmf` starts
+`extension/src/converter/cli.mjs`.
 
 ### `synthea:` Moddle Building Block
 
@@ -153,6 +148,9 @@ and puts them into the panel through `propertiesPanel.setDiagnostics`: a list "P
 a message belongs to one field, a message under that field. `SyntheaLabelBreaks` changes only how
 names are drawn.
 
+`SyntheaConverterFeedback` is a second bpmn-js module (`/converter-feedback`). It marks the elements
+of a conversion result on the canvas and passes the messages on to `SyntheaDiagnostics`.
+
 ### Converter Building Block
 
 `extension/src/converter/` turns BPMN files with `synthea:` data into GMF modules. `convert.mjs` is
@@ -164,14 +162,16 @@ graph TB
     subgraph READ["Read and Prepare"]
         direction LR
         P["parse.mjs<br/>XML to moddle tree"] --> IR["ir.mjs<br/>intermediate form"]
-        IR --> DOC["documentation.mjs<br/>links.mjs<br/>gateways.mjs<br/>dmn.mjs"]
-        DOC --> R["resolve.mjs<br/>state type and name"]
+        IR --> DOC["documentation.mjs<br/>links.mjs<br/>gateways.mjs"]
+        DOC --> VAL["convert.mjs<br/>check of the values"]
+        VAL --> DMN["dmn.mjs<br/>decision tables"]
+        DMN --> R["resolve.mjs<br/>state type and name"]
         R --> EN["encounters.mjs<br/>Encounter / EncounterEnd"]
     end
     subgraph WRITE["Build and Check"]
         direction LR
-        T["transitions.mjs<br/>conditions.mjs, codes.mjs"] --> E["emit.mjs<br/>state JSON"]
-        E --> F["fuse.mjs<br/>optional"]
+        E["emit.mjs<br/>conditions.mjs, codes.mjs<br/>state JSON"] --> T["transitions.mjs<br/>transition of each state"]
+        T --> F["fuse.mjs<br/>optional"]
         F --> V["verify.mjs, verify-flow.mjs<br/>required-fields.mjs"]
         V --> L["layout.mjs<br/>module paths"]
     end
@@ -179,11 +179,11 @@ graph TB
 ```
 
 `diagnostics.mjs` collects errors, warnings and notes along the way; `explanations.mjs` holds the
-explanation shown for each message code; `module.schema.json` is the JSON Schema of a module,
+explanation of each warning and note code; `module.schema.json` is the JSON Schema of a module,
 generated from the required fields of the state types (`core/state-types.mjs`, checked in
 `required-fields.mjs`). Each stage is described in
-[What the Converter Does](../converter-overview.md); the design and the decisions are in the
-[converter concept](../bpmn2gmf-concept.md).
+[What the Converter Does](../converter-overview.md), with the
+[decisions behind the design](../converter-overview.md#design-decisions).
 
 ### Lint Plugin
 

@@ -43,6 +43,7 @@ sequenceDiagram
     participant CP as Converter panel<br/>(demo)
     participant B as bpmn-js
     participant C as convert()
+    participant F as SyntheaConverterFeedback<br/>(/converter-feedback)
     participant D as SyntheaDiagnostics
 
     M->>CP: Convert to Synthea
@@ -50,10 +51,16 @@ sequenceDiagram
     CP->>C: convert(all opened files)
     C-->>CP: modules and messages
     CP-->>M: graph, JSON and messages per module
-    CP->>D: setConverterMessages
-    D->>D: resolve: elementId or element → element of the diagram
-    D-->>M: messages in the panel, "C" badges on the elements
+    CP->>F: show(diagnostics, { module, modules })
+    F->>D: setConverterMessages (messages of the open diagram)
+    D-->>M: messages in the panel
+    F->>D: resolve: elementId or element → element of the diagram
+    F-->>M: outline and "C" badge on the elements with an error or a warning
 ```
+
+The next change of the diagram, or opening another one, removes the result. `SyntheaConverterFeedback`
+then fires `synthea.converterFeedback.changed`, and the status in the toolbar of the demo follows
+this event.
 
 A message of the converter names an element by id. If it is about a state, `element` is the name of
 the state and `elementId` the id of the element it was made from. For a message without an id,
@@ -66,7 +73,7 @@ but has no JSON to download.
 npx bpmn2gmf examples/lung-cancer --out-dir out/modules
 ```
 
-1. `cli.mjs` reads every `.bpmn` file of the folder.
+1. `cli.mjs` reads every `.bpmn` and `.dmn` file of the folder and its subfolders.
 2. `convert()` runs the stages of [chapter 5](05_building_block_view.md#converter-building-block)
    for each file and links the modules: a module that another one calls is a submodule.
 3. `write.mjs` writes the top modules into the output folder and the submodules into a subfolder
@@ -91,10 +98,10 @@ sequenceDiagram
     U->>G: docker compose run --rm testdata
     G->>G: checks Java, downloads the Synthea jar once (cache)
     G->>S: runs it with the pathway folder
-    S->>C: converts the BPMN files
+    S->>C: converts the BPMN and DMN files
     C-->>S: modules
     S->>J: java -jar … -d modules -m main module
-    J-->>S: FHIR bundles in out/fhir
+    J-->>S: FHIR bundles in out/out/fhir
     S-->>U: summary: patients, diagnoses, errors
 ```
 

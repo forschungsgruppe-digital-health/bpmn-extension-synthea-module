@@ -1,5 +1,5 @@
 /**
- * Stage 2d: parallel and inclusive gateways. GMF runs one state after the other and has neither
+ * Stage *Parallel / inclusive gateways*. GMF runs one state after the other and has neither
  * parallelism nor "any of these", so a split and its matching join are rewritten into a sequence:
  *
  *   parallel   the branches run one after the other, in the order of the split's outgoing flows.
@@ -50,7 +50,7 @@ function walkBranch(entry, split, owned) {
 }
 
 /**
- * Stage 2d: rewrites each parallel or inclusive split with its matching join into a sequence. Changes
+ * Stage *Parallel / inclusive gateways*: rewrites each parallel or inclusive split with its matching join into a sequence. Changes
  * `module` in place. A split that is not a structured block is an error.
  *
  * @param {import('./ir.mjs').IrModule} module the IR module

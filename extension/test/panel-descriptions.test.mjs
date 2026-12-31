@@ -36,3 +36,10 @@ test('"Encounter context" is described as the converter reads it: the encounter 
   assert.match(text, /without an encounter ID is an error/);
   assert.match(text, /count with or without the tick/);
 });
+
+// What the panel shows for an empty list is checked in the modeler (modeler/empty-choice.test.mjs).
+test('no text calls the state type or a condition type optional where the converter requires it', () => {
+  assert.doesNotMatch(provider, /'[^'\n]*inferred[^'\n]*'/i, 'a choice of the panel');
+  assert.doesNotMatch(DESCRIPTIONS['State Type'], /leave it empty|inferred/i);
+  assert.match(DESCRIPTIONS['State Type'], /need one/);
+});

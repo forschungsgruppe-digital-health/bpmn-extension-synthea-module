@@ -526,6 +526,20 @@ describe('check-package-conventions', { concurrency: true }, () => {
     assert.match(r.out, new RegExp(`^note: ${esc(PLUGIN)}/package\\.json: bpmnlint-plugin-acmeflow is private, so it is not published and not checked$`, 'm'));
   });
 
+  test('a package that is neither the main package nor a lint plugin is not checked', async () => {
+    const r = await check('other-packages', (d) => {
+      // Not directly under extension/lint/ and no workspace, and a workspace of another name.
+      for (const [dir, name] of [['plugins/extra', 'bpmnlint-plugin-extra'], ['packages/other', 'acme-other']]) {
+        mkdirSync(join(d, dir), { recursive: true });
+        write(d, `${dir}/package.json`, JSON.stringify({ name, version: '0.1.0' }));
+      }
+      editJson(d, 'package.json', (p) => { p.workspaces.push('packages/*'); });
+    });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, new RegExp(`^package conventions OK: package\\.json \\([^)]+\\), ${esc(PLUGIN)}/package\\.json \\([^)]+\\)$`, 'm'));
+    assert.doesNotMatch(r.out, /bpmnlint-plugin-extra|acme-other/);
+  });
+
   // A private root whose released package is the workspace extension/, as
   // release-please-config.json names it.
   function workspaceLayout(dir) {

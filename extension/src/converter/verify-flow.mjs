@@ -1,5 +1,5 @@
 /**
- * Stage 6b: checks on the order of states in a generated module (Level 1, structure, no simulation).
+ * Stage *Verify and write*: checks on the order of states in a generated module (Level 1, structure, no simulation).
  * They work on the plain module JSON (`states`), so they also run on hand-written Synthea modules.
  * Everything here is a warning or a note: a graph cannot see that two branches exclude each other,
  * so a finding means "a path exists", not "Synthea will fail".
@@ -247,7 +247,7 @@ export function checkGuardAttributes(states, setSomewhere, where, diag) {
 
 // Whole run: the checks that need to know which modules are called by others.
 /**
- * Stage 6b: runs the order checks on every module without an error, with what the whole run knows (which
+ * Stage *Verify and write*: runs the order checks on every module without an error, with what the whole run knows (which
  * modules are called by others, which attributes any module sets).
  *
  * @param {{fileBase: string, states?: Record<string, import('./emit.mjs').GmfState>, nodes?: import('./ir.mjs').IrModule['nodes']}[]} modules all modules of one run

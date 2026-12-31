@@ -60,7 +60,7 @@ Footnotes
 1. The panel offers the guard group only on an **exclusive** gateway; a guard is not defined for a parallel or inclusive one. A Synthea `Guard` waits until its condition holds (and checks again); a gateway without `GuardConfig` (`Simple`) decides at once.
 2. Only meaningful on a **timer** event: a timer event becomes a `Delay` state and `DelayConfig` holds how long it waits. The panel shows the Delay section on every intermediate event; a non-timer event needs an explicit state type.
 3. On an end event only for `Death`, because an end event can only be `Terminal` or `Death`. Here `ValueConfig` is the **time until death**: an exact value or a range with a unit (for example 2 to 6 years); the patient dies after that time while the module goes on.
-4. A sub-process becomes a `CallSubmodule` state; the panel offers only that state type. What is drawn inside it becomes a module of its own that the state calls (note `SUBPROCESS_EXTRACTED`), so a sub-process with content needs no `SubmoduleConfig` (naming one as well is an error) and the panel hides that section; an empty sub-process names a module with `SubmoduleConfig`. A call activity does the same as an empty sub-process and is the plain way to call a module. The five lung cancer models contain no sub-process; their lab reports (`DiagnosticReport`) are tasks, with their values listed as `ReportObservation`.
+4. A sub-process becomes a `CallSubmodule` state; the panel offers only that state type. What is drawn inside it becomes a module of its own that the state calls (note `SUBPROCESS_EXTRACTED`), so a sub-process with content needs no `SubmoduleConfig` (naming one as well is an error) and the panel hides that section; an empty sub-process names a module with `SubmoduleConfig`. A call activity does the same as an empty sub-process and is the plain way to call a module. The four lung cancer models contain no sub-process; their lab reports (`DiagnosticReport`) are tasks, with their values listed as `ReportObservation`.
 
 5. A probability or a condition sits on the **sequence flow** and nowhere else. The converter reads it from the
    outgoing flows of any element (a task or an event as well as a gateway); several flows out of one element
@@ -74,7 +74,6 @@ or `CounterConfig` / `SetAttributeConfig` on an intermediate event. The panel of
 The detail types (`Symptom` … `ReportObservation`) are not offered on an end event: the State Type list
 there is only `Terminal` and `Death`, so their groups never appear (a value that is already set stays visible).
 
-The replace menu also leaves out the loop and multi-instance toggles: the converter reports a marker on an element as `LOOP_MARKER_UNSUPPORTED` instead of dropping the repetition silently. Draw the loop with a gateway whose flow leads back.
 6. Only on a **business rule task**. With a `decisionRef` the converter takes the logic from the DMN decision table, and the panel hides the other sections ([Conversion Rules](implicit-rules.md#decision-tables-dmn)).
 
 ## 2. What Each Type Does
@@ -110,25 +109,23 @@ The replace menu also leaves out the loop and multi-instance toggles: the conver
 | `ImagingStudySeries` | Describes one series of an `ImagingStudy` (body site, modality, kind of image, number of instances); a study needs at least one. |
 | `ReportObservation` | Lists one contained value of a `DiagnosticReport` or `MultiObservation` (a single value of a lab panel or a blood pressure panel), as a range, a coded value or a vital sign. Synthea embeds these in the state itself. |
 
-## 3. Elements the Converter Does Not Accept
+## 3. What the Modeler Leaves Out
 
-| BPMN element | Converter | Panel |
-|---|---|---|
-| Boundary event | error `BOUNDARY_EVENT_UNSUPPORTED` | no `synthea:` groups; the replace menu does not offer the boundary variants, and an event can no longer be dropped or moved onto a task or onto the border of an expanded sub-process, where it would be attached as a boundary event (`SyntheaNoBoundaryRules`); inside an expanded sub-process it is still its content; a boundary event already in an imported diagram stays and can be moved |
-| Parallel gateway (split + join) | rewritten into a sequence: the branches run one after the other, in the order of the split's outgoing flows (note `PARALLEL_LINEARIZED`). Errors: `PARALLEL_BRANCH_CONFIG`, `PARALLEL_JOIN_FLOW_CONFIG`, `PARALLEL_NOT_STRUCTURED` | no `synthea:` groups; offered in the replace menu |
-| Inclusive gateway (split + join) | each branch is decided on its own by a Simple state, using the condition or probability on the branch's flow, so none, some or all branches can happen (note `INCLUSIVE_CHAINED`). Errors: `INCLUSIVE_BRANCH_CONFIG_MISSING`, `INCLUSIVE_JOIN_FLOW_CONFIG`, `INCLUSIVE_NOT_STRUCTURED` | no `synthea:` groups for the gateway; its flows take `ProbabilityConfig` or `ConditionConfig`; offered in the replace menu |
-| Link events (throw + catch) | the pair with the same name (the name of the link definition, or the event label if it has none; case is ignored) is replaced by a direct flow to the element after the catch event (note `LINK_RESOLVED`). Errors: `LINK_UNMATCHED`, `LINK_NAME_MISSING`, `LINK_DUPLICATE_CATCH`, `LINK_FLOW`, `LINK_HAS_CONFIG`, `LINK_EDGE_CONFLICT` | no `synthea:` groups |
-| Complex gateway | error `COMPLEX_GATEWAY_UNSUPPORTED` | no `synthea:` groups; the replace menu no longer offers it (`SyntheaReplaceMenuFilter`). An existing one in an imported diagram stays |
-| Event-based gateway | error `EVENT_BASED_GATEWAY_UNSUPPORTED` (GMF cannot race events) | same as above |
-| Pool, message flow | each pool (process) becomes a module of its own; message flows are not converted (warning `MESSAGE_FLOWS_IGNORED`). A message start event counts as a start event, so a process with one plain and one message start gives `INITIAL_COUNT` with a hint | no `synthea:` groups; a pool is not in the palette (`SyntheaPaletteFilter`) |
-| Message, signal, conditional events (intermediate) | no state type is inferred (`STATE_TYPE_REQUIRED`); mark them `DocumentationOnly` if they only describe a hand-over | not offered in the replace menu (`SyntheaReplaceMenuFilter`); one in an imported diagram keeps `DocumentationOnly` and the other groups of a timer-less intermediate event |
-| Text annotation | ignored (not a flow element) | no `synthea:` groups |
-| Data object, data store, group | ignored | no `synthea:` groups; not in the palette (`SyntheaPaletteFilter`) |
-| Ad-hoc sub-process | error `ADHOC_SUBPROCESS_UNSUPPORTED` | no `synthea:` groups; not offered in the replace menu |
-| Transaction | error `TRANSACTION_UNSUPPORTED` | same as above |
-| Event sub-process | error `EVENT_SUBPROCESS_UNSUPPORTED` | same as above |
+What the converter refuses or rewrites, with every error code and what to draw instead, is in [Limitations](limitations.md#1-the-converter-refuses-it). This section is the editor side of it: what the panel, the palette and the menus offer for those elements.
 
-Parallel and inclusive blocks must be structured: every branch is a region with one way in and one way out and all branches meet in one join of the same kind. A branch may contain decisions (an exclusive gateway, a sub-process) and nested blocks are fine; every way out of a branch then leads to the start of the next one. A branch must not contain an end event, loop back to the split, or have flows in from or out to the rest of the diagram: that gives `*_NOT_STRUCTURED` (a split without a join, as when branches end separately or jump out through a link event, must be remodelled). The flow after the join carries no condition or probability.
+| BPMN element | Panel, palette and menus |
+|---|---|
+| Boundary event | no `synthea:` groups; the replace menu does not offer the boundary variants, and an event cannot be dropped or moved onto a task or onto the border of an expanded sub-process, where it would be attached as a boundary event (`SyntheaNoBoundaryRules`); inside an expanded sub-process it is still its content; a boundary event already in an imported diagram stays and can be moved |
+| Parallel gateway | no `synthea:` groups; offered in the replace menu |
+| Inclusive gateway | no `synthea:` groups for the gateway; its flows take `ProbabilityConfig` or `ConditionConfig`; offered in the replace menu |
+| Link events (throw and catch) | no `synthea:` groups; offered in the replace menu |
+| Complex gateway, event-based gateway | no `synthea:` groups; not offered in the replace menu (`SyntheaReplaceMenuFilter`). One in an imported diagram stays |
+| Pool | no `synthea:` groups; not in the palette (`SyntheaPaletteFilter`) |
+| Message, signal, conditional intermediate events | not offered in the replace menu (`SyntheaReplaceMenuFilter`); one in an imported diagram keeps `DocumentationOnly` and the other groups of a timer-less intermediate event |
+| Text annotation | no `synthea:` groups |
+| Data object, data store, group | no `synthea:` groups; not in the palette (`SyntheaPaletteFilter`) |
+| Ad-hoc sub-process, transaction, event sub-process | no `synthea:` groups; not offered in the replace menu |
+| Loop and multi-instance markers | the replace menu leaves out the toggles |
 
 A **sub-process** is accepted: its content becomes a module of its own and it becomes the `CallSubmodule` state that calls it (see footnote 4).
 
@@ -136,7 +133,7 @@ On the fields that exclude each other the panel clears what no longer applies: t
 
 The panel's State Type list is limited per element to what the converter accepts: start event `Initial`, end event `Terminal`/`Death`, exclusive gateway `Simple`/`Guard`, call activity `CallSubmodule`, sub-process `CallSubmodule`; a task takes every type except `Initial`, `Terminal`, `CallSubmodule`, `Guard` and `Delay`, which have elements of their own. A value that is already set stays selectable.
 
-`Physiology` is not offered and is rejected (`PHYSIOLOGY_UNSUPPORTED`): it simulates a physiological model with a differential equation solver (1 state in 1 of 536 shipped modules), has a second transition (`alt_direct_transition`) and no counterpart in a care pathway. It stays in the descriptor's `StateType` list only so that an existing diagram gets that message and not an unknown-type error.
+`Physiology` is not offered: it simulates a physiological model with a differential equation solver (1 state in 1 of 536 shipped modules) and has no counterpart in a care pathway. It stays in the descriptor's `StateType` list only so that an existing diagram gets the message `PHYSIOLOGY_UNSUPPORTED` and not an unknown-type error.
 
 What else the modeler leaves out, because the converter cannot tell it apart or does not read it (the lists are in `SyntheaReplaceMenuFilter.js` and `SyntheaPaletteFilter.js`):
 
@@ -149,7 +146,15 @@ What else the modeler leaves out, because the converter cannot tell it apart or 
 
 **Defaults.** A start event gets `synthea:stateTypeConfig stateType="Initial"` when it is created or made from another event (`SyntheaStartEventDefaults`). When the replace menu makes an element into one that cannot have its state type (a start event into an end event, a task into a call activity), the state type goes, with the code and the `synthea:` types only that state type reads (`SyntheaReplaceStateType`), and what the converter infers applies; a state type that fits stays with all its data. The `EncounterContext` of an event that becomes a start event goes as well. It is one undo step with the replacement. For a start event, an end event, a call activity and a sub-process that name no state type, the panel shows what the converter infers (`Initial`, `Terminal`, `CallSubmodule`; a timer event is `Delay`) as the value of State Type, with no empty choice. The "New" button of the demo starts with a start event joined to an end event, so a new diagram is complete and has no converter error.
 
-**Checks in the fields.** A wrong entry is marked in red under the field as it is typed (`extension/src/fieldValidation.js`): a text that is no number in a number field (it is then not stored), a probability outside 0 to 1, a refill below 0, a dosage of 0 or less, a code that does not have the shape of its code system (SNOMED CT, LOINC, RxNorm, CVX, a DICOM modality, a SOP class) an attribute name that is not lower_snake_case, and a code that lacks its system, code or display text. A text that is no number is an error (red) and is not stored. A number the converter rejects (a probability outside 0 to 1) is an error as well, and the value stays; the other messages are warnings (orange, with a panel that supports it: `@bpmn-io/properties-panel` 3.42 or later; older ones show them in red) and the value stays. An emptied field removes its attribute from the diagram, and the last one its `synthea:` element (and an empty `bpmn:extensionElements`), so the diagram is what it was before; a number field that holds only spaces counts as emptied. Three things stay although they are empty: a `ReferencedByAttributeConfig` (that it is there is the choice "Attribute"), one of several elements of the same type, and a sub-condition before a filled one. Emptying a field whose attribute is not there changes nothing in the diagram. Changing the code system checks the code again. The shapes are read from `patterns` in `extension/model/synthea.values.json`, the same source as the lint rules `code-format-plausible` and `attribute-name-lower-snake-case`, so panel and lint agree. A field the converter needs for the state type is marked while it is empty (`Required for the state type …`, a warning): the code (system, code, display text) of `ConditionOnset`, `AllergyOnset`, `MedicationOrder`, `CarePlanStart`, `Procedure`, `Vaccine`, `Observation`, `MultiObservation`, `DiagnosticReport`, `Device` and `ImagingStudy`; shape and value of a `Delay` (a timer event is `Delay` without a choice); the attribute of `SetAttribute` and `Counter`, and the action of `Counter`; the module of `CallSubmodule`; the condition type of a `Guard`; the category of `Observation` and `MultiObservation`; symptom name, value shape and value of `Symptom`; vital sign, value shape, value and unit of `VitalSign`; type and category of `AllergyOnset`. What the panel does not mark, the converter and the lint report on the element in the canvas: a choice between fields (an end state names its entity by a code or by an attribute), the lists (series, supplies, report observations), and the encounter, whose requirements depend on the other states of the same visit. The list lives next to `REQUIRED_FIELDS` in `extension/src/converter/required-fields.mjs`; when one changes, change the other.
+**Checks in the fields.** A message appears under a field as it is typed (`extension/src/fieldValidation.js`):
+
+- **Red, an error:** a text that is no number in a number field, and a number the converter rejects (a probability outside 0 to 1).
+- **Orange, a warning:** an implausible number (a refill below 0, a dosage of 0 or less), a code that does not have the shape of its code system, an attribute name that is not lower_snake_case, a code that lacks its system, code or display text, and an empty field the converter needs for the state type (`Required for the state type …`). Orange needs `@bpmn-io/properties-panel` 3.42 or later; older versions show a warning in red.
+- **Not stored:** a text that is no number. Every other value stays. An emptied field removes its attribute from the diagram, and the last one its `synthea:` element (and an empty `bpmn:extensionElements`), so the diagram is what it was before; a number field that holds only spaces counts as emptied.
+- **Kept although empty:** a `ReferencedByAttributeConfig` (that it is there is the choice "Attribute"), one of several elements of the same type, and a sub-condition before a filled one.
+- **Not marked in the panel:** a choice between fields (an end state names its entity by a code or by an attribute), the lists (series, supplies, report observations) and the encounter, whose requirements depend on the other states of the same visit. The converter and the lint report these on the element in the canvas.
+
+The shapes are read from `patterns` in `extension/model/synthea.values.json`, the same source as the lint rules `code-format-plausible` and `attribute-name-lower-snake-case`. Which fields a state type requires is in `required` in `extension/src/core/state-types.mjs`, the list the converter checks its output against.
 
 ## 4. What the Matrix Shows
 
@@ -159,8 +164,7 @@ What else the modeler leaves out, because the converter cannot tell it apart or 
 
 ## 5. Sources and How This Was Derived
 
-- Panel column: `appliesTo` of each group in `extension/src/properties-panel/groups/`, with the kinds of elements in `elements.js` and `readsConfig` and `isRelevant` in `state-type.js` next to it.
+- Panel column: `appliesTo` of each group in `extension/src/properties-panel/groups/`, with the kinds of elements in `elements.js` and `readsConfig` and `isRelevant` in `state-type.js` next to it. `extension/test/modeler/panel-groups.test.mjs` reads the table and compares every "P" cell and the last column with the sections a real modeler shows.
 - Converter column: where `emit.mjs`, `resolve.mjs`, `transitions.mjs`, `ir.mjs` and `encounters.mjs` read each type, and which node kinds `ir.mjs` accepts.
-- "Sits on" per type: `docs/implicit-rules.md`, section A.
-- Checked in the demo: a task with every one of the 28 state types that were offered at the time, the start event, the exclusive gateway, the call activity, the end event, the text annotation and a sub-process (loaded from the draft in `examples/drafts/`). An intermediate event was checked with every one of the 28 state types, and 40 sequence flows (probability, condition, and the combinators with their three sub-condition sections). The converter column is run, cell by cell, in `extension/test/matrix.test.mjs` (every "K" cell on a small diagram, including a type on an event that the panel does not offer, such as `SetAttribute` or `Counter`).
-- Not generated by a script. When a type, a panel group or an emitter changes, update this table by hand.
+- Converter column, run cell by cell: `extension/test/matrix.test.mjs` runs every "K" cell on a small diagram, including a type on an event that the panel does not offer, such as `SetAttribute` or `Counter`.
+- Not generated by a script. When a type, a panel group or an emitter changes, update this table by hand; `panel-groups.test.mjs` fails until the panel column fits.

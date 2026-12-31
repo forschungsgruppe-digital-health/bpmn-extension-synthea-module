@@ -1,5 +1,5 @@
 /**
- * Stage 5: IR node -> GMF state object (without transition).
+ * Stage *Emit states*: IR node -> GMF state object (without transition).
  */
 import { first } from './ir.mjs';
 import { conditionToGmf, typedValue, num } from './conditions.mjs';
@@ -464,8 +464,6 @@ const STATE_EMITTERS = byValue('StateType', {
     return { ...(name ? { symptom: name } : {}), ...(value ? value.value : {}) };
   },
 
-  // Nothing in the extension carries these yet (see docs/bpmn2gmf-concept.md §5);
-  // the missing required fields are reported by verify.
   // A vital sign is only set in the patient, never recorded: its name (one of Synthea's vital signs), a
   // unit ('' for none, as upstream does) and an exact value or a range, from synthea:ValueConfig.
   VitalSign(node, ctx) {
@@ -550,7 +548,7 @@ function imagingSeries(s, ctx) {
 // `target_encounter` (only the state types core/state-types.mjs marks with `targetEncounter`:
 // ConditionOnset and AllergyOnset): the modeler writes the encounterId of the group; here it
 // becomes the name of that group's Encounter state. Only well-defined when the group has exactly
-// one (decision 3).
+// one: with several copies the name would have to be guessed, so that is an error.
 function onsetEmitter() {
   return (node, ctx) => {
     const fields = { ...codesField(node, ctx), ...assignTo(node) };
@@ -582,7 +580,7 @@ function onsetEmitter() {
 export const CONFIG_READ_BY = stateTypes.CONFIG_READ_BY;
 
 /**
- * Stage 5: turns one IR node into its GMF state object, without the transition (transitions.mjs adds
+ * Stage *Emit states*: turns one IR node into its GMF state object, without the transition (transitions.mjs adds
  * it). Warns about configurations the state type does not read.
  *
  * @param {import('./ir.mjs').IrNode} node the IR node, with its `stateType` already resolved (resolve.mjs)

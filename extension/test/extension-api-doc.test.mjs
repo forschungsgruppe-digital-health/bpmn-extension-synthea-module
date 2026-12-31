@@ -34,6 +34,43 @@ test('the Node snippet runs and prints the state type of a state', () => {
   }
 });
 
+test('the convert snippet writes the modules of a pathway to files', () => {
+  const snippet = blocks.find((block) => block.includes('await convert(inputs'));
+  assert.ok(snippet, 'the page has no snippet that calls convert(inputs, ...)');
+  assert.ok(blocks.indexOf(snippet) > 1, 'the first two snippets are the ones the tests above read');
+  const dir = mkdtempSync(join(tmpdir(), 'api-doc-'));
+  const script = join(root, `.api-doc-convert-${process.pid}.mjs`);
+  try {
+    for (const file of ['bpmn/anemia-submodule.bpmn', 'dmn/severe-anemia-probability.dmn', 'dmn/transfusion-needed.dmn']) {
+      copyFileSync(join(root, 'examples/lung-cancer', file), join(dir, file.split('/')[1]));
+    }
+    writeFileSync(script, snippet);
+    execFileSync('node', [script], { cwd: dir, encoding: 'utf8', stdio: 'pipe' });
+    const module = JSON.parse(readFileSync(join(dir, 'modules/anemia_submodule.json'), 'utf8'));
+    assert.equal(typeof module.name, 'string');
+    assert.ok(Object.keys(module.states).length > 5);
+  } finally {
+    rmSync(script, { force: true });
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the page names every service of the two modules, and the snippet that switches services off names real ones', async () => {
+  // read as text: the main module imports bpmn-js, which plain Node.js does not resolve
+  const sources = ['extension/src/index.js', 'extension/src/converter-feedback.js'].map((file) => readFileSync(join(root, file), 'utf8'));
+  const services = sources.flatMap((source) => [...source.matchAll(/^ {2}(\w+): \['type', /gm)].map((m) => m[1]));
+  assert.ok(services.length >= 10, 'the services of the modules were not found');
+  const exported = sources.flatMap((source) => [...source.matchAll(/^export \{([^}]+)\}/gm)].flatMap((m) => m[1].split(',').map((name) => name.trim())));
+  assert.ok(exported.length >= 4, 'the exports of the modules were not found');
+  for (const name of [...services, ...exported, ...Object.keys(await import('../src/converter/convert.mjs'))]) {
+    assert.ok(doc.includes(`\`${name}\``), `the page does not name ${name}`);
+  }
+  const keep = blocks.find((block) => block.includes('const keepEditor'));
+  const switched = [...keep.matchAll(/^\s+(\w+): \['value', null\]/gm)].map((m) => m[1]);
+  assert.ok(switched.length > 0);
+  for (const service of switched) assert.ok(services.includes(service), `${service} is no service of the main module`);
+});
+
 test('the type reference is current', () => {
   const descriptorPath = join(root, 'extension/model/synthea.json');
   const expected = generateApiReference(JSON.parse(readFileSync(descriptorPath, 'utf8')), loadValues(descriptorPath));

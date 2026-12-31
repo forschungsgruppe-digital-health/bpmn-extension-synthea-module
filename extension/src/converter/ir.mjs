@@ -1,5 +1,5 @@
 /**
- * Stage 2: moddle tree -> intermediate representation (IR).
+ * Stage *Intermediate form*: moddle tree -> intermediate representation (IR).
  *
  * The IR only contains what the emitters need. Everything BPMN-specific that
  * does not matter for GMF (diagram interchange, annotations, associations,
@@ -156,7 +156,7 @@ function linkOf(el) {
 }
 
 /**
- * Stage 2: turns one process into an intermediate representation (IR): nodes, edges and what the
+ * Stage *Intermediate form*: turns one process into an intermediate representation (IR): nodes, edges and what the
  * stages after it need from the extension. Documentation-only elements, link events and gateways are
  * resolved here (documentation.mjs, links.mjs, gateways.mjs). Elements the converter cannot handle are
  * reported.

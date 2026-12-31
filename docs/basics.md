@@ -26,7 +26,7 @@ Draw the pathway  →  check it  →  convert it  →  run it in Synthea  →  s
 | Exclusive gateway (diamond) | The pathway splits and each patient takes one branch, decided by a probability or a condition | The transitions out of a state |
 | Call activity (box with a thick border) | Hand over to another, reusable diagram (a submodule) | A `CallSubmodule` state |
 
-BPMN itself has no words for diagnoses, probabilities or waiting times. That is why this project adds its own data to each element, in a separate **namespace** called `synthea:`. The diagram stays valid BPMN, other tools simply ignore the extra data. How this works technically is explained in [Concepts for extension developers](concepts.md); as a modeler you only fill in a form (the **properties panel**) and never write XML by hand.
+BPMN itself has no words for diagnoses, probabilities or waiting times. That is why this project adds its own data to each element, in a separate **namespace** called `synthea:`. The diagram stays valid BPMN, other tools simply ignore the extra data. How this works technically is explained in [Concepts for extension developers](concepts.md); as a modeler you fill in a form (the **properties panel**) and need the XML only for a few lists, such as the values of a lab report ([Adding the Values in the XML](modeling-guide.md#adding-the-values-in-the-xml)).
 
 ## Synthea in Two Minutes
 
