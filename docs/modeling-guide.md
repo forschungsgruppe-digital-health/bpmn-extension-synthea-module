@@ -399,12 +399,12 @@ cancer files uses an allergy.
 
 | State type | Panel section | What goes in |
 |---|---|---|
-| `Observation` | **Observation** + **Value** | **Observation category** (HL7: `vital-signs`, `laboratory`, …) and the value — `EXACT`, or a `RANGE` (lowest/highest) the simulation draws from — with **Unit** (e.g. `{score}`, `mg/dL`) and optional **Decimals** |
+| `Observation` | **Observation** + **Value** | **Observation category** (HL7: `vital-signs`, `laboratory`, …); **Value: exact or range** (`valueShape`), **Value** (`value`) and, for `RANGE`, **Highest value** (`valueHigh`), between which the simulation draws; **Unit** (e.g. `{score}`, `mg/dL`) and optional **Decimals** |
 | `MultiObservation` | **Observation** + **Report Observations** (XML) | **Observation category**, the panel's LOINC code (section **Code**) and at least one contained value as `synthea:reportObservation` — see below |
-| `ImagingStudy` | **Imaging Series** | one series: body site (SNOMED code + text), modality (DICOM code, e.g. `CT`, + text), the kind of image (title, DICOM SOP class code + text), optional min/max number of instances. More series can be added in the XML (`synthea:imagingStudySeries`, repeatable) |
+| `ImagingStudy` | **Imaging Series** | one series: **Body site code** and **Body site display text** (`bodySiteCode`, `bodySiteDisplay`), **Modality code** (DICOM, e.g. `CT`) and **Modality display text** (`modalityCode`, `modalityDisplay`), **Image title** (`instanceTitle`), **SOP class code** and **SOP class display text** (`sopClassCode`, `sopClassDisplay`), optional **Min. number of instances** and **Max. number of instances** (`minInstances`, `maxInstances`). More series can be added in the XML (`synthea:imagingStudySeries`, repeatable) |
 | `Vaccine` | **Code** + **Vaccine** | the CVX code of the vaccine in **Code**; **Series** (`series`), the dose number, is optional |
 | `SupplyList` | **Supply** | one supply: **Quantity** (`quantity`, at least 1), **SNOMED code of the supply** and **Display text of the supply**. More supplies are `synthea:supplyItem` elements in the XML |
-| `VitalSign` | **Vital Sign** + **Value** | **Vital sign** (`vitalSign`), the name of a Synthea vital sign such as `Systolic Blood Pressure`, and in **Value** the number (`EXACT` or `RANGE`) with its **Unit**. It only sets the value in the patient (§7) |
+| `VitalSign` | **Vital Sign** + **Value** | **Vital sign** (`vitalSign`), the name of a Synthea vital sign such as `Systolic Blood Pressure`, and in section **Value**: **Value: exact or range**, **Value** and, for `RANGE`, **Highest value**, with the **Unit**. It only sets the value in the patient (§7) |
 
 The code of the state itself is the section **Code** (see above).
 
@@ -538,8 +538,8 @@ does or writes:
   four dosage fields or none, and both duration fields or none. **As needed** marks a medication
   without a schedule. One instruction (**SNOMED code of the instruction** and its display text)
   fits in the panel; more are `synthea:prescriptionInstruction` elements in the XML.
-- **`CarePlanStart` activity** (section **Care Plan Activity**): SNOMED code and display text
-  of an activity of the plan. The panel shows one; add more as repeated
+- **`CarePlanStart` activity** (section **Care Plan Activity**): **SNOMED code of the activity**
+  and **Display text of the activity**. The panel shows one; add more as repeated
   `synthea:carePlanActivity` elements in the XML. Only the care plan resource changes,
   not the simulation.
 
@@ -557,7 +557,7 @@ Attribute** → enter any attribute name under **Assign result to attribute**,
 e.g. `chemotherapy_i_order`. On the *end* state (e.g. the matching
 `MedicationEnd`), section **Referenced by Attribute** → under **Names the ended
 entity by** choose **Attribute set by an earlier state** and enter the **same**
-attribute name. The other choice, **Code, or the nearest earlier start state**,
+name under **Reference the attribute set by an earlier Assign to Attribute**. The other choice, **Code, or the nearest earlier start state**,
 names the entity by its code instead, and the section **Code** reappears; the
 panel clears the code when you pick the attribute and removes the reference
 when you pick the code, because Synthea takes one of the two. That's the whole
