@@ -10,6 +10,11 @@
  * conversion. Converter messages are dropped at the next change of the diagram, so an old result is
  * never shown for the current one. Every update fires `synthea.diagnostics.changed`, for hosts that
  * want to show the problems elsewhere.
+ *
+ * For a display of all findings, such as the list of bpm-plus-diagnostics, each lint report also gets
+ * the field to change (`propertiesPanel.entryIds`), so a click on a finding can open it. Where the
+ * panel module of that library shows the lint itself, the lint messages are not sent to the panel a
+ * second time.
  */
 // No import of bpmn-js here, so the tests run in plain Node.
 const is = (element, type) => !!element?.businessObject?.$instanceOf?.(type);
@@ -27,6 +32,13 @@ const RANK = { info: 0, warning: 1, error: 2 };
 // The two lint rules that run the converter's own checks put the converter's code in front of the
 // message: "[REQUIRED_FIELD_MISSING] …".
 const CODE_IN_MESSAGE = /^\[([A-Z][A-Z0-9_]*)\]\s*/;
+
+// Before a list of findings reads the reports (bpm-plus-diagnostics listens with the default, 1000).
+const BEFORE_OTHER_LISTENERS = 2000;
+
+// The services of bpm-plus-diagnostics, which is optional and never imported here.
+const PANEL_ADAPTER = 'bpmPlusDiagnosticsPanelAdapter';
+const BPMNLINT_SOURCE = 'bpmPlusDiagnosticsBpmnlintSource';
 
 const onFlow = (element) => is(element, 'bpmn:SequenceFlow');
 
@@ -121,6 +133,23 @@ export const FIELD = {
 };
 
 /**
+ * One lint issue of `bpmn-js-bpmnlint` as a message.
+ *
+ * @param {{message?: string, category?: string, rule?: string}} issue the report of a rule
+ * @returns {{source: string, severity: string, code: string, message: string}} the message
+ */
+function fromLintIssue(issue) {
+  const rule = String(issue.rule || '').replace(/^.*\//, '');
+  const match = CODE_IN_MESSAGE.exec(issue.message || '');
+  return {
+    source: 'lint',
+    severity: LINT_SEVERITY[issue.category ?? ''] || 'error',
+    code: match ? match[1] : rule,
+    message: match ? (issue.message ?? '').slice(match[0].length) : issue.message || ''
+  };
+}
+
+/**
  * The lint issues of `bpmn-js-bpmnlint` (`linting.completed`), per element id, as messages.
  *
  * @param {Object<string, {message: string, category: string, rule?: string}[]>} issues keyed by element id
@@ -130,18 +159,31 @@ export function fromLintIssues(issues = {}) {
   const byElement = new Map();
   for (const [id, list] of Object.entries(issues)) {
     for (const issue of list || []) {
-      const rule = String(issue.rule || '').replace(/^.*\//, '');
-      const match = CODE_IN_MESSAGE.exec(issue.message || '');
-      const message = {
-        source: 'lint',
-        severity: LINT_SEVERITY[issue.category] || 'error',
-        code: match ? match[1] : rule,
-        message: match ? issue.message.slice(match[0].length) : issue.message || ''
-      };
-      byElement.set(id, [...(byElement.get(id) || []), message]);
+      byElement.set(id, [...(byElement.get(id) || []), fromLintIssue(issue)]);
     }
   }
   return byElement;
+}
+
+/**
+ * Names in each lint report the panel entries that show it (`propertiesPanel.entryIds`): the field to
+ * change, where the report clearly belongs to one, then the list "Problems". A display of all findings
+ * opens the first one that the panel has. A report that already names entries keeps them: the rule
+ * knows better.
+ *
+ * @param {Object<string, any[]>} issues the `issues` of `linting.completed`, keyed by element id; changed in place
+ * @param {(id: string) => any} elementOf the diagram element with an id
+ */
+export function nameEntries(issues = {}, elementOf = () => undefined) {
+  for (const [id, list] of Object.entries(issues)) {
+    for (const issue of list || []) {
+      if (!issue || typeof issue !== 'object') continue;
+      const own = issue.propertiesPanel?.entryIds;
+      if (Array.isArray(own) && own.length) continue;
+      const field = fieldOf(fromLintIssue(issue), elementOf(id));
+      issue.propertiesPanel = { ...issue.propertiesPanel, entryIds: field ? [field, PROBLEMS_ENTRY_ID] : [PROBLEMS_ENTRY_ID] };
+    }
+  }
 }
 
 /**
@@ -206,10 +248,18 @@ export function toPanelDiagnostics(messages, element) {
  * @param {import('diagram-js/lib/core/EventBus').default} eventBus the bpmn-js event bus (injected)
  * @param {import('diagram-js/lib/features/selection/Selection').default} selection the bpmn-js selection (injected)
  * @param {import('diagram-js/lib/core/ElementRegistry').default} elementRegistry the bpmn-js element registry (injected)
+ * @param {{ get: (name: string, strict?: boolean) => any }} [injector] the injector (injected); used to find the services of bpm-plus-diagnostics, which are optional
  */
-export default function SyntheaDiagnostics(eventBus, selection, elementRegistry) {
+export default function SyntheaDiagnostics(eventBus, selection, elementRegistry, injector) {
   let lint = new Map();
   let converter = new Map();
+
+  // The panel module of bpm-plus-diagnostics shows every finding of its lint source in the panel and
+  // takes what another sender puts there for a finding of its own. The lint would be there twice.
+  const lintShownByOthers = () => {
+    const source = injector?.get(PANEL_ADAPTER, false) && injector.get(BPMNLINT_SOURCE, false);
+    return !!source && (typeof source.getMode !== 'function' || source.getMode() !== null);
+  };
 
   const selected = () => {
     const list = selection.get();
@@ -227,8 +277,9 @@ export default function SyntheaDiagnostics(eventBus, selection, elementRegistry)
   const update = () => {
     const element = selected();
     const messages = element ? this.messagesFor(element.id) : [];
+    const forPanel = lintShownByOthers() ? messages.filter((m) => m.source !== 'lint') : messages;
     // a new map re-renders the panel, and with it the Problems entry, which reads messagesFor
-    eventBus.fire('propertiesPanel.setDiagnostics', { diagnostics: element ? toPanelDiagnostics(messages, element) : {} });
+    eventBus.fire('propertiesPanel.setDiagnostics', { diagnostics: element ? toPanelDiagnostics(forPanel, element) : {} });
     eventBus.fire(DIAGNOSTICS_CHANGED_EVENT, { element, messages });
   };
 
@@ -262,7 +313,8 @@ export default function SyntheaDiagnostics(eventBus, selection, elementRegistry)
     update();
   };
 
-  eventBus.on('linting.completed', ({ issues }) => {
+  eventBus.on('linting.completed', BEFORE_OTHER_LISTENERS, ({ issues }) => {
+    nameEntries(issues, (id) => elementRegistry.get(id));
     lint = fromLintIssues(issues);
     update();
   });
@@ -283,4 +335,4 @@ export default function SyntheaDiagnostics(eventBus, selection, elementRegistry)
   eventBus.on('propertiesPanel.updated', later);
 }
 
-SyntheaDiagnostics.$inject = ['eventBus', 'selection', 'elementRegistry'];
+SyntheaDiagnostics.$inject = ['eventBus', 'selection', 'elementRegistry', 'injector'];
