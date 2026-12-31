@@ -19,9 +19,12 @@ const MAX_SESSIONS = 10;
 
 /**
  * @param {Window} window
- * @param {number} [patience] how long (ms) a reloaded tab waits until the page before it is gone
+ * @param {object} [options]
+ * @param {number} [options.patience] how long (ms) a reloaded tab waits until the page before it is gone
+ * @param {(stored: boolean) => void} [options.onStored] called after each save(): false when the files
+ *   did not fit into the storage, also after making room, so a reload would not give them back
  */
-export function createSession(window, patience = 1000) {
+export function createSession(window, { patience = 1000, onStored = () => {} } = {}) {
   let key = null; // nothing is stored before open() has found the session of this tab
   let unsaved = null; // what did not fit into the storage
 
@@ -74,7 +77,8 @@ export function createSession(window, patience = 1000) {
   function save(session) {
     if (!key) return;
     unsaved = write(session) ? null : session;
-    if (unsaved) makeRoom().catch(() => { /* not stored */ });
+    if (!unsaved) { onStored(true); return; }
+    makeRoom().catch(() => { /* not stored */ }).then(() => onStored(!unsaved));
   }
 
   async function find() {

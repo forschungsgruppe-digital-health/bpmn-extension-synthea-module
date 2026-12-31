@@ -41,6 +41,8 @@ the background.
 - The ten sessions stored last are kept, and those of open tabs. If the storage of the browser is full,
   the sessions of closed tabs give way to the files of the open one, the oldest first. If that is not
   enough, or the storage is blocked, the modeler works without it.
+- When the files do not fit, one message says that a reload loses the changes from now on, and the
+  browser asks before a page with unsaved changes is left.
 
 An open tab marks its session with a [Web Lock](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).
 Browsers offer these only to pages from `https:` or `localhost`. When the modeler is opened over plain
@@ -112,6 +114,10 @@ Or from here: `npm run dev` / `npm run build` / `npm run preview`.
   (`docs-site/`) at the root, this modeler under `modeler/` and the converter result under
   `modules/`. `.github/workflows/pages.yml` builds and checks it for every pull request, and
   publishes it on every push to `main`.
+
+`npm run test:page -w demo` (from the repository root) builds the modeler and opens it in headless
+Chromium (`test/modeler-page.test.mjs`); `pages.yml` runs it. It needs the browser of the installed
+`playwright-core` once: `npx playwright-core install --only-shell chromium`.
 
 > Static hosting is enough because bpmn-js runs entirely in the browser. The
 > published bundle is public, so keep only abstract/synthetic diagrams here —
