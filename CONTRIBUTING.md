@@ -37,7 +37,7 @@ engine run (`synthea:smoke`) run on their own. The commands you will use most:
 | `npm run lint:js` | ESLint over the JavaScript of the repository (`eslint.config.mjs`, the rules of bpmn.io): no unused import or variable, no undefined name, every import resolves, one formatting. `npm run lint:js -- --fix` corrects the formatting |
 | `npm run types:check` | the JSDoc types in `extension/src/` fit the code (`tsc` with `checkJs`, `tsconfig.json`); nothing is compiled |
 | `npm run conventions` | the package follows the bpmn.io conventions (name, `type: module`, the bpmn.io libraries only as peer dependencies, every import declared, every entry point in the tarball) |
-| `npm run versions` | every file that carries the release version agrees with `.release-please-manifest.json`; it only reads |
+| `npm run versions` | every file that carries the release version agrees with `.release-please-manifest.json`, and after a release candidate somebody asked for the version; it only reads |
 | `npm test` | all tests: `extension/test/` (converter, lint rules, panel, golden files), `extension/test/modeler/` (the panel and the modeling modules in a real bpmn-js modeler, with jsdom as the DOM) and `tools/test/` (repository setup and tools; `npm run test:tools` runs only these) |
 | `npm run test:coverage` | (optional) the tests of `extension/test/` with a coverage report for `extension/src/`; not part of `validate` |
 | `npm run convert:check` | the real pathways in `examples/lung-cancer/` convert strictly (`--strict`) |
@@ -83,7 +83,9 @@ If you merge: keep the title GitHub fills in, and never merge while `pr-title`
 has failed or has not run.
 
 Record non-obvious architectural decisions as an ADR under `docs/adr/`. Never
-edit a release version or `CHANGELOG.md`: Release Please writes them.
+edit a release version or `CHANGELOG.md`: Release Please writes them. Only
+[When a release run fails](docs/releasing.md#when-a-release-run-fails) names
+repairs by hand.
 
 ## Dependencies and Actions
 

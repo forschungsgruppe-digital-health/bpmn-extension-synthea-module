@@ -50,13 +50,19 @@
 // (see docs/releasing.md#when-a-release-run-fails). The places are read by
 // tools/lib/versions.mjs.
 //
+// After a release candidate it fails on a version that nobody asked for, such as
+// 1.0.1-rc.1 after 1.0.0-rc.1: Release Please counted on by itself, although 1.0.0
+// is not out (docs/releasing.md#release-candidates). CHANGELOG.md tells: a version
+// that --release-as names has the line "release <version>" in its entry.
+//
 // Not covered, on purpose: the namespace `uri` (the data-format version,
 // changed by hand only) and demo/package.json (private, never published).
 //
 // Usage: node tools/check-versions.mjs [--root <dir>]   (default: the repository root)
-import { resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MANIFEST, RELEASE_CONFIG, releaseVersions } from './lib/versions.mjs';
+import { CHANGELOG, LINE_VERSION, MANIFEST, RELEASE_CONFIG, afterCandidate, releaseVersions } from './lib/versions.mjs';
 
 const USAGE = 'usage: node tools/check-versions.mjs [--root <dir>]';
 const args = process.argv.slice(2);
@@ -70,6 +76,44 @@ for (let i = 0; i < args.length; i++) {
 }
 
 const { problems, found, reference, path } = releaseVersions({ root });
+
+// The changelog of the released package.
+const CHANGELOG_FILE = path === '.' ? CHANGELOG : `${path}/${CHANGELOG}`;
+if (reference && existsSync(join(root, CHANGELOG_FILE))) {
+  const { version } = reference;
+  // The newest entry and the one before it, as Release Please starts them:
+  // "## [1.0.1-rc.1](https://...) (2026-12-22)" or "## 1.0.0 (2026-12-22)".
+  const [newest = '', before = ''] = readFileSync(join(root, CHANGELOG_FILE), 'utf8')
+    .split(/^(?=###? v?\[?\d+\.\d+\.\d+)/m).slice(1);
+  const [current, previous] = [newest, before].map((entry) => LINE_VERSION.exec(entry)?.[0]);
+  const usual = afterCandidate(previous);
+  // Release Please lists the commit "chore: release <version>" because of its
+  // Release-As footer, even if the config hides the section of "chore".
+  const asked = newest.split(/\r?\n/).some((line) => `${line} `.startsWith(`* release ${version} `));
+  if (current === version && usual && version.split(/[-+]/)[0] !== usual.final && !asked) {
+    problems.push([
+      `nobody asked for ${version}: its entry in ${CHANGELOG_FILE} has no line "release ${version}".`,
+      `     The release before it is the candidate ${previous}, and ${usual.final} is not out. Without --release-as,`,
+      '     Release Please keeps the suffix and counts on by itself.',
+      '     Do not merge the release pull request: a version on npm cannot be taken back. Name the version you want,',
+      `     usually ${usual.next} or ${usual.final}: put an entry like this before END_COMMIT_OVERRIDE in the description of`,
+      '     the last pull request merged into main, then re-run the job release-pr',
+      '     (docs/releasing.md#the-release-pull-request, step 1). If the description has no such line, see',
+      '     docs/releasing.md#release-candidates.',
+      '',
+      // Not indented: Release Please does not read a footer that is.
+      'BEGIN_NESTED_COMMIT',
+      `chore: release ${usual.next}`,
+      '',
+      `Release-As: ${usual.next}`,
+      'END_NESTED_COMMIT',
+      '',
+      `     If the release pull request is merged already, ${version} stays, released or not.`,
+      `     Add the line "* release ${version}" to its entry in`,
+      `     ${CHANGELOG_FILE} by hand, the only time you edit that file, and this check passes again.`
+    ].join('\n'));
+  }
+}
 
 const mismatched = reference ? found.filter((f) => f.version !== reference.version) : [];
 
