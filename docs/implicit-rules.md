@@ -22,13 +22,13 @@ This section says what each type becomes in the JSON. Where a type may sit is in
 | `SubmoduleConfig` | `submodule`, with the folder of the calling module in front (section E) |
 | `DecisionConfig` | no field: a `Simple` state with a `conditional_transition` and one `SetAttribute` state per rule ([Decision Tables](#decision-tables-dmn)) |
 | `DocumentationOnly` | nothing: the element gets no state, and its flows are joined |
-| `ProbabilityConfig` | one entry of `distributed_transition`; `distribution` is a number or {attribute, default} |
+| `ProbabilityConfig` | one entry of `distributed_transition`; `distribution` is a number or {attribute, default}. A probability and an attribute together are `TRANSITION_PROBABILITY_CONFLICT`, an attribute without a default `TRANSITION_PROBABILITY_DEFAULT` |
 | `ConditionConfig` | `condition` of one entry of `conditional_transition` |
 | `Condition` | a condition object: `condition_type` and the fields of that type; `referencedAttribute` becomes `referenced_by_attribute`, the code `codes`, `priorStateName` `name`, and `quantity` with `unit` of a `PriorState` `within` {quantity, unit} |
 | `EncounterContext` | no field of the state: each `encounterId` group gets an `Encounter` state (`wellness` or `encounter_class`, `codes`, `reason`, `telemedicine_possibility`) and an `EncounterEnd` state (`discharge_disposition`) |
 | `EncounterReference` | `target_encounter`, the name of the `Encounter` state of that group |
 | `CounterConfig` | `attribute`, `action`, `amount` |
-| `SetAttributeConfig` | `attribute` and one of `value`, `value_attribute`, `distribution` {kind, round, parameters} |
+| `SetAttributeConfig` | `attribute` and one of `value`, `value_attribute`, `distribution` {kind, round, parameters}. Fields of another kind are an error (`SET_ATTRIBUTE_VALUE`, `DISTRIBUTION_INVALID`); without `valueKind` the kind is read from the fields that are set |
 | `AssignToAttributeConfig` | `assign_to_attribute` |
 | `ReferencedByAttributeConfig` | `referenced_by_attribute`; the code of the state is then not written (`CODE_NOT_USED`) |
 | `SymptomConfig` | `symptom` |

@@ -6,7 +6,7 @@ What the extension, the converter and the checks cannot do, in one place. Read i
 
 ## 1. The Converter Refuses It
 
-These constructs have no counterpart in Synthea's Generic Module Framework (GMF). The converter reports an error with its own code and the message says what to draw instead; the modeler's menus do not offer them, but a diagram imported from elsewhere can still contain them.
+These constructs have no counterpart in Synthea's Generic Module Framework (GMF). The converter reports an error with its own code and the message says what to draw instead. The modeler's menus leave out most of these elements; parallel and inclusive gateways and link events are offered, and the rows below say how they must be drawn. A diagram imported from elsewhere can contain all of them.
 
 | Construct | Error code | Draw instead |
 |---|---|---|
