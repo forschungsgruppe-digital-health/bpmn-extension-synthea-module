@@ -71,7 +71,7 @@ of the import. A click on a row selects its element. For a finding of the lint i
 to change in the properties panel, or the list **Problems** if the finding has no field of its own.
 The list starts collapsed and comes from
 [bpm-plus-diagnostics](https://github.com/forschungsgruppe-digital-health/bpm-plus-diagnostics), a
-release candidate that only the demo uses (`src/diagnostics.js`). That package needs Node.js 24. On
+release candidate that only the demo uses (`src/diagnostics.js`). The version it uses, 0.1.0-rc.2, needs Node.js 24. On
 Node.js 22 npm leaves it out, and the demo runs without the list. The messages of the converter are
 not in it.
 
