@@ -3,7 +3,7 @@
 // which messages the conversion shows. A change of the example that the page no longer fits fails here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { convert } from '../src/converter/convert.mjs';
 import { lintReports } from './lint-helper.mjs';
 
@@ -21,6 +21,14 @@ test('step 1: the anemia diagram converts with its two decision tables, and not 
   // Step 3 explains these two.
   assert.deepEqual(codes(together, 'warning'), ['INITIAL_WITHOUT_WAIT']);
   assert.deepEqual(codes(together, 'note'), ['DISTRIBUTION_REMAINDER']);
+});
+
+test('step 3: with all files of the pathway open, the anemia module has its note and no warning', async () => {
+  const all = ['bpmn', 'dmn'].flatMap((dir) => readdirSync(`examples/lung-cancer/${dir}`).map((name) => `examples/lung-cancer/${dir}/${name}`));
+  assert.equal(all.length, 7, 'four diagrams and three decision tables');
+  const result = await convert(all.map(file));
+  const anemia = result.diagnostics.items.filter((m) => m.module === 'anemia_submodule');
+  assert.deepEqual(anemia.map((m) => [m.level, m.code]), [['note', 'DISTRIBUTION_REMAINDER']]);
 });
 
 test('step 3: 0.5 on the 10 % flow of "Additional B12 needed?" is an error of the live check', async () => {
