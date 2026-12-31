@@ -67,7 +67,9 @@ it. The two are shown apart:
   also sees a missing sub-module.
 
 Below the canvas, the list **Findings** holds what the lint reports on all elements, and the warnings
-of the import; click a row to go to its element. It starts collapsed and comes from
+of the import. A click on a row selects its element. For a finding of the lint it also opens the field
+to change in the properties panel, or the list **Problems** if the finding has no field of its own.
+The list starts collapsed and comes from
 [bpm-plus-diagnostics](https://github.com/forschungsgruppe-digital-health/bpm-plus-diagnostics), a
 release candidate that only the demo uses (`src/diagnostics.js`). That package needs Node.js 24. On
 Node.js 22 npm leaves it out, and the demo runs without the list. The messages of the converter are

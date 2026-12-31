@@ -73,7 +73,7 @@ Because of the first two rows, the diagram shows less than the module does. Put 
 - **Fields Synthea modules use but the converter does not write:** `Observation.sampled_data` and `Observation.attachment` (each in one shipped module).
 - **Fields left out on purpose:** a `distribution` on a `Delay` (a range already samples uniformly); a re-check interval on a `Guard` (Synthea has none: a guard checks again at every time step); day, hour, minute, second and millisecond of a `Date` condition (only the year or the month); `value_code`, `range` and `expression` of a `SetAttribute`; `number_of_observations` of a report (inconsistent in Synthea's own modules).
 - **Deep nesting in the panel.** The panel builds at most three sub-conditions per combinator, one level deep. The XML has no such limit.
-- **Lists in the panel.** The panel lists the values of a lab report or a panel of observations (`ReportObservation`) but cannot edit them, and it shows one imaging series, care plan activity, supply item, allergy reaction and prescription instruction. The values and every further entry are written in the XML.
+- **Lists in the panel.** The panel lists the values of a lab report or a panel of observations (`ReportObservation`) but cannot edit them, and it shows one imaging series, care plan activity, supply item, allergy reaction and prescription instruction. The values and every further entry are written in the XML; the [modeling guide](modeling-guide.md), section 6, has the steps ("Adding the Values in the XML").
 - **Start and end states** are paired by their order on the path unless you link them with `AssignToAttributeConfig` and `ReferencedByAttributeConfig`.
 - **DMN in the modeler.** Decision tables open read-only.
 

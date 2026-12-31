@@ -234,7 +234,8 @@ each validation tool inspects a different stage:
   standard-conformant.
 
 The deterministic tools — not any reading of the diagram — make the pass/fail
-call. See [`README.md`](../README.md) for the exact commands and the CI wiring.
+call. See the [developer guide](developer-guide.md#4-the-checks) for the commands and
+[Continuous integration](continuous-integration.md) for the CI wiring.
 
 ### Wiring It into a Modeler — `moddleExtensions` vs `additionalModules`
 
@@ -308,4 +309,4 @@ The terms of the extension machinery. The words of the pathway side (state, tran
 
 ---
 
-Next: the [`README.md`](../README.md) for the quick start and the commands.
+Next: the [quickstart](quickstart.md) and the [developer guide](developer-guide.md).

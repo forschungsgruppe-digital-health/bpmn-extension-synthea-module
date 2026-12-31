@@ -138,7 +138,7 @@ Several consecutive `Simple` states (from chained gateways without `GuardConfig`
 
 ## Decision Tables (DMN)
 
-In the modeler: add a task, change its type to **Business rule task** (wrench icon), and enter the id of the decision under **Synthea → Decision (DMN)**. Open the `.dmn` file along with the diagram (**Open files…** or **Open folder…**), then convert.
+How to draw a decision in the modeler and which program creates a table is in the [modeling guide](modeling-guide.md), section 4d.
 
 A business rule task with `<synthea:decisionConfig decisionRef="…"/>` takes its logic from the decision with that id in a `.dmn` file, which is converted together with the `.bpmn` files. Synthea does not run DMN, so the table is translated: the task becomes a `Simple` state with a `conditional_transition`, and every rule becomes a `SetAttribute` state that sets the attribute named by the output.
 
