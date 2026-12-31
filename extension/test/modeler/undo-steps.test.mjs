@@ -1,11 +1,16 @@
 // One edit in the group "Synthea" is one undo step, also when the elements that hold the value have to
 // be created first (extension/src/properties-panel/edit.js). The first test edits every field the
-// panel offers; the others are about what an edit changes besides the value.
+// panel offers and compares what each text field writes with panel-writes.json; the others are about
+// what an edit changes besides the value. If a field is meant to write another attribute, or a field
+// is new, rewrite the record with `UPDATE_GOLDEN=1 npm test` and review the diff.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { startModeler } from './modeler.mjs';
 import { DIAGRAM } from './diagram.mjs';
 import recordedSections from './panel-order.json' with { type: 'json' };
+
+const writesRecord = new URL('./panel-writes.json', import.meta.url);
 
 // The elements of the diagram that have a field in the group.
 const ELEMENTS = ['Start', 'Task', 'Rule', 'Decided', 'Timer', 'Throw', 'Call', 'Sub', 'Filled', 'Gateway', 'End', 'Flow'];
@@ -59,6 +64,15 @@ async function undoSteps(name, edit) {
   return steps;
 }
 
+/**
+ * The attributes of the `synthea:` elements of a diagram.
+ *
+ * @param {string} text - The diagram as XML.
+ * @returns {string[]} `type@attribute=value` each.
+ */
+const attributesOf = (text) => [...text.matchAll(/<synthea:(\w+)([^>]*)>/g)]
+  .flatMap(([, type, rest]) => [...rest.matchAll(/(\w+)="([^"]*)"/g)].map(([, name, value]) => `${type}@${name}=${value}`));
+
 const control = (id) => modeler.entry(id).querySelector('input, select, textarea');
 
 const sectionOf = (id) => control(id).closest('[data-entry-id^="synthea-section-"]').getAttribute('data-entry-id')
@@ -104,8 +118,9 @@ async function enter(id, value) {
   await drawn();
 }
 
-test('every field: an edit is one undo step', async () => {
+test('every field: an edit is one undo step, and a text field writes the attribute of panel-writes.json', async () => {
   const steps = new Map(); // by field; the highest number for a field with several values
+  const writes = {}; // by text field: what the text "1" adds to the diagram
   const sections = new Set();
 
   // Each value goes into the diagram as it was before the others. A value can show further fields (a
@@ -119,7 +134,13 @@ test('every field: an edit is one undo step', async () => {
       sections.add(sectionOf(id));
       for (const value of valuesFor(id)) {
         const position = commandStack._stackIdx;
+        const before = attributesOf(await xml());
         steps.set(id, Math.max(steps.get(id), await undoSteps(`${id} = ${value}`, () => enter(id, value))));
+        if (value === '1') {
+          const written = attributesOf(await xml()).filter((attribute) => !before.includes(attribute));
+          // the fields of a sub-condition are the same at every position
+          writes[id.replace(/nested-\d/, 'nested')] = written.join(' ');
+        }
         await editFields();
         undoTo(position);
         await drawn();
@@ -141,6 +162,9 @@ test('every field: an edit is one undo step', async () => {
     [...new Set(expected)].filter((section) => section && !WITHOUT_EDIT.includes(section)).sort(),
     'the sections of panel-order.json, each with a field that was edited'
   );
+
+  if (process.env.UPDATE_GOLDEN) writeFileSync(writesRecord, `${JSON.stringify(writes, null, 2)}\n`);
+  assert.deepEqual(writes, JSON.parse(readFileSync(writesRecord, 'utf8')), 'what each text field writes (panel-writes.json)');
 });
 
 test('the lint and the converter hear of an edit once, when the value is there', async () => {
