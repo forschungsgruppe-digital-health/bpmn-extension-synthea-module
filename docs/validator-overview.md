@@ -134,7 +134,7 @@ The report is for reading; it is not part of `validate` and has no threshold.
 
 - **Level 2, clinical content against the source:** the author reviews the pathway by hand. Kramer et al. let an LLM score the module against a disease profile and put a requirement number on every state; we do neither.
 - **Level 3, the simulated population:** comparing rates with real ones, as Chen et al. 2019 ("The validity of synthetic clinical data", BMC Med Inform Decis Mak 19:44) did, needs a reference value from the pathway author. Without one, a run through `synthea:smoke` that reports states and branches no patient reaches would be possible; it is not built. The paper is from 2018 and measures Synthea of that time, so its findings are a reason for Level 3, not a statement about Synthea v4.
-- **Codes:** wrong SNOMED, LOINC and RxNorm codes belong to the FHIR mapping and the medical terminology extension; here only the code system per state type is checked.
+- **Codes:** whether a SNOMED, LOINC or RxNorm code exists is not checked; the medical terminology extension can look codes up. Here only the code system per state type is checked.
 
 ## Sources
 
