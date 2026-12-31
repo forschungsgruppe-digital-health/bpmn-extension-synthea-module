@@ -95,7 +95,8 @@ The [published site](https://forschungsgruppe-digital-health.github.io/bpmn-exte
 
 Not on the site: the [architecture](docs/ARCHITECTURE.md) (arc42, with the parts of the repository in
 chapter 5), the [design decisions](docs/adr/), the [example pathway](examples/lung-cancer/README.md),
-how a [release](docs/releasing.md) is made and [SECURITY.md](SECURITY.md).
+how a [release](docs/releasing.md) is made and [published](docs/publishing.md), what runs
+in [CI](docs/continuous-integration.md), and [SECURITY.md](SECURITY.md).
 
 ## Funding
 

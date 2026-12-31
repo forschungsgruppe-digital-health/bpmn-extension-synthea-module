@@ -38,7 +38,7 @@ Then press **Convert to Synthea** in the toolbar. A panel opens with the Synthea
 
 The conversion shows one note and, if only the anemia diagram and its tables are open, one warning. The warning says that the diagnosis comes right after `Initial`, so every patient would get it at birth. That is fine here: the anemia module only runs when the main pathway calls it, and with all files of the pathway open the warning does not appear. The note `DISTRIBUTION_REMAINDER` belongs to the gateway **Severe anemia?**: one of its branches takes its probability from an attribute, so the last branch gets the rest and its own number is not used. The conversion runs only when you press the button; after your next change the toolbar says it has not run since.
 
-Your changes stay in your browser, and the modeler restores your files when you come back, as long as they fit into the storage of the browser (a few megabytes). Each browser tab keeps files of its own. **Save .bpmn** (or Ctrl/Cmd+S) downloads your diagram; a dot next to a file name in the list marks unsaved changes. Closing such a file, or opening a file with the same name, asks first.
+Your changes stay in your browser, and the modeler restores your files when you come back, as long as they fit into the storage of the browser (a few megabytes). If they do not fit, the modeler says so: save them with **Save .bpmn** before you reload. Each browser tab keeps files of its own. **Save .bpmn** (or Ctrl/Cmd+S) downloads your diagram; a dot next to a file name in the list marks unsaved changes. Closing such a file, or opening a file with the same name, asks first.
 
 ## 4. Draw a Tiny Pathway
 
