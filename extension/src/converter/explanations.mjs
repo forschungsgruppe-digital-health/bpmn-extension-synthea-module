@@ -44,7 +44,7 @@ export const EXPLANATIONS = {
   },
   TERMINAL_SYNTHESIZED: {
     what: 'A Death state has no outgoing flow, but Synthea expects it to continue to a Terminal state.',
-    why: 'The converter reused the existing Terminal state or added one, so the module is valid.',
+    why: 'The converter added one, so the module is valid.',
     fix: 'Nothing is required. Draw the Terminal state yourself if you want it visible in the diagram.'
   },
   GATEWAYS_FUSED: {
@@ -110,12 +110,12 @@ export const EXPLANATIONS = {
   ENCOUNTER_REQUIRED: {
     what: 'A clinical state (for example a Procedure, an Observation or a MedicationOrder) can be reached on a path with no open Encounter.',
     why: 'The States wiki says these states must occur during an encounter, and the engine raises an error without one. A few of Synthea\'s own modules do it anyway.',
-    fix: 'Put an Encounter before the state on every path to it, or tag the state with an encounter context in the diagram.'
+    fix: 'Tick "Encounter context" on the state and enter an "Encounter ID". States of the same visit share the ID. Or place the state directly after one that belongs to a visit.'
   },
   ENCOUNTER_NOT_ENDED: {
     what: 'An Encounter can still be open when the module reaches Terminal.',
     why: 'The wiki only recommends an EncounterEnd, and a wellness encounter needs none, so this is a note and not a problem by itself.',
-    fix: 'Add an EncounterEnd if the visit should be closed before the module ends. The converter adds one where a flow leaves an encounter group.'
+    fix: 'Nothing is required. The end event of the diagram belongs to the visit. To close the visit before the module ends, clear "Encounter ID" and the tick "Encounter context" on the end event.'
   },
   END_START_MISSING: {
     what: 'An end state (for example ConditionEnd or MedicationEnd) names a start state that is not a state of this module.',

@@ -288,6 +288,8 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
   z-index: 200;
 }
 #converter-panel[hidden] { display: none; }
+/* It takes the focus when it opens, so that the next Tab step is its first control. */
+#converter-panel:focus { outline: none; }
 .cp-head {
   display: flex;
   align-items: center;
@@ -334,6 +336,9 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
 .toolbar .live-status[hidden] { display: none; }
 /* Buttons keep their width; the file name (it has an ellipsis) gives way when the bar is narrow. */
 .toolbar button { flex-shrink: 0; }
+/* The status and the two buttons behind it stay together. The status grows into the free space in front
+   of it, so "Save .bpmn" and "Convert to Synthea" do not move under the mouse when its text changes. */
+.toolbar-end { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .toolbar .live-status.ok { background: var(--ok); border-color: var(--ok); }
 .toolbar .live-status.has-warnings { background: #ef6c00; border-color: #ef6c00; }
 .toolbar .live-status.has-errors { background: #c62828; border-color: #c62828; }
@@ -347,6 +352,13 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
   body.has-files.files-open #files { display: flex; position: absolute; z-index: 150; top: 0; bottom: 0; left: 0; box-shadow: 4px 0 16px rgba(0, 0, 0, 0.2); }
   .content { position: relative; }
   .toolbar, .cp-head { flex-wrap: wrap; }
+  /* A row of their own: the status on the left, the two buttons at the right edge. */
+  .toolbar-end { flex: 0 0 100%; flex-wrap: wrap; justify-content: flex-end; }
+  .toolbar-end .live-status { margin-right: auto; }
+}
+/* Too narrow for the three in one row: the status gets the whole row. */
+@media (max-width: 600px) {
+  .toolbar-end .live-status { flex-basis: 100%; }
 }
 @media (min-width: 1001px) {
   #files-toggle { display: none; }

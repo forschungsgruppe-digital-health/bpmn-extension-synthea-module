@@ -9,7 +9,7 @@ Run the deterministic checks in order and report results per stage. The
 pass/fail decision comes from the tools, never from your own reading.
 
 1. `npm run lint:valid` — bpmnlint with the rules of `.bpmnlintrc` (the `synthea` plugin and the converter's own checks) over `examples/valid/` and `examples/lung-cancer/`. Must pass.
-2. `npm run lint:invalid` — over `examples/invalid/`. Must FAIL. This is a negative test proving the rules actually fire; a pass here means a rule is broken.
+2. `npm run lint:invalid` — over `examples/invalid/`. Must FAIL. This is a negative test: a pass here means that no rule reports an error any more. A single rule that went silent does not make it pass; `npm test` finds that (`extension/test/lint-every-rule.test.mjs`).
 3. `npm run roundtrip` — moddle `fromXML`/`toXML` with the custom extension registered. Confirms extension data parses and serialises without warnings or loss, and that no value is read as another one (`negate="1"` would become false).
 4. `npm run xsd` — validates the BPMN **core** against the official BPMN20.xsd.
 
@@ -17,7 +17,7 @@ pass/fail decision comes from the tools, never from your own reading.
 
 5. `npm run xsd:gen:check` and `npm run xsd:ext` — the extension XSD is generated from the moddle descriptor and `extension/model/synthea.values.json`; `xsd:gen:check` confirms the committed copy matches, `xsd:ext` validates the examples against the BPMN core XSD **and** the extension XSD, and fails on a name in the `synthea:` namespace that the XSD does not declare. Both are part of `npm run validate`.
 
-For a diagram outside `examples/`, name it: `node tools/lint.mjs <path>...`, and `npm run roundtrip -- <path>...`, `npm run xsd -- <path>...`, `npm run xsd:ext -- <path>...`. A path may be a directory; one that does not exist fails. Without a path these commands read only `examples/`.
+For a diagram outside `examples/`, name it: `node tools/lint.mjs <path>...`, and `npm run roundtrip -- <path>...`, `npm run xsd -- <path>...`, `npm run xsd:ext -- <path>...`. A path may be a directory: they then check every `.bpmn` file below it, except names that start with a dot and linked directories. A path that does not exist fails. Without a path these commands read only `examples/`.
 
 ## Scope boundary — state this in every report
 The plain XSD step (4) checks the BPMN core only. Data under

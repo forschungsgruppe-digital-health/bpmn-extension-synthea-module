@@ -1,5 +1,5 @@
 /**
- * Stage 2b: elements marked synthea:documentationOnly stay in the diagram but get no GMF state.
+ * Stage *Documentation-only*: elements marked synthea:documentationOnly stay in the diagram but get no GMF state.
  * The element is removed from the IR and its incoming flows are joined to its outgoing flow, so
  * the surrounding states are connected as if it were not there.
  */

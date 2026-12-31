@@ -45,9 +45,12 @@
         <span class="divider"></span>
         <span id="current-name" class="current-name" hidden></span>
         <span class="spacer"></span>
-        <button id="download" type="button" title="Save this diagram as a .bpmn file (Ctrl/Cmd+S)" disabled>Save .bpmn</button>
-        <button id="live-status" type="button" class="live-status" title="Convert this diagram and see the messages" hidden>Converter: not run</button>
-        <button id="convert" type="button" class="primary" title="Show the Synthea module this diagram becomes" disabled>Convert to Synthea</button>
+        <!-- The status changes its width with its text. It stands in front of the two buttons, so they keep their place. -->
+        <span class="toolbar-end">
+          <button id="live-status" type="button" class="live-status" title="Convert this diagram and see the messages" hidden>Converter: not run</button>
+          <button id="download" type="button" title="Save this diagram as a .bpmn file (Ctrl/Cmd+S)" disabled>Save .bpmn</button>
+          <button id="convert" type="button" class="primary" title="Show the Synthea module this diagram becomes" disabled>Convert to Synthea</button>
+        </span>
       </div>
     </div>
 
@@ -96,10 +99,10 @@
       <div id="properties"></div>
     </main>
 
-    <section id="converter-panel" hidden>
+    <section id="converter-panel" role="dialog" aria-label="Synthea module" tabindex="-1" hidden>
       <header class="cp-head">
         <strong>Synthea Module</strong> <span class="hint cp-version" title="The Synthea version this tool is built against"><span class="synthea-version"></span></span>
-        <select id="cp-module"></select>
+        <select id="cp-module" aria-label="Module"></select>
         <nav id="cp-tabs">
           <button type="button" data-tab="graph" class="active">Graph</button>
           <button type="button" data-tab="json">JSON</button>
@@ -107,7 +110,7 @@
         </nav>
         <span id="cp-summary" class="hint"></span>
         <span class="spacer"></span>
-        <span id="cp-graph-tools"><button id="cp-zoom-out" type="button">&minus;</button><button id="cp-zoom-in" type="button">+</button><button id="cp-fit" type="button">Fit</button></span>
+        <span id="cp-graph-tools"><button id="cp-zoom-out" type="button" aria-label="Zoom out">&minus;</button><button id="cp-zoom-in" type="button" aria-label="Zoom in">+</button><button id="cp-fit" type="button">Fit</button></span>
         <button id="cp-download" type="button">Download JSON</button>
         <button id="cp-close" type="button">Close</button>
       </header>

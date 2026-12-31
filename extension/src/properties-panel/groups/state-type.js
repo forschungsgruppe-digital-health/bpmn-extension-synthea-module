@@ -8,6 +8,7 @@ import { useService } from 'bpmn-js-properties-panel';
 import { typeName } from '../../core/enums.mjs';
 import { CODE_SYSTEMS_BY_STATE_TYPE, referencing } from '../../core/state-types.mjs';
 import { STATE_CODE_SYSTEM_OPTIONS } from '../code-systems.js';
+import { useEdit } from '../edit.js';
 import { becomesState } from '../elements.js';
 import { translateDescription } from '../entries/description.js';
 import { makeSelectEntry } from '../entries/select.js';
@@ -24,12 +25,17 @@ const REFERENCED_STATE_TYPES = referencing();
 // reads the same list in extension/src/converter/codes.mjs).
 const CODED_STATE_TYPES = Object.keys(CODE_SYSTEMS_BY_STATE_TYPE);
 
+// The empty choice of the state type. The converter requires a state type on a task and on an event
+// without a timer (`STATE_TYPE_REQUIRED`); a gateway without one is a Guard or a Simple state
+// (extension/src/converter/resolve.mjs, `infer`).
+const CHOOSE_STATE_TYPE = '<choose a state type>';
+const NONE_ON_GATEWAY = '<none — Guard with a guard condition, otherwise Simple>';
+
 // Not made by makeSelectEntry: the empty choice names what applies instead of a state type, and
 // choosing it leaves the extension element where it is.
 function StateTypeEntry(props) {
   const { element, id } = props;
-  const modeling = useService('modeling');
-  const bpmnFactory = useService('bpmnFactory');
+  const edit = useEdit(element);
   const translate = useService('translate');
 
   const fallback = defaultStateTypeFor(element);
@@ -39,27 +45,28 @@ function StateTypeEntry(props) {
     return (config ? config.get('stateType') : '') || fallback || '';
   };
 
-  const setValue = (value) => {
+  const setValue = (value) => edit((changes) => {
     // The default needs no entry of its own, except on a start event, which carries it explicitly.
     if (!value || (value === fallback && !is(element, 'bpmn:StartEvent'))) {
       const config = getExtension(element, STATE_TYPE);
       if (config) {
-        modeling.updateModdleProperties(element, config, { stateType: undefined });
+        changes.update(config, { stateType: undefined });
       }
       return;
     }
-    const config = ensureExtension(element, STATE_TYPE, bpmnFactory, modeling);
-    modeling.updateModdleProperties(element, config, { stateType: value });
-  };
+    const config = ensureExtension(element, STATE_TYPE, changes);
+    changes.update(config, { stateType: value });
+  });
 
   const getOptions = () => {
     const values = stateTypeValuesFor(element);
     const current = getValue();
 
     // a value that is already set stays selectable, even if the converter would reject it;
-    // an element with a default has no empty choice: the default is what applies
+    // an element with a default has no empty choice: the default is what applies. Without a
+    // default, only a gateway may stay empty; a task and an event without a timer need a choice
     return [
-      ...(fallback ? [] : [{ value: '', label: translate('<none — falls back to inferred signals>') }]),
+      ...(fallback ? [] : [{ value: '', label: translate(is(element, 'bpmn:ExclusiveGateway') ? NONE_ON_GATEWAY : CHOOSE_STATE_TYPE) }]),
       ...(current && !values.includes(current) ? [current] : []).concat(values).map((v) => ({ value: v, label: v }))
     ];
   };

@@ -18,7 +18,7 @@ _Lists what was given before any design decision and limits the choices._
 | Constraint | Consequence |
 |---|---|
 | Conventional Commits and Release Please | Versions and the changelog are never edited by hand. |
-| One package, published by the release workflow only | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` goes to npmjs.com and GitHub Packages once the registries are turned on ([Publishing](../publishing.md)); nothing is published by hand. |
+| One package, published by the release workflow only | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` goes to npmjs.com and GitHub Packages ([Publishing](../publishing.md)); nothing is published by hand. |
 | MIT license | See [LICENSE](../../LICENSE). |
 | A new runtime dependency needs agreement | The same holds for a change of `uri` or `prefix` and for edits under `examples/invalid/` ([AGENTS.md](../../AGENTS.md)). |
 | Repository rights | The `github-pages` environment allows deployments from `main` only, which shapes the deployment ([chapter 7](07_deployment_view.md)). |
@@ -27,7 +27,7 @@ _Lists what was given before any design decision and limits the choices._
 
 | Convention | Where it is checked or described |
 |---|---|
-| Package names `bpmn-js-*` and `bpmnlint-plugin-*` | `npm run conventions` |
+| Package names `bpmn-js-*` and `bpmnlint-plugin-*`, or a name in the scope of the repository's owner | `npm run conventions` |
 | JSDoc on every file and exported symbol in `extension/src/` | `npm run jsdoc:check` |
 | The JSDoc types fit the code; no unused import, no undefined name, one formatting | `npm run types:check`, `npm run lint:js` |
 | Generated files (XSD, type reference, module schema) are not edited by hand | the drift checks in `npm run validate` |

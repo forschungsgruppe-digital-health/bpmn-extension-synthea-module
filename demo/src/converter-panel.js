@@ -34,6 +34,25 @@ export function initConverterPanel({ getXml, getCurrent, getFiles, onResult = ()
   let tab = 'graph';
   let scale = 1;
   let graph = null;
+  let opener = null; // what had the focus when the panel opened
+
+  // The panel covers the diagram, the lists and the properties panel (<main>). While it is open they
+  // take no focus and no key, and the focus is in the panel; closing gives it back to where it was.
+  function open() {
+    if (!panel.hidden) return;
+    opener = document.activeElement;
+    panel.style.top = `${$('.chrome').offsetHeight}px`;
+    panel.hidden = false;
+    $('main').setAttribute('inert', '');
+    panel.focus();
+  }
+  function close() {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    $('main').removeAttribute('inert');
+    if (opener?.isConnected) opener.focus();
+    opener = null;
+  }
 
   // Converts the open diagram together with the other opened files (the main pathway calls the
   // submodules). Runs only when asked for (the Convert button, the converter status, a "C" badge).
@@ -60,8 +79,7 @@ export function initConverterPanel({ getXml, getCurrent, getFiles, onResult = ()
     select.value = result.modules.some((m) => m.fileBase === own) ? own : result.modules[0]?.fileBase ?? '';
     // A module with errors has no graph or JSON: open on the messages that say what is wrong.
     tab = openTab ?? (selected()?.ok === false ? 'messages' : 'graph');
-    panel.style.top = `${$('.chrome').offsetHeight}px`;
-    panel.hidden = false;
+    open(); // before the graph is drawn: fit() needs the size of the panel
     render();
   }
 
@@ -151,13 +169,13 @@ export function initConverterPanel({ getXml, getCurrent, getFiles, onResult = ()
   const runShowingErrors = (openTab) => run(openTab).catch((err) => {
     console.error('conversion failed', err);
     onError(err);
-    panel.hidden = false;
+    open();
     body.textContent = `Conversion failed: ${err.message}`;
   });
   $('#convert').addEventListener('click', () => runShowingErrors());
-  $('#cp-close').addEventListener('click', () => { panel.hidden = true; });
+  $('#cp-close').addEventListener('click', close);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !panel.hidden) panel.hidden = true;
+    if (e.key === 'Escape') close();
   });
   $('#cp-tabs').addEventListener('click', (e) => {
     if (e.target.dataset.tab) { tab = e.target.dataset.tab; render(); }

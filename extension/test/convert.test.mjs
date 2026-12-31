@@ -1,3 +1,5 @@
+// The converter (extension/src/converter/) on small diagrams built in the test: what each BPMN element
+// and each synthea: field becomes in the module, and which error, warning or note a faulty diagram gets.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { convert, fileBaseFor } from '../src/converter/convert.mjs';

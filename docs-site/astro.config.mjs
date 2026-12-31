@@ -101,7 +101,6 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: 'Contributing', link: '/project/contributing/' },
-            { label: 'Status and Handover', link: '/project/status/' },
             { label: 'Report a Problem or Ask a Question', link: `${REPO}/issues` },
             { label: 'Releases and Changelog', link: `${REPO}/releases` },
             { label: 'Design Decisions (ADRs)', link: `${REPO}/tree/dev/docs/adr` }

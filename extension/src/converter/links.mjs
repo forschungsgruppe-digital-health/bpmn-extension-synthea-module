@@ -1,5 +1,5 @@
 /**
- * Stage 2c: link events. A link throw event and the link catch event with the same name are one
+ * Stage *Link events*. A link throw event and the link catch event with the same name are one
  * jump drawn in two pieces (a way to avoid long or crossing flows). GMF has no such event, so the pair
  * is removed and the flows into the throw event go straight to what follows the catch event.
  */

@@ -98,11 +98,12 @@ export async function waitFor(check, { timeout = 10000, message = 'the expected 
  * Starts a modeler with the properties panel and the extension and imports a diagram.
  *
  * @param {string} xml - The BPMN diagram.
- * @param {{ extension?: boolean }} [options] - `extension: false` leaves the extension's module out
- *   (its descriptor stays), to see what bpmn-js does on its own.
+ * @param {{ extension?: boolean, modules?: object[] }} [options] - `extension: false` leaves the
+ *   extension's module out (its descriptor stays), to see what bpmn-js does on its own. `modules`:
+ *   further bpmn-js modules, e.g. the converter feedback, which is not part of the main module.
  * @returns {Promise<object>} The modeler and what the tests do with it (see the properties below).
  */
-export async function startModeler(xml, { extension = true } = {}) {
+export async function startModeler(xml, { extension = true, modules = [] } = {}) {
   const container = document.createElement('div');
   const panel = document.createElement('div');
   document.body.append(container, panel);
@@ -112,7 +113,7 @@ export async function startModeler(xml, { extension = true } = {}) {
     propertiesPanel: { parent: panel },
     // A field stores what was typed at once instead of 300 ms later.
     debounceInput: false,
-    additionalModules: [BpmnPropertiesPanelModule, BpmnPropertiesProviderModule, ...(extension ? [SyntheaModule] : [])],
+    additionalModules: [BpmnPropertiesPanelModule, BpmnPropertiesProviderModule, ...(extension ? [SyntheaModule] : []), ...modules],
     moddleExtensions: { synthea }
   });
   started.add(modeler);

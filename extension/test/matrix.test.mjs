@@ -1,5 +1,6 @@
 // The converter column of docs/extension-matrix.md: each "K" cell is run on a small diagram, so the
-// matrix does not rest on reading the code alone. (The panel column is read out of the demo.)
+// matrix does not rest on reading the code alone. (The panel column is checked by
+// modeler/panel-groups.test.mjs, which reads the table.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { convert } from '../src/converter/convert.mjs';

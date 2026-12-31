@@ -15,6 +15,9 @@
 // XSD or a published lint plugin is not in extra-files, even while every
 // version still agrees. A complete rename must pass.
 //
+// It reads the last two entries of CHANGELOG.md too: after a release candidate,
+// it must fail on a version that nobody asked for.
+//
 // Run: npm run test:tools
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,6 +27,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDescriptors } from '../lib/config.mjs';
+import { afterCandidate } from '../lib/versions.mjs';
 import { generateXsd } from '../moddle-to-xsd.mjs';
 import { noXmllint } from './xmllint.mjs';
 
@@ -127,6 +131,14 @@ function run(args) {
   if (r.error) throw r.error;
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 }
+
+// A CHANGELOG.md as Release Please writes it, from [version, ...lines] with the
+// newest entry first. The first release has no link: there is nothing to compare.
+const changelog = (...entries) => ['# Changelog', ...entries.map(([version, ...lines], i) => {
+  const before = entries[i + 1]?.[0];
+  const title = before ? `[${version}](https://github.com/acme-org/bpmn-js-acme/compare/v${before}...v${version})` : version;
+  return `## ${title} (2026-12-22)\n\n\n### Bug Fixes\n\n* a fix (abc1234)\n\n\n### Miscellaneous\n\n${lines.join('\n')}`;
+})].join('\n\n') + '\n';
 
 const differs = (file) => new RegExp(`^ +\\S+ +${file.replace(/[.]/g, '\\.')}\\S* .*<- differs$`, 'm');
 
@@ -423,6 +435,92 @@ describe('extra-files in release-please-config.json', () => {
   });
 });
 
+// Release Please keeps the suffix of a candidate and counts the other numbers, so
+// the next version is right only if somebody asked for it. Its entry then lists
+// the commit "chore: release <version>".
+describe('the version after a release candidate', () => {
+  let count = 0;
+  const check = (version, text) => {
+    const dir = tree(`candidate-${++count}`, all(version));
+    if (text !== undefined) writeFileSync(join(dir, 'CHANGELOG.md'), text);
+    return run(['--root', dir]);
+  };
+  const passes = (version, text) => {
+    const r = check(version, text);
+    assert.equal(r.code, 0, `${text}\n${r.out}`);
+  };
+  const fails = (version, text) => {
+    const r = check(version, text);
+    assert.equal(r.code, 1, `${text}\n${r.out}`);
+    assert.ok(r.out.startsWith(`FAIL versions: nobody asked for ${version}: its entry in CHANGELOG.md has no line "release ${version}".\n`), r.out);
+    return r.out;
+  };
+  const candidate = ['1.0.0-rc.1', '* release 1.0.0-rc.1 (#5) (abc1234)'];
+
+  test('fails on a number that Release Please counted by itself, and says what to do', () => {
+    for (const version of ['1.0.1-rc.1', '1.1.0-rc.1', '2.0.0-rc.1', '1.1.0', '0.9.1']) {
+      const out = fails(version, changelog([version], candidate, ['0.9.0']));
+      assert.match(out, /^ +The release before it is the candidate 1\.0\.0-rc\.1, and 1\.0\.0 is not out\./m);
+      assert.match(out, /^ +Do not merge the release pull request/m);
+      assert.match(out, /docs\/releasing\.md#the-release-pull-request, step 1/);
+      // To copy as it stands: Release Please does not read an indented footer.
+      assert.ok(out.includes('\nBEGIN_NESTED_COMMIT\nchore: release 1.0.0-rc.2\n\nRelease-As: 1.0.0-rc.2\nEND_NESTED_COMMIT\n'), out);
+    }
+  });
+
+  test('a version that is merged already passes with the line the message names', () => {
+    const line = /Add the line "(.*)" to its entry in\n +CHANGELOG\.md/.exec(fails('1.0.1-rc.1', changelog(['1.0.1-rc.1'], candidate)))?.[1];
+    passes('1.0.1-rc.1', changelog(['1.0.1-rc.1', line], candidate));
+  });
+
+  test('passes for the next candidate and the final version', () => {
+    for (const version of ['1.0.0-rc.2', '1.0.0']) passes(version, changelog([version], candidate));
+  });
+
+  test('passes for any version somebody asked for', () => {
+    const link = 'https://github.com/acme-org/bpmn-js-acme';
+    for (const [version, line] of [
+      ['1.1.0-rc.1', `* release 1.1.0-rc.1 ([abc1234](${link}/commit/abc1234))`],
+      ['1.1.0', `* release 1.1.0 ([#12](${link}/issues/12)) ([abc1234](${link}/commit/abc1234))`],
+      ['1.1.0', '* release 1.1.0 (#12) (abc1234)'],
+      ['1.0.1-rc.1', '* release 1.0.1-rc.1']
+    ]) {
+      passes(version, changelog([version, '* tidy up (abc1234)', line], candidate));
+      passes(version, changelog([version, line], candidate).replaceAll('\n', '\r\n'));
+    }
+  });
+
+  test('fails if only a similar line is there, or the line of another entry', () => {
+    for (const line of ['* release 1.0.1-rc.10 (abc1234)', '* release 1.0.1 (abc1234)', '* say what release 1.0.1-rc.1 brings (abc1234)']) {
+      fails('1.0.1-rc.1', changelog(['1.0.1-rc.1', line], candidate));
+    }
+    fails('1.0.1-rc.1', changelog(['1.0.1-rc.1'], [...candidate, '* release 1.0.1-rc.1 (abc1234)']));
+  });
+
+  test('passes after a stable version, for a first release, and without an entry of this version', () => {
+    passes('1.0.1', changelog(['1.0.1'], ['1.0.0'], candidate));
+    passes('1.1.0-rc.1', changelog(['1.1.0-rc.1'], ['1.0.0']));
+    passes('1.0.1-rc.1', changelog(['1.0.1-rc.1']));
+    passes('1.0.1-rc.1', changelog(['1.0.0-rc.2'], candidate));
+    passes('1.0.1-rc.1', '# Changelog\n');
+    passes('1.0.1-rc.1');
+  });
+
+  test('judges the last release only, not an older one', () => {
+    passes('1.0.1-rc.2', changelog(['1.0.1-rc.2'], ['1.0.1-rc.1'], candidate));
+  });
+
+  test('afterCandidate names the next candidate and the final version', () => {
+    for (const [version, next, final] of [
+      ['1.0.0-rc.1', '1.0.0-rc.2', '1.0.0'], ['0.2.0-rc.9', '0.2.0-rc.10', '0.2.0'], ['1.0.0-rc.1+build.5', '1.0.0-rc.2', '1.0.0'],
+      ['1.2.3-beta', '1.2.3-beta.1', '1.2.3']
+    ]) {
+      assert.deepEqual(afterCandidate(version), { next, final }, version);
+    }
+    for (const version of ['1.0.0', '1.0.0+build-5', undefined]) assert.equal(afterCandidate(version), null, version);
+  });
+});
+
 // A repository whose root is private and whose released package is the workspace
 // extension/: the manifest and the config name it by its directory, and
 // extra-files paths start there unless they begin with "/".
@@ -513,6 +611,18 @@ describe('a released package in a workspace', () => {
     const r = run(['--root', workspace('w-no-rc', {}, { rc: false, extraFiles: workspaceFiles().slice(2) })]);
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /^OK {3}versions: 1\.0\.0-rc\.3 in all 4 places /m);
+  });
+
+  test('after a release candidate, reads the changelog in the directory of the package', () => {
+    const dir = workspace('w-candidate');
+    const asked = '* release 1.0.0-rc.3 (abc1234)';
+    writeFileSync(join(dir, 'CHANGELOG.md'), changelog(['1.0.0-rc.3', asked], ['0.9.0-rc.3']));
+    writeFileSync(join(dir, 'extension', 'CHANGELOG.md'), changelog(['1.0.0-rc.3'], ['0.9.0-rc.3']));
+    const r = run(['--root', dir]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /^FAIL versions: nobody asked for 1\.0\.0-rc\.3: its entry in extension\/CHANGELOG\.md has no line/m);
+    writeFileSync(join(dir, 'extension', 'CHANGELOG.md'), changelog(['1.0.0-rc.3', asked], ['0.9.0-rc.3']));
+    assert.equal(run(['--root', dir]).code, 0);
   });
 
   test('fails on any number of packages but one, and on a path that is no directory', () => {

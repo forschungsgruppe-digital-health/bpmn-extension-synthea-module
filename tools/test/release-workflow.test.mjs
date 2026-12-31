@@ -18,6 +18,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rm
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT } from '../lib/config.mjs';
+import { releasePackagePath } from '../lib/versions.mjs';
 
 const RELEASE = '.github/workflows/release-please.yml';
 
@@ -1000,8 +1001,13 @@ test('pack fails unless the tag of the release is the one of the version it pack
     for (const part of ['extension', 'tools']) cpSync(join(ROOT, part), join(repo, part), { recursive: true, filter: (src) => !skip(src) });
     mkdirSync(join(repo, 'demo'));
     cpSync(join(ROOT, 'demo', 'package.json'), join(repo, 'demo', 'package.json'));
-    const pkg = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8'));
-    const { version } = pkg;
+    // The released package is the root, or a workspace such as extension/.
+    const { path } = releasePackagePath({ root: repo });
+    const manifest = path === '.' ? 'package.json' : `${path}/package.json`;
+    const { version, repository } = JSON.parse(readFileSync(join(repo, manifest), 'utf8'));
+    // The repository the package names: the publish check accepts no other one.
+    const url = typeof repository === 'string' ? repository : repository?.url ?? '';
+    const ownRepository = /github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(url)?.[1] ?? 'acme-org/bpmn-js-acme';
     const [major, minor, patch] = version.split('-')[0].split('.').map(Number);
     const newer = `${major}.${minor + 1}.0`;
     let count = 0;
@@ -1013,16 +1019,14 @@ test('pack fails unless the tag of the release is the one of the version it pack
         cwd: repo,
         env: {
           PATH: process.env.PATH, HOME: dir, RUNNER_TEMP: out, GITHUB_OUTPUT: join(out, 'output'),
-          // This repository's own: its package has names of its own, so the publish
-          // check compares `repository.url` with the repository of the run.
-          GITHUB_REPOSITORY: /github\.com[/:](.+?)(?:\.git)?$/.exec(pkg.repository.url)[1],
+          GITHUB_REPOSITORY: ownRepository,
           ...stepEnv(step, (expr) => values[expr] ?? vars[expr.replace(/^vars\./, '')] ?? '')
         },
         encoding: 'utf8'
       });
       return { code: r.status, out: `${r.stdout}${r.stderr}`, packed: existsSync(join(out, 'packages')) };
     };
-    const refusal = (tag) => `FAIL publish: the release has the tag ${tag}, but package.json has the version ${version}`;
+    const refusal = (tag) => `FAIL publish: the release has the tag ${tag}, but ${manifest} has the version ${version}`;
 
     // The tag of a newer release, with and without a component; the version
     // before; a prefix of the version; no tag at all.

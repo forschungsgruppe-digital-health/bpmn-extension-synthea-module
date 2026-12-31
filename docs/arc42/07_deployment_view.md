@@ -52,7 +52,7 @@ the rules for changing them.
 | Documentation site | GitHub Pages, root `/` | `docs-site/` (Starlight) with the guides copied from `docs/` |
 | Modeler | GitHub Pages, `/modeler/` | `demo/` built by Vite, with the extension, the bundled lint configuration and the converter |
 | Converter result | GitHub Pages, `/modules/` | `tools/build-converter-site.mjs` converts `examples/lung-cancer/` and lists each module as JSON, with the report |
-| Package | npmjs.com and GitHub Packages, once the registry is turned on | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`: the job `pack` of the release workflow packs it once, and the publish jobs upload that file ([Publishing](../publishing.md)). `npm run test:consumer` proves that the packed package installs and builds. |
+| Package | npmjs.com and GitHub Packages | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`: the job `pack` of the release workflow packs it once, and the publish jobs upload that file ([Publishing](../publishing.md)). `npm run test:consumer` proves that the packed package installs and builds. |
 | Release | GitHub Releases | Tag `v‹version›` and the generated `CHANGELOG.md` |
 
 The lint plugin `bpmnlint-plugin-synthea` is private and not published; its rules are part of the

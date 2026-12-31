@@ -5,7 +5,8 @@
  */
 import { CheckboxEntry, SelectEntry, TextFieldEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
-import { isNotStorable, nothingToRemove, stableValidator, storedValue } from '../validation.js';
+import { useEdit } from '../edit.js';
+import { isNotStorable, isStoredAlready, stableValidator, storedValue } from '../validation.js';
 import { translateDescription } from '../entries/description.js';
 
 /**
@@ -22,8 +23,7 @@ export function makeNestedConditionTextEntry(getCondition, ensureCondition, prop
   const validators = new WeakMap();
   return function Entry(props) {
     const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
+    const edit = useEdit(element);
     const translate = useService('translate');
     const debounce = useService('debounceInput');
 
@@ -35,12 +35,12 @@ export function makeNestedConditionTextEntry(getCondition, ensureCondition, prop
 
     const validate = stableValidator(validators, element, options, () => getCondition(element));
 
-    const setValue = (value) => {
+    const setValue = (value) => edit((changes) => {
       if (isNotStorable(options, value)) return;
-      if (nothingToRemove(options, value, getCondition(element), prop)) return;
-      const condition = ensureCondition(element, bpmnFactory, modeling);
-      modeling.updateModdleProperties(element, condition, { [prop]: storedValue(options, value) });
-    };
+      if (isStoredAlready(options, value, getCondition(element), prop)) return;
+      const condition = ensureCondition(element, changes);
+      changes.update(condition, { [prop]: storedValue(options, value) });
+    });
 
     return TextFieldEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, validate, debounce });
   };
@@ -58,12 +58,11 @@ export function makeNestedConditionTextEntry(getCondition, ensureCondition, prop
  * @param {import('../validation.js').FieldOptions} [options] what the field checks
  * @returns {import('../panel-types.js').EntryComponent} the component, for `component` of an entry
  */
-export function makeNestedConditionSelectEntry(getCondition, ensureCondition, prop, label, values, noneLabel = '<none — falls back to inferred signals>', options = {}) {
+export function makeNestedConditionSelectEntry(getCondition, ensureCondition, prop, label, values, noneLabel = '<choose a condition type>', options = {}) {
   const validators = new WeakMap();
   return function Entry(props) {
     const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
+    const edit = useEdit(element);
     const translate = useService('translate');
 
     const getValue = () => {
@@ -71,10 +70,10 @@ export function makeNestedConditionSelectEntry(getCondition, ensureCondition, pr
       return condition ? condition.get(prop) || '' : '';
     };
 
-    const setValue = (value) => {
-      const condition = ensureCondition(element, bpmnFactory, modeling);
-      modeling.updateModdleProperties(element, condition, { [prop]: value || undefined });
-    };
+    const setValue = (value) => edit((changes) => {
+      const condition = ensureCondition(element, changes);
+      changes.update(condition, { [prop]: value || undefined });
+    });
 
     const getOptions = () => [
       { value: '', label: translate(noneLabel) },
@@ -99,8 +98,7 @@ export function makeNestedConditionSelectEntry(getCondition, ensureCondition, pr
 export function makeNestedConditionCheckboxEntry(getCondition, ensureCondition, prop, label) {
   return function Entry(props) {
     const { element, id } = props;
-    const modeling = useService('modeling');
-    const bpmnFactory = useService('bpmnFactory');
+    const edit = useEdit(element);
     const translate = useService('translate');
 
     const getValue = () => {
@@ -108,10 +106,10 @@ export function makeNestedConditionCheckboxEntry(getCondition, ensureCondition, 
       return condition ? !!condition.get(prop) : false;
     };
 
-    const setValue = (value) => {
-      const condition = ensureCondition(element, bpmnFactory, modeling);
-      modeling.updateModdleProperties(element, condition, { [prop]: !!value });
-    };
+    const setValue = (value) => edit((changes) => {
+      const condition = ensureCondition(element, changes);
+      changes.update(condition, { [prop]: !!value });
+    });
 
     return CheckboxEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue });
   };
