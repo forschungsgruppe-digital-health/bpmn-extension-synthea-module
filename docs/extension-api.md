@@ -144,7 +144,7 @@ The module makes an editor for Synthea pathways. In an editor that is also used 
 | What | Change | Service |
 |---|---|---|
 | Palette | no data object, data store, pool and group | `syntheaPaletteFilter` |
-| Replace menu | only what the converter reads: for a task 4 of 15 entries (no typed tasks, no loop and multi-instance markers); no complex and event-based gateway, no boundary events, no start and end events with a definition ([the full list](extension-matrix.md#3-elements-the-converter-does-not-accept)) | `syntheaReplaceMenuFilter` |
+| Replace menu | only what the converter reads: for a task 4 of 15 entries: business rule task, call activity and the two sub-processes stay; user, service, send, receive, manual and script task, the ad-hoc sub-processes and the loop and multi-instance markers are gone; no complex and event-based gateway, no boundary events, no start and end events with a definition ([the full list](extension-matrix.md#3-elements-the-converter-does-not-accept)) | `syntheaReplaceMenuFilter` |
 | Events | an intermediate event cannot be attached to a task or a sub-process | `syntheaNoBoundaryRules` |
 | Start events | each new one gets the state type `Initial`, written into the XML | `syntheaStartEventDefaults` |
 | Drawn names | can break after an underscore; the stored name stays | `syntheaLabelBreaks` |
