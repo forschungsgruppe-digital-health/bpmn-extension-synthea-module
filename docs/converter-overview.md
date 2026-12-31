@@ -73,11 +73,11 @@ The name of a file is the name of its module: without folders and extension, `-`
 - **A name that is no module name** is the error `MODULE_NAME_INVALID`, and no module of that file is written. A module name has the letters a to z and A to Z, digits, `_` and `.`, and does not start with `.`. A file name with a space, an umlaut or a colon (`My pathway.bpmn`, `Übersicht.bpmn`) has to be renamed; this also applies to a diagram opened in the demo.
 - **Two files that give the same module name** are the error `MODULE_NAME_DUPLICATE`, which names both files; none of the modules is written. `a/m.bpmn` and `b/m.bpmn` are such a pair, also `Asthma.bpmn` and `asthma.bpmn` (upper and lower case are not told apart, as on Windows and macOS), and a file named like the module of a sub-process of another file (`main-check.bpmn` next to a sub-process "Check" in `main.bpmn`).
 - **The same file given twice** to `bpmn2gmf` (`bpmn2gmf a/m.bpmn a/m.bpmn`, or a directory and a file inside it) is read once. `convert` itself does not compare paths: two inputs with the same `path` are two files with one module name, so a caller passes each file once.
-- **A wrong call of `convert`** throws a `TypeError` instead of returning a message, because it is a mistake of the calling program and not of a diagram: `inputs` that are not an array of `{ path, xml }` with two strings, and an option other than `strict` and `fuse` (a typo such as `{ strikt: true }` would otherwise switch the check off without a word).
+- **A wrong call of `convert`** throws a `TypeError` instead of returning a message, because it is a mistake of the calling program and not of a diagram ([Extension API](extension-api.md), section "Convert in Your Own Code").
 
 **Where a module is written.** Synthea runs every file directly in its modules directory as a module of its own, for every patient, and treats only files in a subfolder as submodules. So a module that nobody calls is written to `<name>.json`, and each module it calls to `<name>/<called module>.json`, below the first module that reaches it. Every `CallSubmodule` gets that path; nothing has to be changed in the diagram. The `name` inside the JSON is the name of the process, or the file name when the process has none.
 
-Each module in the result of `convert` has `fileBase` (its name), `source` (the module name of the file it was made from, different from `fileBase` for a second pool and a sub-process), `path`, `ok` and `json`.
+The options and the result of `convert`, with the fields of a module, are described in the [Extension API](extension-api.md), section "Convert in Your Own Code".
 
 ## Golden Files
 
