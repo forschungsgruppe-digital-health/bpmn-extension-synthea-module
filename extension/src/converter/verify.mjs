@@ -1,11 +1,11 @@
 /**
- * Stage 6: structural checks on the generated modules.
+ * Stage *Verify and write*: structural checks on the generated modules.
  */
 import { missingFields } from './required-fields.mjs';
 import { atState, elementIdsOf } from './diagnostics.mjs';
 
 /**
- * Stage 6: structural checks on one generated module: every target exists, every state is reachable
+ * Stage *Verify and write*: structural checks on one generated module: every target exists, every state is reachable
  * from `Initial`, probabilities sum to 1, every state has the fields Synthea requires.
  *
  * @param {import('./ir.mjs').IrModule} module the IR module
@@ -77,7 +77,7 @@ export function verifyModule(module, states, diag, { strict = false } = {}) {
 
 // Cross-module: every CallSubmodule must name a module of the same run; no cycles.
 /**
- * Stage 6a: the checks between modules. Every `CallSubmodule` names a module of the same run, and the
+ * Stage *Verify and write*: the checks between modules. Every `CallSubmodule` names a module of the same run, and the
  * calls form no cycle.
  *
  * @param {import('./ir.mjs').IrModule[]} modules all modules of one run

@@ -6,14 +6,14 @@ The `.bpmn` and `.dmn` files in this folder are the real Synthea lung-cancer pat
 pathway — not test fixtures. They are modeled after the Synthea modules
 (Apache-2.0, Copyright The MITRE Corporation and the Synthea contributors; license and notices in
 [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md) in this folder). `synthea-lung-cancer.bpmn` is the top-level
-module; the other three `.bpmn` files are its submodules, called via `bpmn:callActivity`
-(`calledElement` pointing at each file's own process id):
+module; the other three `.bpmn` files are its submodules, called via `bpmn:callActivity` and its
+`synthea:submoduleConfig`:
 
 | File | Called as |
 |---|---|
-| `lung-cancer-treatment-submodule.bpmn` | `Process_LungCancerTreatmentCycle` |
-| `symptom-check-submodule.bpmn` | `Process_SymptomCheck` |
-| `anemia-submodule.bpmn` | `Process_AnemiaSubmodule` |
+| `lung-cancer-treatment-submodule.bpmn` | `lung_cancer_treatment_submodule` |
+| `symptom-check-submodule.bpmn` | `symptom_check_submodule` |
+| `anemia-submodule.bpmn` | `anemia_submodule` |
 
 The **Examples** menu of the modeler (`npm run demo`, or the published site) opens them from here, one at a time or all together.
 
@@ -21,8 +21,8 @@ The diagrams are in `bpmn/`, the decision tables in `dmn/`. Pass this folder to 
 
 ## Converting to Synthea and Running It
 
-`extension/src/converter` turns these files into Synthea GMF JSON (concept and decisions:
-[`docs/bpmn2gmf-concept.md`](../../docs/bpmn2gmf-concept.md)):
+`extension/src/converter` turns these files into Synthea GMF JSON
+([What the Converter Does](../../docs/converter-overview.md)):
 
     npm run convert:check                                   # all convert, strict, no warning (part of `npm run validate`)
     npm run bpmn2gmf -- examples/lung-cancer --out-dir out/modules   # write the modules (add --fuse-gateways for fewer Simple states)
@@ -34,13 +34,10 @@ bare name of the called file, written with underscores (`anemia_submodule`,
 (`anemia-submodule.bpmn` → `anemia_submodule`); the converter checks this and
 rejects a name that no file in the run has.
 
-Synthea runs every file directly in its modules directory as a module of its
-own and treats only files in a **subdirectory** as submodules. The converter
-therefore writes the top-level module to `synthea_lung_cancer.json` and the three
-called modules to `synthea_lung_cancer/<name>.json`, and turns the bare name
-into that path in the `CallSubmodule` states (`"submodule":
-"synthea_lung_cancer/anemia_submodule"`). Nothing has to be changed in the
-diagrams for this.
+The converter writes the top-level module to `synthea_lung_cancer.json` and the three
+called modules to `synthea_lung_cancer/<name>.json`, and turns the bare name into that path
+(`"submodule": "synthea_lung_cancer/anemia_submodule"`).
+[File Names and Wrong Calls](../../docs/converter-overview.md#file-names-and-wrong-calls) says why.
 
 The converted modules run in Synthea v4.0.0:
 
@@ -54,12 +51,61 @@ another pathway without ending the encounter first. The tests in
 `extension/test/lung-cancer.test.mjs` check this and that the treatment cycle
 never returns.
 
-The comparison with the hand-written lung cancer module of the Synthea project
-and the result of the runs (equal stay length, medication category, care plan
-activities, symptom behavior; what is left over) are in sections 9 and 10 of the
-concept. Two values that look like mistakes are taken from Synthea's own module
-on purpose: nine of the ten symptom states set `Cough`, and the default
-probabilities of lung cancer (0.0645 and 0.93355) do not add up to 1.
+## Comparison with Synthea's Own Module
+
+The converted modules were compared with the hand-written lung cancer modules of Synthea v4.0.0
+(`lung_cancer.json` and `anemia/anemia_sub.json`): by content, state by state, and in runs of the
+engine. The scripts are on the branch `upstream-comparison`; every finding is in the
+[full text at v0.3.0-rc.1](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/blob/v0.3.0-rc.1/docs/bpmn2gmf-concept.md).
+
+**What is equal**
+
+- **Content.** Every state with a clinical meaning has the same type, codes, values and units, and
+  every encounter the same class and code. The anemia module has the same 18 states, with six lab
+  reports and their 48 observations. Nothing clinical exists only here.
+- **Structure.** Walked from `Initial` side by side, both have the same conditions, the same
+  probabilities in the same order and the same targets.
+- **Links.** `target_encounter` is on 11 states in both. `assign_to_attribute` is on 14 of Synthea's
+  15 states and `referenced_by_attribute` on 7 of 8; the missing one is in the second copy of the
+  treatment (below).
+- **Single patients.** With the same seed, fixed dates and every patient forced into the diagnosis
+  (100 patients aged 45 to 65), the clinical time lines of the diagnosed patients are identical for
+  180 of 180, 184 of 184 and 164 of 165 (seeds 11, 12 and 13).
+
+**The run with 27,000 patients per variant** (nine seeds of 3,000 patients aged 45 to 65, 165 of
+them with a diagnosis). Most counts are within 0.5 %:
+
+| Count | Here | Synthea |
+|---|---|---|
+| Encounters | 13,806 | 13,816 |
+| Inpatient encounters | 5,371 | 5,391 |
+| Emergency encounters | 165 | 165 |
+| Procedures | 71,813 | 71,698 |
+| Prescriptions | 64,272 | 64,194 |
+| Imaging studies | 6,384 | 6,352 |
+| Lab reports | 30,166 | 30,233 |
+| Deaths | 113 | 111 |
+
+Single patients differ in such a run: the random draws drift apart as soon as two modules draw a
+different number of values, so only the distributions can be compared. In runs with every patient
+forced into the diagnosis (about 316 per variant), an inpatient stay takes 6.65 days on average here
+and 6.64 in Synthea.
+
+**Accepted differences**
+
+- Synthea writes the treatment twice, for SCLC and for NSCLC. Here it is drawn once, with gateways,
+  so one inpatient `Encounter` and the links of one medication order are missing.
+- `reason` is left out on 20 states. It is optional and only names the diagnosis behind a procedure,
+  a prescription, a care plan or an encounter in the output. Adding it to a copy changed no time line.
+- The anemia module has no `EncounterEnd` at its start (above).
+- Synthea has a `Terminal` state behind the treatment cycle that nothing reaches: in both, the cycle
+  ends only with the death that the main pathway schedules.
+
+Two values that look like mistakes are taken from Synthea's own module on purpose. Nine of the ten
+symptom states set `Cough`: Synthea sends a patient to the emergency room when the sum of all symptom
+values is above 500, and with ten different names the same patient had six emergency visits
+instead of one. And
+the default probabilities of lung cancer (0.0645 and 0.93355) do not add up to 1.
 
 ## Clinical Codes
 
@@ -78,8 +124,8 @@ which requires the BPMN conformance sub-class to be declared (SYN-1, *Muss*).
 
 **Declared class: Analytic.**
 
-- Not **Descriptive** — that subclass excludes boundary events, timer
-  intermediate events, call activities and differentiated task types
+- Not **Descriptive** — that subclass excludes timer intermediate events,
+  call activities and differentiated task types
   (`scriptTask` etc.), all of which these files use (the `Delay` states'
   `timerEventDefinition`, the three `callActivity` submodule invocations, the
   `scriptTask` markers).
