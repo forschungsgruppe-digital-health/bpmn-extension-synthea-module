@@ -91,6 +91,7 @@ The [published site](https://forschungsgruppe-digital-health.github.io/bpmn-exte
 - [Modeling guide](docs/modeling-guide.md): how to model a pathway so it converts.
 - [Limitations](docs/limitations.md): what the tool cannot do, changes or does not check.
 - [Extension API](docs/extension-api.md): use the package in your own modeler or in Node.js.
+- [Several extensions in one editor](https://github.com/forschungsgruppe-digital-health/bpm-plus-diagnostics/blob/dev/docs/several-extensions.md): a modeler with this extension, medical terminology, FHIR mapping and bpm-plus-diagnostics, and the versions they need together.
 - [Developer guide](docs/developer-guide.md): setup, which file to change for which goal, and the checks.
 
 Not on the site: the [architecture](docs/ARCHITECTURE.md) (arc42, with the parts of the repository in
