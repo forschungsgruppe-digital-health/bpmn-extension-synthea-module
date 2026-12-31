@@ -52,6 +52,9 @@ export default [
   // The modeler tests run in Node with the DOM of jsdom (extension/test/modeler/modeler.mjs).
   { files: [ 'extension/test/modeler/**' ], languageOptions: { globals: globals.browser } },
 
+  // The test of the modeler page runs in Node; the functions it hands to the browser run in the page.
+  { files: [ 'demo/test/**' ], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+
   // demo/vite.config.js defines it (`define`).
   { files: [ 'demo/src/**' ], languageOptions: { globals: { __SYNTHEA_VERSION__: 'readonly' } } },
 

@@ -6,11 +6,15 @@ its details.
 
 | Workflow | Runs on | Does |
 |----------|---------|------|
-| `validate.yml` | every pull request, every push to `main` or `dev` | Job `gate`, on Node 22 and 24: `npm run validate` ([what it checks](validator-overview.md)), the negative lint test (`examples/invalid/` must fail), `npm audit`, and the [publish check](publishing.md#2-run-the-publish-check) once publishing is on. Job `consumer`: packs the package, installs it into `examples/consumer/`, builds that and runs the converter, on Node 24 and on 22.12.0, the oldest version the package supports. Job `docker`: `docker compose up`, waits for the modeler, runs the converter in the container. Its job `validate` passes only if all of them passed: this is the check the ruleset on `main` requires. |
+| `validate.yml` | every pull request, every push to `main` or `dev` | Job `gate`, on Node 22 and 24: `npm run validate` ([what it checks](validator-overview.md)), the negative lint test (`examples/invalid/` must fail), `npm audit`, and the [publish check](publishing.md#2-run-the-publish-check) once publishing is on. Job `consumer`: packs the package, installs it into `examples/consumer/`, builds that and runs the converter, on Node 24 and on 22.12.0, the oldest version the package supports, and on Node 24 once more with the lowest version of every peer range. Job `docker`: `docker compose up`, waits for the modeler, runs the converter in the container. Its job `validate` passes only if all of them passed: this is the check the ruleset on `main` requires. |
 | `pr-title.yml` | every pull request | Checks the [form of the title](../CONTRIBUTING.md#pull-requests). |
 | `release-please.yml` | every push to `main` | Runs the same checks, then updates the release pull request or, after its merge, makes the [release](releasing.md). |
-| `pages.yml` | every push to `main`, every pull request, or by hand | Builds the site with `tools/build-site.mjs` (guides, modeler, converter result) and checks its paths, pages and links. On `main` it then publishes the site to GitHub Pages; a pull request only builds it. |
+| `pages.yml` | every push to `main`, every pull request, or by hand | Opens the built modeler in headless Chromium and works with it (`npm run test:page -w demo`). Then builds the site with `tools/build-site.mjs` (guides, modeler, converter result) and checks its paths, pages and links. On `main` it then publishes the site to GitHub Pages; a pull request only builds it. |
 | `template-status.yml` | every Monday, or by hand | Keeps one issue about [changes in the template](../CONTRIBUTING.md#changes-in-the-template). |
+
+## The modeler page in a browser
+
+`npm run test:page -w demo` builds the demo and runs `demo/test/modeler-page.test.mjs`: headless Chromium, driven by `playwright-core`, opens the built page. The tests name an element, convert, save, switch between files, close a changed file, reload, fill the browser storage, narrow the window and convert the lung cancer example. They are not part of `npm run validate`; `pages.yml` runs them. On your machine they need the browser once, which is a download: `npx playwright-core install --only-shell chromium`.
 
 ## How a release is published
 

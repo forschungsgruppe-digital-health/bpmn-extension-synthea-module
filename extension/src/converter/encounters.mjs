@@ -1,5 +1,5 @@
 /**
- * Encounter synthesis (ADR-0003, docs/bpmn2gmf-concept.md section 4.4).
+ * Encounter synthesis (ADR-0003; stage *Encounters* in docs/converter-overview.md).
  *
  * The diagram only tags states with synthea:encounterContext / encounterId.
  * Here the Encounter and EncounterEnd states are derived and spliced into the

@@ -1,5 +1,5 @@
 /**
- * Stage 1: BPMN XML text -> moddle tree. Reads a string, not a file, so the same code runs in Node and
+ * Stage *Read*: BPMN XML text -> moddle tree. Reads a string, not a file, so the same code runs in Node and
  * in the browser (the demo converts the open diagram on the client).
  */
 import { BpmnModdle } from 'bpmn-moddle';

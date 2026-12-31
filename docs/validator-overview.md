@@ -126,6 +126,9 @@ jsdom has no layout and no SVG geometry. The tests read the model, the rules and
 palette, the menus and the panel; where something is drawn and how it looks stays a matter for
 `npm run demo`.
 
+The built modeler page is opened in a real browser by `npm run test:page -w demo`, which is not part of
+`validate` ([Continuous Integration](continuous-integration.md#the-modeler-page-in-a-browser)).
+
 `npm run test:coverage` runs the tests of `extension/test/` with the coverage report of Node.js for
 `extension/src/`. It lists the panel and the modeling modules, because the modeler tests load them.
 The report is for reading; it is not part of `validate` and has no threshold.

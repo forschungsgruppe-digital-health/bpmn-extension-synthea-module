@@ -82,7 +82,8 @@ jobs:
         run: npm audit --audit-level=high
 
   # Installability: pack the package, install it into examples/consumer, build, run the converter bin.
-  # Once on the Node.js of .nvmrc and once on the oldest one the package supports.
+  # Once on the Node.js of .nvmrc, there also with the lowest version of every peer range, and once
+  # on the oldest Node.js the package supports.
   consumer:
     runs-on: ubuntu-latest
     steps:
@@ -99,6 +100,11 @@ jobs:
 
       - name: Pack, install into the consumer example, build (npm run test:consumer)
         run: npm run test:consumer
+
+      # The lowest version each range of "peerDependencies" allows, all at once: npm refuses a set
+      # that contradicts itself, and the build fails on an import one of them lacks.
+      - name: The same with the lowest versions of the peer dependencies
+        run: npm run test:consumer -- --lowest
 
       # The first version of "engines.node" (docs/continuous-integration.md#nodejs-versions). The gate
       # runs on newer ones and would not notice a function of Node.js that this one lacks. "devEngines"

@@ -134,9 +134,12 @@ version. So check it first:
       a copy of `examples/consumer`, builds that app and runs `bpmn2gmf`. The
       example does not import every entry, so compare `exports` in `package.json`
       with that table by hand.
-- [ ] **The lowest version of every peer range works.** No check does this.
-      Install the packed package in an empty project with the lowest versions of
-      `peerDependencies`, and try it there. Raise a range that does not hold.
+- [ ] **The lowest version of every peer range works.**
+      `node tools/test-consumer.mjs --lowest` (CI, job `consumer`) installs the
+      packed package with the lowest versions of `peerDependencies` and builds
+      the example. It finds ranges that contradict each other and missing
+      imports, not changed behaviour: try the modeler of that build by hand, and
+      raise a range that does not hold.
 - [ ] **Every export, option, event and service name is documented or removed.**
       By hand: what is not documented is still public once somebody uses it.
 - [ ] **One user action is one undo step, and what a user adds can be removed.**

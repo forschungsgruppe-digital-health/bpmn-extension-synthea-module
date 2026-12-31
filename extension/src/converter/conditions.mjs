@@ -23,8 +23,9 @@ const NUMERIC = /^-?\d+(\.\d+)?$/;
 
 /**
  * Turns a value of the extension into the type GMF expects. The schema stores every value as a
- * string; GMF distinguishes numbers, booleans and strings (decision 6: numeric -> number,
- * true/false -> boolean).
+ * string; GMF distinguishes numbers, booleans and strings. The form of the text decides, so that the
+ * modeler sets no type: a numeric string becomes a number, `true` and `false` a boolean, the rest
+ * stays text.
  *
  * @param {string|undefined|null} raw the stored value
  * @returns {number|boolean|string|undefined} the typed value, undefined when there is none

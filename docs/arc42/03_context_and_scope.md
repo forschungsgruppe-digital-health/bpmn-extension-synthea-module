@@ -14,6 +14,7 @@ flowchart TB
     SYS["<b>BPMN Extension for Synthea</b><br/>synthea: data · editor · lint · converter"]
 
     FILE["<b>BPMN 2.0 file</b><br/>.bpmn with extensionElements"]
+    DMN["<b>DMN file</b><br/>.dmn decision tables"]
     GMF["<b>Synthea module</b><br/>GMF JSON"]
 
     SYN["<b>Synthea</b><br/>patient simulation"]
@@ -23,6 +24,7 @@ flowchart TB
     BPMNJS -- loads --> SYS
     DEVP -- embeds and runs --> SYS
     SYS -- reads and writes --> FILE
+    SYS -- reads --> DMN
     SYS -- converts to --> GMF
     GMF -- runs in --> SYN
     SYN -- writes --> FHIR
@@ -34,7 +36,7 @@ flowchart TB
     class MOD,DEVP person
     class SYS sys
     class BPMNJS,SYN ext
-    class FILE,GMF,FHIR data
+    class FILE,DMN,GMF,FHIR data
 ```
 
 Grey: people. Blue: this system. Amber: systems it depends on or feeds. Green: the data that moves
@@ -74,8 +76,9 @@ does it only for tests and test data (see [chapter 7](07_deployment_view.md)).
 | Interface | Direction | Format or API | Where it is defined |
 |---|---|---|---|
 | BPMN file | in and out | BPMN 2.0 XML; the extension data sits in `bpmn:extensionElements` in the namespace `https://forschungsgruppe-digital-health.github.io/schema/synthea/1.0` | `extension/model/synthea.json`, the generated `synthea.xsd` |
+| DMN file | in | a decision table; a business rule task names the decision by its id (`decisionRef`) | [Conversion Rules](../implicit-rules.md#decision-tables-dmn), [ADR-0004](../adr/0004-dmn-decision-tables.md) |
 | bpmn-js | in | the module goes into `additionalModules`, the descriptor into `moddleExtensions.synthea` | [Extension API](../extension-api.md) |
-| bpmnlint | in | the plugin `bpmnlint-plugin-synthea`, enabled in `.bpmnlintrc` | [Lint Rules](../lint-rules.md) |
+| bpmn-js-bpmnlint | in | the bundled configuration `/lint`; inside this repository the plugin `bpmnlint-plugin-synthea`, which is not published | [Lint Rules](../lint-rules.md) |
 | Converter | out | `convert(inputs)` in JavaScript, or `npx bpmn2gmf <files or folder> --out-dir <dir>` | [What the Converter Does](../converter-overview.md) |
 | Synthea module | out | GMF JSON, one file per module; called submodules go into a subfolder named after the caller | `extension/src/converter/module.schema.json`, [Synthea in Depth](../synthea.md) |
 | Synthea | out | the module folder is passed to Synthea as a local module directory (`-d`); tested with Synthea v4.0.0 | `tools/synthea-smoke.mjs`, `tools/generate-testdata.sh` |
