@@ -13,11 +13,6 @@
 // The files in docs/templates/ are written for the repository root, so their
 // links are read from there.
 //
-// In this repository the guides are also pages of the published site
-// (docs-site/scripts/sync-docs.mjs), and a link that starts with "/" is a path
-// of that site, such as /modeler/. The site build checks those
-// (tools/check-pages-build.mjs), not this test.
-//
 // Comments and messages in workflows and tools name a page by its path from the
 // repository root, with the section as in a link: docs/releasing.md#some-heading.
 // Such a page and heading must exist as well. This is checked in the template
@@ -85,7 +80,7 @@ function targets(text) {
 const TEMPLATES = 'docs/templates/';
 
 /** What is wrong with the links of `files`, a map of paths to Markdown texts. */
-function linkProblems({ files, exists, repository, sitePaths = false }) {
+function linkProblems({ files, exists, repository }) {
   const problems = [];
   const url = repository && `^https://github\\.com/${repository.replace(/[.]/g, '\\.')}`;
   const self = repository && new RegExp(`${url}/(?:blob|tree)/main/`, 'i');
@@ -98,7 +93,6 @@ function linkProblems({ files, exists, repository, sitePaths = false }) {
       if (template && target.startsWith('{{')) continue;
       const local = repository ? target.replace(home, '/README.md#').replace(self, '/') : target;
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(local)) continue;
-      if (sitePaths && target.startsWith('/')) continue;
       const [path, fragment] = decodeURI(local).split('#');
       const resolved = !path
         ? file
@@ -152,7 +146,7 @@ test('every link between the Markdown files leads to a file and a heading that e
   files.delete('CHANGELOG.md');
   assert.ok(files.has('README.md') && files.has('docs/concepts.md') && files.has('extension/README.md'), [...files.keys()].join('\n'));
   const repository = repositoryOf(manifest);
-  assert.deepEqual(linkProblems({ files, exists: (path) => existsSync(join(ROOT, path)), repository, sitePaths: true }), []);
+  assert.deepEqual(linkProblems({ files, exists: (path) => existsSync(join(ROOT, path)), repository }), []);
 });
 
 test('every page and section that a workflow, a tool or the demo names exists', {

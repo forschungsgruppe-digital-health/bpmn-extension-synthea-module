@@ -214,8 +214,3 @@ an expiry date and read and write access to *Contents*, *Pull requests* and
 Save it as the repository secret `RELEASE_PLEASE_TOKEN`. Only the jobs
 `release-please` and `release-pr` get it. A GitHub App works too: mint its token in a
 step before Release Please, in both jobs.
-
-## After a release
-
-Run the checks again and update [Status](status.md): date, version, checked
-commit and open points, in a pull request into `dev` titled `docs: …`.

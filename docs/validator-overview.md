@@ -91,42 +91,22 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 
 ## Tests
 
-`npm test` runs every `extension/test/*.test.mjs`, `extension/test/modeler/*.test.mjs` and `tools/test/*.test.mjs`.
+`npm test` runs three groups of test files. The comment at the top of each file says what it covers.
 
-| File | Covers |
-|---|---|
-| `convert.test.mjs` | converter behavior and its error cases |
-| `misread.test.mjs` | a boolean or number that `bpmn-moddle` reads as another value than the file says is an error |
-| `matrix.test.mjs` | keeps [extension-matrix.md](extension-matrix.md) and the behavior of panel and converter together |
-| `coverage.test.mjs` | which Synthea v4.0.0 state and transition classes the converter covers |
-| `complete.test.mjs` | for every offered state type a fully filled example converts strictly and every state has all required fields |
-| `schema.test.mjs` | the schema is not stale, accepts the converted `examples/lung-cancer/` modules, rejects eleven broken modules, and agrees with `missingFields()` for every state type |
-| `verify-flow.test.mjs` | the order checks of `verify-flow.mjs` on plain module JSON: one module that passes and one that is reported per rule |
-| `golden.test.mjs` | the `examples/lung-cancer/` files convert to exactly the modules in `golden/` |
-| `lung-cancer.test.mjs` | two facts about the converted pathway: the treatment cycle never returns, every call of the anemia module follows an `EncounterEnd` |
-| `lint-every-rule.test.mjs` | every lint rule reports its case in `examples/invalid/invalid.bpmn`, and no other element of that diagram |
-| `demo-converter-panel.test.mjs` | the converter result in the modeler of the demo: the labels in the graph and the line with the counts |
-| `demo-open-files.test.mjs` | the modeler of the demo asks before a file that is opened again replaces unsaved changes |
-| `demo-session.test.mjs` | the modeler of the demo stores the open files per browser tab: reload, new and duplicated tab, "Close all", the number of stored sessions, a full storage |
-| `modeler/panel-groups.test.mjs` | in a real modeler: every BPMN element shows the sections that [extension-matrix.md](extension-matrix.md) marks with P, a section limited to state types shows for exactly those, and the sections follow the chosen state type, a decision and the switch "Documentation Only" |
-| `modeler/panel-fields.test.mjs` | in a real modeler: typing writes the `synthea:` element and undo removes it, an emptied field (or a number field with only spaces) removes the attribute and creates nothing where there was none, text in a number field is not stored, a number outside its limits is stored with an error or a warning, a required field is marked |
-| `modeler/demo-unsaved.test.mjs` | the modeler of the demo knows after undo, redo and another change whether the diagram is the saved one |
-| `modeler/undo-steps.test.mjs` | in a real modeler: an edit is one undo step in every field of the panel, undo and redo give back exactly the diagram before and after it, the lint and the converter hear of it once, and the label of a flow stays where it is |
-| `modeler/modeling.test.mjs` | in a real modeler, compared with bpmn-js alone: the palette and the replace menu (also of a boundary event) without the removed entries, every removed entry is one bpmn-js has, no intermediate event attached to a task or to the border of an expanded sub-process, `stateType="Initial"` on a new start event |
-| `tools/test/action-pins.test.mjs` | every GitHub Action is pinned to the commit of a release |
-| `tools/test/validate-workflow.test.mjs` | `validate.yml` keeps what the ruleset and a release rely on: the job `validate` cannot be skipped and passes only if every other job passed, and a job runs `npm audit` and the publish check |
-| `tools/test/release-workflow.test.mjs` | the release workflow: no job that can publish checks out the repository, installs dependencies or runs its code; the steps that hand a release on are run against a simulated GitHub |
-| `tools/test/check-publish.test.mjs`, `check-package-conventions.test.mjs` | the publish check and the conventions check report what would stop a release, and the pack step writes the tarball and the plan the publish jobs read |
-| `tools/test/import-scanner.test.mjs` | the conventions check finds the imports in a source file, and none in a comment or a string |
-| `tools/test/dev-and-main.test.mjs` | `release:changes` lists the changes of `dev` for the pull request into `main`, and `release:sync` brings `main` back without losing a change |
-| `tools/test/doc-links.test.mjs` | every relative link between the Markdown files leads to a file and a heading that exist |
-| `tools/test/moddle-to-xsd.test.mjs`, `moddle-to-xsd-cli.test.mjs`, `validate-xsd-ext.test.mjs` | the generated XSD accepts what bpmn-moddle writes and reads; the extension check rejects names the XSD does not declare |
-| `tools/test/moddle-roundtrip.test.mjs` | the round trip reports lost and changed values, and nothing that is only spelled differently |
-| `tools/test/target-paths.test.mjs`, `no-vacuous-pass.test.mjs` | the checks of the diagrams run on the files you name, and none passes without having read a diagram |
-| `tools/test/check-versions.test.mjs`, `release-json-format.test.mjs` | the version check finds a file a release would leave behind, and a version after a release candidate that nobody asked for; the JSON files Release Please rewrites keep their layout |
-| `tools/test/config.test.mjs`, `diagrams.test.mjs` | how the checks find the descriptor and the diagrams |
-| `tools/test/template-changes.test.mjs` | the commands that compare this repository with its template and take changes over (skipped where git is missing) |
-| `tools/test/node-versions.test.mjs` | `.nvmrc`, the workflows, the dev container and the `Dockerfile` name the same Node.js version |
+- `extension/test/*.test.mjs`: the converter, the lint rules, the descriptor and the documentation that is generated from them or bound to them, on small diagrams built in the test and on `examples/`.
+- `extension/test/modeler/*.test.mjs`: the properties panel and the modeling modules in a real modeler (see below).
+- `tools/test/*.test.mjs`: the checkers and build scripts in `tools/`, and the setup of the repository (workflows, release files, links between the pages).
+
+These are the tests you meet when a change is not complete yet:
+
+| Test | It fails when | Then |
+|---|---|---|
+| `golden.test.mjs` | `examples/lung-cancer/` no longer converts to exactly the modules in `extension/test/golden/` | if the change is intended, rewrite them with `UPDATE_GOLDEN=1 npm test` and review the diff |
+| `lint-every-rule.test.mjs` | a lint rule reports nothing, or another element, in `examples/invalid/invalid.bpmn` | give a new rule its case in the diagram and its line in `REPORTED_BY` |
+| `matrix.test.mjs` | the converter does not read a `synthea:` type where [extension-matrix.md](extension-matrix.md) says it does | change the converter or the cell of the matrix |
+| `modeler/panel-groups.test.mjs` | an element shows other sections than the matrix marks for the panel | give a new section its row in the matrix and its entry in `SECTION_OF` of the test |
+| `single-source.test.mjs` | a list of enumeration values or state types is typed a second time, or a value is new in the descriptor only | take the values from `extension/src/core/` and add the new value to its tables |
+| `extension-api-doc.test.mjs` | a snippet in [extension-api.md](extension-api.md) differs from the code that runs, or the type reference is stale | correct the snippet; `npm run api:gen` rewrites the reference |
 
 ### The Modeler Tests
 

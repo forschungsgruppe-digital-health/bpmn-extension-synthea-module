@@ -3,7 +3,8 @@
 // the single source (readable on GitHub as well) and the site never carries a second copy.
 // Per page: adds the front matter Starlight needs (title from the first heading, description
 // from the first paragraph), drops the heading (Starlight renders the title) and rewrites the
-// relative links between guides to site paths and all other relative links to GitHub.
+// relative links between guides to site paths, the links to the published site to site paths as
+// well, and all other relative links to GitHub.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const docsDir = join(here, '..', '..', 'docs');
 const outRoot = join(here, '..', 'src', 'content', 'docs');
 const REPO = 'https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module';
+// The guides link to the modeler and the example files by the full address of the published site, so the
+// links work on GitHub too. On the site they become site paths again: the site build then checks that the
+// targets exist, and a local preview stays local.
+const SITE = 'https://forschungsgruppe-digital-health.github.io/bpmn-extension-synthea-module/';
 
 // source file (relative to docs/) -> site section; the page URL is /<section>/<file name>/
 const PAGES = {
@@ -37,7 +42,6 @@ const PAGES = {
   'extension-api.md': 'developers',
   'extension-api-types.md': 'developers',
   // Project & help. '../' marks a file at the repository root instead of docs/.
-  'status.md': 'project',
   '../CONTRIBUTING.md': 'project'
 };
 const slug = (src) => posix.basename(src, '.md').toLowerCase();
@@ -85,7 +89,7 @@ for (const [src, section] of Object.entries(PAGES)) {
     .map((line) => {
       if (/^\s*```/.test(line)) inFence = !inFence;
       if (inFence) return line;
-      return line.replace(/\]\((?!https?:|mailto:|#|\/)([^)\s]+)\)/g, (all, target) => {
+      return line.replaceAll(`](${SITE}`, '](/').replace(/\]\((?!https?:|mailto:|#|\/)([^)\s]+)\)/g, (all, target) => {
         const [path, hash = ''] = target.split('#');
         const resolved = posix.normalize(posix.join(fromDir, path)); // relative to docs/
         if (resolved in PAGES) return `](${urlOf(resolved)}${hash ? '#' + hash : ''})`;
