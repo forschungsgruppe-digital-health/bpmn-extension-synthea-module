@@ -2,7 +2,7 @@
   "name": "synthea-docs-site",
   "private": true,
   "type": "module",
-  "description": "Documentation site (Astro + Starlight) for the Synthea BPMN extension. Deliberately not an npm workspace: it is a documentation artefact, not part of the published package, and keeping it out of the workspace set keeps its dependency tree away from every other install. The pages under src/content/docs/guides etc. are generated from ../docs by scripts/sync-docs.mjs.",
+  "description": "Documentation site (Astro + Starlight) for the Synthea BPMN extension. Deliberately not an npm workspace: it is a documentation artefact, not part of the published package, and keeping it out of the workspace set keeps its dependency tree away from every other install. The pages in the section folders under src/content/docs (start, modeling, convert, background, developers, project) are generated from ../docs by scripts/sync-docs.mjs.",
   "scripts": {
     "predev": "node scripts/sync-docs.mjs",
     "dev": "astro dev",

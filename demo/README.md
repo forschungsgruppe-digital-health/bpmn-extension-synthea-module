@@ -17,9 +17,9 @@ It instantiates a bpmn-js `Modeler` with the **real** repo artifacts — no copi
 - `additionalModules: [ …, syntheaModule ]` — `../extension/src/index.js` (the properties panel, the palette and menu filters, the modeling rules)
 - your own diagrams — the modeler opens no diagram by itself. Open `.bpmn` or `.xml` files (BPMN XML), a whole folder or drop
   them on the page; the open files are listed on the left. Everything stays in the browser, nothing is
-  uploaded (see [The Stored Session](#the-stored-session)). A main pathway whose `CallSubmodule` states
-  (`bpmn:callActivity`, `calledElement` = the submodule's process id) point to other files needs those
-  files open as well: open the folder. A file whose name is already open is loaded again; if that would
+  uploaded (see [The Stored Session](#the-stored-session)). A main pathway whose call activities name other files
+  (**Submodule reference**, the file name with `_` instead of `-`) needs those files open as well: open
+  the folder. A file whose name is already open is loaded again; if that would
   drop unsaved changes, one question names the files, and "no" keeps them (`src/open-files.js`). The **Examples** menu opens the real files of `../examples/lung-cancer/`
   (loaded on demand); the Quickstart of the site offers them for download as well.
 
@@ -58,7 +58,7 @@ it. The two are shown apart:
   units, operators, ranges, code shapes). The rules are bundled for the browser from `.bpmnlintrc`
   into `extension/lint/lint-config.js` by `tools/pack-lint-config.mjs`, which `npm run dev` and `build` run first; after changing a rule,
   restart the dev server.
-- **Converter** (`src/converter-result.js`): runs when you press **Convert to Synthea** (or the
+- **Converter** (`src/converter-panel.js`): runs when you press **Convert to Synthea** (or the
   converter status in the toolbar). A problem gets a dashed outline and a **C** badge on the element
   (the message on hover), and the toolbar shows the count; a click opens the Messages tab with an
   explanation of each code. The next change removes the result and the toolbar says
@@ -80,7 +80,8 @@ to one field appears under that field too (`extension/src/SyntheaDiagnostics.js`
 Red is an error, orange a warning. The decision is still the one from `npm run validate`.
 
 The two slots are the whole mental model: **`moddleExtensions` is the data layer**
-(parse/serialise — required, or your `synthea:` data is dropped on save) and
+(parse/serialise — required: without it the `synthea:` data is kept on save, but the panel, the lint
+and the converter do not see it) and
 **`additionalModules` is the UI layer** (the editing controls — optional). See
 [`../docs/concepts.md`](../docs/concepts.md).
 
