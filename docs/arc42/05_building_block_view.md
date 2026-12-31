@@ -76,6 +76,8 @@ extension/
 │   ├── SyntheaDiagnostics.js            lint and converter messages in the panel
 │   ├── SyntheaLabelBreaks.js            line breaks after underscores in drawn names
 │   ├── SyntheaAnnotationVisibility.js   switch that hides the text annotations
+│   ├── SyntheaElementOrder.js           an element keeps its place in the file when its deletion is undone
+│   ├── SyntheaForeignDataCopy.js        data of other extensions survives a change of type and copy and paste
 │   ├── converter-feedback.js            a module of its own: the result of a conversion on the canvas
 │   │                                    (SyntheaConverterFeedback.js, converter-feedback.css)
 │   └── converter/                       BPMN -> Synthea GMF JSON (see below)
