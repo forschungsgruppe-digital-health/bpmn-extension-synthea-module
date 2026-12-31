@@ -105,9 +105,10 @@ Two checks are covered only in part. Attribute validity covers a Guard and the a
 | `golden.test.mjs` | the `examples/lung-cancer/` files convert to exactly the modules in `golden/` |
 | `lung-cancer.test.mjs` | two facts about the converted pathway: the treatment cycle never returns, every call of the anemia module follows an `EncounterEnd` |
 | `lint-every-rule.test.mjs` | every lint rule reports its case in `examples/invalid/invalid.bpmn`, and no other element of that diagram |
-| `demo-converter-panel.test.mjs` | the converter result in the modeler of the demo: the labels in the graph and the line with the counts |
+| `demo-converter-panel.test.mjs` | the converter result in the modeler of the demo: the labels in the graph, names from a file never become markup, the line with the counts, and the result takes the focus and gives it back |
+| `demo-toolbar.test.mjs` | in the toolbar of the modeler of the demo nothing with a changing text stands behind "Save .bpmn" |
 | `demo-open-files.test.mjs` | the modeler of the demo asks before a file that is opened again replaces unsaved changes |
-| `demo-session.test.mjs` | the modeler of the demo stores the open files per browser tab: reload, new and duplicated tab, "Close all", the number of stored sessions, a full storage |
+| `demo-session.test.mjs` | the modeler of the demo stores the open files per browser tab: reload, new and duplicated tab, "Close all", the number of stored sessions, a full storage and what the session says about it |
 | `modeler/panel-groups.test.mjs` | in a real modeler: every BPMN element shows the sections that [extension-matrix.md](extension-matrix.md) marks with P, a section limited to state types shows for exactly those, and the sections follow the chosen state type, a decision and the switch "Documentation Only" |
 | `modeler/panel-fields.test.mjs` | in a real modeler: typing writes the `synthea:` element and undo removes it, an emptied field (or a number field with only spaces) removes the attribute and creates nothing where there was none, text in a number field is not stored, a number outside its limits is stored with an error or a warning, a required field is marked |
 | `modeler/demo-unsaved.test.mjs` | the modeler of the demo knows after undo, redo and another change whether the diagram is the saved one |
@@ -144,6 +145,9 @@ other tests, without a browser:
 jsdom has no layout and no SVG geometry. The tests read the model, the rules and the entries of the
 palette, the menus and the panel; where something is drawn and how it looks stays a matter for
 `npm run demo`.
+
+The built modeler page is opened in a real browser by `npm run test:page -w demo`, which is not part of
+`validate` ([Continuous Integration](continuous-integration.md#the-modeler-page-in-a-browser)).
 
 `npm run test:coverage` runs the tests of `extension/test/` with the coverage report of Node.js for
 `extension/src/`. It lists the panel and the modeling modules, because the modeler tests load them.
