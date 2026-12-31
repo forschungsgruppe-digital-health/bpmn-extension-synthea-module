@@ -165,7 +165,6 @@ Exclusive gateways with probabilities or conditions on their flows, timers, call
 | [docs/modeling-guide.md](docs/modeling-guide.md) | How to model a pathway so it converts: what to draw, what to set in the panel |
 | [docs/implicit-rules.md](docs/implicit-rules.md) | The mapping rules BPMN → Synthea: nodes, edges, gateway chains |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The architecture in arc42 chapters: goals, context, building blocks, runtime, deployment |
-| [docs/bpmn2gmf-concept.md](docs/bpmn2gmf-concept.md) | The converter: pipeline, decisions, comparison with Synthea's lung cancer module |
 | [docs/converter-overview.md](docs/converter-overview.md) | What the converter does: options, the stages of the pipeline, the golden files |
 | [docs/validator-overview.md](docs/validator-overview.md) | What the validator does: the checks that `npm run validate` runs, in order |
 | [docs/lint-rules.md](docs/lint-rules.md) | The 34 lint rules in one table: ID, severity and what each one checks |
