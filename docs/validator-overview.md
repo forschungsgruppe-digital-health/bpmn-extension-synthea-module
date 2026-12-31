@@ -146,11 +146,8 @@ jsdom has no layout and no SVG geometry. The tests read the model, the rules and
 palette, the menus and the panel; where something is drawn and how it looks stays a matter for
 `npm run demo`.
 
-One test opens the built modeler page in a real browser (headless Chromium, driven by
-`playwright-core`): `npm run test:page -w demo` builds the demo and runs `demo/test/`. It names an
-element, converts and saves, reloads, and fills the browser storage. It is not part of `validate`; the
-workflow `pages.yml` runs it for every pull request. It needs the browser once:
-`npx playwright-core install --only-shell chromium` (a download).
+The built modeler page is opened in a real browser by `npm run test:page -w demo`, which is not part of
+`validate` ([Continuous Integration](continuous-integration.md#the-modeler-page-in-a-browser)).
 
 `npm run test:coverage` runs the tests of `extension/test/` with the coverage report of Node.js for
 `extension/src/`. It lists the panel and the modeling modules, because the modeler tests load them.

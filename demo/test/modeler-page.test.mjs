@@ -2,8 +2,8 @@
 // opened in headless Chromium. This runs src/main.js, which no other test loads: it connects the canvas
 // with the open files, the browser storage and the converter.
 //
-// Run it with `npm run test:page -w demo`, which builds first. The browser is the one of the installed
-// playwright-core: `npx playwright-core install --only-shell chromium` (a download).
+// Run it with `npm run test:page -w demo`, which builds first. For the browser it needs, see
+// "The modeler page in a browser" in docs/continuous-integration.md.
 import { after, afterEach, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -44,6 +44,16 @@ afterEach(async () => {
 
 const open = () => page.goto(`${server.resolvedUrls.local[0]}modeler/`);
 const left = (selector) => page.locator(selector).evaluate((element) => element.getBoundingClientRect().left);
+// Where "Save .bpmn" and "Convert to Synthea" are: left and top of each.
+const buttons = () => page.evaluate(() => ['#download', '#convert'].flatMap((selector) => {
+  const { left, top } = document.querySelector(selector).getBoundingClientRect();
+  return [left, top];
+}));
+const fileButton = (name) => page.locator('#file-list button.file', { hasText: name });
+// The typed name has reached the diagram: the file is marked as changed.
+const changed = () => page.locator('#current-name', { hasText: 'unsaved changes' }).waitFor();
+// A label on the canvas. A long name is drawn in several lines, so look for one word.
+const label = (text) => page.locator('#canvas .djs-element', { hasText: text }).first();
 const focused = () => page.evaluate(() => document.activeElement?.id);
 const storedSessions = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('synthea-modeler-session')).length);
 
@@ -76,6 +86,26 @@ test('a new diagram: name an element, convert it, save it', async () => {
   assert.deepEqual(errors, []);
 });
 
+// The toolbar wraps in a narrow window; the status must not move the two buttons there either.
+for (const width of [900, 560]) {
+  test(`a window ${width} px wide: the buttons stay where they are`, async () => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.click('#welcome-new');
+    await page.locator('#live-status', { hasText: 'not run' }).waitFor();
+    const before = await buttons();
+
+    await page.click('#convert');
+    await page.click('#cp-close');
+    await page.locator('#live-status', { hasText: /^Converter: (?!not run)/ }).waitFor();
+    assert.deepEqual(await buttons(), before, 'after a conversion');
+
+    await nameTheEndEvent('The_End');
+    await page.locator('#live-status', { hasText: 'since the last change' }).waitFor();
+    assert.deepEqual(await buttons(), before, 'after a change');
+    assert.deepEqual(errors, []);
+  });
+}
+
 test('a reload gives the files back, without a question', async () => {
   const dialogs = [];
   page.on('dialog', (dialog) => { dialogs.push(dialog.type()); dialog.accept(); });
@@ -84,7 +114,7 @@ test('a reload gives the files back, without a question', async () => {
   await page.waitForFunction(() => Object.keys(localStorage).some((key) => localStorage[key].includes('Kept')));
   await page.reload();
   await page.locator('#toast', { hasText: 'Restored 1 file' }).waitFor();
-  await page.locator('#canvas .djs-element', { hasText: 'Kept' }).first().waitFor();
+  await label('Kept').waitFor();
   assert.deepEqual(dialogs, []);
   assert.deepEqual(errors, []);
 });
@@ -107,5 +137,61 @@ test('files that do not fit into the storage: a message says so, and the browser
   assert.equal(await storedSessions(), 0);
   await page.reload();
   assert.deepEqual(dialogs, ['beforeunload']);
+  assert.deepEqual(errors, []);
+});
+
+test('a change is still there after another file was shown, and after a reload', async () => {
+  await page.click('#welcome-new');
+  await page.click('#new-diagram');
+  await page.locator('#file-list button.file').nth(1).waitFor();
+  const [first, second] = await page.locator('#file-list button.file .file-name').allTextContents();
+  await nameTheEndEvent('Second');
+  await changed();
+
+  await fileButton(first).click();
+  await page.locator('#file-list li.active', { hasText: first }).waitFor();
+  await fileButton(second).click();
+  await page.locator('#file-list li.active', { hasText: second }).waitFor();
+  await label('Second').waitFor();
+
+  await fileButton(first).click();
+  await page.locator('#file-list li.active', { hasText: first }).waitFor();
+  await page.reload();
+  await page.locator('#toast', { hasText: 'Restored 2 files' }).waitFor();
+  await fileButton(second).click();
+  await label('Second').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('a reload right after a change keeps the change', async () => {
+  await page.click('#welcome-new');
+  await nameTheEndEvent('Typed');
+  await changed();
+  await page.reload(); // sooner than the timer that stores the files
+  await page.locator('#toast', { hasText: 'Restored 1 file' }).waitFor();
+  await label('Typed').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('a changed file closes only after a question', async () => {
+  const questions = [];
+  page.on('dialog', (dialog) => { questions.push(dialog.message()); dialog.dismiss(); });
+  await page.click('#welcome-new');
+  await nameTheEndEvent('Changed');
+  await changed();
+  await page.click('#file-list button.close');
+  assert.equal(questions.length, 1);
+  assert.match(questions[0], /unsaved changes/);
+  assert.equal(await page.locator('#file-list button.file').count(), 1, 'the answer was no: the file stays open');
+  assert.deepEqual(errors, []);
+});
+
+test('the lung cancer example converts without an error', async () => {
+  await page.click('#welcome-example');
+  await page.locator('#file-list button.file').first().waitFor();
+  await page.click('#convert');
+  await page.locator('#live-status', { hasText: /^Converter: (?!not run)/ }).waitFor();
+  assert.match(await page.textContent('#cp-summary'), /\b0 errors\b/);
+  assert.equal(await page.textContent('#live-status'), 'Converter: no problems');
   assert.deepEqual(errors, []);
 });

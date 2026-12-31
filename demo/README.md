@@ -115,9 +115,8 @@ Or from here: `npm run dev` / `npm run build` / `npm run preview`.
   `modules/`. `.github/workflows/pages.yml` builds and checks it for every pull request, and
   publishes it on every push to `main`.
 
-`npm run test:page -w demo` (from the repository root) builds the modeler and opens it in headless
-Chromium (`test/modeler-page.test.mjs`); `pages.yml` runs it. It needs the browser of the installed
-`playwright-core` once: `npx playwright-core install --only-shell chromium`.
+`npm run test:page -w demo` tests the built modeler in a browser
+([Continuous Integration](../docs/continuous-integration.md#the-modeler-page-in-a-browser)).
 
 > Static hosting is enough because bpmn-js runs entirely in the browser. The
 > published bundle is public, so keep only abstract/synthetic diagrams here —

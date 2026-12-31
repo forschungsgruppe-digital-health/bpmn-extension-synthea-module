@@ -12,6 +12,10 @@ its details.
 | `pages.yml` | every push to `main`, every pull request, or by hand | Opens the built modeler in headless Chromium and works with it (`npm run test:page -w demo`). Then builds the site with `tools/build-site.mjs` (guides, modeler, converter result) and checks its paths, pages and links. On `main` it then publishes the site to GitHub Pages; a pull request only builds it. |
 | `template-status.yml` | every Monday, or by hand | Keeps one issue about [changes in the template](../CONTRIBUTING.md#changes-in-the-template). |
 
+## The modeler page in a browser
+
+`npm run test:page -w demo` builds the demo and runs `demo/test/modeler-page.test.mjs`: headless Chromium, driven by `playwright-core`, opens the built page. The tests name an element, convert, save, switch between files, close a changed file, reload, fill the browser storage, narrow the window and convert the lung cancer example. They are not part of `npm run validate`; `pages.yml` runs them. On your machine they need the browser once, which is a download: `npx playwright-core install --only-shell chromium`.
+
 ## How a release is published
 
 `release-please.yml` keeps the code of the repository away from the right to
