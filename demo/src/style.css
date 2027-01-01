@@ -340,7 +340,8 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
    of it, so "Save .bpmn" and "Convert to Synthea" do not move under the mouse when its text changes. */
 .toolbar-end { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .toolbar .live-status.ok { background: var(--ok); border-color: var(--ok); }
-.toolbar .live-status.has-warnings { background: #ef6c00; border-color: #ef6c00; }
+/* The orange behind white text (4.5:1); the same in gmf-graph.js and extension/src/converter-feedback.css. */
+.toolbar .live-status.has-warnings { background: #b45309; border-color: #b45309; }
 .toolbar .live-status.has-errors { background: #c62828; border-color: #c62828; }
 
 /* The markers and the "C" badge on the canvas: extension/src/converter-feedback.css (see main.js). */
