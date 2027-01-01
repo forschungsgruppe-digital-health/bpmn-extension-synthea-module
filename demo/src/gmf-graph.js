@@ -2,6 +2,8 @@
 // the Synthea module builder. Pure function: JSON in, SVG string out.
 import dagre from '@dagrejs/dagre';
 
+// The background of white text, so at least 4.5:1. The orange is also in style.css and in
+// extension/src/converter-feedback.css.
 const COLORS = {
   Initial: '#2e7d32',
   Terminal: '#c62828',
@@ -10,8 +12,8 @@ const COLORS = {
   Encounter: '#1565c0',
   EncounterEnd: '#1565c0',
   CallSubmodule: '#6a1b9a',
-  Delay: '#ef6c00',
-  Guard: '#ef6c00',
+  Delay: '#b45309',
+  Guard: '#b45309',
   SetAttribute: '#00838f',
   Counter: '#00838f'
 };
