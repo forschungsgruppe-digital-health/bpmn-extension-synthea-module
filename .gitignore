@@ -5,6 +5,9 @@ dist/
 .DS_Store
 site/
 
+# written by `npm run convert` in the consumer example
+/examples/consumer/modules/
+
 # docs-site: pages generated from docs/ by scripts/sync-docs.mjs
 docs-site/src/content/docs/start/
 docs-site/src/content/docs/modeling/
