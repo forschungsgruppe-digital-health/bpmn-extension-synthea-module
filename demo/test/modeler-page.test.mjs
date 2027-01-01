@@ -86,6 +86,23 @@ test('a new diagram: name an element, convert it, save it', async () => {
   assert.deepEqual(errors, []);
 });
 
+test('Ctrl+S saves the name that is being typed, on the canvas and in the panel', async () => {
+  const save = async () => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Control+s')]);
+    return readFileSync(await file.path(), 'utf8');
+  };
+  await page.click('#welcome-new');
+  await page.locator('g[data-element-id="EndEvent_1"] .djs-hit').first().dblclick();
+  await page.keyboard.type('On_canvas');
+  assert.match(await save(), /name="On_canvas"/);
+  assert.equal(await page.locator('.djs-direct-editing-content').count(), 0, 'the text field is closed');
+
+  await nameTheEndEvent('Before');
+  await page.fill('[data-entry-id="name"] textarea', 'In_panel');
+  assert.match(await save(), /name="In_panel"/);
+  assert.deepEqual(errors, []);
+});
+
 // The toolbar wraps in a narrow window; the status must not move the two buttons there either.
 for (const width of [900, 560]) {
   test(`a window ${width} px wide: the buttons stay where they are`, async () => {
