@@ -289,13 +289,15 @@ name of the field, is read as well):
 </bpmn:exclusiveGateway>
 ```
 
-A gateway that branches on conditions (4b) should have its **default flow**
-marked (right-click the flow → "Set as default flow", or the
-`default="FlowId"` attribute) — the flow with no condition of its own. If the
-flow without a condition is not marked, the converter still treats it as the
-fallback and warns (`TRANSITION_FALLBACK_NOT_DEFAULT`). If every flow has a
-condition, Synthea goes to its default `Terminal` when none matches; the
-converter adds nothing and reports the note `TRANSITION_NO_FALLBACK`.
+A gateway that branches on conditions (4b) needs a **default flow**, the flow
+with no condition of its own: click the flow, then the wrench next to it
+(**Change element**), and choose **Default flow**. In the XML this is the
+attribute `default="FlowId"` of the gateway. Without it, the lint reports an
+error (`exclusive-gateway-requires-default-flow`). If the flow without a
+condition is not marked, the converter still treats it as the fallback and
+warns (`TRANSITION_FALLBACK_NOT_DEFAULT`). If every flow has a condition,
+Synthea goes to its default `Terminal` when none matches; the converter adds
+nothing and reports the warning `TRANSITION_NO_FALLBACK`.
 
 ### 4d. By a Decision Table
 

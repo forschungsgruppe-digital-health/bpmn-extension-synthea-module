@@ -30,6 +30,24 @@ test('no explanation for a code the converter does not emit', () => {
   for (const code of Object.keys(EXPLANATIONS)) assert.ok(codes.has(code), `${code} is unused`);
 });
 
+test('the pages under docs/ call a message an error, a warning or a note as the converter does', () => {
+  const levels = new Map();
+  for (const f of sources) {
+    for (const [, level, code] of readFileSync(new URL(f, dir), 'utf8').matchAll(/\.(error|warn|note)\(\s*'([A-Z_]+)'/g)) {
+      levels.set(code, [...(levels.get(code) ?? []), level === 'warn' ? 'warning' : level]);
+    }
+  }
+  const docs = new URL('../../docs/', import.meta.url);
+  const wrong = [];
+  for (const page of readdirSync(docs, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.md'))) {
+    for (const [, level, code] of readFileSync(new URL(page, docs), 'utf8').matchAll(/\b(error|warning|note)\s+`([A-Z_]+)`/gi)) {
+      const known = levels.get(code); // undefined for a code the converter passes on in a variable
+      if (known && !known.includes(level.toLowerCase())) wrong.push(`docs/${page}: ${code} is no ${level}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
 // `Encounter` and `EncounterEnd` are derived from the encounter fields and never drawn (ADR-0003).
 test('no explanation asks to draw a state the modeler does not offer', () => {
   const drawable = offered();
