@@ -5,7 +5,7 @@ import { isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { enumValues, typeName } from '../../core/enums.mjs';
 import { readBy } from '../../core/state-types.mjs';
 import { attributeNameError } from '../../fieldValidation.js';
-import { isStateTask } from '../elements.js';
+import { isIntermediateEvent, isStateTask } from '../elements.js';
 import { makeSelectEntry } from '../entries/select.js';
 import { makeTextEntry } from '../entries/text.js';
 import { isRelevant } from '../state-type.js';
@@ -28,7 +28,7 @@ const CounterAmountEntry = makeTextEntry(COUNTER_TYPE, 'amount', 'Amount (defaul
 export const counterGroup = {
   id: 'synthea-counter',
   label: 'Counter',
-  appliesTo: (element) => isStateTask(element) && isRelevant(element, COUNTER_STATE_TYPES, COUNTER_TYPE),
+  appliesTo: (element) => (isStateTask(element) || isIntermediateEvent(element)) && isRelevant(element, COUNTER_STATE_TYPES, COUNTER_TYPE),
   entries: (element) => [
     { id: 'synthea-counter-attribute', element, component: CounterAttributeEntry, isEdited: isTextFieldEntryEdited },
     { id: 'synthea-counter-action', element, component: CounterActionEntry },

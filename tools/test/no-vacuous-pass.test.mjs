@@ -22,6 +22,15 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { noXmllint } from './xmllint.mjs';
 
+// A diagram without extension data.
+const PLAIN = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Definitions_1" targetNamespace="http://example.com/plain">
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:startEvent id="Start_1" />
+  </bpmn:process>
+</bpmn:definitions>
+`;
+
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 let scratch;
@@ -109,7 +118,7 @@ describe('no check passes having checked nothing', { skip: noXmllint }, () => {
 
   test('a positive fixture without extension data fails the round-trip', () => {
     const dir = copy();
-    copyFileSync(join(dir, 'examples', 'consumer', 'diagram.bpmn'), join(dir, 'examples', 'valid', 'plain.bpmn'));
+    writeFileSync(join(dir, 'examples', 'valid', 'plain.bpmn'), PLAIN);
     fails(checks.roundtrip(dir), 'roundtrip', /FAIL examples\/valid\/plain\.bpmn\n {5}- fixture: no synthea data/);
   });
 

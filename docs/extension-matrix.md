@@ -36,8 +36,8 @@ of one group "Synthea"; a mark in the matrix means that section appears. "Conver
 | `DecisionConfig` | — | — | P K ⁶ | — | — | — | — | — | — | — |
 | `EncounterContext` | — | P K | P K | P K | P K | P K | — | — | — | — |
 | `EncounterReference` | — | — | P K | P K | — | — | — | — | — | `ConditionOnset`, `AllergyOnset` |
-| `CounterConfig` | — | — | P K | — | — | — | — | — | — | `Counter` |
-| `SetAttributeConfig` | — | — | P K | — | — | — | — | — | — | `SetAttribute` |
+| `CounterConfig` | — | — | P K | P K | — | — | — | — | — | `Counter` |
+| `SetAttributeConfig` | — | — | P K | P K | — | — | — | — | — | `SetAttribute` |
 | `AssignToAttributeConfig` | — | — | P K | P K | — | — | — | — | — | `ConditionOnset`, `AllergyOnset`, `MedicationOrder`, `CarePlanStart`, `Device` |
 | `ReferencedByAttributeConfig` | — | P K | P K | P K | — | — | — | — | — | `ConditionEnd`, `AllergyEnd`, `MedicationEnd`, `CarePlanEnd`, `DeviceEnd`, `Death` |
 | `SymptomConfig` | — | — | P K | P K | — | — | — | — | — | `Symptom` |
@@ -68,8 +68,8 @@ Footnotes
 
 **Note:** The table shows where a type is meant to sit and where the panel offers it. The converter reads a type on
 whatever element carries a state type that needs it, so a diagram written by hand can also hold, for example,
-`DelayConfig` on a task with `stateType="Delay"`, `GuardConfig` on a task with `stateType="Guard"`,
-or `CounterConfig` / `SetAttributeConfig` on an intermediate event. The panel offers none of these.
+`DelayConfig` on a task with `stateType="Delay"`, or `GuardConfig` on a task or an intermediate event
+with `stateType="Guard"`. The panel offers neither, but it still shows the state type of such a diagram.
 
 The detail types (`Symptom` … `ReportObservation`) are not offered on an end event: the State Type list
 there is only `Terminal` and `Death`, so their groups never appear (a value that is already set stays visible).
@@ -131,7 +131,7 @@ A **sub-process** is accepted: its content becomes a module of its own and it be
 
 On the fields that exclude each other the panel clears what no longer applies: the high value when a delay or a value is set to exact, the class and code of an encounter when it is a wellness encounter, and the code when an end state or `Death` is named by an attribute.
 
-The panel's State Type list is limited per element to what the converter accepts: start event `Initial`, end event `Terminal`/`Death`, exclusive gateway `Simple`/`Guard`, call activity `CallSubmodule`, sub-process `CallSubmodule`; a task takes every type except `Initial`, `Terminal`, `CallSubmodule`, `Guard` and `Delay`, which have elements of their own. A value that is already set stays selectable.
+The panel's State Type list is limited per element to what the converter accepts: start event `Initial`, end event `Terminal`/`Death`, exclusive gateway `Simple`/`Guard`, call activity `CallSubmodule`, sub-process `CallSubmodule`; a task takes every type except `Initial`, `Terminal`, `CallSubmodule`, `Guard` and `Delay`, which have elements of their own; an intermediate event takes the types of a task and `Delay`. A value that is already set stays selectable.
 
 `Physiology` is not offered: it simulates a physiological model with a differential equation solver (1 state in 1 of 536 shipped modules) and has no counterpart in a care pathway. It stays in the descriptor's `StateType` list only so that an existing diagram gets the message `PHYSIOLOGY_UNSUPPORTED` and not an unknown-type error.
 
@@ -159,12 +159,12 @@ The shapes are read from `patterns` in `extension/model/synthea.values.json`, th
 ## 4. What the Matrix Shows
 
 - **Start event and gateway:** the panel offers the State Type there as well, because the converter reads it (without it a start event is `Initial` and a gateway `Simple` or `Guard`).
-- **Which state types a node kind may carry is fixed in the converter:** start `Initial`, end `Terminal`/`Death`, gateway `Simple`/`Guard`, call activity `CallSubmodule`, sub-process `CallSubmodule`, timer event `Delay`. Task and other events take any other state type (`extension/src/core/state-types.mjs`, `elements` and `inferredOn`; the converter applies it in `resolve.mjs`, the panel offers the same lists).
+- **Which state types a node kind may carry is fixed in the converter:** start `Initial`, end `Terminal`/`Death`, gateway `Simple`/`Guard`, call activity `CallSubmodule`, sub-process `CallSubmodule`, timer event `Delay`. On a task and on any other event the converter takes every state type, and the panel offers those without an element of their own, on an event also `Delay` (`extension/src/core/state-types.mjs`, `elements`, `ownElement` and `inferredOn`; the converter applies the fixed ones in `resolve.mjs`).
 - **Detail types are not offered on an end event:** the State Type list there is only `Terminal` and `Death`, and the converter allows no other type on an end event.
 
 ## 5. Sources and How This Was Derived
 
 - Panel column: `appliesTo` of each group in `extension/src/properties-panel/groups/`, with the kinds of elements in `elements.js` and `readsConfig` and `isRelevant` in `state-type.js` next to it. `extension/test/modeler/panel-groups.test.mjs` reads the table and compares every "P" cell and the last column with the sections a real modeler shows.
 - Converter column: where `emit.mjs`, `resolve.mjs`, `transitions.mjs`, `ir.mjs` and `encounters.mjs` read each type, and which node kinds `ir.mjs` accepts.
-- Converter column, run cell by cell: `extension/test/matrix.test.mjs` runs every "K" cell on a small diagram, including a type on an event that the panel does not offer, such as `SetAttribute` or `Counter`.
+- Converter column, run cell by cell: `extension/test/matrix.test.mjs` runs every "K" cell on a small diagram.
 - Not generated by a script. When a type, a panel group or an emitter changes, update this table by hand; `panel-groups.test.mjs` fails until the panel column fits.

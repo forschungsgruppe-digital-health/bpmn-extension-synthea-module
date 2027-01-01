@@ -11,10 +11,10 @@ import { getExtension } from './extension-elements.js';
 const STATE_TYPE = typeName('StateTypeConfig');
 
 /**
- * The state types the converter accepts per kind of element (core/state-types.mjs, which
+ * The state types the panel offers per kind of element (core/state-types.mjs, which
  * extension/src/converter/resolve.mjs asks as well). Initial, Terminal, CallSubmodule, Guard and
  * Delay each have an element of their own (start event, end event, call activity, gateway, timer
- * event); a task is none of them. Other events accept every state type the panel offers.
+ * event); a task is offered none of them, an intermediate event only Delay.
  *
  * @param {import('bpmn-js/lib/model/Types').Element} element a diagram element
  * @returns {string[]} the state types

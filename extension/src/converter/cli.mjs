@@ -10,30 +10,53 @@
  * a Synthea GMF module. Modules that no other module calls are written to the
  * output directory, the ones they call into a subdirectory named after the caller
  * (Synthea only treats files in a subdirectory as submodules). Modules with errors are not written. Exit code 1 if
- * any error was found.
+ * any error or no .bpmn file was found, 2 if the command line is wrong.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 import { writeModules } from './write.mjs';
 import { convert } from './convert.mjs';
 
-const args = process.argv.slice(2);
-const inputs = [];
-let outDir = 'out/modules';
-let check = false;
-let strict = false;
-let fuse = false;
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--out-dir') outDir = args[++i];
-  else if (args[i] === '--check') check = true;
-  else if (args[i] === '--strict') strict = true;
-  else if (args[i] === '--fuse-gateways') fuse = true;
-  else inputs.push(args[i]);
+const USAGE = 'usage: bpmn2gmf <file.bpmn|dir> [...] [--out-dir <dir>] [--check] [--strict] [--fuse-gateways]';
+
+/**
+ * Ends the tool with a message.
+ *
+ * @param {number} code
+ * @param {string} message
+ * @returns {never}
+ */
+function stop(code, message) {
+  console.error(message);
+  process.exit(code);
 }
-if (!inputs.length) {
-  console.error('usage: bpmn2gmf <file.bpmn|dir> [...] [--out-dir <dir>] [--check] [--strict] [--fuse-gateways]');
-  process.exit(2);
+
+function readCommandLine() {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        'out-dir': { type: 'string', default: 'out/modules' },
+        check: { type: 'boolean', default: false },
+        strict: { type: 'boolean', default: false },
+        'fuse-gateways': { type: 'boolean', default: false },
+        help: { type: 'boolean', short: 'h' }
+      }
+    });
+  } catch (error) { // an unknown option, or --out-dir without a folder
+    return stop(2, `${error.message}\n${USAGE}`);
+  }
 }
+
+const { values: { 'out-dir': outDir, check, strict, 'fuse-gateways': fuse, help }, positionals: inputs } = readCommandLine();
+if (help) {
+  console.log(USAGE);
+  process.exit(0);
+}
+if (!inputs.length) stop(2, USAGE);
+const missing = inputs.filter((p) => !existsSync(p));
+if (missing.length) stop(2, `${missing.map((p) => `${p} does not exist`).join('\n')}\n${USAGE}`);
 
 const found = inputs.flatMap((p) =>
   statSync(p).isDirectory()
@@ -43,6 +66,8 @@ const found = inputs.flatMap((p) =>
 // The same file named twice (or named and found in a directory that is named too) is one file, not
 // two modules with one name. Two different files with one name stay two: MODULE_NAME_DUPLICATE.
 const files = found.filter((p, i) => found.findIndex((q) => resolve(q) === resolve(p)) === i);
+
+if (files.every((p) => /\.dmn$/i.test(p))) stop(1, `no .bpmn file found in ${inputs.join(', ')}`);
 
 const { modules, diagnostics } = await convert(
   files.map((path) => ({ path, xml: readFileSync(path, 'utf8') })),

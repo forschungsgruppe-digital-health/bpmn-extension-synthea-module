@@ -17,4 +17,5 @@
   cursor: pointer;
 }
 .synthea-issue-badge.error { background: #c62828; }
-.synthea-issue-badge.warning { background: #ef6c00; }
+/* A darker orange than the outline: white text needs a contrast of 4.5:1. */
+.synthea-issue-badge.warning { background: #b45309; }

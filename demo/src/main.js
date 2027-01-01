@@ -19,6 +19,7 @@ import { initConverterStatus } from './converter-status.js';
 import { historyPosition } from './history.js';
 import { NEW_DIAGRAM_XML } from './new-diagram.js';
 import { takeFiles } from './open-files.js';
+import { isSaveKey, saveWhileNaming } from './save-keys.js';
 import { createSession } from './session.js';
 import { showDecision } from './dmn-viewer.js';
 // The file the package ships as /lint: generated from .bpmnlintrc and the lint plugin by tools/pack-lint-config.mjs (npm run dev / build).
@@ -551,11 +552,12 @@ $('#download').addEventListener('click', saveCurrent);
 $('#close-all').addEventListener('click', closeAll);
 $('#files-toggle').addEventListener('click', () => document.body.classList.toggle('files-open'));
 document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+  if (isSaveKey(e)) {
     e.preventDefault();
     saveCurrent();
   }
 });
+document.addEventListener('keydown', (e) => saveWhileNaming(e, modeler.get('directEditing'), saveCurrent), true);
 
 // Drag and drop anywhere on the page.
 let dragDepth = 0;

@@ -249,7 +249,7 @@ test('a state type the new element cannot have goes when an element is replaced,
     // a start event cannot be part of an encounter, also when no state type came along
     [{ [THROW]: '<synthea:encounterContext encounterId="visit" />' }, 'Throw', { type: 'bpmn:StartEvent' }, ['StateTypeConfig'], 'Initial'],
     [{}, 'Start', { type: 'bpmn:EndEvent' }, [], undefined],
-    // an intermediate event takes any state type, but Initial belongs to the start event it was
+    // Initial belongs to a start event, an intermediate event does not take it
     [{}, 'Start', { type: 'bpmn:IntermediateThrowEvent' }, [], undefined],
     [{ [TASK]: '<synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="254637007" codeDisplay="NSCLC" />'
       + '<synthea:assignToAttributeConfig attribute="diagnosis" /><synthea:encounterReference targetEncounter="Visit" /><synthea:encounterContext encounterId="visit" />' },

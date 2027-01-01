@@ -7,7 +7,7 @@ import { DEFAULT_KINDS, DISTRIBUTIONS, SET_ATTRIBUTE_VALUE_KINDS, fieldsByChoice
 import { enumValues, typeName } from '../../core/enums.mjs';
 import { readBy } from '../../core/state-types.mjs';
 import { attributeNameError } from '../../fieldValidation.js';
-import { isStateTask } from '../elements.js';
+import { isIntermediateEvent, isStateTask } from '../elements.js';
 import { makeCheckboxEntry } from '../entries/checkbox.js';
 import { choiceOptions, kindOf, makeKindSelectEntry } from '../entries/kind-select.js';
 import { makeSelectEntry } from '../entries/select.js';
@@ -56,7 +56,7 @@ const DISTRIBUTION_PARAMETER_ENTRIES = {
 export const setAttributeGroup = {
   id: 'synthea-set-attribute',
   label: 'Set Attribute',
-  appliesTo: (element) => isStateTask(element) && isRelevant(element, SET_ATTRIBUTE_STATE_TYPES, SET_ATTRIBUTE_TYPE),
+  appliesTo: (element) => (isStateTask(element) || isIntermediateEvent(element)) && isRelevant(element, SET_ATTRIBUTE_STATE_TYPES, SET_ATTRIBUTE_TYPE),
   entries(element) {
     const config = getExtension(element, SET_ATTRIBUTE_TYPE);
     const kind = kindOf(config, 'valueKind', SET_ATTRIBUTE_KIND_FIELDS, DEFAULT_KIND);

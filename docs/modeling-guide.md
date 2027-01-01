@@ -289,13 +289,15 @@ name of the field, is read as well):
 </bpmn:exclusiveGateway>
 ```
 
-A gateway that branches on conditions (4b) should have its **default flow**
-marked (right-click the flow → "Set as default flow", or the
-`default="FlowId"` attribute) — the flow with no condition of its own. If the
-flow without a condition is not marked, the converter still treats it as the
-fallback and warns (`TRANSITION_FALLBACK_NOT_DEFAULT`). If every flow has a
-condition, Synthea goes to its default `Terminal` when none matches; the
-converter adds nothing and reports the note `TRANSITION_NO_FALLBACK`.
+A gateway that branches on conditions (4b) needs a **default flow**, the flow
+with no condition of its own: click the flow, then the wrench next to it
+(**Change element**), and choose **Default flow**. In the XML this is the
+attribute `default="FlowId"` of the gateway. Without it, the lint reports an
+error (`exclusive-gateway-requires-default-flow`). If the flow without a
+condition is not marked, the converter still treats it as the fallback and
+warns (`TRANSITION_FALLBACK_NOT_DEFAULT`). If every flow has a condition,
+Synthea goes to its default `Terminal` when none matches; the converter adds
+nothing and reports the warning `TRANSITION_NO_FALLBACK`.
 
 ### 4d. By a Decision Table
 
@@ -316,8 +318,8 @@ translated is in [Decision Tables (DMN)](implicit-rules.md#decision-tables-dmn).
 
 ## 5. Changing the Simulated Patient
 
-**`SetAttributeConfig`** (task with the **State Type** `SetAttribute`) →
-section **Set Attribute**: the **Attribute name** (`attribute`) and the choice
+**`SetAttributeConfig`** (task or intermediate event with the **State Type**
+`SetAttribute`) → section **Set Attribute**: the **Attribute name** (`attribute`) and the choice
 **Value as** (`valueKind`), which decides which fields follow (the fields of
 the other choices are cleared when the choice changes):
 - **Fixed value** → **Value** (`value`): a number, true/false or text (the plain Synthea case);
@@ -337,8 +339,8 @@ A leftover field of another choice is an error; with no value at all the
 attribute is set to `null`. Synthea's `valueCode`, `range` and `expression`
 aren't modeled.
 
-**`CounterConfig`** (task with the **State Type** `Counter`) → section
-**Counter**: **Attribute name** (`attribute`), **Action** (`action`:
+**`CounterConfig`** (task or intermediate event with the **State Type**
+`Counter`) → section **Counter**: **Attribute name** (`attribute`), **Action** (`action`:
 `increment` or `decrement`) and **Amount** (`amount`, 1 if left blank).
 
 Neither produces a FHIR record — they're pure simulation bookkeeping.
