@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 //
 // Installability check: pack the package, install the tarball into a temporary
-// copy of examples/consumer, build it, load the entry points for Node.js and run
-// the converter binary from the installed package. Not part of `npm run validate`
+// copy of examples/consumer, build it, load the entry points for Node.js, convert
+// its diagram and run the converter binary from the installed package. Not part of `npm run validate`
 // (needs the network and takes a while); CI runs it as its own job, also on the
 // oldest Node.js the package supports (`node tools/test-consumer.mjs`).
 //
@@ -11,7 +11,7 @@
 // these versions contradict each other, and the build stops on an import one of
 // them lacks. It does not show changed behaviour of an older version.
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { lowestPeers } from './lib/lowest-peers.mjs';
@@ -53,10 +53,13 @@ try {
   const load = ['converter', 'converter-feedback', 'lint'].map((entry) => `await import('${NAME}/${entry}');`).join('\n');
   run(process.execPath, ['--input-type=module', '--eval', load], app);
 
-  // The converter must be in the installed package and runnable through its bin.
+  // The converter must be in the installed package and runnable through its bin, first with the
+  // example's own script and diagram.
+  run('npm', ['run', 'convert'], app);
+  if (!existsSync(join(app, 'modules/diagram.json'))) throw new Error('npm run convert wrote no module');
   const sample = join(root, 'examples/lung-cancer/bpmn/anemia-submodule.bpmn');
-  run('npx', ['bpmn2gmf', sample, join(root, 'examples/lung-cancer/dmn/severe-anemia-probability.dmn'), join(root, 'examples/lung-cancer/dmn/transfusion-needed.dmn'), '--out-dir', 'modules'], app);
-  if (!readdirSync(join(app, 'modules')).some((f) => f.endsWith('.json'))) {
+  run('npx', ['bpmn2gmf', sample, join(root, 'examples/lung-cancer/dmn/severe-anemia-probability.dmn'), join(root, 'examples/lung-cancer/dmn/transfusion-needed.dmn'), '--out-dir', 'anemia'], app);
+  if (!readdirSync(join(app, 'anemia')).some((f) => f.endsWith('.json'))) {
     throw new Error('converter wrote no module');
   }
   run('npx', ['bpmn2gmf', join(root, 'examples/lung-cancer'), '--strict', '--fuse-gateways', '--out-dir', 'pathway'], app);
