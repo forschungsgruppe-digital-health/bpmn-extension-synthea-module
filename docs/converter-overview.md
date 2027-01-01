@@ -18,6 +18,8 @@ npm run bpmn2gmf -- examples/lung-cancer --check  # convert and report, write no
 | `--strict` | a required field that is missing is an error and the module is not written |
 | `--fuse-gateways` | merge `Simple` states that exist only because of a gateway (output closer to hand-written modules) |
 
+The exit code is 0 if everything was converted, 1 if an error or no `.bpmn` file was found, and 2 if the command line is wrong: an unknown option, `--out-dir` without a folder, or a path that does not exist. `--help` shows the usage.
+
 The input is one or more `.bpmn` files with the `.dmn` files they use, or a folder that holds them (subfolders are read as well). Every process in a file, and every sub-process inside it, becomes a module of its own.
 
 ## Pipeline
