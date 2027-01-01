@@ -10,7 +10,7 @@ The package is `@forschungsgruppe-digital-health/bpmn-extension-synthea-module`.
 
 | Import | What it is |
 |---|---|
-| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` | The bpmn-js editor module (properties panel groups, replace menu and palette filter, `Initial` default for start events, modeling rules, the lint and converter messages in the panel, line breaks after underscores in the drawn names, a switch that hides the text annotations). Goes into `additionalModules`. It also takes elements away from an editor: [What the Module Changes in Your Editor](#what-the-module-changes-in-your-editor). |
+| `@forschungsgruppe-digital-health/bpmn-extension-synthea-module` | The bpmn-js editor module (properties panel groups, replace menu and palette filter, `Initial` default for start events, removal of a state type that does not fit a replaced element, modeling rules, the lint and converter messages in the panel, line breaks after underscores in the drawn names, a switch that hides the text annotations). Goes into `additionalModules`. It also takes elements away from an editor: [What the Module Changes in Your Editor](#what-the-module-changes-in-your-editor). |
 | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/model` | The moddle descriptor (`extension/model/synthea.json`). Goes into `moddleExtensions` under the key `synthea`. |
 | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/xsd` | The XML schema for the structure of the extension data (`extension/model/synthea.xsd`). |
 | `@forschungsgruppe-digital-health/bpmn-extension-synthea-module/lint` | The lint rules as a ready configuration for `bpmn-js-bpmnlint`, including the converter's own checks. |
@@ -147,6 +147,7 @@ The module makes an editor for Synthea pathways. In an editor that is also used 
 | Replace menu | only what the converter reads: for a task 4 of 15 entries: business rule task, call activity and the two sub-processes stay; user, service, send, receive, manual and script task, the ad-hoc sub-processes and the loop and multi-instance markers are gone; no complex and event-based gateway, no boundary events, no start and end events with a definition (the full list is in section 3 of the [extension matrix](extension-matrix.md)) | `syntheaReplaceMenuFilter` |
 | Events | an intermediate event cannot be attached to a task or a sub-process | `syntheaNoBoundaryRules` |
 | Start events | each new one gets the state type `Initial`, written into the XML | `syntheaStartEventDefaults` |
+| Replaced elements | a state type the new element cannot have goes, with its code and the `synthea:` data only it reads; other data stays | `syntheaReplaceStateType` |
 | Drawn names | can break after an underscore; the stored name stays | `syntheaLabelBreaks` |
 
 Elements that are already in a diagram stay and keep working.

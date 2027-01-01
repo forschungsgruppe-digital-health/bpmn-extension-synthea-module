@@ -5,7 +5,7 @@
 import { SelectEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { useEdit } from '../edit.js';
-import { ensureExtension, getExtension } from '../extension-elements.js';
+import { ensureExtension, getExtension, updateExtension } from '../extension-elements.js';
 import { translateDescription } from './description.js';
 
 /**
@@ -59,7 +59,7 @@ export function makeKindSelectEntry(type, kindProp, label, options, fieldsByKind
       for (const [kind, fields] of Object.entries(fieldsByKind)) {
         if (kind !== value) for (const field of fields) cleared[field] = undefined;
       }
-      changes.update(config, { ...cleared, [kindProp]: value });
+      updateExtension(element, config, { ...cleared, [kindProp]: value }, changes);
     });
 
     const getOptions = () => options.map((o) => ({ value: o.value, label: translate(o.label) }));

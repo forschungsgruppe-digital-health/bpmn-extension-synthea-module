@@ -13,7 +13,7 @@ import { becomesState } from '../elements.js';
 import { translateDescription } from '../entries/description.js';
 import { makeSelectEntry } from '../entries/select.js';
 import { makeTextEntry } from '../entries/text.js';
-import { ensureExtension, getExtension } from '../extension-elements.js';
+import { ensureExtension, getExtension, updateExtension } from '../extension-elements.js';
 import { defaultStateTypeFor, stateTypeOf, stateTypeValuesFor } from '../state-type.js';
 import { codeCompleteness, codeOf, requiredWhere, stateCodeKey } from '../validation.js';
 
@@ -31,8 +31,7 @@ const CODED_STATE_TYPES = Object.keys(CODE_SYSTEMS_BY_STATE_TYPE);
 const CHOOSE_STATE_TYPE = '<choose a state type>';
 const NONE_ON_GATEWAY = '<none — Guard with a guard condition, otherwise Simple>';
 
-// Not made by makeSelectEntry: the empty choice names what applies instead of a state type, and
-// choosing it leaves the extension element where it is.
+// Not made by makeSelectEntry: the empty choice names what applies instead of a state type.
 function StateTypeEntry(props) {
   const { element, id } = props;
   const edit = useEdit(element);
@@ -50,7 +49,7 @@ function StateTypeEntry(props) {
     if (!value || (value === fallback && !is(element, 'bpmn:StartEvent'))) {
       const config = getExtension(element, STATE_TYPE);
       if (config) {
-        changes.update(config, { stateType: undefined });
+        updateExtension(element, config, { stateType: undefined }, changes);
       }
       return;
     }

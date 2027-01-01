@@ -72,6 +72,8 @@ extension/
 │   ├── SyntheaReplaceMenuFilter.js      offers only element kinds the converter accepts
 │   ├── SyntheaPaletteFilter.js          the same for the palette and the context pad
 │   ├── SyntheaNoBoundaryRules.js        no events attached to tasks (no boundary events)
+│   ├── SyntheaReplaceStateType.js       a replaced element loses a state type it cannot have
+│   ├── element-kind.js                  the kind of an element, as core/state-types.mjs names it
 │   ├── SyntheaStartEventDefaults.js     a new start event is the state Initial
 │   ├── SyntheaDiagnostics.js            lint and converter messages in the panel
 │   ├── SyntheaLabelBreaks.js            line breaks after underscores in drawn names

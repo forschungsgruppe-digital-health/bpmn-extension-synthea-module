@@ -4,7 +4,7 @@
 import { TextFieldEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { useEdit } from '../edit.js';
-import { ensureExtension, getExtension } from '../extension-elements.js';
+import { ensureExtension, getExtension, updateExtension } from '../extension-elements.js';
 import { isNotStorable, isStoredAlready, stableValidator, storedValue } from '../validation.js';
 import { translateDescription } from './description.js';
 
@@ -38,7 +38,7 @@ export function makeTextEntry(type, prop, label, options = {}) {
       if (isNotStorable(options, value)) return; // not a number in a number field: the message shows, nothing is stored
       if (isStoredAlready(options, value, getExtension(element, type), prop)) return;
       const config = ensureExtension(element, type, changes, options.defaults);
-      changes.update(config, { [prop]: storedValue(options, value) });
+      updateExtension(element, config, { [prop]: storedValue(options, value) }, changes);
     });
 
     return TextFieldEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue, validate, debounce });

@@ -337,6 +337,17 @@ export function stateTypesOn(kind) {
 }
 
 /**
+ * Can an element keep its state type when it is made into an element of another kind? Only when the
+ * new kind takes it (`stateTypesOn`).
+ *
+ * @param {string|undefined} stateType the state type the element has
+ * @param {string} from the kind it was (see `ELEMENT_KINDS`)
+ * @param {string} to the kind it becomes
+ * @returns {boolean} true when the state type stays
+ */
+export const keepsStateType = (stateType, from, to) => from === to || stateTypesOn(to).includes(stateType);
+
+/**
  * The state type an element gets when none is set.
  *
  * @param {string} kind the kind of element (see `ELEMENT_KINDS`)

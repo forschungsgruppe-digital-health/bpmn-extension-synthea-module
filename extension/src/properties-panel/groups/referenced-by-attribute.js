@@ -2,7 +2,6 @@
  * The section "Referenced by Attribute" (`synthea:ReferencedByAttributeConfig`): how a state that
  * ends something names what it ends.
  */
-import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 import { SelectEntry, isTextFieldEntryEdited } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { typeName } from '../../core/enums.mjs';
@@ -11,7 +10,7 @@ import { attributeNameError } from '../../fieldValidation.js';
 import { useEdit } from '../edit.js';
 import { canHoldDetails } from '../elements.js';
 import { makeTextEntry } from '../entries/text.js';
-import { ensureExtension, getExtension } from '../extension-elements.js';
+import { ensureExtension, getExtension, removeExtensions } from '../extension-elements.js';
 import { stateTypeOf, isRelevant } from '../state-type.js';
 
 const STATE_TYPE = typeName('StateTypeConfig');
@@ -37,13 +36,7 @@ function ReferencedByModeEntry(props) {
       }
       return;
     }
-    const extensionElements = getBusinessObject(element).get('extensionElements');
-    const reference = (extensionElements?.get('values') || []).find((v) => is(v, REFERENCED_BY_ATTRIBUTE_TYPE));
-    if (reference) {
-      changes.update(extensionElements, {
-        values: extensionElements.get('values').filter((v) => v !== reference)
-      });
-    }
+    removeExtensions(element, [getExtension(element, REFERENCED_BY_ATTRIBUTE_TYPE)], changes);
   });
 
   const getOptions = () => [

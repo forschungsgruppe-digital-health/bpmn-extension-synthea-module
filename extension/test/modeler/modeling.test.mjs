@@ -1,7 +1,7 @@
 // The modeling modules of the extension in a real modeler: the palette filter
 // (SyntheaPaletteFilter.js), the replace menu filter (SyntheaReplaceMenuFilter.js), the rule against
-// boundary events (SyntheaNoBoundaryRules.js) and the `Initial` default of a start event
-// (SyntheaStartEventDefaults.js). Each is compared with a modeler without the extension, so the
+// boundary events (SyntheaNoBoundaryRules.js), the state type of a replaced element
+// (SyntheaReplaceStateType.js) and the `Initial` default of a start event (SyntheaStartEventDefaults.js). Each is compared with a modeler without the extension, so the
 // tests also notice when bpmn-js renames what the modules remove.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -219,6 +219,104 @@ test('an element replaced by a start event gets stateType="Initial"; a state typ
   const again = bpmnReplace.replaceElement(modeler.element('Start'), { type: 'bpmn:StartEvent' });
   assert.equal(again.businessObject.get('extensionElements').get('values').length, 1);
   assert.equal(stateTypeOf(again), 'Initial');
+});
+
+/**
+ * A modeler with `synthea:` data on some elements of the diagram.
+ *
+ * @param {Record<string, string>} extensions - Content of `bpmn:extensionElements` by the tag of the element.
+ * @returns {Promise<object>} What `startModeler` returned.
+ */
+function startWith(extensions) {
+  let diagram = DIAGRAM;
+  for (const [tag, content] of Object.entries(extensions)) {
+    assert.ok(diagram.includes(`<${tag} />`), tag);
+    diagram = diagram.replace(`<${tag} />`, `<${tag}><bpmn:extensionElements>${content}</bpmn:extensionElements></${tag.split(' ')[0]}>`);
+  }
+  return startModeler(diagram);
+}
+
+const THROW = 'bpmn:intermediateThrowEvent id="Throw"';
+const TASK = 'bpmn:task id="Task" name="Task"';
+const GATEWAY = 'bpmn:exclusiveGateway id="Gateway"';
+const stored = (shape) => (shape.businessObject.get('extensionElements')?.get('values') || []).map((value) => value.$type.replace('synthea:', ''));
+
+test('a state type the new element cannot have goes when an element is replaced, with what only it reads', async () => {
+  const cases = [
+    // [diagram, element, new element, what is left, the state type that is left]
+    [{ [THROW]: '<synthea:stateTypeConfig stateType="Delay" /><synthea:delayConfig delayShape="EXACT" delayValue="5" delayUnit="days" />' },
+      'Throw', { type: 'bpmn:StartEvent' }, ['StateTypeConfig'], 'Initial'],
+    // a start event cannot be part of an encounter, also when no state type came along
+    [{ [THROW]: '<synthea:encounterContext encounterId="visit" />' }, 'Throw', { type: 'bpmn:StartEvent' }, ['StateTypeConfig'], 'Initial'],
+    [{}, 'Start', { type: 'bpmn:EndEvent' }, [], undefined],
+    // Initial belongs to a start event, an intermediate event does not take it
+    [{}, 'Start', { type: 'bpmn:IntermediateThrowEvent' }, [], undefined],
+    [{ [TASK]: '<synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="254637007" codeDisplay="NSCLC" />'
+      + '<synthea:assignToAttributeConfig attribute="diagnosis" /><synthea:encounterReference targetEncounter="Visit" /><synthea:encounterContext encounterId="visit" />' },
+    'Task', { type: 'bpmn:CallActivity' }, ['EncounterContext'], undefined],
+    [{ [THROW]: '<synthea:stateTypeConfig stateType="Symptom" /><synthea:symptomConfig symptom="Cough" /><synthea:valueConfig valueShape="EXACT" value="5" /><synthea:encounterContext encounterId="visit" />' },
+      'Throw', { type: 'bpmn:EndEvent' }, ['EncounterContext'], undefined]
+  ];
+  for (const [extensions, id, target, left, stateType] of cases) {
+    const instance = await startWith(extensions);
+    const what = `${id} -> ${target.type}`;
+    // the extension elements only: bpmn-js itself moves an element that undo brings back, and writes its flows
+    const data = async () => (await instance.modeler.saveXML()).xml.match(new RegExp(`<bpmn:\\w+ id="${id}"[^>]*>(<bpmn:extensionElements>.*?</bpmn:extensionElements>)`, 's'))[1];
+    const before = await data();
+    const replaced = instance.get('bpmnReplace').replaceElement(instance.element(id), target);
+    assert.deepEqual(stored(replaced), left, what);
+    assert.equal(stateTypeOf(replaced), stateType, what);
+    if (!left.length) assert.equal(replaced.businessObject.get('extensionElements'), undefined, `${what}: no empty element is left`);
+
+    instance.get('commandStack').undo();
+    assert.equal(instance.get('commandStack').canUndo(), false, `${what}: one step`);
+    assert.equal(await data(), before, what);
+    await instance.destroy();
+  }
+});
+
+test('the listeners of the extension keep no other listener from running', () => {
+  const heard = [];
+  for (const command of ['shape.create', 'shape.replace']) {
+    modeler.get('eventBus').on(`commandStack.${command}.postExecuted`, 1, () => { heard.push(command); });
+  }
+  modeler.get('modeling').createShape({ type: 'bpmn:Task' }, { x: 300, y: 400 }, modeler.get('canvas').getRootElement());
+  assert.deepEqual(heard, ['shape.create']);
+  modeler.get('bpmnReplace').replaceElement(modeler.element('Start'), { type: 'bpmn:EndEvent' });
+  assert.deepEqual(heard, ['shape.create', 'shape.create', 'shape.replace']);
+});
+
+test('the panel offers a replaced element only the state types it can have', async () => {
+  const options = () => [...modeler.entry('synthea-state-type-value').querySelector('select').options].map((option) => option.value);
+  const end = modeler.get('bpmnReplace').replaceElement(modeler.element('Start'), { type: 'bpmn:EndEvent' });
+  await modeler.select(end.id);
+  assert.deepEqual(options(), ['Terminal', 'Death']);
+});
+
+test('a state type the new element can have stays when an element is replaced, with all its data', async () => {
+  const onset = '<synthea:stateTypeConfig stateType="ConditionOnset" codeSystem="http://snomed.info/sct" code="254637007" codeDisplay="NSCLC" /><synthea:assignToAttributeConfig attribute="diagnosis" />';
+  const guard = '<synthea:stateTypeConfig stateType="Guard" /><synthea:guardConfig><synthea:allow conditionType="Age" quantity="65" /></synthea:guardConfig>';
+  const instance = await startWith({
+    [TASK]: onset,
+    [THROW]: '<synthea:stateTypeConfig stateType="Delay" /><synthea:delayConfig delayShape="EXACT" delayValue="5" delayUnit="days" />',
+    [GATEWAY]: guard,
+    'bpmn:endEvent id="End"': '<synthea:stateTypeConfig stateType="Death" /><synthea:valueConfig valueShape="EXACT" value="2" unit="years" />'
+  });
+  const replace = (id, target) => instance.get('bpmnReplace').replaceElement(instance.element(id), target);
+
+  const task = replace('Task', { type: 'bpmn:BusinessRuleTask' });
+  assert.deepEqual([stateTypeOf(task), stored(task)], ['ConditionOnset', ['StateTypeConfig', 'AssignToAttributeConfig']]);
+  const timer = replace('Throw', { type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:TimerEventDefinition' });
+  assert.deepEqual([stateTypeOf(timer), stored(timer)], ['Delay', ['StateTypeConfig', 'DelayConfig']]);
+  const death = replace('End', { type: 'bpmn:IntermediateThrowEvent' });
+  assert.deepEqual([stateTypeOf(death), stored(death)], ['Death', ['StateTypeConfig', 'ValueConfig']]);
+
+  // nothing is read on a parallel gateway; made exclusive again it is the guard it was
+  const parallel = replace('Gateway', { type: 'bpmn:ParallelGateway' });
+  assert.deepEqual(stored(parallel), ['StateTypeConfig', 'GuardConfig']);
+  const exclusive = instance.get('bpmnReplace').replaceElement(parallel, { type: 'bpmn:ExclusiveGateway' });
+  assert.deepEqual([stateTypeOf(exclusive), stored(exclusive)], ['Guard', ['StateTypeConfig', 'GuardConfig']]);
+  await instance.destroy();
 });
 
 test('the panel shows the state type of a start event the modeler made', async () => {

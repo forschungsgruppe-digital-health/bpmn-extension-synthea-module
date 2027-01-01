@@ -4,7 +4,7 @@
 import { CheckboxEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 import { useEdit } from '../edit.js';
-import { ensureExtension, getExtension } from '../extension-elements.js';
+import { ensureExtension, getExtension, updateExtension } from '../extension-elements.js';
 import { translateDescription } from './description.js';
 
 /**
@@ -30,7 +30,7 @@ export function makeCheckboxEntry(type, prop, label, clearedWhenOn = []) {
     const setValue = (value) => edit((changes) => {
       const config = ensureExtension(element, type, changes);
       const cleared = value ? Object.fromEntries(clearedWhenOn.map((field) => [field, undefined])) : {};
-      changes.update(config, { [prop]: !!value, ...cleared });
+      updateExtension(element, config, { [prop]: !!value, ...cleared }, changes);
     });
 
     return CheckboxEntry({ element, id, label: translate(label), description: translateDescription(translate, label), getValue, setValue });

@@ -5,20 +5,10 @@
 import { is, getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 import { typeName } from '../core/enums.mjs';
 import { inferredStateType, readBy, stateTypesOn } from '../core/state-types.mjs';
+import { elementKind } from '../element-kind.js';
 import { getExtension } from './extension-elements.js';
 
 const STATE_TYPE = typeName('StateTypeConfig');
-
-// The kind of an element as core/state-types.mjs names it (the `kind` of converter/ir.mjs).
-function elementKind(element) {
-  if (is(element, 'bpmn:StartEvent')) return 'start';
-  if (is(element, 'bpmn:EndEvent')) return 'end';
-  if (is(element, 'bpmn:ExclusiveGateway')) return 'gateway';
-  if (is(element, 'bpmn:CallActivity')) return 'call';
-  if (is(element, 'bpmn:SubProcess')) return 'subprocess';
-  if (is(element, 'bpmn:Task')) return 'task';
-  return 'event';
-}
 
 /**
  * The state types the panel offers per kind of element (core/state-types.mjs, which

@@ -1,7 +1,8 @@
 /**
  * Entry point of the extension: the bpmn-js module that wires the parts together (the
  * properties panel provider and the service that remembers its open sections, the replace menu
- * filter, the palette and context pad filter, the `Initial` default of start events, the modeling
+ * filter, the palette and context pad filter, the correction of a state type that does not fit a
+ * replaced element, the `Initial` default of start events, the modeling
  * rule that forbids boundary events, the lint and converter messages in the panel
  * (SyntheaDiagnostics) and line breaks after underscores in the drawn names (SyntheaLabelBreaks)
  * and the switch that hides the text annotations (SyntheaAnnotationVisibility), the place of an
@@ -12,6 +13,7 @@ import SyntheaPropertiesProvider, { SyntheaSectionState } from './properties-pan
 import SyntheaReplaceMenuFilter from './SyntheaReplaceMenuFilter.js';
 import SyntheaNoBoundaryRules from './SyntheaNoBoundaryRules.js';
 import SyntheaPaletteFilter from './SyntheaPaletteFilter.js';
+import SyntheaReplaceStateType from './SyntheaReplaceStateType.js';
 import SyntheaStartEventDefaults from './SyntheaStartEventDefaults.js';
 import SyntheaDiagnostics from './SyntheaDiagnostics.js';
 import SyntheaLabelBreaks from './SyntheaLabelBreaks.js';
@@ -36,7 +38,7 @@ import SyntheaForeignDataCopy from './SyntheaForeignDataCopy.js';
 export default {
   __init__: [
     'syntheaPropertiesProvider', 'syntheaReplaceMenuFilter', 'syntheaNoBoundaryRules',
-    'syntheaPaletteFilter', 'syntheaStartEventDefaults', 'syntheaDiagnostics', 'syntheaLabelBreaks',
+    'syntheaPaletteFilter', 'syntheaReplaceStateType', 'syntheaStartEventDefaults', 'syntheaDiagnostics', 'syntheaLabelBreaks',
     'syntheaAnnotationVisibility', 'syntheaElementOrder', 'syntheaForeignDataCopy'
   ],
   syntheaPropertiesProvider: ['type', SyntheaPropertiesProvider],
@@ -44,6 +46,7 @@ export default {
   syntheaReplaceMenuFilter: ['type', SyntheaReplaceMenuFilter],
   syntheaNoBoundaryRules: ['type', SyntheaNoBoundaryRules],
   syntheaPaletteFilter: ['type', SyntheaPaletteFilter],
+  syntheaReplaceStateType: ['type', SyntheaReplaceStateType],
   syntheaStartEventDefaults: ['type', SyntheaStartEventDefaults],
   syntheaDiagnostics: ['type', SyntheaDiagnostics],
   syntheaLabelBreaks: ['type', SyntheaLabelBreaks],
