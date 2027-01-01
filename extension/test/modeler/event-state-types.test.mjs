@@ -8,7 +8,8 @@ import { DIAGRAM } from './diagram.mjs';
 import { REQUIRED_FIELDS } from '../../src/core/state-types.mjs';
 
 // The entry of the panel that fills a field Synthea requires (`required` in core/state-types.mjs).
-// `codes` of an end state has an alternative: the reference to an attribute.
+// `codes` of an end state has an alternative: the reference to an attribute. `exact` and `range` of a
+// Delay have a section of their own, which an intermediate event always shows (see `entriesOf`).
 const ENTRIES_OF = {
   action: ['synthea-counter-action'],
   allergy_type: ['synthea-allergy-type'],
@@ -17,10 +18,10 @@ const ENTRIES_OF = {
   category: ['synthea-observation-category', 'synthea-allergy-category'],
   code: ['synthea-code-value'],
   codes: ['synthea-code-value'],
-  exact: ['synthea-value-shape', 'synthea-delay-shape'],
+  exact: ['synthea-value-shape'],
   observations: ['synthea-report-observations-list'],
   procedure_code: ['synthea-code-value'],
-  range: ['synthea-value-shape', 'synthea-delay-shape'],
+  range: ['synthea-value-shape'],
   referenced_by_attribute: ['synthea-referenced-by-attribute-mode'],
   series: ['synthea-series-body-site-code'],
   submodule: ['synthea-submodule-ref'],
@@ -29,6 +30,9 @@ const ENTRIES_OF = {
   unit: ['synthea-value-unit'],
   vital_sign: ['synthea-vital-sign-name']
 };
+
+const entriesOf = (stateType, field) =>
+  stateType === 'Delay' && ['exact', 'range'].includes(field) ? ['synthea-delay-shape'] : ENTRIES_OF[field] ?? [];
 
 let modeler;
 afterEach(() => modeler.destroy());
@@ -45,7 +49,7 @@ for (const id of ['Throw', 'Timer']) {
       await modeler.choose('synthea-state-type-value', stateType);
       if (stateType.startsWith('Observation') || stateType === 'VitalSign') await modeler.choose('synthea-value-shape', 'EXACT'); // shows the unit
       for (const need of REQUIRED_FIELDS[stateType] ?? []) {
-        const entries = [need].flat().flatMap((field) => ENTRIES_OF[field] ?? []);
+        const entries = [need].flat().flatMap((field) => entriesOf(stateType, field));
         if (!entries.some((entry) => modeler.entry(entry))) missing.push(`${stateType}: ${[need].flat().join(' or ')}`);
       }
     }

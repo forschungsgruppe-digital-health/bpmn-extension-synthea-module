@@ -50,7 +50,7 @@ This section says what each type becomes in the JSON. Where a type may sit is in
 
 `StateTypeConfig.stateType` names the GMF state. Without it the converter infers the type from the element: a start event is `Initial`, an end event `Terminal`, a timer event `Delay`, a call activity and a sub-process `CallSubmodule`, and an exclusive gateway `Guard` with a `GuardConfig` and `Simple` without one. A task and every other event need it (`STATE_TYPE_REQUIRED`).
 
-The properties panel offers, per element, only the types the converter accepts there: start event `Initial`; end event `Terminal` or `Death`; exclusive gateway `Simple` or `Guard`; call activity and sub-process `CallSubmodule`; a task: every type except `Initial`, `Terminal`, `Guard`, `Delay` and `CallSubmodule`; other events: every type.
+The properties panel offers, per element, only the types the converter accepts there: start event `Initial`; end event `Terminal` or `Death`; exclusive gateway `Simple` or `Guard`; call activity and sub-process `CallSubmodule`; a task: every type except `Initial`, `Terminal`, `Guard`, `Delay` and `CallSubmodule`; an intermediate event: the types of a task and `Delay`.
 
 ### Clinical Codes
 
