@@ -316,8 +316,8 @@ translated is in [Decision Tables (DMN)](implicit-rules.md#decision-tables-dmn).
 
 ## 5. Changing the Simulated Patient
 
-**`SetAttributeConfig`** (task with the **State Type** `SetAttribute`) →
-section **Set Attribute**: the **Attribute name** (`attribute`) and the choice
+**`SetAttributeConfig`** (task or intermediate event with the **State Type**
+`SetAttribute`) → section **Set Attribute**: the **Attribute name** (`attribute`) and the choice
 **Value as** (`valueKind`), which decides which fields follow (the fields of
 the other choices are cleared when the choice changes):
 - **Fixed value** → **Value** (`value`): a number, true/false or text (the plain Synthea case);
@@ -337,8 +337,8 @@ A leftover field of another choice is an error; with no value at all the
 attribute is set to `null`. Synthea's `valueCode`, `range` and `expression`
 aren't modeled.
 
-**`CounterConfig`** (task with the **State Type** `Counter`) → section
-**Counter**: **Attribute name** (`attribute`), **Action** (`action`:
+**`CounterConfig`** (task or intermediate event with the **State Type**
+`Counter`) → section **Counter**: **Attribute name** (`attribute`), **Action** (`action`:
 `increment` or `decrement`) and **Amount** (`amount`, 1 if left blank).
 
 Neither produces a FHIR record — they're pure simulation bookkeeping.

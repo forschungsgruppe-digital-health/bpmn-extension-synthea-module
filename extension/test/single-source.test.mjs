@@ -217,10 +217,11 @@ test('which state types an element takes, and which one it gets when none is set
   assert.deepEqual(s.stateTypesOn('gateway'), ['Simple', 'Guard']);
   assert.deepEqual(s.stateTypesOn('call'), ['CallSubmodule']);
   assert.deepEqual(s.stateTypesOn('subprocess'), ['CallSubmodule']);
-  // a task is none of the elements a state type has for itself; an event takes every offered type
+  // a task is none of the elements a state type has for itself; an event can be a timer as well
   for (const type of ['Initial', 'Terminal', 'CallSubmodule', 'Guard', 'Delay']) assert.ok(!s.stateTypesOn('task').includes(type), type);
   assert.equal(s.stateTypesOn('task').length, s.offered().length - 5);
-  assert.deepEqual(s.stateTypesOn('event'), s.offered());
+  assert.deepEqual(s.stateTypesOn('event').filter((type) => !s.stateTypesOn('task').includes(type)), ['Delay']);
+  assert.equal(s.stateTypesOn('event').length, s.stateTypesOn('task').length + 1);
   assert.equal(s.inferredStateType('start'), 'Initial');
   assert.equal(s.inferredStateType('end'), 'Terminal');
   assert.equal(s.inferredStateType('call'), 'CallSubmodule');
