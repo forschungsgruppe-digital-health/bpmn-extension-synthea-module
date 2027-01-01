@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.3.0-rc.2](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/compare/v0.3.0-rc.1...v0.3.0-rc.2) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* require bpmn.io versions that install together ([#185](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/185))
+
+### Features
+
+* lead a finding to its field and describe the whole extension API ([#184](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/184)) ([177d257](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/177d257f3b715603ece5b475bfb90de0b8e3b1b4))
+
+
+### Bug Fixes
+
+* keep branch order and foreign data, correct help and messages ([#187](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/187)) ([177d257](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/177d257f3b715603ece5b475bfb90de0b8e3b1b4))
+* make each edit in the properties panel one undo step ([#109](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/109)) ([177d257](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/177d257f3b715603ece5b475bfb90de0b8e3b1b4))
+* require bpmn.io versions that install together ([#185](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/issues/185)) ([177d257](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/177d257f3b715603ece5b475bfb90de0b8e3b1b4))
+
+
+### Miscellaneous
+
+* release 0.3.0-rc.2 ([177d257](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/commit/177d257f3b715603ece5b475bfb90de0b8e3b1b4))
+
 ## [0.3.0-rc.1](https://github.com/forschungsgruppe-digital-health/bpmn-extension-synthea-module/compare/v0.2.2...v0.3.0-rc.1) (2026-12-26)
 
 
