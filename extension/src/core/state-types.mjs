@@ -94,7 +94,7 @@ export const CLOSED_KINDS = Object.freeze(['start', 'end', 'gateway', 'call', 's
 /**
  * @typedef {object} StateTypeEntry
  * @property {string[]} [elements] the kinds of element with a closed list that take the state type
- * @property {boolean} [ownElement] it has a BPMN element of its own and is not offered on a task
+ * @property {boolean} [ownElement] it has a BPMN element of its own and is not offered on a task or another event
  * @property {string[]} [inferredOn] the kinds of element that get it when no state type is set
  * @property {boolean} [offered] false when the panel does not offer it
  * @property {string[]} [configs] the `synthea:` types it reads, without the prefix
@@ -327,12 +327,13 @@ export function requiring(fields, config) {
  * @param {string} kind the kind of element (see `ELEMENT_KINDS`)
  * @returns {string[]} for a kind with a closed list (start and end event, exclusive gateway, call
  *   activity, sub-process) the state types that name it; for a task every offered state type that
- *   has no element of its own; for any other element every offered state type
+ *   has no element of its own; for an intermediate event the same and `Delay`, the state of a timer
  */
 export function stateTypesOn(kind) {
   if (CLOSED_KINDS.includes(kind)) return where((entry) => (entry.elements ?? []).includes(kind));
-  if (kind === 'task') return where((entry) => entry.offered !== false && !entry.ownElement);
-  return offered();
+  const open = (entry) => entry.offered !== false && !entry.ownElement;
+  if (kind === 'task') return where(open);
+  return where((entry) => open(entry) || (entry.inferredOn ?? []).includes('timer'));
 }
 
 /**
